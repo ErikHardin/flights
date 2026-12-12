@@ -51,7 +51,7 @@ challenge on every attempt. The script is
 
 1. Open any seats.aero page in Safari, logged in.
 2. Tap **Share**, then **Refresh Upgrades**.
-3. A notification shows the Worker's reply, or says nothing was saved.
+3. A notification shows the Worker's reply, or which class failed and why.
    The app picks the new data up on its next load.
 
 It saves only if **all four** classes arrive and each is a real export. A
@@ -71,24 +71,23 @@ the whole file.
    **Receives** to **Safari web pages** only.
 3. Add **Run JavaScript on Web Page**. Its input should read *Shortcut Input*.
    Replace its sample code with the copied script.
-4. Add **If** directly after it, so its input fills in as *JavaScript Result*,
-   and set the condition to **has any value**.
-5. Between **If** and **Otherwise**:
+4. Add **If** directly after it, so its input fills in as *JavaScript Result*.
+   Set the condition to **begins with** and type `ERROR`.
+5. Between **If** and **Otherwise**, add **Show Notification** with
+   *JavaScript Result* as its text. That's the failure message.
+6. Between **Otherwise** and **End If**:
    1. **Get Contents of URL**: `https://seats-proxy.erikchardin.workers.dev/update-csv`.
       Expand it, set **Method** to `POST`, **Request Body** to `JSON`, and
       add one **Text** field named `content` whose value is *JavaScript Result*.
-   2. **Show Notification** with *Contents of URL*, the Worker's reply, which
-      should contain `"ok":true`.
-6. Between **Otherwise** and **End If**, add **Show Notification** with the text
-   `Nothing saved. Log in to seats.aero in Safari and try again.`
+   2. **Show Notification**: `Upgrades saved` followed by *Contents of URL*,
+      which is the Worker's reply and should contain `"ok":true`.
 7. The first run asks permission for the shortcut to run JavaScript on
    seats.aero and to connect to workers.dev. Allow both, choosing **Always
    Allow**. If it says scripts aren't allowed, turn on **Settings → Apps →
    Shortcuts → Advanced → Allow Running Scripts**.
 
-The script returns the CSV, or nothing at all on any failure. The Shortcuts
-editor offers no text conditions on a JavaScript result, so *has any value* is
-the only test it needs.
+The script returns plain text, the CSV or a message starting `ERROR`, so the
+Shortcut needs no dictionaries or variables.
 
 The combined export is about 12 MB and roughly 210,000 rows, the same size the
 manual import already sends, so the Worker handles it today. Nothing on the

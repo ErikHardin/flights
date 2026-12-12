@@ -7,10 +7,9 @@
 // real export and, only if all four arrive, splices them into the single
 // combined CSV the app already stores, then hands that back to the Shortcut.
 //
-// The result is the CSV itself, or nothing at all when anything fails, so the
-// Shortcut only needs "If JavaScript Result has any value". The Shortcuts
-// editor won't offer text conditions on a JavaScript result, so a sentinel
-// like "ERROR" can't be tested for there.
+// The result is plain text: the CSV itself, or a message starting "ERROR" that
+// the Shortcut shows instead of saving. Plain text keeps the Shortcut free of
+// dictionaries and variables, which are fiddly to wire up on a phone.
 
 var CLASSES = ["PZ", "PN", "RN", "IN"];
 
@@ -35,7 +34,7 @@ function fetchClass(fc) {
 }
 
 if (location.hostname !== "seats.aero") {
-  completion();
+  completion("ERROR: run this from a seats.aero page in Safari.");
 } else {
   Promise.all(CLASSES.map(fetchClass)).then(function (results) {
     var header = null, body = [], summary = [], failed = [];
@@ -48,8 +47,7 @@ if (location.hostname !== "seats.aero") {
     // All four or nothing: the app stores one combined file, so saving a partial
     // pull would quietly delete the classes that failed.
     if (failed.length) {
-      console.log("Nothing saved. " + summary.join("; "));
-      completion();
+      completion("ERROR: nothing saved.\n" + summary.join("\n"));
       return;
     }
     completion(header + "\n" + body.join("\n") + "\n");
