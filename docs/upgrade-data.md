@@ -51,7 +51,7 @@ challenge on every attempt. The script is
 
 1. Open any seats.aero page in Safari, logged in.
 2. Tap **Share**, then **Refresh Upgrades**.
-3. A notification reports each class's row count and whether the save worked.
+3. A notification shows the Worker's reply, or which class failed and why.
    The app picks the new data up on its next load.
 
 It saves only if **all four** classes arrive and each is a real export. A
@@ -71,25 +71,23 @@ the whole file.
    **Receives** to **Safari web pages** only.
 3. Add **Run JavaScript on Web Page**. Its input should read *Shortcut Input*.
    Replace its sample code with the copied script.
-4. Add **Get Dictionary from Input** (input: *JavaScript Result*).
-5. Add **Get Dictionary Value**: key `ok`, from *Dictionary*.
-6. Add **If** *Dictionary Value* **is** `true` (pick *Boolean* if asked).
-   Inside the **If** branch:
-   1. **Get Dictionary Value**: key `csv`, from *Dictionary*.
-   2. **Get Contents of URL**: `https://seats-proxy.erikchardin.workers.dev/update-csv`.
+4. Add **If** directly after it, so its input fills in as *JavaScript Result*.
+   Set the condition to **begins with** and type `ERROR`.
+5. Between **If** and **Otherwise**, add **Show Notification** with
+   *JavaScript Result* as its text. That's the failure message.
+6. Between **Otherwise** and **End If**:
+   1. **Get Contents of URL**: `https://seats-proxy.erikchardin.workers.dev/update-csv`.
       Expand it, set **Method** to `POST`, **Request Body** to `JSON`, and
-      add one **Text** field named `content` whose value is the *Dictionary
-      Value* from the previous step.
-   3. **Get Dictionary Value**: key `summary`, from *Dictionary*.
-   4. **Show Notification**: `Upgrades saved` followed by the *Dictionary Value*.
-      If you want to see the Worker's reply, add *Contents of URL* to the body
-      too.
-7. In the **Otherwise** branch:
-   1. **Get Dictionary Value**: key `error`, from *Dictionary*.
-   2. **Show Notification**: `Upgrade refresh failed` followed by the *Dictionary Value*.
-8. The first run asks permission for the shortcut to run JavaScript on
+      add one **Text** field named `content` whose value is *JavaScript Result*.
+   2. **Show Notification**: `Upgrades saved` followed by *Contents of URL*,
+      which is the Worker's reply and should contain `"ok":true`.
+7. The first run asks permission for the shortcut to run JavaScript on
    seats.aero and to connect to workers.dev. Allow both, choosing **Always
-   Allow**.
+   Allow**. If it says scripts aren't allowed, turn on **Settings → Apps →
+   Shortcuts → Advanced → Allow Running Scripts**.
+
+The script returns plain text, the CSV or a message starting `ERROR`, so the
+Shortcut needs no dictionaries or variables.
 
 The combined export is about 12 MB and roughly 210,000 rows, the same size the
 manual import already sends, so the Worker handles it today. Nothing on the

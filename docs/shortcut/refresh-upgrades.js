@@ -6,6 +6,10 @@
 // server-side fetch can't get. It pulls all four classes, checks each one is a
 // real export and, only if all four arrive, splices them into the single
 // combined CSV the app already stores, then hands that back to the Shortcut.
+//
+// The result is plain text: the CSV itself, or a message starting "ERROR" that
+// the Shortcut shows instead of saving. Plain text keeps the Shortcut free of
+// dictionaries and variables, which are fiddly to wire up on a phone.
 
 var CLASSES = ["PZ", "PN", "RN", "IN"];
 
@@ -30,7 +34,7 @@ function fetchClass(fc) {
 }
 
 if (location.hostname !== "seats.aero") {
-  completion(JSON.stringify({ ok: false, error: "Run this from a seats.aero page in Safari." }));
+  completion("ERROR: run this from a seats.aero page in Safari.");
 } else {
   Promise.all(CLASSES.map(fetchClass)).then(function (results) {
     var header = null, body = [], summary = [], failed = [];
@@ -43,13 +47,9 @@ if (location.hostname !== "seats.aero") {
     // All four or nothing: the app stores one combined file, so saving a partial
     // pull would quietly delete the classes that failed.
     if (failed.length) {
-      completion(JSON.stringify({ ok: false, error: summary.join("\n") }));
+      completion("ERROR: nothing saved.\n" + summary.join("\n"));
       return;
     }
-    completion(JSON.stringify({
-      ok: true,
-      csv: header + "\n" + body.join("\n") + "\n",
-      summary: summary.join("\n")
-    }));
+    completion(header + "\n" + body.join("\n") + "\n");
   });
 }
