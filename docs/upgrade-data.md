@@ -38,6 +38,71 @@ Every file loads into the app immediately and is committed to the repo in one
 go, so it is still there on the next load. The status line under the buttons
 reports each file's row count and whether the commit succeeded.
 
+## Refreshing with one Shortcut (iPhone)
+
+The four downloads and the import can be one action from Safari's share sheet.
+The Shortcut runs a script **inside a seats.aero tab**, so its requests carry
+Safari's own login and Cloudflare clearance. That is what a server can't get:
+GitHub Actions was tested on 2026-12-12 and got Cloudflare's "Just a moment..."
+challenge on every attempt. The script is
+[`docs/shortcut/refresh-upgrades.js`](shortcut/refresh-upgrades.js).
+
+### Using it
+
+1. Open any seats.aero page in Safari, logged in.
+2. Tap **Share**, then **Refresh Upgrades**.
+3. A notification reports each class's row count and whether the save worked.
+   The app picks the new data up on its next load.
+
+It saves only if **all four** classes arrive and each is a real export. A
+logged-out session, a Cloudflare page or one failed class saves nothing, and the
+notification says which class failed and why. All-or-nothing matters because the
+app stores one combined file, so a partial save would delete the missing classes.
+
+### Building it (once)
+
+iOS won't import an unsigned Shortcut file, so this is built by hand in the
+Shortcuts app. Before you start, open
+`docs/shortcut/refresh-upgrades.js` on GitHub on the phone, tap **Raw**, and copy
+the whole file.
+
+1. **New Shortcut**, named `Refresh Upgrades`.
+2. Tap the **ⓘ** button, turn on **Show in Share Sheet**, and set
+   **Receives** to **Safari web pages** only.
+3. Add **Run JavaScript on Web Page**. Its input should read *Shortcut Input*.
+   Replace its sample code with the copied script.
+4. Add **Get Dictionary from Input** (input: *JavaScript Result*).
+5. Add **Get Dictionary Value**: key `ok`, from *Dictionary*.
+6. Add **If** *Dictionary Value* **is** `true` (pick *Boolean* if asked).
+   Inside the **If** branch:
+   1. **Get Dictionary Value**: key `csv`, from *Dictionary*.
+   2. **Get Contents of URL**: `https://seats-proxy.erikchardin.workers.dev/update-csv`.
+      Expand it, set **Method** to `POST`, **Request Body** to `JSON`, and
+      add one **Text** field named `content` whose value is the *Dictionary
+      Value* from the previous step.
+   3. **Get Dictionary Value**: key `summary`, from *Dictionary*.
+   4. **Show Notification**: `Upgrades saved` followed by the *Dictionary Value*.
+      If you want to see the Worker's reply, add *Contents of URL* to the body
+      too.
+7. In the **Otherwise** branch:
+   1. **Get Dictionary Value**: key `error`, from *Dictionary*.
+   2. **Show Notification**: `Upgrade refresh failed` followed by the *Dictionary Value*.
+8. The first run asks permission for the shortcut to run JavaScript on
+   seats.aero and to connect to workers.dev. Allow both, choosing **Always
+   Allow**.
+
+The combined export is about 12 MB and roughly 210,000 rows, the same size the
+manual import already sends, so the Worker handles it today. Nothing on the
+Worker or in the app changes.
+
+### Why not fully automatic
+
+Running JavaScript on a web page needs a Safari page as input, so this can't run
+from a time-of-day automation. An automation would have to use **Get Contents
+of URL**, which doesn't share Safari's cookies, and whether Cloudflare lets that
+request through from a phone has not been tested. The share-sheet version
+works for the same reason the manual downloads work: it's real Safari.
+
 ## How the phone import persists
 
 `POST /update-csv` on the Worker commits whatever it is given to one fixed
@@ -86,6 +151,9 @@ session. PZ is required; PN/RN/IN are attempted independently and skipped if
 Seat Aero won't serve them for the account.
 
 ### The real obstacle is Cloudflare, not the cookie
+
+**Tested 2026-12-12: runners are blocked.** All three attempts got HTTP 403 with
+Cloudflare's "Just a moment..." challenge page. Use the Shortcut above instead.
 
 Seat Aero sits behind Cloudflare, and its app routes are protected by a WAF rule
 that refuses clients it doesn't like — before the session cookie is ever
