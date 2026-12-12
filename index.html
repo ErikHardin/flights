@@ -971,12 +971,12 @@ var COUNTRY_AIRPORTS = {
 };
 
 var REGION_COUNTRIES = {
-  "North America":["United States","Canada","Mexico","Jamaica","Dominican Republic","Cuba","Costa Rica","Panama","Puerto Rico","Bahamas"],
+  "North America":["United States","Canada","Mexico","Jamaica","Dominican Republic","Cuba","Costa Rica","Panama","Puerto Rico","Bahamas","Hawaii"],
   "South America":["Brazil","Argentina","Colombia","Chile","Peru","Ecuador","Uruguay","Bolivia","Paraguay","Venezuela"],
   "Europe":["United Kingdom","France","Germany","Italy","Spain","Netherlands","Switzerland","Portugal","Greece","Ireland","Scandinavia","Austria","Belgium","Czech Republic","Poland","Turkey"],
   "Africa":["South Africa","Egypt","Morocco","Kenya","Ethiopia","Tanzania","Ghana","Nigeria","Senegal","Tunisia"],
   "Asia":["Japan","China","Thailand","India","Singapore","South Korea","Vietnam","Indonesia","Philippines","Malaysia","UAE","Hong Kong","Taiwan","Israel"],
-  "Oceania":["Australia","New Zealand","Fiji","Hawaii"],
+  "Oceania":["Australia","New Zealand","Fiji"],
 };
 
 var AIRPORT_TZ = {
@@ -1202,6 +1202,27 @@ var AIRPORT_TZ = {
   "HOG":"America/Havana","SCU":"America/Havana","CFG":"America/Havana",
   "CYB":"America/Cayman","GCM":"America/Cayman",
   "MBJ":"America/Jamaica","NEG":"America/Jamaica",
+  // Airports in the upgrade export that were missing (added Dec 2026). DJT is
+  // Palm Beach, recoded from PBI in Aug 2026.
+  "ABE":"America/New_York","ACK":"America/New_York","BGR":"America/New_York","BTV":"America/New_York",
+  "CHO":"America/New_York","HHH":"America/New_York","PVD":"America/New_York","ROA":"America/New_York",
+  "DJT":"America/New_York","MBS":"America/Detroit","TVC":"America/Detroit","SBN":"America/Indiana/Indianapolis",
+  "AMA":"America/Chicago","AUS":"America/Chicago","BRO":"America/Chicago","CID":"America/Chicago",
+  "DLH":"America/Chicago","ECP":"America/Chicago","LBB":"America/Chicago","MAF":"America/Chicago",
+  "MFE":"America/Chicago","SAT":"America/Chicago","ELP":"America/Denver","SAF":"America/Denver",
+  "ACV":"America/Los_Angeles","BFL":"America/Los_Angeles","CLD":"America/Los_Angeles","OTH":"America/Los_Angeles",
+  "RNO":"America/Los_Angeles","SNA":"America/Los_Angeles","LIH":"Pacific/Honolulu","BQN":"America/Puerto_Rico",
+  "YWG":"America/Winnipeg","ACA":"America/Mexico_City","AGU":"America/Mexico_City","BJX":"America/Mexico_City",
+  "MLM":"America/Mexico_City","OAX":"America/Mexico_City","PXM":"America/Mexico_City","QRO":"America/Mexico_City",
+  "SLP":"America/Mexico_City","ZIH":"America/Mexico_City","TAM":"America/Monterrey","MID":"America/Merida",
+  "CZM":"America/Cancun","TQO":"America/Cancun","MZT":"America/Mazatlan","SJD":"America/Mazatlan",
+  "PVR":"America/Bahia_Banderas","BZE":"America/Belize","GUA":"America/Guatemala","SAL":"America/El_Salvador",
+  "SAP":"America/Tegucigalpa","RTB":"America/Tegucigalpa","MGA":"America/Managua","LIR":"America/Costa_Rica",
+  "AUA":"America/Aruba","POP":"America/Santo_Domingo","STI":"America/Santo_Domingo","UVF":"America/St_Lucia",
+  "PLS":"America/Grand_Turk","DOM":"America/Dominica","BDA":"Atlantic/Bermuda","KEF":"Atlantic/Reykjavik",
+  "PDL":"Atlantic/Azores","TER":"Atlantic/Azores","CTA":"Europe/Rome","PMO":"Europe/Rome",
+  "MAJ":"Pacific/Majuro","PNI":"Pacific/Pohnpei","TKK":"Pacific/Chuuk","YAP":"Pacific/Chuuk",
+  "ROR":"Pacific/Palau"
 };
 
 function formatTimeInTz(dateStr, airportCode) {
@@ -1953,6 +1974,48 @@ var AIRPORT_COUNTRY = (function(){
     COUNTRY_AIRPORTS[c].forEach(function(a){ if (!m[a]) m[a] = c; });
   return m;
 })();
+
+// Which region an airport belongs to, for the upgrade Search tab's region
+// filters. The country lists only name some airports (LGA, DCA and Okinawa were
+// all missing), so an airport they don't cover falls back to its time zone,
+// which places nearly every airport the export reaches. One with neither comes
+// back null, and the Search tab reports it rather than dropping it silently.
+var REGION_BY_COUNTRY = (function(){
+  var m = {};
+  for (var r in REGION_COUNTRIES) REGION_COUNTRIES[r].forEach(function(c){ m[c] = r; });
+  return m;
+})();
+// Built from COUNTRY_AIRPORTS, not AIRPORT_COUNTRY: that one files Guam under
+// the United States, and for region purposes Guam is in the Pacific.
+var REGION_BY_AIRPORT = (function(){
+  var m = {};
+  for (var c in COUNTRY_AIRPORTS) {
+    var r = REGION_BY_COUNTRY[c];
+    if (r) COUNTRY_AIRPORTS[c].forEach(function(a){ if (!m[a]) m[a] = r; });
+  }
+  return m;
+})();
+var SOUTH_AMERICA_TZ = /^America\/(Argentina\/|Asuncion|Bahia|Belem|Bogota|Caracas|Cayenne|Cuiaba|Fortaleza|Guayaquil|Guyana|La_Paz|Lima|Maceio|Manaus|Montevideo|Paramaribo|Recife|Santiago|Sao_Paulo)/;
+
+function regionFromTimeZone(tz) {
+  if (!tz) return null;
+  if (tz === "Pacific/Honolulu") return "North America";
+  if (/^America\//.test(tz)) return SOUTH_AMERICA_TZ.test(tz) ? "South America" : "North America";
+  if (/^Atlantic\/(Bermuda)/.test(tz)) return "North America";
+  if (/^Atlantic\/(Cape_Verde)/.test(tz)) return "Africa";
+  if (/^(Europe|Atlantic)\//.test(tz)) return "Europe";      // Reykjavik, Azores, Madeira, Canary
+  if (/^Asia\//.test(tz)) return "Asia";
+  if (/^Africa\//.test(tz)) return "Africa";
+  if (/^(Australia|Pacific)\//.test(tz)) return "Oceania";
+  if (tz === "Indian/Maldives") return "Asia";
+  if (/^Indian\//.test(tz)) return "Africa";                  // Seychelles, Mauritius, Madagascar
+  return null;
+}
+
+function searchRegionOf(code) {
+  code = (code || "").toUpperCase();
+  return REGION_BY_AIRPORT[code] || regionFromTimeZone(AIRPORT_TZ[code]) || null;
+}
 
 function getCountryAirports(countrySet){
   if(!countrySet.size)return null;
@@ -5123,7 +5186,7 @@ function runCSVSearch() {
 var US_DOMESTIC_COUNTRIES = { "United States":1, "Hawaii":1, "Puerto Rico":1 };
 // Airports the map omits that this export reaches from a hub on a flight we
 // hold a time for. Everything else it omits is US domestic.
-var EXTRA_INTL_AIRPORTS = { PPT:1, PMO:1, DJT:1 };
+var EXTRA_INTL_AIRPORTS = { PPT:1, PMO:1 };   // DJT was here, but it is Palm Beach (ex-PBI)
 
 function isInternationalRoute(origin, dest) {
   if (!origin || !dest) return false;
@@ -5164,35 +5227,61 @@ function fmt12(t) {
   return h + ':' + m + ' ' + ampm;
 }
 
-function renderCSVResults() {
-  var origin       = (document.getElementById("csvFilterOrigin")||{}).value||"";
-  var dest         = (document.getElementById("csvFilterDest")||{}).value||"";
-  var originRegion = (document.getElementById("csvFilterOriginRegion")||{}).value||"";
-  var destRegion   = (document.getElementById("csvFilterDestRegion")||{}).value||"";
-  var flight       = (document.getElementById("csvFilterFlight")||{}).value||"";
-  var dateFrom     = (document.getElementById("csvFilterDateFrom")||{}).value||"";
-  var dateTo       = (document.getElementById("csvFilterDateTo")||{}).value||"";
-  var aircraft     = (document.getElementById("csvFilterAircraft")||{}).value||"";
-  var minInv       = parseInt((document.getElementById("csvFilterInv")||{}).value||"0");
-  var sortBy       = (document.getElementById("csvSortBy")||{}).value||"date";
+// One filter for the Search results and their CSV export. A flight that passes
+// everything else but touches an airport no region can be found for is not
+// silently dropped: it is counted in `unplaced`, and the results say so.
+function filterCSVRows() {
+  var v = function(id){ return (document.getElementById(id)||{}).value||""; };
+  var origin = v("csvFilterOrigin").toUpperCase(), dest = v("csvFilterDest").toUpperCase();
+  var originRegion = v("csvFilterOriginRegion"), destRegion = v("csvFilterDestRegion");
+  var flight = v("csvFilterFlight").toLowerCase(), aircraft = v("csvFilterAircraft").toLowerCase();
+  var dateFrom = v("csvFilterDateFrom"), dateTo = v("csvFilterDateTo");
+  var minInv = parseInt(v("csvFilterInv")||"0");
+  var unplaced = {}, unplacedCount = 0;
 
-  // Build airport sets for region filtering
-  var originAirportSet = originRegion ? getCountryAirports(new Set(REGION_COUNTRIES[originRegion]||[])) : null;
-  var destAirportSet   = destRegion   ? getCountryAirports(new Set(REGION_COUNTRIES[destRegion]||[]))   : null;
-
-  var filtered = csvSearchRows().filter(function(row) {
-    if (origin && row.origin_airport.toUpperCase() !== origin.toUpperCase()) return false;
-    if (dest   && row.destination_airport.toUpperCase() !== dest.toUpperCase()) return false;
-    if (originAirportSet && !originAirportSet.has(row.origin_airport.toUpperCase())) return false;
-    if (destAirportSet   && !destAirportSet.has(row.destination_airport.toUpperCase())) return false;
-    if (flight   && row.flight_number.toLowerCase().indexOf(flight.toLowerCase()) === -1) return false;
+  var rows = csvSearchRows().filter(function(row) {
+    var o = row.origin_airport.toUpperCase(), d = row.destination_airport.toUpperCase();
+    if (origin && o !== origin) return false;
+    if (dest   && d !== dest)   return false;
+    if (flight   && row.flight_number.toLowerCase().indexOf(flight) === -1) return false;
     if (dateFrom && row.departure_date < dateFrom) return false;
     if (dateTo   && row.departure_date > dateTo)   return false;
-    if (aircraft && row.aircraft.toLowerCase().indexOf(aircraft.toLowerCase()) === -1) return false;
-    var inv = parseInt((row.inventory||"").replace(/[^0-9]/g,""))||0;
-    if (inv < minInv) return false;
+    if (aircraft && row.aircraft.toLowerCase().indexOf(aircraft) === -1) return false;
+    if ((parseInt((row.inventory||"").replace(/[^0-9]/g,""))||0) < minInv) return false;
+
+    var missing = [];
+    if (originRegion) {
+      var ro = searchRegionOf(o);
+      if (!ro) missing.push(o); else if (ro !== originRegion) return false;
+    }
+    if (destRegion) {
+      var rd = searchRegionOf(d);
+      if (!rd) missing.push(d); else if (rd !== destRegion) return false;
+    }
+    if (missing.length) {
+      unplacedCount++;
+      missing.forEach(function(a){ unplaced[a] = true; });
+      return false;
+    }
     return true;
   });
+  return { rows: rows, unplacedCount: unplacedCount, unplacedAirports: Object.keys(unplaced).sort() };
+}
+
+function unplacedNoteHTML(result) {
+  if (!result.unplacedCount) return "";
+  var n = result.unplacedCount;
+  return '<div style="font-size:12px;line-height:1.5;color:#b45309;background:#fffbeb;border:1px solid #fde68a;'+
+         'border-radius:10px;padding:8px 10px;margin:8px 0;">'+
+         n.toLocaleString()+' flight'+(n === 1 ? '' : 's')+' also matched but '+(n === 1 ? 'uses' : 'use')+
+         ' an airport the app can\'t place in a region ('+result.unplacedAirports.join(', ')+'), so '+
+         (n === 1 ? 'it isn\'t' : 'they aren\'t')+' shown. Search by airport code to see '+(n === 1 ? 'it' : 'them')+'.</div>';
+}
+
+function renderCSVResults() {
+  var sortBy  = (document.getElementById("csvSortBy")||{}).value||"date";
+  var result  = filterCSVRows();
+  var filtered = result.rows;
 
   // Sort
   filtered.sort(function(a,b){
@@ -5209,12 +5298,13 @@ function renderCSVResults() {
   var list = document.getElementById("csvResultsList");
   if (!list) return;
 
+  var note = unplacedNoteHTML(result);
   if (!filtered.length) {
-    list.innerHTML = '<div class="empty-state"><div class="empty-icon">⬆️</div>No upgrades match your filters.</div>';
+    list.innerHTML = note + '<div class="empty-state"><div class="empty-icon">⬆️</div>No upgrades match your filters.</div>';
     return;
   }
 
-  list.innerHTML = filtered.slice(0, 200).map(function(row, i) {
+  list.innerHTML = note + filtered.slice(0, 200).map(function(row, i) {
     var inv = parseInt((row.inventory||"").replace(/[^0-9]/g,""))||0;
     var invColor = inv >= 6 ? "var(--green)" : inv >= 3 ? "#b45309" : "var(--grey-text)";
     var originCity = AIRPORT_CITIES[row.origin_airport]||"";
@@ -5256,30 +5346,7 @@ function clearCSVFilters() {
 }
 
 function exportFilteredCSV() {
-  var origin       = (document.getElementById("csvFilterOrigin")||{}).value||"";
-  var dest         = (document.getElementById("csvFilterDest")||{}).value||"";
-  var originRegion = (document.getElementById("csvFilterOriginRegion")||{}).value||"";
-  var destRegion   = (document.getElementById("csvFilterDestRegion")||{}).value||"";
-  var flight       = (document.getElementById("csvFilterFlight")||{}).value||"";
-  var dateFrom     = (document.getElementById("csvFilterDateFrom")||{}).value||"";
-  var dateTo       = (document.getElementById("csvFilterDateTo")||{}).value||"";
-  var aircraft     = (document.getElementById("csvFilterAircraft")||{}).value||"";
-  var minInv       = parseInt((document.getElementById("csvFilterInv")||{}).value||"0");
-  var originAirportSet = originRegion ? getCountryAirports(new Set(REGION_COUNTRIES[originRegion]||[])) : null;
-  var destAirportSet   = destRegion   ? getCountryAirports(new Set(REGION_COUNTRIES[destRegion]||[]))   : null;
-  var filtered = csvSearchRows().filter(function(row) {
-    if (origin && row.origin_airport.toUpperCase() !== origin.toUpperCase()) return false;
-    if (dest   && row.destination_airport.toUpperCase() !== dest.toUpperCase()) return false;
-    if (originAirportSet && !originAirportSet.has(row.origin_airport.toUpperCase())) return false;
-    if (destAirportSet   && !destAirportSet.has(row.destination_airport.toUpperCase())) return false;
-    if (flight   && row.flight_number.toLowerCase().indexOf(flight.toLowerCase()) === -1) return false;
-    if (dateFrom && row.departure_date < dateFrom) return false;
-    if (dateTo   && row.departure_date > dateTo)   return false;
-    if (aircraft && row.aircraft.toLowerCase().indexOf(aircraft.toLowerCase()) === -1) return false;
-    var inv = parseInt((row.inventory||"").replace(/[^0-9]/g,""))||0;
-    if (inv < minInv) return false;
-    return true;
-  });
+  var filtered = filterCSVRows().rows;
   var rows=[["departure_date","last_seen","flight_number","aircraft","origin_airport","destination_airport","inventory"]];
   filtered.forEach(function(r){rows.push([r.departure_date,r.last_seen,r.flight_number,r.aircraft,r.origin_airport,r.destination_airport,r.inventory])});
   var csv=rows.map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join(String.fromCharCode(13,10));

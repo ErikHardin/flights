@@ -275,10 +275,11 @@ Two rules keep it honest:
 - **Results are ordered by tier first, then by rate.** Ranking on rate alone puts
   ATL above LGA for a JFK query, and Atlanta is not a New York substitute.
 
-`AIRPORT_TZ` covers 214 of the 296 airports in the export. The other 82 — AUS,
-SAT, SNA, RNO, PVD, MHT, BTV, ELP, KEF, SGN, NAP among them — get no suggestions
-for that end of the route. The two ends are scoped independently, so a search
-*from* AUS still offers alternative destinations.
+`AIRPORT_TZ` covered 214 of the 296 airports in the export until December 2026,
+when the missing ones were added; it now covers every airport in the export. A
+new airport without an entry gets no suggestions for that end of the route. The
+two ends are scoped independently, so a search *from* such an airport still
+offers alternative destinations. (The tier counts above predate that addition.)
 
 An airport absent from the export entirely is handled separately: JFK is a real
 airport United publishes no upgrade space at, so it reports that and points at
@@ -358,3 +359,26 @@ Saves are written locally first and pushed to Firestore fire-and-forget, so savi
 never blocks on the network and works offline. Signing in with the **admin
 passcode** does not go through `approved_users` and so has no account record — those
 saves stay on the device, and the drawer says so.
+
+## Search tab: classes and regions
+
+The **Upgrade Class** chips choose which classes the Search tab reads. Any
+combination can be on; PZ alone is the default.
+
+The **Origin Region** and **Dest Region** filters place each airport in this
+order:
+
+1. Its country, from `COUNTRY_AIRPORTS`, mapped through `REGION_COUNTRIES`.
+   Hawaii counts as North America.
+2. Otherwise its time zone, from `AIRPORT_TZ` (`searchRegionOf` in
+   `index.html`). `America/` splits into North and South America by city;
+   `Pacific/Honolulu` is North America; other `Pacific/` zones, Guam included,
+   are Oceania; `Atlantic/` is Europe apart from Bermuda and Cape Verde.
+
+An airport with neither is never dropped silently. If a flight passes every
+other filter but touches such an airport, the results say how many flights were
+left out and name the airports, so a new code Seat Aero starts using shows up
+immediately. Add it to `AIRPORT_TZ` to place it.
+
+DJT is Palm Beach, Florida: the airport was renamed and recoded from PBI in
+August 2026.
