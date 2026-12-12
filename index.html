@@ -1690,8 +1690,8 @@ function parseUpgradeCSV(text) {
 // combined export — and every row already names its own class in the inventory
 // column, so it can simply be split back out here.
 //
-// csvUpgradeData stays PZ-only: it backs the Search tab, whose inventory filter
-// is written in PZ terms, and which should not start listing other cabins.
+// csvUpgradeData stays PZ-only for the views that read it directly. The Search
+// tab reads csvUpgradeByClass through its class chips (csvSearchRows).
 function ingestPZExport(rows) {
   var byClass = {};
   rows.forEach(function(r){
@@ -1720,6 +1720,7 @@ async function fetchUpgradeExtraCSVs() {
     } catch(e) { /* keep whatever the combined export gave us */ }
   }));
   invalidateOddsBounds();
+  renderCsvClassChips();
   // Anything already on screen was drawn without these; redraw it now they exist.
   if (upgradeView === "hub"  && document.getElementById("hubScanResults")) rerunHubScanIfShown();
   if (upgradeView === "odds" && document.getElementById("oddsResults"))    rerunOddsIfShown();
@@ -2990,6 +2991,57 @@ function buildResultCard(item,i){
 var csvUpgradeData = [];
 var csvUpgradeByClass = {};   // fare class -> parsed rows
 
+// Classes the Search tab reads. Several can be on at once; PZ alone is the
+// default because PlusPoints and MUA upgrades clear against PZ.
+var csvSearchClasses = ["PZ"];
+
+function csvClassHasData(fc) {
+  return !!(csvUpgradeByClass[fc] && csvUpgradeByClass[fc].length);
+}
+
+function csvSearchRows() {
+  var rows = [];
+  UPGRADE_CLASSES.forEach(function(fc){
+    if (csvSearchClasses.indexOf(fc) === -1) return;
+    // A file loaded by hand (loadUpgradeCSV) fills csvUpgradeData but not the
+    // per-class map, so PZ falls back to it.
+    var src = csvUpgradeByClass[fc] || (fc === "PZ" ? csvUpgradeData : null) || [];
+    rows = rows.concat(src);
+  });
+  return rows;
+}
+
+function csvClassChipsHTML() {
+  return UPGRADE_CLASSES.map(function(fc){
+    var on = csvSearchClasses.indexOf(fc) !== -1;
+    var has = fc === "PZ" || csvClassHasData(fc);
+    return '<span class="hub-chip'+(on ? ' on' : '')+(has ? '' : ' off')+'" data-cls="'+fc+'"'+
+           (has ? ' onclick="toggleCsvClass(\''+fc+'\')"' : ' title="No '+fc+' data loaded"')+'>'+fc+'</span>';
+  }).join("");
+}
+
+function renderCsvClassChips() {
+  var wrap = document.getElementById("csvClassChips");
+  if (wrap) wrap.innerHTML = csvClassChipsHTML();
+}
+
+function toggleCsvClass(fc) {
+  var i = csvSearchClasses.indexOf(fc);
+  if (i !== -1) {
+    if (csvSearchClasses.length === 1) return;   // never search zero classes
+    csvSearchClasses.splice(i, 1);
+  } else {
+    csvSearchClasses.push(fc);
+  }
+  renderCsvClassChips();
+}
+
+function setCsvClasses(list) {
+  var valid = (list || []).filter(function(fc){ return UPGRADE_CLASSES.indexOf(fc) !== -1; });
+  csvSearchClasses = valid.length ? valid : ["PZ"];
+  renderCsvClassChips();
+}
+
 function loadUpgradeCSV(input) {
   var file = input.files[0];
   if (!file) return;
@@ -3713,7 +3765,8 @@ function captureSearch(view) {
            originRegion:val("csvFilterOriginRegion"), destRegion:val("csvFilterDestRegion"),
            dateFrom:val("csvFilterDateFrom"), dateTo:val("csvFilterDateTo"),
            flight:val("csvFilterFlight"), aircraft:val("csvFilterAircraft"),
-           inv:val("csvFilterInv"), sort:val("csvSortBy") };
+           inv:val("csvFilterInv"), sort:val("csvSortBy"),
+           classes:csvSearchClasses.slice() };
 }
 
 // A range that starts today is a watchlist, not a trip: store its length and
@@ -3731,7 +3784,8 @@ function autoSearchName(view, p) {
   if (view === "hub")  return (p.dir === "ret" ? p.dest+" → hubs" : "hubs → "+p.dest)+
                               (+p.min > 1 ? " · "+p.min+"+" : "");
   var ends = (p.origin||"any")+" → "+(p.dest||"any");
-  return ends + (p.inv ? " · "+p.inv : "");
+  var cls = (p.classes && p.classes.join("+") !== "PZ") ? " · "+p.classes.join("+") : "";
+  return ends + cls + (p.inv && p.inv !== "0" ? " · "+p.inv+"+" : "");
 }
 
 // A one-line reminder of what the entry actually searches, so two saves of the
@@ -3885,6 +3939,7 @@ function recallSearch(id) {
   setVal("csvFilterDateFrom", p.dateFrom);         setVal("csvFilterDateTo", p.dateTo);
   setVal("csvFilterFlight", p.flight);             setVal("csvFilterAircraft", p.aircraft);
   setVal("csvFilterInv", p.inv);                   setVal("csvSortBy", p.sort);
+  setCsvClasses(p.classes || ["PZ"]);             // saves from before chips were PZ-only
   runCSVSearch();
 }
 
@@ -4983,6 +5038,9 @@ function buildCSVPanel() {
     }).join('');
   return '<div id="savedDrawer-search"></div>'+
     '<div class="controls-bar" style="margin-bottom:10px;">'+
+    '<div class="control-wrap" style="margin-bottom:8px;"><label>Upgrade Class</label>'+
+      '<div class="hub-chips" id="csvClassChips">'+csvClassChipsHTML()+'</div>'+
+    '</div>'+
     '<div class="controls-row">'+
       '<div class="control-wrap"><label>Origin Airport</label><input type="text" class="filter-input" id="csvFilterOrigin" placeholder="e.g. ORD" maxlength="3" oninput="" /></div>'+
       '<div class="control-wrap"><label>Dest Airport</label><input type="text" class="filter-input" id="csvFilterDest" placeholder="e.g. LHR" maxlength="3" oninput="" /></div>'+
@@ -5002,12 +5060,12 @@ function buildCSVPanel() {
     '<div class="controls-row">'+
       '<div class="control-wrap"><label>Min Inventory</label>'+
         '<select class="control-select" id="csvFilterInv" onchange="">'+
-          '<option value="0">Any (PZ1+)</option>'+
-          '<option value="2">PZ2+</option>'+
-          '<option value="3">PZ3+</option>'+
-          '<option value="4">PZ4+</option>'+
-          '<option value="6">PZ6+</option>'+
-          '<option value="9">PZ9 only</option>'+
+          '<option value="0">Any (1+ seats)</option>'+
+          '<option value="2">2+ seats</option>'+
+          '<option value="3">3+ seats</option>'+
+          '<option value="4">4+ seats</option>'+
+          '<option value="6">6+ seats</option>'+
+          '<option value="9">9 seats</option>'+
         '</select>'+
       '</div>'+
       '<div class="control-wrap"><label>Sort By</label>'+
@@ -5122,7 +5180,7 @@ function renderCSVResults() {
   var originAirportSet = originRegion ? getCountryAirports(new Set(REGION_COUNTRIES[originRegion]||[])) : null;
   var destAirportSet   = destRegion   ? getCountryAirports(new Set(REGION_COUNTRIES[destRegion]||[]))   : null;
 
-  var filtered = csvUpgradeData.filter(function(row) {
+  var filtered = csvSearchRows().filter(function(row) {
     if (origin && row.origin_airport.toUpperCase() !== origin.toUpperCase()) return false;
     if (dest   && row.destination_airport.toUpperCase() !== dest.toUpperCase()) return false;
     if (originAirportSet && !originAirportSet.has(row.origin_airport.toUpperCase())) return false;
@@ -5145,7 +5203,8 @@ function renderCSVResults() {
   });
 
   var countEl = document.getElementById("csvResultCount");
-  if (countEl) countEl.textContent = filtered.length + (filtered.length < csvUpgradeData.length ? " of "+csvUpgradeData.length : "");
+  var pool = csvSearchRows().length;
+  if (countEl) countEl.textContent = filtered.length + (filtered.length < pool ? " of "+pool : "");
 
   var list = document.getElementById("csvResultsList");
   if (!list) return;
@@ -5192,6 +5251,7 @@ function clearCSVFilters() {
   ["csvFilterInv","csvFilterOriginRegion","csvFilterDestRegion","csvSortBy"].forEach(function(id){
     var el=document.getElementById(id);if(el)el.value=id==="csvFilterInv"?"0":id==="csvSortBy"?"date":"";
   });
+  setCsvClasses(["PZ"]);
   // Results shown after Search button tapped
 }
 
@@ -5207,7 +5267,7 @@ function exportFilteredCSV() {
   var minInv       = parseInt((document.getElementById("csvFilterInv")||{}).value||"0");
   var originAirportSet = originRegion ? getCountryAirports(new Set(REGION_COUNTRIES[originRegion]||[])) : null;
   var destAirportSet   = destRegion   ? getCountryAirports(new Set(REGION_COUNTRIES[destRegion]||[]))   : null;
-  var filtered = csvUpgradeData.filter(function(row) {
+  var filtered = csvSearchRows().filter(function(row) {
     if (origin && row.origin_airport.toUpperCase() !== origin.toUpperCase()) return false;
     if (dest   && row.destination_airport.toUpperCase() !== dest.toUpperCase()) return false;
     if (originAirportSet && !originAirportSet.has(row.origin_airport.toUpperCase())) return false;
