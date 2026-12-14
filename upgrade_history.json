@@ -1,0 +1,704 @@
+{
+ "count": 74,
+ "first": "2026-04-25",
+ "last": "2026-12-14",
+ "rows": 732719,
+ "snapshots": [
+  {
+   "commit": "3057612",
+   "at": "2026-04-25T22:57:40Z",
+   "rows": 18083,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "d2096b2"
+  },
+  {
+   "commit": "c8a6650",
+   "at": "2026-04-25T23:30:12Z",
+   "rows": 19400,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "a5bf2fb"
+  },
+  {
+   "commit": "c9efc5f",
+   "at": "2026-04-30T00:40:23Z",
+   "rows": 21979,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "fb2a3f0"
+  },
+  {
+   "commit": "0e3d19f",
+   "at": "2026-04-30T00:50:03Z",
+   "rows": 22052,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "363b08f"
+  },
+  {
+   "commit": "1ca6e5a",
+   "at": "2026-04-30T00:55:16Z",
+   "rows": 22171,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "18f11a7"
+  },
+  {
+   "commit": "eb95211",
+   "at": "2026-04-30T01:04:27Z",
+   "rows": 22170,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "1eda85b"
+  },
+  {
+   "commit": "d553aab",
+   "at": "2026-04-30T01:20:41Z",
+   "rows": 22184,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "54cc07b"
+  },
+  {
+   "commit": "8946d7c",
+   "at": "2026-04-30T01:27:03Z",
+   "rows": 22191,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "df1f373"
+  },
+  {
+   "commit": "6f91d3d",
+   "at": "2026-04-30T01:30:49Z",
+   "rows": 22192,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "9f57786"
+  },
+  {
+   "commit": "3853062",
+   "at": "2026-04-30T01:34:48Z",
+   "rows": 22192,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "816d650"
+  },
+  {
+   "commit": "e8ebd72",
+   "at": "2026-04-30T01:40:44Z",
+   "rows": 22199,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "ed70d19"
+  },
+  {
+   "commit": "07939ff",
+   "at": "2026-04-30T01:45:41Z",
+   "rows": 22204,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "46a1823"
+  },
+  {
+   "commit": "e105ca2",
+   "at": "2026-04-30T02:35:31Z",
+   "rows": 22278,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "1818bdd"
+  },
+  {
+   "commit": "245c51d",
+   "at": "2026-04-30T03:58:17Z",
+   "rows": 22225,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "e0a05df"
+  },
+  {
+   "commit": "94903ea",
+   "at": "2026-04-30T11:35:37Z",
+   "rows": 21801,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "be3c7bd"
+  },
+  {
+   "commit": "56ce1a7",
+   "at": "2026-04-30T22:03:26Z",
+   "rows": 20918,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "31dce8e"
+  },
+  {
+   "commit": "77c247a",
+   "at": "2026-05-01T00:26:23Z",
+   "rows": 20444,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "9baf305"
+  },
+  {
+   "commit": "dd7c274",
+   "at": "2026-05-01T12:26:20Z",
+   "rows": 20278,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "f98a4d5"
+  },
+  {
+   "commit": "fba5712",
+   "at": "2026-05-01T17:15:30Z",
+   "rows": 19616,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "4e0bb16"
+  },
+  {
+   "commit": "2704a00",
+   "at": "2026-05-02T12:29:24Z",
+   "rows": 15904,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "0c6bcad"
+  },
+  {
+   "commit": "d7903d7",
+   "at": "2026-05-02T18:00:32Z",
+   "rows": 16307,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "833214b"
+  },
+  {
+   "commit": "f32c115",
+   "at": "2026-05-02T21:38:56Z",
+   "rows": 15909,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "530a90e"
+  },
+  {
+   "commit": "be680c4",
+   "at": "2026-05-03T13:53:45Z",
+   "rows": 15048,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "6ede490"
+  },
+  {
+   "commit": "ec50733",
+   "at": "2026-05-04T12:58:17Z",
+   "rows": 15309,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "6165ac1"
+  },
+  {
+   "commit": "e270ba1",
+   "at": "2026-05-05T03:44:39Z",
+   "rows": 16223,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "4ee9976"
+  },
+  {
+   "commit": "ea4294a",
+   "at": "2026-05-06T16:22:10Z",
+   "rows": 16713,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "ab986db"
+  },
+  {
+   "commit": "292d4b3",
+   "at": "2026-05-08T12:49:40Z",
+   "rows": 19667,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "e68b50c"
+  },
+  {
+   "commit": "d1dbb85",
+   "at": "2026-05-08T20:47:51Z",
+   "rows": 19414,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "28a38b6"
+  },
+  {
+   "commit": "2988150",
+   "at": "2026-05-09T15:53:08Z",
+   "rows": 20278,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "9f8ff8d"
+  },
+  {
+   "commit": "f30b05f",
+   "at": "2026-05-10T03:40:59Z",
+   "rows": 18846,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "efd1443"
+  },
+  {
+   "commit": "1725c02",
+   "at": "2026-05-10T17:26:26Z",
+   "rows": 19405,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "37bd0b2"
+  },
+  {
+   "commit": "4d6f35d",
+   "at": "2026-05-15T15:25:47Z",
+   "rows": 23257,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "673ee55"
+  },
+  {
+   "commit": "6119152",
+   "at": "2026-05-19T04:15:38Z",
+   "rows": 19052,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "626c813"
+  },
+  {
+   "commit": "6c7f034",
+   "at": "2026-05-27T19:38:33Z",
+   "rows": 21183,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "7db3140"
+  },
+  {
+   "commit": "1998546",
+   "at": "2026-05-29T11:06:29Z",
+   "rows": 22027,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "186dbb4"
+  },
+  {
+   "commit": "82197b4",
+   "at": "2026-05-30T17:01:02Z",
+   "rows": 23506,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "7570521"
+  },
+  {
+   "commit": "5742510",
+   "at": "2026-06-06T12:06:11Z",
+   "rows": 11783,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "b9c4bbb"
+  },
+  {
+   "commit": "2fe4010",
+   "at": "2026-06-08T17:08:51Z",
+   "rows": 4697,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "0a8bc12"
+  },
+  {
+   "commit": "1012d5c",
+   "at": "2026-06-11T18:17:55Z",
+   "rows": 12855,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "c1d94aa"
+  },
+  {
+   "commit": "a2a4e89",
+   "at": "2026-06-12T16:52:16Z",
+   "rows": 18938,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "90f83f2"
+  },
+  {
+   "commit": "004180c",
+   "at": "2026-06-13T13:59:59Z",
+   "rows": 22308,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "af8b1a3"
+  },
+  {
+   "commit": "a4c2f33",
+   "at": "2026-06-13T17:24:08Z",
+   "rows": 23075,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "4c48135"
+  },
+  {
+   "commit": "d6bfa45",
+   "at": "2026-06-18T18:50:09Z",
+   "rows": 20449,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "967d841"
+  },
+  {
+   "commit": "d8ebc23",
+   "at": "2026-06-19T22:26:43Z",
+   "rows": 17272,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "3a3236d"
+  },
+  {
+   "commit": "a30e9f3",
+   "at": "2026-06-20T18:42:14Z",
+   "rows": 16739,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "0550f8e"
+  },
+  {
+   "commit": "3fea32d",
+   "at": "2026-06-21T03:56:45Z",
+   "rows": 16188,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "4077d6e"
+  },
+  {
+   "commit": "0344875",
+   "at": "2026-06-21T12:40:15Z",
+   "rows": 15550,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "c3d00ce"
+  },
+  {
+   "commit": "df4ef3d",
+   "at": "2026-06-22T02:40:55Z",
+   "rows": 16036,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "337d4bd"
+  },
+  {
+   "commit": "48e686f",
+   "at": "2026-06-22T18:43:56Z",
+   "rows": 16779,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "314ad2b"
+  },
+  {
+   "commit": "a2f84ed",
+   "at": "2026-06-23T03:43:37Z",
+   "rows": 17777,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "683b6c2"
+  },
+  {
+   "commit": "cb97d7a",
+   "at": "2026-06-23T11:39:09Z",
+   "rows": 18040,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "795bd16"
+  },
+  {
+   "commit": "40afc87",
+   "at": "2026-06-23T22:37:57Z",
+   "rows": 18151,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "a8ce1e9"
+  },
+  {
+   "commit": "ccc7af3",
+   "at": "2026-06-24T02:59:25Z",
+   "rows": 18622,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "4daae8b"
+  },
+  {
+   "commit": "0ee8acf",
+   "at": "2026-06-24T12:15:35Z",
+   "rows": 20490,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "54afd9d"
+  },
+  {
+   "commit": "7aa1f64",
+   "at": "2026-06-25T00:13:12Z",
+   "rows": 20999,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "72d61e4"
+  },
+  {
+   "commit": "7ef2fdd",
+   "at": "2026-06-25T11:50:58Z",
+   "rows": 21448,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "1746256"
+  },
+  {
+   "commit": "e6ebb05",
+   "at": "2026-06-26T21:15:40Z",
+   "rows": 23781,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "1e7a2da"
+  },
+  {
+   "commit": "a5c88e3",
+   "at": "2026-06-27T12:10:21Z",
+   "rows": 24861,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "99ababf"
+  },
+  {
+   "commit": "9d15473",
+   "at": "2026-06-28T13:03:27Z",
+   "rows": 23523,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "63e64d7"
+  },
+  {
+   "commit": "f73c55c",
+   "at": "2026-06-29T12:31:18Z",
+   "rows": 22312,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "37b0692"
+  },
+  {
+   "commit": "5454112",
+   "at": "2026-08-27T02:03:21Z",
+   "rows": 21568,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "842edde"
+  },
+  {
+   "commit": "9a3d718",
+   "at": "2026-09-04T21:03:08Z",
+   "rows": 19106,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "c86cf25"
+  },
+  {
+   "commit": "27d5511",
+   "at": "2026-09-04T21:25:07Z",
+   "rows": 110781,
+   "classes": [
+    "IN",
+    "PN",
+    "PZ",
+    "RN"
+   ],
+   "blobs": "0214b5e"
+  },
+  {
+   "commit": "084d1b4",
+   "at": "2026-09-05T02:06:12Z",
+   "rows": 115129,
+   "classes": [
+    "IN",
+    "PN",
+    "PZ",
+    "RN"
+   ],
+   "blobs": "ee9fb9c"
+  },
+  {
+   "commit": "6380423",
+   "at": "2026-09-05T11:41:02Z",
+   "rows": 123249,
+   "classes": [
+    "IN",
+    "PN",
+    "PZ",
+    "RN"
+   ],
+   "blobs": "b053d01"
+  },
+  {
+   "commit": "63a778f",
+   "at": "2026-09-11T11:23:47Z",
+   "rows": 153899,
+   "classes": [
+    "IN",
+    "PN",
+    "PZ",
+    "RN"
+   ],
+   "blobs": "eed19a0"
+  },
+  {
+   "commit": "7427ac2",
+   "at": "2026-11-19T03:49:51Z",
+   "rows": 209901,
+   "classes": [
+    "IN",
+    "PN",
+    "PZ",
+    "RN"
+   ],
+   "blobs": "bead8cc"
+  },
+  {
+   "commit": "84ce3ae",
+   "at": "2026-12-07T01:41:46Z",
+   "rows": 30252,
+   "classes": [
+    "PZ"
+   ],
+   "blobs": "f7e97b5"
+  },
+  {
+   "commit": "ca8a971",
+   "at": "2026-12-12T21:36:58Z",
+   "rows": 115048,
+   "classes": [
+    "IN",
+    "PN",
+    "PZ",
+    "RN"
+   ],
+   "blobs": "d9a8eb7"
+  },
+  {
+   "commit": "d72e389",
+   "at": "2026-12-12T22:16:10Z",
+   "rows": 114128,
+   "classes": [
+    "IN",
+    "PN",
+    "PZ",
+    "RN"
+   ],
+   "blobs": "5399c10"
+  },
+  {
+   "commit": "d686a7c",
+   "at": "2026-12-12T22:22:37Z",
+   "rows": 36060,
+   "classes": [
+    "IN"
+   ],
+   "blobs": "5676f2e"
+  },
+  {
+   "commit": "8d97cdc",
+   "at": "2026-12-12T22:26:18Z",
+   "rows": 114015,
+   "classes": [
+    "IN",
+    "PN",
+    "PZ",
+    "RN"
+   ],
+   "blobs": "9a40bb0"
+  },
+  {
+   "commit": "c29be34",
+   "at": "2026-12-12T22:35:35Z",
+   "rows": 113983,
+   "classes": [
+    "IN",
+    "PN",
+    "PZ",
+    "RN"
+   ],
+   "blobs": "3a798b3"
+  },
+  {
+   "commit": "a60c6cb",
+   "at": "2026-12-14T12:52:42Z",
+   "rows": 153223,
+   "classes": [
+    "IN",
+    "PN",
+    "PZ",
+    "RN"
+   ],
+   "blobs": "381df58"
+  }
+ ]
+}

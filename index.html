@@ -93,7 +93,6 @@
     .header-top{display:flex;align-items:center;justify-content:space-between}
     .app-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
     .header-right{display:flex;align-items:center;gap:8px}
-    .quota-badge{font-family:'DM Mono',monospace;font-size:11px;color:var(--grey-light);background:var(--surface2);padding:3px 8px;border-radius:20px}
     .auth-pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;cursor:pointer}
     .auth-pill.connected{background:var(--green-pale);color:var(--green)}
     .auth-pill.disconnected{background:#fee2e2;color:#dc2626}
@@ -590,7 +589,7 @@
     <ul style="font-size:13px;color:var(--grey-text);line-height:1.7;margin-bottom:16px;padding-left:18px;">
       <li><strong>Search</strong> — one route at a time. Search by origin, destination, date range, and aircraft type, with departure and arrival times for each flight.</li>
       <li><strong>Hub Scan</strong> — one destination from every United hub at once. Pick a destination city or a whole region, a date (with an optional window of up to &plusmn;30 days) and a minimum number of seats, tap the hub chips to narrow the list, then Scan Hubs. Results come back as a table per hub, one column per upgrade class.</li>
-      <li><strong>Odds</strong> &mdash; how often a city pair shows space, rather than whether it does today. Enter two airport codes and the dates you could travel, pick a class, and you get the share of days that class appeared, a per-flight and per-weekday breakdown, and all four classes side by side. When a pair shows nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region. The export only records space that exists, so the denominator is the days in your range &mdash; keep it near the dates you would really travel, because United loads inventory close in and a 0% a year out means &ldquo;not published yet&rdquo;, not &ldquo;never&rdquo;.</li>
+      <li><strong>Odds</strong> &mdash; how often a city pair shows space, rather than whether it does today. Enter two airport codes and the dates you could travel, pick a class, and you get the share of days that class appeared, a per-flight and per-weekday breakdown, and all four classes side by side. When a pair shows nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region. The export only records space that exists, so the denominator is the days in your range &mdash; keep it near the dates you would really travel, because United loads inventory close in and a 0% a year out means &ldquo;not published yet&rdquo;, not &ldquo;never&rdquo;. Odds also counts every saved download of the data, so space that opened and has since gone still counts, and past dates can be rated too. Each new download is added automatically; periods with few downloads read low, and the note under the result says when.</li>
     </ul>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Route Map</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
@@ -673,6 +672,34 @@
     <button class="admin-head-btn" onclick="closeAdmin()" aria-label="Close admin">&#x2715;</button>
   </div>
   <div class="admin-body" id="adminBody"></div>
+  <!-- Upgrade data refresh, moved here from the hidden triple-tap row on UA Upgrades -->
+  <div class="admin-body" id="adminDataWrap" style="display:none">
+    <div class="admin-card">
+      <div class="admin-info"><span>Last download</span><span id="adminDataLast">Checking…</span></div>
+      <div class="admin-info"><span>Saved for Odds history</span><span id="adminDataHist">Checking…</span></div>
+    </div>
+    <div>
+      <div class="admin-label">With the Shortcut</div>
+      <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div class="admin-row-s" style="font-size:13px;margin:0">Opens seats.aero in Safari. Make sure you're logged in, then tap <b>Share</b> &rarr; <b>Refresh Upgrades</b>. It downloads all four classes and saves them for everyone.</div>
+        <a class="admin-btn primary" href="x-safari-https://seats.aero/pnpz" style="display:flex;align-items:center;justify-content:center;text-decoration:none;flex:none">Open seats.aero in Safari</a>
+      </div>
+    </div>
+    <div>
+      <div class="admin-label">By hand</div>
+      <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div class="admin-row-s" style="font-size:13px;margin:0">Download each class in Safari, then load the files here, all together. They're saved for everyone and added to the Odds history.</div>
+        <div class="admin-btns">
+          <button class="admin-btn" onclick="getUpgradeCSV('PZ')">&#x2B07; PZ</button>
+          <button class="admin-btn" onclick="getUpgradeCSV('PN')">&#x2B07; PN</button>
+          <button class="admin-btn" onclick="getUpgradeCSV('RN')">&#x2B07; RN</button>
+          <button class="admin-btn" onclick="getUpgradeCSV('IN')">&#x2B07; IN</button>
+        </div>
+        <label class="admin-btn primary" style="display:flex;align-items:center;justify-content:center;flex:none">Load CSVs<input type="file" accept=".csv,text/csv" multiple style="display:none" onchange="handleCSVFiles(this)" /></label>
+        <div id="csvLoadStatus" style="font-size:12px;line-height:1.6"></div>
+      </div>
+    </div>
+  </div>
   <!-- Transfer bonuses, moved here from the Transfers tab; shown on the Transfer bonuses page -->
   <div class="admin-body" id="adminBonusWrap" style="display:none">
     <div class="card">
@@ -714,11 +741,10 @@
   <div class="header-top">
     <div class="app-title">✈ Flight Seat Search</div>
     <div class="header-right" style="display:flex;align-items:center;gap:8px;">
-      <span class="quota-badge" id="quotaBadge">1000</span>
       <button onclick="toggleDarkMode()" id="darkModeBtn" style="background:none;border:none;font-size:18px;cursor:pointer;padding:4px;">🌙</button>
       <button onclick="showInfoModal()" style="background:none;border:none;font-size:16px;cursor:pointer;padding:4px;color:var(--grey-light);">ℹ️</button>
       <button onclick="openAdmin()" id="adminBtn" style="display:none;background:none;border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:600;color:var(--blue-dark);cursor:pointer;padding:4px 10px;">Admin</button>
-      <button onclick="showChangePin()" style="background:none;border:none;font-size:12px;color:var(--grey-light);cursor:pointer;padding:4px 8px;">Change PIN</button>
+      <button onclick="showChangePin()" style="background:none;border:none;font-size:12px;color:var(--grey-light);cursor:pointer;padding:4px 8px;white-space:nowrap;">Change PIN</button>
     </div>
   </div>
 </div>
@@ -2002,21 +2028,13 @@ function enforceMaxDateRange(startId, endId) {
   }
 }
 
-// Init quota from localStorage
+// The quota resets at midnight UTC; a value stored on an earlier day is stale.
+// Shown on the Admin screen ("seats.aero calls left"), no longer in the header.
 (function(){
-  var saved = localStorage.getItem("afss_quota");
-  var qb = document.getElementById("quotaBadge");
-  if (qb) {
-    // Reset to 1000 at midnight UTC
-    var today = new Date().toISOString().split("T")[0];
-    var savedDate = localStorage.getItem("afss_quota_date");
-    if (savedDate !== today) {
-      localStorage.setItem("afss_quota", "1000");
-      localStorage.setItem("afss_quota_date", today);
-      qb.textContent = "1000";
-    } else if (saved) {
-      qb.textContent = saved;
-    }
+  var today = new Date().toISOString().split("T")[0];
+  if (localStorage.getItem("afss_quota_date") !== today) {
+    localStorage.setItem("afss_quota", "1000");
+    localStorage.setItem("afss_quota_date", today);
   }
 })();
 
@@ -2030,19 +2048,9 @@ function fetchQuotaOnLogin() {
 function updateQuota(res) {
   var quota = res.headers.get("x-ratelimit-remaining");
   if (quota) {
-    var qb = document.getElementById("quotaBadge");
-    if (qb) qb.textContent = Number(quota).toLocaleString();
     localStorage.setItem("afss_quota", quota);
     localStorage.setItem("afss_quota_date", new Date().toISOString().split("T")[0]);
   }
-}
-
-function decrementQuota() {
-  // Now just a fallback - real value comes from updateQuota
-  var qb = document.getElementById("quotaBadge");
-  if (!qb) return;
-  var cur = parseInt(qb.textContent.replace(/,/g,"")) || 0;
-  if (cur > 0) qb.textContent = (cur - 1).toLocaleString();
 }
 
 function setDefaultDates(){
@@ -3422,23 +3430,6 @@ function loadUpgradeCSV(input) {
 }
 
 function startUpgradeRefresh() {}
-// Triple tap on results count to reveal admin buttons
-var csvAdminVisible = false;
-var csvTapCount = 0;
-var csvTapTimer = null;
-
-function handleCountTap() {
-  csvTapCount++;
-  if (csvTapTimer) clearTimeout(csvTapTimer);
-  csvTapTimer = setTimeout(function(){ csvTapCount = 0; }, 600);
-  if (csvTapCount >= 3) {
-    csvTapCount = 0;
-    csvAdminVisible = !csvAdminVisible;
-    var btns = document.getElementById("csvAdminBtns");
-    if (btns) btns.style.display = csvAdminVisible ? "flex" : "none";
-  }
-}
-
 function toggleDarkMode() {
   var isDark = document.documentElement.getAttribute("data-theme") === "dark";
   var newTheme = isDark ? "light" : "dark";
@@ -5082,6 +5073,102 @@ function renderSavedDrawers() {
   });
 }
 
+// ── Upgrade history ──
+// Every download of the upgrade export is a snapshot: past departure dates drop
+// out of the next one, and so does space that opened and was taken in between.
+// upgrade_history.txt keeps everything any download ever showed (built by
+// .github/scripts/build-upgrade-history.py on each new download), so Odds can
+// rate past dates and count space that has since gone. Only Odds reads it: the
+// other views show what is open now.
+var UPGRADE_HISTORY_URL = "https://raw.githubusercontent.com/ErikHardin/flights/main/upgrade_history";
+var upgradeHistory = null;         // [{o, d, f, fc, dates:[iso], seats:[n]}], dates ascending
+var upgradeHistoryDays = [];       // UTC days a download was saved on, ascending
+var upgradeHistoryDaysByClass = {}; // the same, per class: the early downloads were PZ only
+var upgradeHistoryCount = 0;       // downloads in it
+var upgradeHistoryLoading = false;
+
+// One line per route, flight and class: "EWR,LHR,UA16,PZ,120:2 121 …", each
+// token a day number from 2026-01-01 with ":seats" when more than one.
+function parseUpgradeHistory(text) {
+  var base = Date.UTC(2026, 0, 1), isoOf = {}, out = [];
+  function iso(n) { return isoOf[n] || (isoOf[n] = new Date(base + n * 864e5).toISOString().slice(0, 10)); }
+  text.split("\n").forEach(function(line){
+    if (!line || line.charAt(0) === "#") return;
+    var p = line.split(",");
+    if (p.length < 5) return;
+    var toks = p[4].trim().split(" "), dates = [], seats = [];
+    for (var i = 0; i < toks.length; i++) {
+      var t = toks[i], c = t.indexOf(":");
+      if (!t) continue;
+      dates.push(iso(+(c < 0 ? t : t.slice(0, c))));
+      seats.push(c < 0 ? 1 : +t.slice(c + 1));
+    }
+    out.push({ o:p[0], d:p[1], f:p[2], fc:p[3], dates:dates, seats:seats });
+  });
+  return out;
+}
+
+async function loadUpgradeHistory() {
+  if (upgradeHistory || upgradeHistoryLoading) return;
+  upgradeHistoryLoading = true;
+  try {
+    var got = await Promise.all([
+      fetch(UPGRADE_HISTORY_URL + ".txt?t=" + Date.now()),
+      fetch(UPGRADE_HISTORY_URL + ".json?t=" + Date.now()).catch(function(){ return null; })
+    ]);
+    if (!got[0].ok) throw new Error("HTTP " + got[0].status);
+    upgradeHistory = parseUpgradeHistory(await got[0].text());
+    if (got[1] && got[1].ok) {
+      var meta = await got[1].json(), days = {}, byClass = {};
+      (meta.snapshots || []).forEach(function(x){
+        if (!x.at) return;
+        var day = x.at.slice(0, 10);
+        days[day] = 1;
+        (x.classes || UPGRADE_CLASSES).forEach(function(fc){ (byClass[fc] = byClass[fc] || {})[day] = 1; });
+      });
+      upgradeHistoryDays = Object.keys(days).sort();
+      upgradeHistoryDaysByClass = {};
+      Object.keys(byClass).forEach(function(fc){ upgradeHistoryDaysByClass[fc] = Object.keys(byClass[fc]).sort(); });
+      upgradeHistoryCount = meta.count || (meta.snapshots || []).length;
+    }
+    invalidateOddsBounds();
+    seedOddsDates();          // the pickers can now reach back to the first saved date
+    rerunOddsIfShown();
+  } catch(e) {
+    // Odds still works from the current file alone.
+    console.error("Upgrade history failed to load:", e);
+  } finally {
+    upgradeHistoryLoading = false;
+  }
+}
+
+// Space is loaded close in, so a past date only counts properly if a download
+// holding that class was saved in the two weeks before it. Returns how many of
+// the range's past dates there are and how many had no such download, or null
+// when the range is all ahead of today or the history hasn't loaded.
+function oddsCoverage(a, fc) {
+  var today = todayISO();
+  if (a.start >= today || !upgradeHistory) return null;
+  var pastEnd = a.end < today ? a.end : shiftISODate(today, -1);
+  var dl = upgradeHistoryDaysByClass[fc] || [], past = 0, bare = 0, j = 0;
+  for (var d = a.start; d <= pastEnd; d = shiftISODate(d, 1)) {
+    past++;
+    var from = shiftISODate(d, -14);
+    while (j < dl.length && dl[j] < from) j++;      // dates rise, so the window only moves on
+    if (!(j < dl.length && dl[j] <= d)) bare++;
+  }
+  return { past:past, bare:bare, none: bare === past && a.end < today };
+}
+
+function oddsHistoryNote(a) {
+  if (a.start >= todayISO()) return "";
+  var c = oddsCoverage(a, oddsClass);
+  if (!c) return " Past dates need the saved download history, which is still loading.";
+  if (!c.bare) return " Every past date in this range had a "+oddsClass+" download in the two weeks before it.";
+  return " "+c.bare+" of the "+c.past+" past date"+(c.past === 1 ? "" : "s")+" here had no "+oddsClass+
+         " download in the two weeks before, so space on "+(c.bare === 1 ? "it" : "them")+" was likely missed and the rate reads low.";
+}
+
 // ── Odds ──
 // "How often does this pair show PZ?", rather than "is there space today".
 //
@@ -5112,6 +5199,13 @@ function upgradeDateBounds() {
       airports[(r.origin_airport||"").toUpperCase()] = 1;
       airports[(r.destination_airport||"").toUpperCase()] = 1;
     });
+  });
+  (upgradeHistory || []).forEach(function(h){
+    if (!h.dates.length) return;
+    var f = h.dates[0], l = h.dates[h.dates.length - 1];
+    if (first === null || f < first) first = f;
+    if (last  === null || l > last)  last  = l;
+    airports[h.o] = 1; airports[h.d] = 1;
   });
   delete airports[""];
   // Region sizes decide whether the widest tier is worth offering at all.
@@ -5153,6 +5247,7 @@ function buildOddsPanel() {
   // Idempotent — only fills blanks — so it also recovers a panel first built
   // before any rows had loaded.
   seedOddsDates();
+  loadUpgradeHistory();
 }
 
 // Default range: today through the last date the export carries. Today is
@@ -5307,54 +5402,73 @@ function oddsStats(origin, dest, start, end, min) {
   });
   for (var i = 0; i < 7; i++) st.perWeekday.push({});
 
+  // Tracked across all the data, not just the range, so a typo can be told
+  // apart from a pair that genuinely never shows space.
+  function markSeen(o, d) {
+    if (o === origin || d === origin) st.seen[origin] = 1;
+    if (o === dest   || d === dest)   st.seen[dest]   = 1;
+  }
+
+  // Today's file, then every saved download. A day or flight-day seen in both
+  // lands on the same key in the sets below, so nothing counts twice.
   UPGRADE_CLASSES.forEach(function(fc){
     (csvUpgradeByClass[fc] || []).forEach(function(r){
       var o = (r.origin_airport||"").toUpperCase();
       var d = (r.destination_airport||"").toUpperCase();
-      // Tracked across the whole file, not just the range, so a typo can be
-      // told apart from a pair that genuinely never shows space.
-      if (o === origin || d === origin) st.seen[origin] = 1;
-      if (o === dest   || d === dest)   st.seen[dest]   = 1;
-
+      markSeen(o, d);
       var date = r.departure_date;
       if (!date || date < start || date > end) return;
-      var fwd = (o === origin && d === dest);
-      var rev = (o === dest   && d === origin);
-
-      // Alternatives ride along in the same pass: one end held, the other
-      // swapped for a neighbour, judged on the same class and seat bar as the
-      // headline so the comparison is like for like.
-      if (fc === oddsClass && !fwd && invNum(r.inventory) >= min) {
-        var tier = (o === origin && scopeDest[d])   ? scopeDest[d]
-                 : (d === dest   && scopeOrigin[o]) ? scopeOrigin[o]
-                 : null;
-        if (tier) {
-          var key = o + "|" + d;
-          var alt = st.alts[key] || (st.alts[key] = { o:o, t:d, tier:tier, days:{} });
-          alt.days[date] = 1;
-        }
-      }
-
-      if (!fwd && !rev) return;
-
-      if (fwd) {
-        st.pairAnyDays[date] = 1;
-        // The roster is the denominator's flight count, so it is not seat
-        // filtered: a flight that shows one seat still operates.
-        st.roster[r.flight_number] = 1;
-      }
-      if (invNum(r.inventory) < min) return;
-
-      if (rev) { st.revByClass[fc].days[date] = 1; return; }
-      st.byClass[fc].days[date] = 1;
-      st.byClass[fc].flightDays[date+"|"+r.flight_number] = 1;
-      if (fc === oddsClass) {
-        (st.perFlight[r.flight_number] = st.perFlight[r.flight_number] || {})[date] = 1;
-        st.perWeekday[isoWeekday(date)][date] = 1;
-      }
+      visit(fc, o, d, r.flight_number, date, invNum(r.inventory));
     });
   });
+  (upgradeHistory || []).forEach(function(h){
+    if (!st.byClass[h.fc]) return;
+    markSeen(h.o, h.d);
+    for (var i = 0; i < h.dates.length; i++) {
+      var date = h.dates[i];
+      if (date < start) continue;
+      if (date > end) break;              // dates are ascending
+      visit(h.fc, h.o, h.d, h.f, date, h.seats[i]);
+    }
+  });
   return st;
+
+  function visit(fc, o, d, flight, date, seats) {
+    var fwd = (o === origin && d === dest);
+    var rev = (o === dest   && d === origin);
+
+    // Alternatives ride along in the same pass: one end held, the other
+    // swapped for a neighbour, judged on the same class and seat bar as the
+    // headline so the comparison is like for like.
+    if (fc === oddsClass && !fwd && seats >= min) {
+      var tier = (o === origin && scopeDest[d])   ? scopeDest[d]
+               : (d === dest   && scopeOrigin[o]) ? scopeOrigin[o]
+               : null;
+      if (tier) {
+        var key = o + "|" + d;
+        var alt = st.alts[key] || (st.alts[key] = { o:o, t:d, tier:tier, days:{} });
+        alt.days[date] = 1;
+      }
+    }
+
+    if (!fwd && !rev) return;
+
+    if (fwd) {
+      st.pairAnyDays[date] = 1;
+      // The roster is the denominator's flight count, so it is not seat
+      // filtered: a flight that shows one seat still operates.
+      st.roster[flight] = 1;
+    }
+    if (seats < min) return;
+
+    if (rev) { st.revByClass[fc].days[date] = 1; return; }
+    st.byClass[fc].days[date] = 1;
+    st.byClass[fc].flightDays[date+"|"+flight] = 1;
+    if (fc === oddsClass) {
+      (st.perFlight[flight] = st.perFlight[flight] || {})[date] = 1;
+      st.perWeekday[isoWeekday(date)][date] = 1;
+    }
+  }
 }
 
 function runOdds() {
@@ -5451,10 +5565,11 @@ function renderOdds(a) {
 
   // ── Headline ───────────────────────────────────────────────────────────────
   var never = hitDays === 0;
+  var noData = never && !!(oddsCoverage(a, oddsClass) || {}).none;
   var hero = '<div class="odds-hero">'+
     '<div class="odds-pair">'+a.origin+pairCity(a.origin)+' → '+a.dest+pairCity(a.dest)+' · '+oddsClass+
       (a.min > 1 ? ' · '+a.min+'+ seats' : '')+'</div>'+
-    '<div class="odds-pct" style="color:'+oddsColor(dayPct)+'">'+(never ? "Never" : fmtPct(dayPct))+'</div>'+
+    '<div class="odds-pct" style="color:'+oddsColor(dayPct)+'">'+(never ? (noData ? "No data" : "Never") : fmtPct(dayPct))+'</div>'+
     '<div class="odds-frac">'+hitDays+' of '+days+' day'+(days === 1 ? '' : 's')+
       ', '+formatDate(a.start)+' – '+formatDate(a.end)+'</div>'+
     '<div class="odds-sub">'+
@@ -5527,6 +5642,10 @@ function renderOdds(a) {
   var classMax  = Math.max.apply(null, classPcts.concat([0]));
   var classRows = classes.map(function(fc, ci){
     var n = countKeys(st.byClass[fc].days), p = classPcts[ci];
+    // A past range no download of this class covered is a gap, not a 0%.
+    var cov = n ? null : oddsCoverage(a, fc);
+    if (cov && cov.none) return '<tr class="'+(fc === oddsClass ? 'odds-row-on' : '')+'">'+
+      '<td class="k">'+fc+'</td><td></td><td class="v" style="color:var(--grey-light)">No data</td><td class="n">—</td></tr>';
     return '<tr class="'+(fc === oddsClass ? 'odds-row-on' : '')+'">'+
       '<td class="k">'+fc+'</td>'+
       '<td>'+oddsBar(p, classMax)+'</td>'+
@@ -5581,10 +5700,14 @@ function renderOdds(a) {
   var missing = UPGRADE_CLASSES.filter(function(fc){ return classes.indexOf(fc) === -1; });
   // Just the cabin key and any class with no export — the codes are the one
   // thing the tables above can't explain themselves.
-  var note = (legend || missing.length) ? '<div class="scan-note">'+
-    (legend ? legend+'.' : '')+
+  var source = upgradeHistory
+    ? 'Counts every day space was seen in today\u2019s file or in '+upgradeHistoryCount+' saved download'+(upgradeHistoryCount === 1 ? '' : 's')+
+      (upgradeHistoryDays.length ? ' since '+formatDate(upgradeHistoryDays[0]) : '')+', even if it has since gone.'
+    : 'Counts today\u2019s file only.';
+  var note = '<div class="scan-note">'+source+oddsHistoryNote(a)+
+    (legend ? ' '+legend+'.' : '')+
     (missing.length ? ' No export published yet for '+missing.join(", ")+'.' : '')+
-  '</div>' : '';
+  '</div>';
 
   out.innerHTML = hero + notes + nearbyCard + classCard + dowCard + flightCard + note;
 }
@@ -6191,18 +6314,11 @@ function buildCSVPanel() {
   '<button onclick="requestDataUpdate(this)" id="requestDataBtn" style="width:100%;margin-bottom:12px;padding:12px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius);font-size:13px;font-weight:600;color:var(--grey-text);cursor:pointer;">📡 Request Updated Data</button>'+
   '<div class="results-header"><span>Upgrade Availability</span>'+
     '<div style="display:flex;align-items:center;gap:8px;">'+
-      '<div id="csvAdminBtns" style="display:none;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">'+
-        UPGRADE_CLASSES.map(function(fc){
-          return '<button onclick="getUpgradeCSV(\''+fc+'\')" title="Download the '+fc+' export in Safari" style="font-size:11px;font-weight:600;background:var(--blue-pale);color:var(--blue-dark);border:1px solid var(--blue-primary);border-radius:20px;padding:3px 9px;cursor:pointer;">⬇ '+fc+'</button>';
-        }).join("")+
-        '<label style="font-size:11px;font-weight:600;background:var(--green-pale);color:var(--green);border:1px solid var(--green-border);border-radius:20px;padding:3px 10px;cursor:pointer;">📂 Load CSVs<input type="file" accept=".csv,text/csv" multiple style="display:none" onchange="handleCSVFiles(this)"/></label>'+
-      '</div>'+
       '<button onclick="saveCurrentSearch(\'search\')" style="font-size:11px;font-weight:600;background:var(--blue-pale);color:var(--blue-dark);border:1px solid var(--blue-primary);border-radius:20px;padding:3px 10px;cursor:pointer;">☆ Save</button>'+
       '<button onclick="exportFilteredCSV()" style="font-size:11px;font-weight:600;background:var(--green-pale);color:var(--green);border:1px solid var(--green-border);border-radius:20px;padding:3px 10px;cursor:pointer;">⬇ CSV</button>'+
-      '<span class="results-count" id="csvResultCount" onclick="handleCountTap()" style="cursor:pointer;">0</span>'+
+      '<span class="results-count" id="csvResultCount">0</span>'+
     '</div>'+
   '</div>'+
-  '<div id="csvLoadStatus" style="font-size:11px;line-height:1.6;margin:6px 2px 0;"></div>'+
   '<div id="csvResultsList"><div class="empty-state" style="padding:40px 0;">Enter your search criteria above and tap Search</div></div>'+
   '<div style="text-align:center;font-size:11px;color:var(--grey-light);margin-top:12px;" id="csvGitHubDate"></div>';
 }
@@ -6825,6 +6941,25 @@ function adminShow(view){
   document.getElementById("adminScreen").scrollTop = 0;
   renderAdmin();
   if(view === "bonuses") loadTransferBonuses(true).then(renderBonusAdmin);
+  if(view === "data") loadAdminDataStatus();
+}
+
+// When the upgrade file was last committed, and how much the Odds history holds.
+function loadAdminDataStatus(){
+  var last = document.getElementById("adminDataLast"), hist = document.getElementById("adminDataHist");
+  fetch("https://api.github.com/repos/ErikHardin/flights/commits?path=PNPZ_Data_PZ.csv&per_page=1")
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(c){
+      var at = c && c[0] && c[0].commit && c[0].commit.committer && c[0].commit.committer.date;
+      last.textContent = at ? adminWhen(at)+" ("+adminAgo(at)+")" : "Couldn't check";
+    })
+    .catch(function(){ last.textContent = "Couldn't check"; });
+  fetch(UPGRADE_HISTORY_URL + ".json?t=" + Date.now())
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(m){
+      hist.textContent = m && m.count ? m.count+" downloads since "+formatDate(m.first) : "Not built yet";
+    })
+    .catch(function(){ hist.textContent = "Couldn't check"; });
 }
 
 async function loadAdminData(){
@@ -6847,12 +6982,15 @@ async function loadAdminData(){
 }
 
 function renderAdmin(){
-  var titles = { home:"Admin", users:"Users", user:"User", bonuses:"Transfer bonuses" };
+  var titles = { home:"Admin", users:"Users", user:"User", bonuses:"Transfer bonuses", data:"Upgrade data" };
   document.getElementById("adminTitle").textContent = titles[adminView] || "Admin";
+  // These two pages are fixed markup, so a file picked or a form half filled survives a redraw.
   document.getElementById("adminBonusWrap").style.display = adminView === "bonuses" ? "flex" : "none";
+  document.getElementById("adminDataWrap").style.display  = adminView === "data" ? "flex" : "none";
   var body = document.getElementById("adminBody");
-  body.style.display = adminView === "bonuses" ? "none" : "flex";
+  body.style.display = (adminView === "bonuses" || adminView === "data") ? "none" : "flex";
   if(adminView === "bonuses"){ renderBonusAdmin(); return; }
+  if(adminView === "data") return;
   if(adminError){ body.innerHTML = '<div class="admin-msg err">'+adminEsc(adminError)+'</div>'; return; }
   if(!adminData){ body.innerHTML = '<div class="loading"><div class="spinner"></div>Loading…</div>'; return; }
   if(adminView === "users") return renderAdminUsers(body);
@@ -6873,6 +7011,7 @@ function renderAdminHome(body){
     '</div>'+
     '<div class="admin-card">'+
       '<button class="admin-row" onclick="adminShow(\'users\')"><div class="grow"><div class="admin-row-t">Users</div><div class="admin-row-s">Approve requests, see search history, remove access</div></div><span class="admin-chev">›</span></button>'+
+      '<button class="admin-row" onclick="adminShow(\'data\')"><div class="grow"><div class="admin-row-t">Upgrade data</div><div class="admin-row-s">Download and save new upgrade files</div></div><span class="admin-chev">›</span></button>'+
       '<button class="admin-row" onclick="adminShow(\'bonuses\')"><div class="grow"><div class="admin-row-t">Transfer bonuses</div><div class="admin-row-s">Post a bonus for everyone (moved here from the Transfers tab)</div></div><span class="admin-chev">›</span></button>'+
     '</div>'+
     '<div><div class="admin-label">Recent searches</div><div class="admin-card">'+
