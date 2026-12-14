@@ -93,7 +93,6 @@
     .header-top{display:flex;align-items:center;justify-content:space-between}
     .app-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
     .header-right{display:flex;align-items:center;gap:8px}
-    .quota-badge{font-family:'DM Mono',monospace;font-size:11px;color:var(--grey-light);background:var(--surface2);padding:3px 8px;border-radius:20px}
     .auth-pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;cursor:pointer}
     .auth-pill.connected{background:var(--green-pale);color:var(--green)}
     .auth-pill.disconnected{background:#fee2e2;color:#dc2626}
@@ -714,7 +713,6 @@
   <div class="header-top">
     <div class="app-title">✈ Flight Seat Search</div>
     <div class="header-right" style="display:flex;align-items:center;gap:8px;">
-      <span class="quota-badge" id="quotaBadge">1000</span>
       <button onclick="toggleDarkMode()" id="darkModeBtn" style="background:none;border:none;font-size:18px;cursor:pointer;padding:4px;">🌙</button>
       <button onclick="showInfoModal()" style="background:none;border:none;font-size:16px;cursor:pointer;padding:4px;color:var(--grey-light);">ℹ️</button>
       <button onclick="openAdmin()" id="adminBtn" style="display:none;background:none;border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:600;color:var(--blue-dark);cursor:pointer;padding:4px 10px;">Admin</button>
@@ -2002,21 +2000,13 @@ function enforceMaxDateRange(startId, endId) {
   }
 }
 
-// Init quota from localStorage
+// The quota resets at midnight UTC; a value stored on an earlier day is stale.
+// Shown on the Admin screen ("seats.aero calls left"), no longer in the header.
 (function(){
-  var saved = localStorage.getItem("afss_quota");
-  var qb = document.getElementById("quotaBadge");
-  if (qb) {
-    // Reset to 1000 at midnight UTC
-    var today = new Date().toISOString().split("T")[0];
-    var savedDate = localStorage.getItem("afss_quota_date");
-    if (savedDate !== today) {
-      localStorage.setItem("afss_quota", "1000");
-      localStorage.setItem("afss_quota_date", today);
-      qb.textContent = "1000";
-    } else if (saved) {
-      qb.textContent = saved;
-    }
+  var today = new Date().toISOString().split("T")[0];
+  if (localStorage.getItem("afss_quota_date") !== today) {
+    localStorage.setItem("afss_quota", "1000");
+    localStorage.setItem("afss_quota_date", today);
   }
 })();
 
@@ -2030,19 +2020,9 @@ function fetchQuotaOnLogin() {
 function updateQuota(res) {
   var quota = res.headers.get("x-ratelimit-remaining");
   if (quota) {
-    var qb = document.getElementById("quotaBadge");
-    if (qb) qb.textContent = Number(quota).toLocaleString();
     localStorage.setItem("afss_quota", quota);
     localStorage.setItem("afss_quota_date", new Date().toISOString().split("T")[0]);
   }
-}
-
-function decrementQuota() {
-  // Now just a fallback - real value comes from updateQuota
-  var qb = document.getElementById("quotaBadge");
-  if (!qb) return;
-  var cur = parseInt(qb.textContent.replace(/,/g,"")) || 0;
-  if (cur > 0) qb.textContent = (cur - 1).toLocaleString();
 }
 
 function setDefaultDates(){
