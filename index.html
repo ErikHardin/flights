@@ -1128,13 +1128,13 @@ var AIRPORT_TZ = {
   "MEI":"America/Chicago","GRI":"America/Chicago","LNK":"America/Chicago","FSD":"America/Chicago",
   "SUX":"America/Chicago","RAP":"America/Denver","BIS":"America/Chicago","FAR":"America/Chicago",
   "GFK":"America/Chicago","MOT":"America/Chicago","ICT":"America/Chicago","MHK":"America/Chicago",
-  "COU":"America/Chicago","SGF":"America/Chicago","TYS":"America/New_York","CHA":"America/New_York",
+  "COU":"America/Chicago","SGF":"America/Chicago","TYS":"America/New_York","TRI":"America/New_York","CHA":"America/New_York",
   // US Mountain additions
   "BOI":"America/Boise","IDA":"America/Boise","TWF":"America/Boise","SUN":"America/Boise",
   "GJT":"America/Denver","MTJ":"America/Denver","DRO":"America/Denver","PUB":"America/Denver",
   "COS":"America/Denver","GUC":"America/Denver","ASE":"America/Denver","EGE":"America/Denver",
   "HDN":"America/Denver","CNY":"America/Denver","CDC":"America/Denver","PIH":"America/Denver",
-  "BZN":"America/Denver","MSO":"America/Denver","GPI":"America/Denver","HLN":"America/Denver",
+  "BZN":"America/Denver","MSO":"America/Denver","HLN":"America/Denver",
   "GTF":"America/Denver","FCA":"America/Denver","JAC":"America/Denver","CPR":"America/Denver",
   "CYS":"America/Denver","RKS":"America/Denver","BFF":"America/Denver","LAR":"America/Denver",
   // US Pacific additions
@@ -1223,7 +1223,7 @@ var AIRPORT_TZ = {
   "TUN":"Africa/Tunis","TBR":"Africa/Tunis","MIR":"Africa/Tunis",
   "CMN":"Africa/Casablanca","RAK":"Africa/Casablanca","AGA":"Africa/Casablanca",
   "TNG":"Africa/Casablanca","FEZ":"Africa/Casablanca","OUD":"Africa/Casablanca",
-  "TRI":"Africa/Tripoli","BEN":"Africa/Tripoli","MJI":"Africa/Tripoli",
+  "TIP":"Africa/Tripoli","BEN":"Africa/Tripoli","MJI":"Africa/Tripoli",
   "KRT":"Africa/Khartoum","PZU":"Africa/Khartoum",
   "TNR":"Indian/Antananarivo","MJN":"Indian/Antananarivo","DIE":"Indian/Antananarivo",
   "MRU":"Indian/Mauritius","RRG":"Indian/Mauritius","SEZ":"Indian/Mahe",
@@ -1844,6 +1844,7 @@ function init(){
   buildRegionGrids();setDefaultDates();updateAuthUI();updateUpgradeDeepLink();
   handleOAuthCallback();
   fetchUpgradeCSV();
+  loadAirportRegions();
 }
 
 
@@ -2093,9 +2094,36 @@ function regionFromTimeZone(tz) {
   return null;
 }
 
+// The app's one region list is airport_regions.json, built weekly with the
+// route map (see .github/scripts/build-route-map.py). It loads at start; until
+// it arrives, or for an airport it lacks, the country lists and time zones
+// above stand in.
+var AIRPORT_REGION = null;
+var AIRPORT_REGION_URLS = ["https://raw.githubusercontent.com/ErikHardin/flights/main/airport_regions.json", "airport_regions.json"];
+var AIRPORT_REGION_NAMES = { NA:"North America", SA:"South America", EU:"Europe", AF:"Africa", AS:"Asia", OC:"Oceania" };
+async function loadAirportRegions() {
+  for (var i = 0; i < AIRPORT_REGION_URLS.length; i++) {
+    try {
+      var r = await fetch(AIRPORT_REGION_URLS[i]);
+      if (!r.ok) continue;
+      var d = await r.json(), m = {};
+      Object.keys(d).forEach(function(k){
+        var name = AIRPORT_REGION_NAMES[k];
+        if (name) d[k].split(" ").forEach(function(c){ m[c] = name; });
+      });
+      if (Object.keys(m).length < 1000) continue;   // a broken file: keep looking
+      AIRPORT_REGION = m;
+      // Anything already on screen was placed with the stand-ins.
+      if (typeof csvSearchShown !== "undefined" && csvSearchShown) renderCSVResults();
+      if (typeof rerunHubScanIfShown === "function") rerunHubScanIfShown();
+      return;
+    } catch(e) { /* try the next source */ }
+  }
+}
+
 function searchRegionOf(code) {
   code = (code || "").toUpperCase();
-  return REGION_BY_AIRPORT[code] || regionFromTimeZone(AIRPORT_TZ[code]) || null;
+  return (AIRPORT_REGION && AIRPORT_REGION[code]) || REGION_BY_AIRPORT[code] || regionFromTimeZone(AIRPORT_TZ[code]) || null;
 }
 
 function getCountryAirports(countrySet){

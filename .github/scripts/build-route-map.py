@@ -11,10 +11,15 @@ The upstream file is ~23 MB of pretty JSON; this packs it to ~1.6 MB
   routes:   {IATA: [[dest, km, minutes, "AA UA"], ...]}   outbound only
   updated:  ISO date of the build
 
+It also writes airport_regions.json beside it: just each airport's region,
+{"NA": "ABE ABQ …", "EU": …}, ~20 KB, so the rest of the app can place an
+airport in a region without loading the route data.
+
 Usage: build-route-map.py [output path]   (default: route_map.json)
 """
 import datetime
 import json
+import os
 import sys
 import urllib.request
 
@@ -28,10 +33,9 @@ SRC = "https://raw.githubusercontent.com/Jonty/airline-route-data/main/airline_r
 # carry), with these exceptions:
 #   - territories whose upstream majority is wrong: the Dutch Caribbean is
 #     tagged Europe, American Samoa North America, Timor-Leste Oceania;
-#   - Russia east of the Urals (60°E) is Asia;
-#   - Turkey is Asia except Istanbul's European side and Thrace.
-COUNTRY_REGION = {"SX": "NA", "CW": "NA", "BQ": "NA", "AS": "OC", "TL": "AS"}
-EUROPEAN_TURKEY = {"IST", "ISL", "TEQ"}
+#   - Turkey is Europe, as the app's region lists have always had it;
+#   - Russia east of the Urals (60°E) is Asia.
+COUNTRY_REGION = {"SX": "NA", "CW": "NA", "BQ": "NA", "AS": "OC", "TL": "AS", "TR": "EU"}
 URALS_LON = 60
 
 
@@ -50,8 +54,6 @@ def fix_regions(airports):
         cc, r = a[3], region.get(a[3], a[5])
         if cc == "RU":
             r = "AS" if a[1] >= URALS_LON else "EU"
-        elif cc == "TR":
-            r = "EU" if code in EUROPEAN_TURKEY else "AS"
         if r != a[5]:
             changed.append(code)
             a[5] = r
@@ -104,6 +106,18 @@ def main(out_path):
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(doc, f, separators=(",", ":"), ensure_ascii=False, sort_keys=True)
     print(f"{out_path}: {len(airports)} airports, {len(carriers)} airlines, {n} routes")
+    write_regions(airports, os.path.join(os.path.dirname(out_path), "airport_regions.json"))
+
+
+def write_regions(airports, path):
+    by = {}
+    for code in sorted(airports):
+        if airports[code][5]:
+            by.setdefault(airports[code][5], []).append(code)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({r: " ".join(c) for r, c in by.items()}, f, separators=(",", ":"), sort_keys=True)
+        f.write("\n")
+    print(f"{path}: {sum(len(c) for c in by.values())} airports")
 
 
 if __name__ == "__main__":
