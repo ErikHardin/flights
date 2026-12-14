@@ -33,9 +33,9 @@ SRC = "https://raw.githubusercontent.com/Jonty/airline-route-data/main/airline_r
 # carry), with these exceptions:
 #   - territories whose upstream majority is wrong: the Dutch Caribbean is
 #     tagged Europe, American Samoa North America, Timor-Leste Oceania;
-#   - Turkey is Europe, as the app's region lists have always had it;
+#   - Turkey and Cyprus are Europe (the app's lists already had Turkey);
 #   - Russia east of the Urals (60°E) is Asia.
-COUNTRY_REGION = {"SX": "NA", "CW": "NA", "BQ": "NA", "AS": "OC", "TL": "AS", "TR": "EU"}
+COUNTRY_REGION = {"SX": "NA", "CW": "NA", "BQ": "NA", "AS": "OC", "TL": "AS", "TR": "EU", "CY": "EU"}
 URALS_LON = 60
 
 
