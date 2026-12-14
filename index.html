@@ -118,6 +118,14 @@
     /* Route inputs */
     .route-row{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;gap:8px}
     .route-arrow{text-align:center;color:var(--blue-light);font-size:16px}
+    /* Swap button: sits between a From/To pair and flips them in one tap */
+    .swap-btn{width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid var(--border);background:var(--surface2);color:var(--blue-primary);font-size:15px;font-weight:700;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;justify-self:center}
+    .swap-btn:hover{border-color:var(--blue-primary);background:var(--blue-pale)}
+    .swap-btn:active{transform:rotate(180deg) scale(.92)}
+    .route-row .swap-btn{align-self:end;margin-bottom:6px}
+    .controls-row.swap-row{grid-template-columns:1fr 30px 1fr;align-items:end}
+    .controls-row.swap-row .swap-btn{margin-bottom:3px}
+    .swap-divider{display:flex;justify-content:center;margin:-4px 0 6px}
     .input-wrap label{display:block;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--grey-light);margin-bottom:4px}
     .input-wrap input,.input-wrap select{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--text);text-transform:uppercase;outline:none;transition:border-color .15s;-webkit-appearance:none}
     .input-wrap input:focus,.input-wrap select:focus{border-color:var(--blue-primary);background:var(--surface)}
@@ -592,7 +600,7 @@
       <div class="card-label">Route</div>
       <div class="route-row">
         <div class="input-wrap"><label>From</label><input type="text" id="origin" placeholder="e.g. CLE" maxlength="3" autocomplete="off" /></div>
-        <div class="route-arrow">→</div>
+        <button type="button" class="swap-btn" onclick="swapRoute()" title="Swap From and To" aria-label="Swap From and To">⇄</button>
         <div class="input-wrap"><label>To</label><input type="text" id="destination" placeholder="e.g. LHR" maxlength="3" autocomplete="off" /></div>
       </div>
     </div>
@@ -642,6 +650,7 @@
         </div>
       </div>
     </div>
+    <div class="swap-divider"><button type="button" class="swap-btn" onclick="swapRegions()" title="Swap origin and destination regions" aria-label="Swap origin and destination regions">⇅</button></div>
     <div class="card">
       <div class="card-label">Destination Region</div>
       <div class="region-grid" id="destRegionGrid"></div>
@@ -1954,6 +1963,25 @@ function setDestRegion(region,btn){
   selectedDestCountries.clear();
   document.querySelectorAll("#destRegionGrid .region-btn").forEach(function(b){b.classList.remove("active")});
   if(selectedDestRegion){btn.classList.add("active");buildCountryGrid("destCountryGrid","destCountrySection",selectedDestRegion,selectedDestCountries,"toggleDestCountry")}
+  else document.getElementById("destCountrySection").style.display="none";
+}
+// Flip From/To on the Route tab. Doesn't search: a search spends quota, so
+// that stays a deliberate tap.
+function swapRoute(){
+  var o=document.getElementById("origin"), d=document.getElementById("destination");
+  var t=o.value; o.value=d.value; d.value=t;
+}
+// Flip origin and destination regions, carrying each side's country picks
+// with it, then redraw both grids.
+function swapRegions(){
+  var r=selectedOriginRegion; selectedOriginRegion=selectedDestRegion; selectedDestRegion=r;
+  var oc=Array.from(selectedOriginCountries), dc=Array.from(selectedDestCountries);
+  selectedOriginCountries.clear(); dc.forEach(function(c){selectedOriginCountries.add(c)});
+  selectedDestCountries.clear();   oc.forEach(function(c){selectedDestCountries.add(c)});
+  buildRegionGrids();
+  if(selectedOriginRegion)buildCountryGrid("originCountryGrid","originCountrySection",selectedOriginRegion,selectedOriginCountries,"toggleOriginCountry");
+  else document.getElementById("originCountrySection").style.display="none";
+  if(selectedDestRegion)buildCountryGrid("destCountryGrid","destCountrySection",selectedDestRegion,selectedDestCountries,"toggleDestCountry");
   else document.getElementById("destCountrySection").style.display="none";
 }
 function toggleOriginCountry(country,el){
@@ -3342,6 +3370,7 @@ function showCSVUpgradeResults() {
   document.getElementById("csvUpgradeLoading").style.display = "none";
   document.getElementById("upgradeViews").style.display = "block";
   var panel = document.getElementById("csvUpgradePanel");
+  csvSearchShown = false;        // fresh panel, no results on it yet
   panel.innerHTML = buildCSVPanel();
   setUpgradeView(upgradeView);   // a reload shouldn't bounce you back to Search
   // Results shown after Search button tapped
@@ -4132,6 +4161,16 @@ function seedOddsDates() {
   s.max = e.max = b.last;
 }
 
+// Picking a Travel From date moves Travel To a week past it (held to the
+// last date the export carries), so the usual "this week" window is one tap.
+function syncOddsEnd() {
+  var s = document.getElementById("oddsStart"), e = document.getElementById("oddsEnd");
+  if (!s || !e || !s.value) return;
+  var end = shiftISODate(s.value, 7);
+  if (e.max && end > e.max) end = e.max;
+  e.value = end;
+}
+
 function oddsControlsHTML() {
   var active = activeUpgradeClasses();
   return '<div id="savedDrawer-odds"></div>'+
@@ -4141,7 +4180,7 @@ function oddsControlsHTML() {
       '<div class="control-wrap"><label id="oddsToLabel">To</label><input type="text" class="filter-input" id="oddsTo" placeholder="e.g. LHR" maxlength="3" /></div>'+
     '</div>'+
     '<div class="controls-row">'+
-      '<div class="input-wrap"><label>Travel From</label><input type="date" id="oddsStart" /></div>'+
+      '<div class="input-wrap"><label>Travel From</label><input type="date" id="oddsStart" onchange="syncOddsEnd()" /></div>'+
       '<div class="input-wrap"><label>Travel To</label><input type="date" id="oddsEnd" /></div>'+
     '</div>'+
     '<div class="controls-row">'+
@@ -5104,12 +5143,14 @@ function buildCSVPanel() {
     '<div class="control-wrap" style="margin-bottom:8px;"><label>Upgrade Class</label>'+
       '<div class="hub-chips" id="csvClassChips">'+csvClassChipsHTML()+'</div>'+
     '</div>'+
-    '<div class="controls-row">'+
+    '<div class="controls-row swap-row">'+
       '<div class="control-wrap"><label>Origin Airport</label><input type="text" class="filter-input" id="csvFilterOrigin" placeholder="e.g. ORD" maxlength="3" oninput="" /></div>'+
+      '<button type="button" class="swap-btn" onclick="swapCSVPair(\'csvFilterOrigin\',\'csvFilterDest\')" title="Swap origin and destination" aria-label="Swap origin and destination airports">⇄</button>'+
       '<div class="control-wrap"><label>Dest Airport</label><input type="text" class="filter-input" id="csvFilterDest" placeholder="e.g. LHR" maxlength="3" oninput="" /></div>'+
     '</div>'+
-    '<div class="controls-row">'+
+    '<div class="controls-row swap-row">'+
       '<div class="control-wrap"><label>Origin Region</label><select class="control-select" id="csvFilterOriginRegion" onchange="">'+regionOpts+'</select></div>'+
+      '<button type="button" class="swap-btn" onclick="swapCSVPair(\'csvFilterOriginRegion\',\'csvFilterDestRegion\')" title="Swap origin and destination regions" aria-label="Swap origin and destination regions">⇄</button>'+
       '<div class="control-wrap"><label>Dest Region</label><select class="control-select" id="csvFilterDestRegion" onchange="">'+regionOpts+'</select></div>'+
     '</div>'+
     '<div class="controls-row">'+
@@ -5163,8 +5204,18 @@ function buildCSVPanel() {
   '<div style="text-align:center;font-size:11px;color:var(--grey-light);margin-top:12px;" id="csvGitHubDate"></div>';
 }
 
+var csvSearchShown = false;   // set once results are on screen, so a swap can refresh them
 function runCSVSearch() {
   renderCSVResults();
+}
+
+// Swap two Search-tab fields (airports or regions). The export is local, so
+// once results are showing the swap re-filters them straight away.
+function swapCSVPair(aId, bId) {
+  var a = document.getElementById(aId), b = document.getElementById(bId);
+  if (!a || !b) return;
+  var t = a.value; a.value = b.value; b.value = t;
+  if (csvSearchShown) renderCSVResults();
 }
 
 // ua_schedule.json holds two merged sources: 342 long-haul international
@@ -5279,6 +5330,7 @@ function unplacedNoteHTML(result) {
 }
 
 function renderCSVResults() {
+  csvSearchShown = true;
   var sortBy  = (document.getElementById("csvSortBy")||{}).value||"date";
   var result  = filterCSVRows();
   var filtered = result.rows;
