@@ -672,6 +672,34 @@
     <button class="admin-head-btn" onclick="closeAdmin()" aria-label="Close admin">&#x2715;</button>
   </div>
   <div class="admin-body" id="adminBody"></div>
+  <!-- Upgrade data refresh, moved here from the hidden triple-tap row on UA Upgrades -->
+  <div class="admin-body" id="adminDataWrap" style="display:none">
+    <div class="admin-card">
+      <div class="admin-info"><span>Last download</span><span id="adminDataLast">Checking…</span></div>
+      <div class="admin-info"><span>Saved for Odds history</span><span id="adminDataHist">Checking…</span></div>
+    </div>
+    <div>
+      <div class="admin-label">With the Shortcut</div>
+      <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div class="admin-row-s" style="font-size:13px;margin:0">Opens seats.aero in Safari. Make sure you're logged in, then tap <b>Share</b> &rarr; <b>Refresh Upgrades</b>. It downloads all four classes and saves them for everyone.</div>
+        <a class="admin-btn primary" href="x-safari-https://seats.aero/pnpz" style="display:flex;align-items:center;justify-content:center;text-decoration:none;flex:none">Open seats.aero in Safari</a>
+      </div>
+    </div>
+    <div>
+      <div class="admin-label">By hand</div>
+      <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div class="admin-row-s" style="font-size:13px;margin:0">Download each class in Safari, then load the files here, all together. They're saved for everyone and added to the Odds history.</div>
+        <div class="admin-btns">
+          <button class="admin-btn" onclick="getUpgradeCSV('PZ')">&#x2B07; PZ</button>
+          <button class="admin-btn" onclick="getUpgradeCSV('PN')">&#x2B07; PN</button>
+          <button class="admin-btn" onclick="getUpgradeCSV('RN')">&#x2B07; RN</button>
+          <button class="admin-btn" onclick="getUpgradeCSV('IN')">&#x2B07; IN</button>
+        </div>
+        <label class="admin-btn primary" style="display:flex;align-items:center;justify-content:center;flex:none">Load CSVs<input type="file" accept=".csv,text/csv" multiple style="display:none" onchange="handleCSVFiles(this)" /></label>
+        <div id="csvLoadStatus" style="font-size:12px;line-height:1.6"></div>
+      </div>
+    </div>
+  </div>
   <!-- Transfer bonuses, moved here from the Transfers tab; shown on the Transfer bonuses page -->
   <div class="admin-body" id="adminBonusWrap" style="display:none">
     <div class="card">
@@ -3402,23 +3430,6 @@ function loadUpgradeCSV(input) {
 }
 
 function startUpgradeRefresh() {}
-// Triple tap on results count to reveal admin buttons
-var csvAdminVisible = false;
-var csvTapCount = 0;
-var csvTapTimer = null;
-
-function handleCountTap() {
-  csvTapCount++;
-  if (csvTapTimer) clearTimeout(csvTapTimer);
-  csvTapTimer = setTimeout(function(){ csvTapCount = 0; }, 600);
-  if (csvTapCount >= 3) {
-    csvTapCount = 0;
-    csvAdminVisible = !csvAdminVisible;
-    var btns = document.getElementById("csvAdminBtns");
-    if (btns) btns.style.display = csvAdminVisible ? "flex" : "none";
-  }
-}
-
 function toggleDarkMode() {
   var isDark = document.documentElement.getAttribute("data-theme") === "dark";
   var newTheme = isDark ? "light" : "dark";
@@ -6303,18 +6314,11 @@ function buildCSVPanel() {
   '<button onclick="requestDataUpdate(this)" id="requestDataBtn" style="width:100%;margin-bottom:12px;padding:12px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius);font-size:13px;font-weight:600;color:var(--grey-text);cursor:pointer;">📡 Request Updated Data</button>'+
   '<div class="results-header"><span>Upgrade Availability</span>'+
     '<div style="display:flex;align-items:center;gap:8px;">'+
-      '<div id="csvAdminBtns" style="display:none;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">'+
-        UPGRADE_CLASSES.map(function(fc){
-          return '<button onclick="getUpgradeCSV(\''+fc+'\')" title="Download the '+fc+' export in Safari" style="font-size:11px;font-weight:600;background:var(--blue-pale);color:var(--blue-dark);border:1px solid var(--blue-primary);border-radius:20px;padding:3px 9px;cursor:pointer;">⬇ '+fc+'</button>';
-        }).join("")+
-        '<label style="font-size:11px;font-weight:600;background:var(--green-pale);color:var(--green);border:1px solid var(--green-border);border-radius:20px;padding:3px 10px;cursor:pointer;">📂 Load CSVs<input type="file" accept=".csv,text/csv" multiple style="display:none" onchange="handleCSVFiles(this)"/></label>'+
-      '</div>'+
       '<button onclick="saveCurrentSearch(\'search\')" style="font-size:11px;font-weight:600;background:var(--blue-pale);color:var(--blue-dark);border:1px solid var(--blue-primary);border-radius:20px;padding:3px 10px;cursor:pointer;">☆ Save</button>'+
       '<button onclick="exportFilteredCSV()" style="font-size:11px;font-weight:600;background:var(--green-pale);color:var(--green);border:1px solid var(--green-border);border-radius:20px;padding:3px 10px;cursor:pointer;">⬇ CSV</button>'+
-      '<span class="results-count" id="csvResultCount" onclick="handleCountTap()" style="cursor:pointer;">0</span>'+
+      '<span class="results-count" id="csvResultCount">0</span>'+
     '</div>'+
   '</div>'+
-  '<div id="csvLoadStatus" style="font-size:11px;line-height:1.6;margin:6px 2px 0;"></div>'+
   '<div id="csvResultsList"><div class="empty-state" style="padding:40px 0;">Enter your search criteria above and tap Search</div></div>'+
   '<div style="text-align:center;font-size:11px;color:var(--grey-light);margin-top:12px;" id="csvGitHubDate"></div>';
 }
@@ -6937,6 +6941,25 @@ function adminShow(view){
   document.getElementById("adminScreen").scrollTop = 0;
   renderAdmin();
   if(view === "bonuses") loadTransferBonuses(true).then(renderBonusAdmin);
+  if(view === "data") loadAdminDataStatus();
+}
+
+// When the upgrade file was last committed, and how much the Odds history holds.
+function loadAdminDataStatus(){
+  var last = document.getElementById("adminDataLast"), hist = document.getElementById("adminDataHist");
+  fetch("https://api.github.com/repos/ErikHardin/flights/commits?path=PNPZ_Data_PZ.csv&per_page=1")
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(c){
+      var at = c && c[0] && c[0].commit && c[0].commit.committer && c[0].commit.committer.date;
+      last.textContent = at ? adminWhen(at)+" ("+adminAgo(at)+")" : "Couldn't check";
+    })
+    .catch(function(){ last.textContent = "Couldn't check"; });
+  fetch(UPGRADE_HISTORY_URL + ".json?t=" + Date.now())
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(m){
+      hist.textContent = m && m.count ? m.count+" downloads since "+formatDate(m.first) : "Not built yet";
+    })
+    .catch(function(){ hist.textContent = "Couldn't check"; });
 }
 
 async function loadAdminData(){
@@ -6959,12 +6982,15 @@ async function loadAdminData(){
 }
 
 function renderAdmin(){
-  var titles = { home:"Admin", users:"Users", user:"User", bonuses:"Transfer bonuses" };
+  var titles = { home:"Admin", users:"Users", user:"User", bonuses:"Transfer bonuses", data:"Upgrade data" };
   document.getElementById("adminTitle").textContent = titles[adminView] || "Admin";
+  // These two pages are fixed markup, so a file picked or a form half filled survives a redraw.
   document.getElementById("adminBonusWrap").style.display = adminView === "bonuses" ? "flex" : "none";
+  document.getElementById("adminDataWrap").style.display  = adminView === "data" ? "flex" : "none";
   var body = document.getElementById("adminBody");
-  body.style.display = adminView === "bonuses" ? "none" : "flex";
+  body.style.display = (adminView === "bonuses" || adminView === "data") ? "none" : "flex";
   if(adminView === "bonuses"){ renderBonusAdmin(); return; }
+  if(adminView === "data") return;
   if(adminError){ body.innerHTML = '<div class="admin-msg err">'+adminEsc(adminError)+'</div>'; return; }
   if(!adminData){ body.innerHTML = '<div class="loading"><div class="spinner"></div>Loading…</div>'; return; }
   if(adminView === "users") return renderAdminUsers(body);
@@ -6985,6 +7011,7 @@ function renderAdminHome(body){
     '</div>'+
     '<div class="admin-card">'+
       '<button class="admin-row" onclick="adminShow(\'users\')"><div class="grow"><div class="admin-row-t">Users</div><div class="admin-row-s">Approve requests, see search history, remove access</div></div><span class="admin-chev">›</span></button>'+
+      '<button class="admin-row" onclick="adminShow(\'data\')"><div class="grow"><div class="admin-row-t">Upgrade data</div><div class="admin-row-s">Download and save new upgrade files</div></div><span class="admin-chev">›</span></button>'+
       '<button class="admin-row" onclick="adminShow(\'bonuses\')"><div class="grow"><div class="admin-row-t">Transfer bonuses</div><div class="admin-row-s">Post a bonus for everyone (moved here from the Transfers tab)</div></div><span class="admin-chev">›</span></button>'+
     '</div>'+
     '<div><div class="admin-label">Recent searches</div><div class="admin-card">'+

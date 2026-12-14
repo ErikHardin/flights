@@ -24,13 +24,13 @@ cleanly while some are absent.
 
 ## Refreshing by hand (works today)
 
-Triple-tap the results count on the UA Upgrades tab to reveal the admin row.
+Sign in with the admin passcode and open **Admin → Upgrade data**.
 
 1. Tap **⬇ PZ**, **⬇ PN**, **⬇ RN**, **⬇ IN** in turn. Each jumps to Safari and
    downloads that class using your logged-in Seat Aero session. Four taps,
    because Seat Aero has no multi-class export and iOS hands one download per
    trip to Safari.
-2. Tap **📂 Load CSVs** once and select all four together. Each file is filed by
+2. Tap **Load CSVs** once and select all four together. Each file is filed by
    the class its rows declare, so the picker order and the filenames don't
    matter.
 
@@ -49,7 +49,8 @@ challenge on every attempt. The script is
 
 ### Using it
 
-1. Open any seats.aero page in Safari, logged in.
+1. Open any seats.aero page in Safari, logged in. **Admin → Upgrade data → Open
+   seats.aero in Safari** does this from the app.
 2. Tap **Share**, then **Refresh Upgrades**.
 3. A notification shows the Worker's reply, or which class failed and why.
    The app picks the new data up on its next load.
