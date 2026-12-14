@@ -101,7 +101,9 @@
     .main{padding:14px 14px calc(36px + var(--safe-bottom));max-width:480px;margin:0 auto}
 
     /* Tabs */
-    .mode-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px;margin-bottom:14px}
+    .mode-groups{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+    .mode-group-label{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-light);margin:0 0 4px 4px}
+    .mode-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px}
     .mode-tab{padding:8px 4px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;color:var(--grey-text);border:none;background:none;border-radius:6px;cursor:pointer;transition:all .15s;text-align:center}
     .mode-tab.active{background:var(--surface);color:var(--blue-primary);font-weight:600;box-shadow:var(--shadow)}
 
@@ -638,13 +640,24 @@
 </div>
 
 <div class="main">
-  <div class="mode-tabs">
-    <button class="mode-tab active" onclick="setMode('region')"    id="tab-region">Search</button>
-    <button class="mode-tab"        onclick="setMode('upgrades')"  id="tab-upgrades">UA Upgrades</button>
-    <button class="mode-tab"        onclick="setMode('alliances')" id="tab-alliances">Alliances</button>
-    <button class="mode-tab"        onclick="setMode('points')"    id="tab-points">Points</button>
-    <button class="mode-tab"        onclick="setMode('transfers')" id="tab-transfers">Transfers</button>
-    <button class="mode-tab"        onclick="setMode('routemap')"  id="tab-routemap">Route Map</button>
+  <!-- Two groups: finding flights, and the points side of paying for them -->
+  <div class="mode-groups">
+    <div class="mode-group">
+      <div class="mode-group-label">✈ Flights</div>
+      <div class="mode-tabs">
+        <button class="mode-tab active" onclick="setMode('region')"    id="tab-region">Search</button>
+        <button class="mode-tab"        onclick="setMode('routemap')"  id="tab-routemap">Route Map</button>
+        <button class="mode-tab"        onclick="setMode('upgrades')"  id="tab-upgrades">UA Upgrades</button>
+      </div>
+    </div>
+    <div class="mode-group">
+      <div class="mode-group-label">◆ Points &amp; Programs</div>
+      <div class="mode-tabs">
+        <button class="mode-tab"        onclick="setMode('alliances')" id="tab-alliances">Alliances</button>
+        <button class="mode-tab"        onclick="setMode('points')"    id="tab-points">Points</button>
+        <button class="mode-tab"        onclick="setMode('transfers')" id="tab-transfers">Transfers</button>
+      </div>
+    </div>
   </div>
 
   <!-- REGION -->
