@@ -483,6 +483,52 @@
     .pt-row .pt-k{color:var(--grey-light)}
     .pt-row .pt-v{font-family:'DM Mono',monospace;font-weight:500;color:var(--text)}
     .pt-foot{font-size:10px;color:var(--grey-light);line-height:1.5;text-align:center;padding:0 4px}
+
+    /* Admin: a full screen over the app, opened from the header (admin passcode only) */
+    .admin-screen{position:fixed;inset:0;background:var(--bg);z-index:990;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + var(--safe-bottom))}
+    .admin-head{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--border);padding:calc(10px + var(--safe-top)) 12px 10px;display:flex;align-items:center;gap:6px}
+    .admin-head-btn{background:none;border:none;width:44px;height:44px;font-size:20px;color:var(--text);cursor:pointer;flex-shrink:0}
+    .admin-title{flex:1;font-size:18px;font-weight:700}
+    .admin-body{max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+    .admin-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .admin-tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;text-align:left;font-family:'DM Sans',sans-serif;color:var(--text)}
+    button.admin-tile{cursor:pointer}
+    .admin-tile.warn{background:#fff7e6;border-color:#f3c77a}
+    .admin-tile-k{font-size:12px;color:var(--grey-text)}
+    .admin-tile.warn .admin-tile-k,.admin-tile.warn .admin-tile-v{color:#8a4b08}
+    .admin-tile-v{font-family:'DM Mono',monospace;font-size:24px;font-weight:500;margin-top:2px}
+    .admin-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+    .admin-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;min-height:44px;background:none;border:none;border-bottom:1px solid var(--surface2);font-family:'DM Sans',sans-serif;color:var(--text);text-align:left;cursor:pointer}
+    .admin-row:last-child{border-bottom:none}
+    .admin-row .grow{flex:1;min-width:0}
+    .admin-row-t{font-size:14px;font-weight:600}
+    .admin-row-s{font-size:12px;color:var(--grey-text);margin-top:1px;overflow-wrap:anywhere}
+    .admin-chev{color:var(--grey-light);font-size:16px}
+    .admin-label{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-text);margin:0 4px 8px}
+    .admin-label.warn{color:#8a4b08}
+    .admin-avatar{width:34px;height:34px;border-radius:50%;background:var(--blue-pale);color:var(--blue-dark);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex-shrink:0}
+    .admin-pending{background:var(--surface);border:1px solid #f3c77a;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+    .admin-btns{display:flex;gap:8px}
+    .admin-btn{flex:1;height:42px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--text);cursor:pointer}
+    .admin-btn.primary{background:var(--blue-dark);border-color:var(--blue-dark);color:#fff}
+    .admin-btn.danger{border-color:#f2b8b8;color:#b42318}
+    .admin-btn:disabled{opacity:.5;cursor:default}
+    .admin-info{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;border-bottom:1px solid var(--surface2);font-size:14px}
+    .admin-info:last-child{border-bottom:none}
+    .admin-info span:first-child{color:var(--grey-text)}
+    .admin-info span:last-child{font-weight:600;text-align:right}
+    .admin-log{padding:10px 14px;border-bottom:1px solid var(--surface2)}
+    .admin-log:last-child{border-bottom:none}
+    .admin-log-top{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+    .admin-log-top b{font-weight:600}
+    .admin-log-when{font-size:11px;color:var(--grey-text);white-space:nowrap}
+    .admin-log-d{font-size:12px;color:var(--grey-text);margin-top:2px}
+    .admin-tag{font-size:10px;font-weight:600;color:var(--blue-dark);background:var(--blue-pale);padding:1px 6px;border-radius:10px;margin-right:6px;white-space:nowrap}
+    .admin-msg{font-size:13px;color:var(--grey-text);text-align:center;padding:16px}
+    .admin-msg.err{color:#c0392b}
+    .admin-search{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;background:var(--surface);color:var(--text);box-sizing:border-box}
+    [data-theme="dark"] .admin-tile.warn,[data-theme="dark"] .admin-pending{background:#2a2110;border-color:#6b4f1d}
+    [data-theme="dark"] .admin-tile.warn .admin-tile-k,[data-theme="dark"] .admin-tile.warn .admin-tile-v,[data-theme="dark"] .admin-label.warn{color:#f3c77a}
   </style>
 </head>
 <body>
@@ -619,6 +665,38 @@
   </div>
 </div>
 
+<!-- Admin: opened from the header's Admin button, which only the admin passcode shows -->
+<div id="adminScreen" class="admin-screen" style="display:none">
+  <div class="admin-head">
+    <button class="admin-head-btn" id="adminBack" onclick="adminGoBack()" aria-label="Back">&#8249;</button>
+    <div class="admin-title" id="adminTitle">Admin</div>
+    <button class="admin-head-btn" onclick="closeAdmin()" aria-label="Close admin">&#x2715;</button>
+  </div>
+  <div class="admin-body" id="adminBody"></div>
+  <!-- Transfer bonuses, moved here from the Transfers tab; shown on the Transfer bonuses page -->
+  <div class="admin-body" id="adminBonusWrap" style="display:none">
+    <div class="card">
+      <div class="xfer-admin" id="xferAdmin" style="display:none;margin-top:0;padding-top:0;border-top:none">
+        <div class="card-label">Post a Transfer Bonus</div>
+        <div class="xfer-admin-grid">
+          <select id="xbCard" onchange="fillBonusPartners()"></select>
+          <select id="xbPartner"></select>
+        </div>
+        <div class="xfer-admin-grid">
+          <input type="number" id="xbPct" min="1" max="200" step="1" placeholder="Bonus % (e.g. 30)" />
+          <input type="date" id="xbUntil" />
+        </div>
+        <div class="xfer-admin-grid">
+          <input type="text" id="xbNote" maxlength="40" placeholder="Note (optional) — e.g. targeted" style="text-transform:none" />
+        </div>
+        <button class="reset-btn" style="margin-top:0" onclick="saveTransferBonus()">Save Bonus</button>
+        <div class="xfer-admin-msg" id="xbMsg"></div>
+        <div class="xfer-admin-list" id="xbList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="saveSearchModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px;">
   <div style="background:var(--surface);border-radius:var(--radius);padding:24px;width:100%;max-width:360px;box-shadow:var(--shadow);">
     <div style="font-size:18px;font-weight:700;margin-bottom:6px;">Save this search</div>
@@ -639,6 +717,7 @@
       <span class="quota-badge" id="quotaBadge">1000</span>
       <button onclick="toggleDarkMode()" id="darkModeBtn" style="background:none;border:none;font-size:18px;cursor:pointer;padding:4px;">🌙</button>
       <button onclick="showInfoModal()" style="background:none;border:none;font-size:16px;cursor:pointer;padding:4px;color:var(--grey-light);">ℹ️</button>
+      <button onclick="openAdmin()" id="adminBtn" style="display:none;background:none;border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:600;color:var(--blue-dark);cursor:pointer;padding:4px 10px;">Admin</button>
       <button onclick="showChangePin()" style="background:none;border:none;font-size:12px;color:var(--grey-light);cursor:pointer;padding:4px 8px;">Change PIN</button>
     </div>
   </div>
@@ -810,24 +889,6 @@
              placeholder="Airline, code or program — e.g. Turkish, TK, Avios" oninput="renderTransfers()" />
       <button class="reset-btn" id="xferReset" onclick="resetTransfers()">Reset</button>
 
-      <!-- Admin only: post a transfer bonus for everyone -->
-      <div class="xfer-admin" id="xferAdmin" style="display:none">
-        <div class="card-label">Post a Transfer Bonus</div>
-        <div class="xfer-admin-grid">
-          <select id="xbCard" onchange="fillBonusPartners()"></select>
-          <select id="xbPartner"></select>
-        </div>
-        <div class="xfer-admin-grid">
-          <input type="number" id="xbPct" min="1" max="200" step="1" placeholder="Bonus % (e.g. 30)" />
-          <input type="date" id="xbUntil" />
-        </div>
-        <div class="xfer-admin-grid">
-          <input type="text" id="xbNote" maxlength="40" placeholder="Note (optional) — e.g. targeted" style="text-transform:none" />
-        </div>
-        <button class="reset-btn" style="margin-top:0" onclick="saveTransferBonus()">Save Bonus</button>
-        <div class="xfer-admin-msg" id="xbMsg"></div>
-        <div class="xfer-admin-list" id="xbList"></div>
-      </div>
       </div>
     </div>
     <div id="xferList"></div>
@@ -931,6 +992,34 @@ async function fbSet(path, data) {
     body: JSON.stringify({ fields: fields })
   });
   return await res.json();
+}
+
+// fbSet replaces the whole document. This writes only the fields given (an
+// updateMask), so two writers touching different fields don't erase each other —
+// sign-in times and search times share one user_activity record.
+async function fbPatch(path, data) {
+  var fields = {}, mask = "";
+  Object.keys(data).forEach(function(k) {
+    var v = data[k];
+    if (typeof v === "string") fields[k] = { stringValue: v };
+    else if (typeof v === "number") fields[k] = { integerValue: String(v) };
+    else if (typeof v === "boolean") fields[k] = { booleanValue: v };
+    mask += "&updateMask.fieldPaths=" + encodeURIComponent(k);
+  });
+  var res = await fetch(FB_BASE + path + "?key=" + FIREBASE_API_KEY + mask, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: fields })
+  });
+  return await res.json();
+}
+
+// Every document in a collection, decoded. Throws when Firestore refuses, so a
+// rules problem shows as an error rather than as an empty list.
+async function fbList(collection, query) {
+  var data = await fbGet("/" + collection, query || "pageSize=300");
+  if (!data) throw new Error("Could not read " + collection);
+  return (data.documents || []).map(fbDecodeDoc);
 }
 
 async function fbDelete(path) {
@@ -1687,20 +1776,35 @@ function checkUnlocked(){
   // being stored here and never read, so re-resolve from it in the background.
   var pin = sessionStorage.getItem("afss_pin")||"";
   currentUserPin = pin;
+  refreshAdminButton();
   if (isAdmin) { hydrateSavedSearches(); renderSavedDrawers(); return; }
+  currentUserName = sessionStorage.getItem("afss_uname")||"";
   // The account id was stored alongside the PIN on unlock, so a refresh — or a
   // refresh with no network — restores the right person's saves immediately.
   var uid = sessionStorage.getItem("afss_uid")||"";
   if (uid) { currentUserId = uid; hydrateSavedSearches(); renderSavedDrawers(); }
   if (pin) {
     fbQuery("approved_users","pin",pin).then(function(users){
-      if (!users || !users.length) return;
+      // An answer with nobody in it means this PIN no longer opens an account:
+      // the admin removed it, or the PIN was changed elsewhere. Ask again.
+      if (Array.isArray(users) && !users.length) { relock(); return; }
+      if (!users) return;
+      currentUserName = adminUserName(users[0]);
+      sessionStorage.setItem("afss_uname", currentUserName);
       // A different account than the cached id means the cached one is stale;
       // setCurrentUser resets everything before loading the right list.
       if (users[0]._id !== currentUserId) { currentUserId = ""; setCurrentUser(users[0]._id); }
       else loadSavedSearches();
     }).catch(function(){ /* offline — the local mirror still serves this account */ });
   }
+}
+// Back to the lock screen, forgetting this session's account.
+function relock(){
+  ["afss_unlocked","afss_pin","afss_uid","afss_uname","afss_admin"].forEach(function(k){ sessionStorage.removeItem(k); });
+  isAdmin = false; currentUserId = ""; currentUserPin = ""; currentUserName = "";
+  savedSearches = []; renderSavedDrawers(); refreshAdminButton();
+  pinEntry = ""; updatePinDots(false);
+  document.getElementById("lockScreen").style.display = "";
 }
 function pinPress(digit){if(pinEntry.length>=4)return;pinEntry+=digit;updatePinDots(false);if(pinEntry.length===4)verifyPin()}
 function pinDelete(){pinEntry=pinEntry.slice(0,-1);updatePinDots(false);document.getElementById("lockError").textContent=""}
@@ -1717,6 +1821,7 @@ async function verifyPin(){
       currentUserPin=pinEntry;
       currentUserId="";                    // no approved_users record; saves stay local
       hydrateSavedSearches(); renderSavedDrawers();
+      refreshAdminButton();
       sessionStorage.setItem("afss_unlocked","1");
       sessionStorage.setItem("afss_pin",pinEntry);
       document.getElementById("lockScreen").style.display="none";
@@ -1733,6 +1838,10 @@ async function verifyPin(){
       // The document id, not the PIN: changing a PIN rewrites this same record,
       // so anything keyed by PIN would orphan itself on the first change.
       setCurrentUser(users[0]._id);
+      refreshAdminButton();
+      currentUserName = adminUserName(users[0]);
+      sessionStorage.setItem("afss_uname", currentUserName);
+      recordSignIn(users[0]._id, currentUserName);
       sessionStorage.setItem("afss_unlocked","1");
       sessionStorage.setItem("afss_pin",pinEntry);
       document.getElementById("lockScreen").style.display="none";
@@ -2211,6 +2320,7 @@ async function runUpgradeSearch(){
   var params=new URLSearchParams({fare_class:selectedUpgradeFare});
   var o=document.getElementById("upgradeOriginRegion").value,d=document.getElementById("upgradeDestRegion").value;
   if(o)params.set("origin_region",o);if(d)params.set("destination_region",d);
+  logSearch("pnpz",(o||"anywhere")+" → "+(d||"anywhere"),selectedUpgradeFare);
   document.getElementById("upgradeList").innerHTML='<div class="loading"><div class="spinner green"></div>Loading…</div>';
   document.getElementById("upgradeCount").textContent="…";
   try{
@@ -2280,6 +2390,18 @@ async function runRouteSearch(origin,dest){
   finally{setLoading(false,"searchBtnRegion","Search")}
 }
 
+// For the admin's search history: what the Search tab was asked for.
+function logRegionSearch(originAP,destAP,start,end){
+  function side(ap,reg,countries){
+    if(ap)return ap;
+    if(!reg)return "anywhere";
+    return reg+(countries&&countries.size?" ("+Array.from(countries).join(", ")+")":"");
+  }
+  var cabins=selectedCabinsRegion&&selectedCabinsRegion.size?Array.from(selectedCabinsRegion).join(", "):"any cabin";
+  logSearch("search",side(originAP,selectedOriginRegion,selectedOriginCountries)+" → "+side(destAP,selectedDestRegion,selectedDestCountries),
+            cabins+" · "+Array.from(selectedProgramsReg).join(", ")+" · "+dateSpan(start,end));
+}
+
 // ── Region search ──
 async function runRegionSearch(){
   var regionStart=document.getElementById("startDateRegion").value,regionEnd=document.getElementById("endDateRegion").value;
@@ -2287,8 +2409,9 @@ async function runRegionSearch(){
   var originAP=document.getElementById("originAirport").value.trim().toUpperCase();
   var destAP=document.getElementById("destAirport").value.trim().toUpperCase();
   if((originAP&&originAP.length!==3)||(destAP&&destAP.length!==3)){alert("Airport codes are 3 letters.");return}
-  if(originAP&&destAP)return runRouteSearch(originAP,destAP);
+  if(originAP&&destAP){logRegionSearch(originAP,destAP,regionStart,regionEnd);return runRouteSearch(originAP,destAP);}
   if(!originAP&&!destAP&&!selectedOriginRegion&&!selectedDestRegion){alert("Pick an airport or region for the origin or destination.");return}
+  logRegionSearch(originAP,destAP,regionStart,regionEnd);
   var programs=Array.from(selectedProgramsReg);
   // A typed airport stands in for that side's country list: one airport, and
   // no region on that side.
@@ -3780,6 +3903,7 @@ function runHubScan() {
 
   var from = shiftISODate(date, -win), to = shiftISODate(date, win);
   lastHubScan = { dest:dest, region:region, from:from, to:to, min:min, showDate:win > 0, dir:hubScanDir };
+  logSearch("hub", autoSearchName("hub", captureSearch("hub")), formatDate(date)+(win ? " ± "+win+" days" : ""));
   drawHubScan();
 }
 
@@ -4090,6 +4214,7 @@ async function runRouteMap(code) {
     return msg("✏️", (fromReg || toReg) ? "Add an airport or a region at the other end." : "Type an airport code or city.");
   }
   out.innerHTML = '<div class="loading"><div class="spinner"></div>Loading routes…</div>';
+  logSearch("routemap", (fromQ || RM_CONTINENTS[fromReg] || fromReg || "anywhere") + " → " + (toQ || RM_CONTINENTS[toReg] || toReg || "everywhere"), "");
   try { await Promise.all([loadRouteMapData(), loadLeaflet()]); }
   catch(e) { return msg("⚠️", "Couldn’t load the " + (window.L ? "route data" : "map") + ". Check your connection and try again."); }
 
@@ -5253,6 +5378,7 @@ function runOdds() {
   if (s > e) return bail("The travel range ends before it starts.");
 
   lastOdds = { origin:a, dest:b, start:s, end:e, min:min };
+  logSearch("odds", autoSearchName("odds", captureSearch("odds")), dateSpan(s, e));
   drawOdds();
 }
 
@@ -6083,6 +6209,10 @@ function buildCSVPanel() {
 
 var csvSearchShown = false;   // set once results are on screen, so a swap can refresh them
 function runCSVSearch() {
+  var p = captureSearch("csv");
+  var cls = p.classes && p.classes.length ? " · "+p.classes.join("+") : "";
+  logSearch("csv", (p.origin||p.originRegion||"anywhere")+" → "+(p.dest||p.destRegion||"anywhere")+cls,
+            dateSpan(p.dateFrom, p.dateTo)+(p.flight ? " · flight "+p.flight : "")+(p.aircraft ? " · "+p.aircraft : ""));
   renderCSVResults();
 }
 
@@ -6583,6 +6713,356 @@ async function submitChangePin() {
 
   hideChangePin();
   alert("PIN updated successfully!");
+}
+
+// ── Activity log ──
+// Each signed-in user's searches go to search_log, one document per search, and
+// their last sign-in and last search to user_activity/<id>. Admin reads both.
+// The admin passcode has no account, so its own searches aren't logged.
+var currentUserName = "";
+var lastLoggedSearch = { key:"", t:0 };
+
+function adminUserName(u){
+  if(!u) return "";
+  return ((u.firstName||"")+" "+(u.lastName||"")).trim() || u.email || u._id || "";
+}
+
+function recordSignIn(id, name){
+  fbPatch("/user_activity/" + id, { lastSignIn:new Date().toISOString(), name:name||"" })
+    .catch(function(){ /* logging must never get in the way of signing in */ });
+}
+
+// view: which tool ran it. summary: what was searched, one line. detail: dates,
+// cabins and the like. A redraw that changes nothing (a toggle that re-runs the
+// same scan) is dropped if the same search was logged in the last two minutes.
+function logSearch(view, summary, detail){
+  if(isAdmin || !currentUserId) return;
+  var key = view+"|"+summary+"|"+(detail||""), now = Date.now();
+  if(key === lastLoggedSearch.key && now - lastLoggedSearch.t < 120000) return;
+  lastLoggedSearch = { key:key, t:now };
+  var at = new Date(now).toISOString();
+  fbSet("/search_log/" + currentUserId + "_" + now, {
+    userId:currentUserId, name:currentUserName||"", view:view, summary:summary, detail:detail||"", at:at
+  }).catch(function(){});
+  fbPatch("/user_activity/" + currentUserId, { lastSearch:at }).catch(function(){});
+}
+
+function dateSpan(a, b){
+  if(a && b) return formatDate(a)+" – "+formatDate(b);
+  if(a) return "from "+formatDate(a);
+  if(b) return "until "+formatDate(b);
+  return "any date";
+}
+
+var ADMIN_VIEW_LABELS = { search:"Search", routemap:"Route Map", csv:"UA Upgrades", hub:"Hub Scan", odds:"Odds", pnpz:"Upgrade finder" };
+
+// ── Admin ──
+var adminView = "home";          // home | users | user | bonuses
+var adminUserId = "";
+var adminData = null;            // { approved, pending, activity:{id:{…}}, recent }
+var adminError = "";
+var adminUserLog = null;         // the open user's searches, newest first
+var adminUserSaved = null;       // the open user's saved searches
+var adminLogAll = false;
+var adminBusy = {};
+
+function adminEsc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; });
+}
+function adminInitials(name){
+  var p = String(name||"?").trim().split(/\s+/);
+  return ((p[0]||"?")[0] + (p.length > 1 ? p[p.length-1][0] : "")).toUpperCase();
+}
+function adminAgo(iso){
+  if(!iso) return "";
+  var t = new Date(iso).getTime(); if(isNaN(t)) return "";
+  var m = Math.round((Date.now()-t)/60000);
+  if(m < 1) return "just now";
+  if(m < 60) return m+" min ago";
+  var h = Math.round(m/60);
+  if(h < 24) return h+" h ago";
+  var d = Math.round(h/24);
+  if(d === 1) return "yesterday";
+  if(d < 14) return d+" days ago";
+  return formatDate(iso);
+}
+function adminWhen(iso){
+  if(!iso) return "";
+  var d = new Date(iso); if(isNaN(d)) return "";
+  return d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+}
+function adminLastActive(id){
+  var a = (adminData && adminData.activity[id]) || {};
+  var x = a.lastSignIn||"", y = a.lastSearch||"";
+  return x > y ? x : y;
+}
+
+function refreshAdminButton(){
+  var b = document.getElementById("adminBtn");
+  if(b) b.style.display = isAdmin ? "inline-block" : "none";
+}
+
+function openAdmin(){
+  if(!isAdmin) return;
+  adminView = "home";
+  document.getElementById("adminScreen").style.display = "block";
+  document.body.style.overflow = "hidden";
+  renderAdmin();
+  loadAdminData();
+}
+function closeAdmin(){
+  document.getElementById("adminScreen").style.display = "none";
+  document.body.style.overflow = "";
+}
+function adminGoBack(){
+  if(adminView === "user") adminView = "users";
+  else if(adminView === "home") return closeAdmin();
+  else adminView = "home";
+  renderAdmin();
+}
+function adminShow(view){
+  adminView = view;
+  document.getElementById("adminScreen").scrollTop = 0;
+  renderAdmin();
+  if(view === "bonuses") loadTransferBonuses(true).then(renderBonusAdmin);
+}
+
+async function loadAdminData(){
+  adminError = "";
+  try {
+    var got = await Promise.all([
+      fbList("approved_users"),
+      fbList("pending_users"),
+      fbList("user_activity").catch(function(){ return []; }),
+      fbList("search_log", "pageSize=30&orderBy=" + encodeURIComponent("at desc")).catch(function(){ return []; })
+    ]);
+    var activity = {};
+    got[2].forEach(function(a){ activity[a._id] = a; });
+    adminData = { approved:got[0], pending:got[1], activity:activity, recent:got[3] };
+  } catch(e) {
+    console.error("Admin load failed:", e);
+    adminError = "Couldn't load users. Check the connection and the Firestore rules.";
+  }
+  renderAdmin();
+}
+
+function renderAdmin(){
+  var titles = { home:"Admin", users:"Users", user:"User", bonuses:"Transfer bonuses" };
+  document.getElementById("adminTitle").textContent = titles[adminView] || "Admin";
+  document.getElementById("adminBonusWrap").style.display = adminView === "bonuses" ? "flex" : "none";
+  var body = document.getElementById("adminBody");
+  body.style.display = adminView === "bonuses" ? "none" : "flex";
+  if(adminView === "bonuses"){ renderBonusAdmin(); return; }
+  if(adminError){ body.innerHTML = '<div class="admin-msg err">'+adminEsc(adminError)+'</div>'; return; }
+  if(!adminData){ body.innerHTML = '<div class="loading"><div class="spinner"></div>Loading…</div>'; return; }
+  if(adminView === "users") return renderAdminUsers(body);
+  if(adminView === "user")  return renderAdminUser(body);
+  renderAdminHome(body);
+}
+
+function renderAdminHome(body){
+  var d = adminData, week = new Date(Date.now()-7*864e5).toISOString();
+  var active = d.approved.filter(function(u){ return adminLastActive(u._id) >= week; }).length;
+  var quota = localStorage.getItem("afss_quota");
+  var html =
+    '<div class="admin-tiles">'+
+      '<div class="admin-tile"><div class="admin-tile-k">Approved users</div><div class="admin-tile-v">'+d.approved.length+'</div></div>'+
+      '<button class="admin-tile'+(d.pending.length?' warn':'')+'" onclick="adminShow(\'users\')"><div class="admin-tile-k">Waiting for approval</div><div class="admin-tile-v">'+d.pending.length+'</div></button>'+
+      '<div class="admin-tile"><div class="admin-tile-k">Active this week</div><div class="admin-tile-v">'+active+'</div></div>'+
+      '<div class="admin-tile"><div class="admin-tile-k">seats.aero calls left</div><div class="admin-tile-v">'+(quota?Number(quota).toLocaleString():"—")+'</div></div>'+
+    '</div>'+
+    '<div class="admin-card">'+
+      '<button class="admin-row" onclick="adminShow(\'users\')"><div class="grow"><div class="admin-row-t">Users</div><div class="admin-row-s">Approve requests, see search history, remove access</div></div><span class="admin-chev">›</span></button>'+
+      '<button class="admin-row" onclick="adminShow(\'bonuses\')"><div class="grow"><div class="admin-row-t">Transfer bonuses</div><div class="admin-row-s">Post a bonus for everyone (moved here from the Transfers tab)</div></div><span class="admin-chev">›</span></button>'+
+    '</div>'+
+    '<div><div class="admin-label">Recent searches</div><div class="admin-card">'+
+      (d.recent.length ? d.recent.map(adminLogRow.bind(null, true)).join("")
+                       : '<div class="admin-msg">No searches logged yet. They appear here as people search.</div>')+
+    '</div></div>';
+  body.innerHTML = html;
+}
+
+// withName: the cross-user list says who searched, and taps through to them.
+function adminLogRow(withName, r){
+  var top = '<div class="admin-log-top"><div>'+
+      '<span class="admin-tag">'+adminEsc(ADMIN_VIEW_LABELS[r.view]||r.view||"")+'</span>'+
+      (withName ? '<b>'+adminEsc(r.name||"Unknown")+'</b> · ' : '')+adminEsc(r.summary||"")+
+    '</div><div class="admin-log-when">'+adminEsc(withName ? adminAgo(r.at) : adminWhen(r.at))+'</div></div>'+
+    (r.detail ? '<div class="admin-log-d">'+adminEsc(r.detail)+'</div>' : '');
+  if(withName && r.userId)
+    return '<button class="admin-row admin-log" style="display:block" data-id="'+adminEsc(r.userId)+'" onclick="adminOpenUser(this.dataset.id)">'+top+'</button>';
+  return '<div class="admin-log">'+top+'</div>';
+}
+
+function renderAdminUsers(body){
+  var d = adminData;
+  var html = '<input class="admin-search" id="adminFilter" placeholder="Search name or email" oninput="renderAdminUserList()" />';
+  if(d.pending.length){
+    html += '<div><div class="admin-label warn">Waiting for approval · '+d.pending.length+'</div>'+
+      d.pending.slice().sort(function(a,b){ return (b.requestedAt||"") < (a.requestedAt||"") ? -1 : 1; }).map(function(p){
+        var name = adminUserName(p), busy = adminBusy[p._id];
+        return '<div class="admin-pending">'+
+          '<div style="display:flex;align-items:center;gap:10px"><div class="admin-avatar" style="background:#fdecc8;color:#8a4b08">'+adminEsc(adminInitials(name))+'</div>'+
+          '<div class="grow" style="min-width:0"><div class="admin-row-t">'+adminEsc(name)+'</div>'+
+          '<div class="admin-row-s">'+adminEsc(p.email||"")+(p.requestedAt?' · '+adminEsc(adminAgo(p.requestedAt)):'')+'</div></div></div>'+
+          '<div class="admin-btns">'+
+            '<button class="admin-btn" data-id="'+adminEsc(p._id)+'" onclick="adminDeny(this.dataset.id)"'+(busy?' disabled':'')+'>Deny</button>'+
+            '<button class="admin-btn primary" data-id="'+adminEsc(p._id)+'" onclick="adminApprove(this.dataset.id)"'+(busy?' disabled':'')+'>'+(busy==="approve"?"Approving…":"Approve")+'</button>'+
+          '</div></div>';
+      }).join("")+'</div>';
+  }
+  html += '<div><div class="admin-label">Approved · '+d.approved.length+'</div><div class="admin-card" id="adminUserList"></div></div>';
+  body.innerHTML = html;
+  renderAdminUserList();
+}
+
+function renderAdminUserList(){
+  var el = document.getElementById("adminUserList"); if(!el) return;
+  var q = ((document.getElementById("adminFilter")||{}).value||"").trim().toLowerCase();
+  var rows = adminData.approved.filter(function(u){
+    return !q || (adminUserName(u)+" "+(u.email||"")).toLowerCase().indexOf(q) !== -1;
+  }).sort(function(a,b){
+    var x = adminLastActive(a._id), y = adminLastActive(b._id);
+    if(x !== y) return x > y ? -1 : 1;
+    return adminUserName(a).localeCompare(adminUserName(b));
+  });
+  el.innerHTML = rows.length ? rows.map(function(u){
+    var name = adminUserName(u), last = adminLastActive(u._id);
+    return '<button class="admin-row" data-id="'+adminEsc(u._id)+'" onclick="adminOpenUser(this.dataset.id)">'+
+      '<div class="admin-avatar">'+adminEsc(adminInitials(name))+'</div>'+
+      '<div class="grow"><div class="admin-row-t">'+adminEsc(name)+'</div>'+
+      '<div class="admin-row-s">'+adminEsc(u.email||"")+' · '+(last ? "active "+adminEsc(adminAgo(last)) : "no activity logged yet")+'</div></div>'+
+      '<span class="admin-chev">›</span></button>';
+  }).join("") : '<div class="admin-msg">'+(q ? "Nobody matches." : "No approved users.")+'</div>';
+}
+
+async function adminOpenUser(id){
+  adminUserId = id; adminUserLog = null; adminUserSaved = null; adminLogAll = false;
+  adminShow("user");
+  try {
+    var got = await Promise.all([
+      fbQuery("search_log", "userId", id),
+      fbGet("/saved_searches/" + id).catch(function(){ return null; })
+    ]);
+    if(adminUserId !== id) return;
+    adminUserLog = got[0].sort(function(a,b){ return (b.at||"") < (a.at||"") ? -1 : 1; });
+    try { adminUserSaved = got[1] && got[1].fields && got[1].fields.searches ? JSON.parse(got[1].fields.searches.stringValue||"[]") : []; }
+    catch(e){ adminUserSaved = []; }
+  } catch(e) {
+    console.error("User history failed:", e);
+    adminUserLog = "error";
+  }
+  if(adminView === "user" && adminUserId === id) renderAdmin();
+}
+
+function renderAdminUser(body){
+  var u = adminData.approved.filter(function(x){ return x._id === adminUserId; })[0];
+  if(!u){ body.innerHTML = '<div class="admin-msg">This user is no longer approved.</div>'; return; }
+  var name = adminUserName(u), act = adminData.activity[u._id] || {};
+  var log = Array.isArray(adminUserLog) ? adminUserLog : null;
+  var month = new Date(Date.now()-30*864e5).toISOString();
+  var info = [
+    ["Sign-in", u.tempPin ? "Temporary PIN (reset sent)" : "PIN"],
+    ["Approved", u.approvedAt ? formatDate(u.approvedAt) : "—"],
+    ["Last sign-in", act.lastSignIn ? adminWhen(act.lastSignIn) : "Not logged yet"],
+    ["Last search", act.lastSearch ? adminWhen(act.lastSearch) : "Not logged yet"],
+    ["Searches, last 30 days", log ? String(log.filter(function(r){ return (r.at||"") >= month; }).length) : "…"]
+  ];
+  var html =
+    '<div style="display:flex;align-items:center;gap:14px;padding:4px">'+
+      '<div class="admin-avatar" style="width:56px;height:56px;font-size:20px">'+adminEsc(adminInitials(name))+'</div>'+
+      '<div style="min-width:0"><div style="font-size:20px;font-weight:700">'+adminEsc(name)+'</div>'+
+      '<div class="admin-row-s" style="font-size:13px">'+adminEsc(u.email||"")+'</div></div>'+
+    '</div>'+
+    '<div class="admin-card">'+info.map(function(r){ return '<div class="admin-info"><span>'+r[0]+'</span><span>'+adminEsc(r[1])+'</span></div>'; }).join("")+'</div>';
+
+  if(adminUserSaved && adminUserSaved.length){
+    html += '<div><div class="admin-label">Saved searches · '+adminUserSaved.length+'</div><div class="admin-card">'+
+      adminUserSaved.map(function(r){
+        return '<div class="admin-log"><div class="admin-log-top"><div><span class="admin-tag">'+adminEsc(ADMIN_VIEW_LABELS[r.view]||r.view||"")+'</span>'+adminEsc(r.name||"")+'</div></div></div>';
+      }).join("")+'</div></div>';
+  }
+
+  html += '<div><div class="admin-label">Search history'+(log ? ' · '+log.length : '')+'</div><div class="admin-card">';
+  if(adminUserLog === "error") html += '<div class="admin-msg err">Couldn\'t load the history. Check the search_log rules in Firestore.</div>';
+  else if(!log) html += '<div class="admin-msg">Loading…</div>';
+  else if(!log.length) html += '<div class="admin-msg">No searches logged yet. Logging started with this update.</div>';
+  else {
+    var shown = adminLogAll ? log : log.slice(0, 50);
+    html += shown.map(adminLogRow.bind(null, false)).join("");
+    if(shown.length < log.length)
+      html += '<button class="admin-row" style="justify-content:center;color:var(--blue-dark);font-weight:600" onclick="adminLogAll=true;renderAdmin()">Show all '+log.length+'</button>';
+  }
+  html += '</div></div>';
+
+  var busy = adminBusy[u._id];
+  html += '<div style="display:flex;flex-direction:column;gap:8px">'+
+    '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminResetPin(this.dataset.id)"'+(busy?' disabled':'')+'>'+(busy==="reset"?"Sending…":"Send PIN reset")+'</button>'+
+    '<button class="admin-btn danger" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminRemove(this.dataset.id)"'+(busy?' disabled':'')+'>Remove access</button>'+
+  '</div>';
+  body.innerHTML = html;
+}
+
+// Approval goes through the Worker's /approve-user, the same link the request
+// email carries: it moves the record into approved_users and sends the welcome
+// email with their PIN. That endpoint answers without CORS headers, so the
+// reply can't be read here; reloading the lists shows whether it worked.
+async function adminApprove(id){
+  if(adminBusy[id]) return;
+  adminBusy[id] = "approve"; renderAdmin();
+  try {
+    await fetch(WORKER + "/approve-user?id=" + encodeURIComponent(id) + "&token=" + encodeURIComponent(currentUserPin), { mode:"no-cors" });
+  } catch(e) { console.error("Approve failed:", e); }
+  delete adminBusy[id];
+  await loadAdminData();
+  if(adminData && adminData.pending.some(function(p){ return p._id === id; }))
+    alert("That approval didn't go through. Try again, or use the link in the request email.");
+}
+
+async function adminDeny(id){
+  var p = adminData.pending.filter(function(x){ return x._id === id; })[0];
+  if(!p || !confirm("Deny the request from " + adminUserName(p) + "? They won't be notified.")) return;
+  adminBusy[id] = "deny"; renderAdmin();
+  try { await fbDelete("/pending_users/" + id); } catch(e) { console.error("Deny failed:", e); }
+  delete adminBusy[id];
+  await loadAdminData();
+}
+
+// The same reset as Forgot PIN: a temporary PIN on their record, emailed to them.
+async function adminResetPin(id){
+  var u = adminData.approved.filter(function(x){ return x._id === id; })[0];
+  if(!u || !u.email){ alert("This user has no email address on file."); return; }
+  if(!confirm("Email " + adminUserName(u) + " a temporary PIN? Their current PIN stops working.")) return;
+  adminBusy[id] = "reset"; renderAdmin();
+  try {
+    var tempPin;
+    do { tempPin = generateTempPin(); } while ((await fbQuery("approved_users", "pin", tempPin)).length);
+    var rec = Object.assign({}, u, { pin:tempPin, tempPin:true }); delete rec._id;
+    await fbSet("/approved_users/" + id, rec);
+    await fetch(WORKER + "/notify-user", {
+      method:"POST", headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ email:u.email, firstName:u.firstName, tempPin:tempPin })
+    });
+    alert("Temporary PIN sent to " + u.email + ".");
+  } catch(e) {
+    console.error("PIN reset failed:", e);
+    alert("The reset didn't go through. Check the connection and try again.");
+  }
+  delete adminBusy[id];
+  await loadAdminData();
+}
+
+// Deletes their approved_users record. Their PIN stops working, and an open
+// session is sent back to the lock screen the next time the page loads.
+// Search history and saved searches are kept.
+async function adminRemove(id){
+  var u = adminData.approved.filter(function(x){ return x._id === id; })[0];
+  if(!u || !confirm("Remove access for " + adminUserName(u) + "? Their PIN will stop working.")) return;
+  adminBusy[id] = "remove"; renderAdmin();
+  try { await fbDelete("/approved_users/" + id); } catch(e) { console.error("Remove failed:", e); }
+  delete adminBusy[id];
+  adminView = "users";
+  await loadAdminData();
 }
 
 // ── Helpers ──
