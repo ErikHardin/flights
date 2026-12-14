@@ -101,7 +101,9 @@
     .main{padding:14px 14px calc(36px + var(--safe-bottom));max-width:480px;margin:0 auto}
 
     /* Tabs */
-    .mode-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px;margin-bottom:14px}
+    .mode-groups{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+    .mode-group-label{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-light);margin:0 0 4px 4px}
+    .mode-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px}
     .mode-tab{padding:8px 4px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;color:var(--grey-text);border:none;background:none;border-radius:6px;cursor:pointer;transition:all .15s;text-align:center}
     .mode-tab.active{background:var(--surface);color:var(--blue-primary);font-weight:600;box-shadow:var(--shadow)}
 
@@ -118,6 +120,15 @@
     /* Route inputs */
     .route-row{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;gap:8px}
     .route-arrow{text-align:center;color:var(--blue-light);font-size:16px}
+    /* Swap button: sits between a From/To pair and flips them in one tap */
+    .swap-btn{width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid var(--border);background:var(--surface2);color:var(--blue-primary);font-size:15px;font-weight:700;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;justify-self:center}
+    .swap-btn:hover{border-color:var(--blue-primary);background:var(--blue-pale)}
+    .swap-btn:active{transform:rotate(180deg) scale(.92)}
+    .route-row .swap-btn{align-self:end;margin-bottom:6px}
+    .controls-row.swap-row{grid-template-columns:1fr 30px 1fr;align-items:end}
+    .controls-row.swap-row .swap-btn{margin-bottom:3px}
+    .airport-pick{margin-bottom:10px}
+    .swap-divider{display:flex;justify-content:center;margin:-4px 0 6px}
     .input-wrap label{display:block;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--grey-light);margin-bottom:4px}
     .input-wrap input,.input-wrap select{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--text);text-transform:uppercase;outline:none;transition:border-color .15s;-webkit-appearance:none}
     .input-wrap input:focus,.input-wrap select:focus{border-color:var(--blue-primary);background:var(--surface)}
@@ -219,6 +230,62 @@
        but refuses the tap rather than quietly reporting 0%. */
     .hub-chip.off{opacity:.4;cursor:default}
 
+    /* Route Map */
+    .rm-in{text-transform:none}
+    .rm-opt{text-transform:none;letter-spacing:0;font-weight:400}
+    .rm-go{width:100%;margin-top:4px;padding:12px;background:var(--blue-dark);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-weight:700;font-size:14px;cursor:pointer}
+    .rm-place b{color:var(--blue-dark);font-weight:600}
+    .rm-updated{font-size:11px;color:var(--grey-light);margin-top:6px;min-height:14px}
+    .rm-suggest{display:flex;flex-direction:column;gap:6px}
+    .rm-sugg{text-align:left;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);cursor:pointer}
+    .rm-sugg b{font-family:'DM Mono',monospace;margin-right:4px}
+    .rm-sugg span{display:block;font-size:11px;color:var(--grey-light);margin-top:2px}
+    .rm-hero{text-align:center}
+    .rm-code{font-family:'DM Mono',monospace;font-size:30px;font-weight:700;color:var(--blue-dark);letter-spacing:.04em}
+    .rm-name{font-size:14px;font-weight:600;color:var(--text)}
+    .rm-place{font-size:12px;color:var(--grey-light);margin-top:2px}
+    .rm-filter{font-size:12px;color:var(--blue-dark);background:var(--blue-pale);border-radius:20px;padding:4px 6px 4px 12px;display:inline-flex;align-items:center;gap:8px;margin-top:10px}
+    .rm-filter button{border:none;background:var(--surface);color:var(--blue-dark);border-radius:20px;padding:2px 8px;font-size:11px;font-weight:600;cursor:pointer}
+    .rm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+    .rm-stat b{display:block;font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--text)}
+    .rm-stat span{font-size:10px;color:var(--grey-light);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+    .rm-mapcard{padding:0;overflow:hidden}
+    #rmMap .leaflet-top{z-index:650}   /* popups open over the zoom buttons, not under */
+    #rmAllianceChips .hub-chip{font-family:'DM Sans',sans-serif}
+    .rm-stat small{display:block;font-family:'DM Mono',monospace;font-size:10px;color:var(--grey-light);margin-top:1px}
+    #rmMap{height:360px;width:100%;position:relative;z-index:0;background:var(--surface2)}
+    .rm-legend{font-size:11px;color:var(--grey-light);padding:8px 12px;display:flex;gap:12px;flex-wrap:wrap}
+    .rm-legend i,.rm-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+    .rm-origin-tip{font-family:'DM Mono',monospace;font-weight:700;font-size:11px;padding:1px 5px}
+    .rm-airline{display:grid;grid-template-columns:auto 1fr 70px 30px;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid var(--border);cursor:pointer;border-radius:6px}
+    .rm-airline:last-of-type{border-bottom:none}
+    .rm-airline.on{background:var(--blue-pale)}
+    .rm-acode{font-family:'DM Mono',monospace;font-size:11px;font-weight:700;border:1.5px solid;border-radius:5px;padding:1px 4px;min-width:30px;text-align:center;color:var(--text)}
+    .rm-aname{font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .rm-aname small{display:block;font-size:10px;color:var(--grey-light)}
+    .rm-abar{height:6px;border-radius:3px;background:var(--surface2);overflow:hidden;display:block}
+    .rm-abar span{display:block;height:100%;border-radius:3px;background:var(--blue-primary)}
+    .rm-anum{font-family:'DM Mono',monospace;font-size:12px;font-weight:700;text-align:right;color:var(--text)}
+    .rm-region{display:grid;grid-template-columns:110px 1fr 30px;align-items:center;gap:8px;padding:5px 0;font-size:12px;color:var(--grey-text)}
+    .rm-region b{font-family:'DM Mono',monospace;text-align:right;color:var(--text)}
+    .rm-desthead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+    .rm-sort{width:auto;padding:5px 8px;font-size:12px}
+    .rm-dest{padding:8px 4px;border-bottom:1px solid var(--border);cursor:pointer;border-radius:6px}
+    .rm-dest:last-child{border-bottom:none}
+    .rm-dest.on{background:var(--blue-pale)}
+    .rm-dtop{display:flex;align-items:baseline;gap:8px}
+    .rm-dtop b{font-family:'DM Mono',monospace;font-size:13px;color:var(--text)}
+    .rm-dcity{flex:1;font-size:12px;color:var(--grey-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .rm-dmeta{font-family:'DM Mono',monospace;font-size:11px;color:var(--grey-light);white-space:nowrap}
+    .rm-dcarriers{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+    .rm-dcarriers span{font-family:'DM Mono',monospace;font-size:10px;font-weight:600;border:1.5px solid;border-radius:4px;padding:0 4px;color:var(--grey-text)}
+    .rm-pop{font-family:'DM Sans',sans-serif;font-size:12px;line-height:1.45}
+    .rm-pop span{color:#718096}
+    .rm-pop-meta{margin-top:4px;font-family:'DM Mono',monospace;font-size:11px}
+    .rm-pop-carriers{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+    .rm-pop-carriers span{background:#edf2f7;color:#2d3748;border-radius:10px;padding:1px 7px;font-size:11px}
+    .rm-pop-actions{display:flex;gap:6px;margin-top:8px}
+    .rm-pop-actions button{flex:1;border:1px solid #3b82c4;background:#dbeafe;color:#1e5a9c;border-radius:14px;padding:4px 6px;font-size:11px;font-weight:600;cursor:pointer}
     /* Odds */
     .odds-hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 14px;margin-bottom:10px;box-shadow:var(--shadow);text-align:center}
     .odds-pair{font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:var(--grey-text);letter-spacing:.04em}
@@ -461,13 +528,9 @@
     <p style="font-size:14px;color:var(--text);line-height:1.6;margin-bottom:12px;">
       <strong>Advanced Flight Seat Search</strong> helps you find award travel availability and upgrade opportunities across major airline loyalty programs — and work out how to pay for them.
     </p>
-    <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Region Search</div>
+    <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Search</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Search award availability across entire regions — for example, all flights from North America to Europe. Filter by program, cabin class, and specific countries. Tap a card to see flight details.
-    </p>
-    <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Route Search</div>
-    <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Search a specific origin and destination airport pair over a date range. Shows all available award space across programs with full flight details and pricing.
+      Award availability across programs. Each end is either an airport or a region: two airports searches one route (e.g. CLE to LHR), two regions searches everything between them (e.g. North America to Europe), and you can mix the two (CLE to anywhere in Europe). Narrow a region to specific countries, filter by program and cabin, and tap ⇅ to flip the direction. Tap a card to see flight details.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">UA Upgrades</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:8px;">
@@ -475,9 +538,13 @@
     </p>
     <ul style="font-size:13px;color:var(--grey-text);line-height:1.7;margin-bottom:16px;padding-left:18px;">
       <li><strong>Search</strong> — one route at a time. Search by origin, destination, date range, and aircraft type, with departure and arrival times for each flight.</li>
-      <li><strong>Hub Scan</strong> — one destination from every United hub at once. Pick a destination, a date (with an optional &plusmn; day window) and a minimum number of seats, tap the hub chips to narrow the list, then Scan Hubs. Results come back as a table per hub, one column per upgrade class.</li>
+      <li><strong>Hub Scan</strong> — one destination from every United hub at once. Pick a destination city or a whole region, a date (with an optional window of up to &plusmn;30 days) and a minimum number of seats, tap the hub chips to narrow the list, then Scan Hubs. Results come back as a table per hub, one column per upgrade class.</li>
       <li><strong>Odds</strong> &mdash; how often a city pair shows space, rather than whether it does today. Enter two airport codes and the dates you could travel, pick a class, and you get the share of days that class appeared, a per-flight and per-weekday breakdown, and all four classes side by side. When a pair shows nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region. The export only records space that exists, so the denominator is the days in your range &mdash; keep it near the dates you would really travel, because United loads inventory close in and a 0% a year out means &ldquo;not published yet&rdquo;, not &ldquo;never&rdquo;.</li>
     </ul>
+    <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Route Map</div>
+    <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
+      Nonstop routes on a map. Put one airport in From to see everything out of it: destinations, the airlines flying there (busiest first, tagged by alliance) and a breakdown by region. Add a region at the other end (e.g. CLE to Europe, or Asia to SFO) to see just those nonstops. Put airports at both ends to see whether a nonstop runs between them and which airlines fly it. Tap an alliance or an airline to filter, tap a row to light it on the map, and from a popup either map that airport next or send the pair to Search. Route data is refreshed weekly from published schedules, so a route that starts or ends this week may not show yet.
+    </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Alliances</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
       Look up which alliance an airline belongs to, and which carriers share a mileage currency. Browse by alliance, or type a name, a code or a program — &ldquo;Finnair&rdquo;, &ldquo;AY&rdquo; or &ldquo;Avios&rdquo; all work. Tap a shared-program chip to see every airline on that currency; Reset returns to the full list.
@@ -573,47 +640,24 @@
 </div>
 
 <div class="main">
-  <div class="mode-tabs">
-    <button class="mode-tab active" onclick="setMode('region')"    id="tab-region">Region</button>
-    <button class="mode-tab"        onclick="setMode('route')"     id="tab-route">Route</button>
-    <button class="mode-tab"        onclick="setMode('upgrades')"  id="tab-upgrades">UA Upgrades</button>
-    <button class="mode-tab"        onclick="setMode('alliances')" id="tab-alliances">Alliances</button>
-    <button class="mode-tab"        onclick="setMode('points')"    id="tab-points">Points</button>
-    <button class="mode-tab"        onclick="setMode('transfers')" id="tab-transfers">Transfers</button>
-  </div>
-
-  <!-- ROUTE -->
-  <div id="mode-route" style="display:none">
-    <div class="card">
-      <div class="card-label">Mileage Programs</div>
-      <div class="program-grid" id="programGrid"></div>
-    </div>
-    <div class="card">
-      <div class="card-label">Route</div>
-      <div class="route-row">
-        <div class="input-wrap"><label>From</label><input type="text" id="origin" placeholder="e.g. CLE" maxlength="3" autocomplete="off" /></div>
-        <div class="route-arrow">→</div>
-        <div class="input-wrap"><label>To</label><input type="text" id="destination" placeholder="e.g. LHR" maxlength="3" autocomplete="off" /></div>
+  <!-- Two groups: finding flights, and the points side of paying for them -->
+  <div class="mode-groups">
+    <div class="mode-group">
+      <div class="mode-group-label">✈ Flights</div>
+      <div class="mode-tabs">
+        <button class="mode-tab active" onclick="setMode('region')"    id="tab-region">Search</button>
+        <button class="mode-tab"        onclick="setMode('routemap')"  id="tab-routemap">Route Map</button>
+        <button class="mode-tab"        onclick="setMode('upgrades')"  id="tab-upgrades">UA Upgrades</button>
       </div>
     </div>
-    <div class="card">
-      <div class="card-label">Cabin</div>
-      <div class="toggle-row" id="cabinToggle">
-        <button class="toggle-btn"        onclick="setCabin('')">Any</button>
-        <button class="toggle-btn"        onclick="setCabin('economy')">Eco</button>
-        <button class="toggle-btn"        onclick="setCabin('premium')">Prem</button>
-        <button class="toggle-btn active" onclick="setCabin('business')">Biz</button>
-        <button class="toggle-btn"        onclick="setCabin('first')">First</button>
+    <div class="mode-group">
+      <div class="mode-group-label">◆ Points &amp; Programs</div>
+      <div class="mode-tabs">
+        <button class="mode-tab"        onclick="setMode('alliances')" id="tab-alliances">Alliances</button>
+        <button class="mode-tab"        onclick="setMode('points')"    id="tab-points">Points</button>
+        <button class="mode-tab"        onclick="setMode('transfers')" id="tab-transfers">Transfers</button>
       </div>
     </div>
-    <div class="card">
-      <div class="card-label">Date Range</div>
-      <div class="date-row">
-        <div class="input-wrap"><label>Start</label><input type="date" id="startDate" onchange="syncEndDate('startDate','endDate')" /></div>
-        <div class="input-wrap"><label>End</label><input type="date" id="endDate" /></div>
-      </div>
-    </div>
-    <button class="search-btn" onclick="runRouteSearch()" id="searchBtn">Search Availability</button>
   </div>
 
   <!-- REGION -->
@@ -633,7 +677,8 @@
       </div>
     </div>
     <div class="card">
-      <div class="card-label">Origin Region</div>
+      <div class="card-label">Origin</div>
+      <div class="input-wrap airport-pick"><input type="text" id="originAirport" placeholder="Airport, e.g. CLE — or pick a region" maxlength="3" autocomplete="off" oninput="pickAirport('origin')" /></div>
       <div class="region-grid" id="originRegionGrid"></div>
       <div id="originCountrySection" style="display:none">
         <div class="country-section">
@@ -642,8 +687,10 @@
         </div>
       </div>
     </div>
+    <div class="swap-divider"><button type="button" class="swap-btn" onclick="swapRegions()" title="Swap origin and destination" aria-label="Swap origin and destination">⇅</button></div>
     <div class="card">
-      <div class="card-label">Destination Region</div>
+      <div class="card-label">Destination</div>
+      <div class="input-wrap airport-pick"><input type="text" id="destAirport" placeholder="Airport, e.g. LHR — or pick a region" maxlength="3" autocomplete="off" oninput="pickAirport('dest')" /></div>
       <div class="region-grid" id="destRegionGrid"></div>
       <div id="destCountrySection" style="display:none">
         <div class="country-section">
@@ -659,7 +706,7 @@
         <div class="input-wrap"><label>End</label><input type="date" id="endDateRegion" /></div>
       </div>
     </div>
-    <button class="search-btn" onclick="runRegionSearch()" id="searchBtnRegion">Explore Region</button>
+    <button class="search-btn" onclick="runRegionSearch()" id="searchBtnRegion">Search</button>
   </div>
 
   <!-- UPGRADES -->
@@ -680,6 +727,28 @@
       <div id="hubScanPanel" style="display:none"></div>
       <div id="oddsPanel" style="display:none"></div>
     </div>
+  </div>
+
+  <!-- ROUTE MAP -->
+  <div id="mode-routemap" style="display:none">
+    <div class="card">
+      <form onsubmit="event.preventDefault();runRouteMap()">
+        <div class="controls-row swap-row">
+          <div class="control-wrap"><label>From</label><input type="text" class="filter-input rm-in" id="rmFrom" placeholder="CLE or Lisbon" autocomplete="off" oninput="rmSideTyped('From')" /></div>
+          <button type="button" class="swap-btn" onclick="rmSwapEnds()" title="Swap From and To" aria-label="Swap From and To">⇄</button>
+          <div class="control-wrap"><label>To <span class="rm-opt">(optional)</span></label><input type="text" class="filter-input rm-in" id="rmTo" placeholder="Airport, city…" autocomplete="off" oninput="rmSideTyped('To')" /></div>
+        </div>
+        <div class="controls-row swap-row">
+          <select class="control-select" id="rmFromRegion" onchange="rmSidePicked('From')"></select>
+          <span></span>
+          <select class="control-select" id="rmToRegion" onchange="rmSidePicked('To')"></select>
+        </div>
+        <button type="submit" class="rm-go">Show routes</button>
+      </form>
+      <div class="rm-updated" id="rmUpdated"></div>
+    </div>
+    <div id="rmBody"><div class="empty-state">See every nonstop route from an airport, who flies it, and where it goes.</div></div>
+    <div id="rmShell" style="display:none"></div>
   </div>
 
   <!-- ALLIANCES -->
@@ -902,10 +971,7 @@ function getCarrierEmail(phone, carrier) {
 var CLIENT_ID    = "seats:cid:3Cqzkq2dWuvPdYEhrNOsooSleJo";
 var REDIRECT_URI = "https://ech-technicalsolutions.com/flights/";
 
-var selectedPrograms      = new Set(["united"]);
 var selectedProgramsReg   = new Set(["united"]);
-var selectedCabin         = "business";
-var selectedCabins        = new Set(["business"]);
 var selectedCabinsRegion  = new Set(["business"]);
 var selectedCabinRegion   = "business";
 var selectedOriginRegion  = "";
@@ -1769,7 +1835,6 @@ function init(){
   checkUnlocked();
   hydrateTransferBonuses();   // paint from the local mirror; Firestore refreshes on tab open
   hydrateSavedSearches();     // same idea: the account copy arrives once the PIN resolves
-  buildGrid("programGrid",selectedPrograms,toggleRouteProgram);
   buildGrid("programGridRegion",selectedProgramsReg,toggleRegionProgram);
   buildRegionGrids();setDefaultDates();updateAuthUI();updateUpgradeDeepLink();
   handleOAuthCallback();
@@ -1869,8 +1934,6 @@ function setDefaultDates(){
   var today=new Date();
   var fmt=function(d){return d.toISOString().split("T")[0]};
   var todayStr=fmt(today);
-  document.getElementById("startDate").value=todayStr;
-  document.getElementById("endDate").value=todayStr;
   document.getElementById("startDateRegion").value=todayStr;
   document.getElementById("endDateRegion").value=todayStr;
 }
@@ -1898,36 +1961,22 @@ function syncEndDate(startId,endId){
 // ── Mode ──
 function setMode(mode){
   currentMode=mode;
-  ["route","region","upgrades","alliances","points","transfers"].forEach(function(m){
+  ["region","upgrades","alliances","points","transfers","routemap"].forEach(function(m){
     document.getElementById("mode-"+m).style.display=m===mode?"block":"none";
     document.getElementById("tab-"+m).classList.toggle("active",m===mode);
   });
-  if(mode!=="route"&&mode!=="region")document.getElementById("resultsArea").style.display="none";
+  if(mode!=="region")document.getElementById("resultsArea").style.display="none";
   if(mode==="upgrades")fetchUpgradeCSV();
   if(mode==="alliances")renderAllianceList();
   if(mode==="points")renderPointsCalc();
   if(mode==="transfers"){renderTransfers();loadTransferBonuses();}
+  if(mode==="routemap")openRouteMap();
 }
 
 // ── Programs ──
-function toggleRouteProgram(id,btn){if(selectedPrograms.has(id)){if(selectedPrograms.size===1)return;selectedPrograms.delete(id);btn.classList.remove("active")}else{selectedPrograms.add(id);btn.classList.add("active")}}
 function toggleRegionProgram(id,btn){if(selectedProgramsReg.has(id)){if(selectedProgramsReg.size===1)return;selectedProgramsReg.delete(id);btn.classList.remove("active")}else{selectedProgramsReg.add(id);btn.classList.add("active")}}
 
 // ── Cabin ──
-function setCabin(c){
-  // Toggle individual cabin in set
-  if(!selectedCabins){selectedCabins=new Set(["business"])}
-  if(c===""){selectedCabins.clear()}
-  else if(selectedCabins.has(c)){selectedCabins.delete(c)}
-  else{selectedCabins.add(c)}
-  var v=["","economy","premium","business","first"];
-  document.querySelectorAll("#cabinToggle .toggle-btn").forEach(function(b,i){
-    if(v[i]==="")b.classList.toggle("active",selectedCabins.size===0);
-    else b.classList.toggle("active",selectedCabins.has(v[i]));
-  });
-  // Keep backward compat
-  selectedCabin=selectedCabins.size===1?Array.from(selectedCabins)[0]:"";
-}
 function setCabinRegion(c){
   if(!selectedCabinsRegion){selectedCabinsRegion=new Set(["business"])}
   if(c===""){selectedCabinsRegion.clear()}
@@ -1944,6 +1993,7 @@ function setCabinRegion(c){
 // ── Regions + countries ──
 function setOriginRegion(region,btn){
   selectedOriginRegion=selectedOriginRegion===region?"":region;
+  if(selectedOriginRegion)document.getElementById("originAirport").value="";
   selectedOriginCountries.clear();
   document.querySelectorAll("#originRegionGrid .region-btn").forEach(function(b){b.classList.remove("active")});
   if(selectedOriginRegion){btn.classList.add("active");buildCountryGrid("originCountryGrid","originCountrySection",selectedOriginRegion,selectedOriginCountries,"toggleOriginCountry")}
@@ -1951,9 +2001,35 @@ function setOriginRegion(region,btn){
 }
 function setDestRegion(region,btn){
   selectedDestRegion=selectedDestRegion===region?"":region;
+  if(selectedDestRegion)document.getElementById("destAirport").value="";
   selectedDestCountries.clear();
   document.querySelectorAll("#destRegionGrid .region-btn").forEach(function(b){b.classList.remove("active")});
   if(selectedDestRegion){btn.classList.add("active");buildCountryGrid("destCountryGrid","destCountrySection",selectedDestRegion,selectedDestCountries,"toggleDestCountry")}
+  else document.getElementById("destCountrySection").style.display="none";
+}
+// Each side of the Search tab is an airport or a region (with optional
+// countries), never both: typing an airport clears that side's region.
+function pickAirport(side){
+  var v=document.getElementById(side+"Airport").value.trim();
+  if(!v)return;
+  if(side==="origin"){ if(!selectedOriginRegion)return; selectedOriginRegion=""; selectedOriginCountries.clear(); document.getElementById("originCountrySection").style.display="none"; }
+  else               { if(!selectedDestRegion)return;   selectedDestRegion="";   selectedDestCountries.clear();   document.getElementById("destCountrySection").style.display="none"; }
+  buildRegionGrids();
+}
+// Flip origin and destination (airports, regions and country picks), then
+// redraw both grids. Doesn't search: a search spends quota, so that stays a
+// deliberate tap.
+function swapRegions(){
+  var oa=document.getElementById("originAirport"), da=document.getElementById("destAirport");
+  var ta=oa.value; oa.value=da.value; da.value=ta;
+  var r=selectedOriginRegion; selectedOriginRegion=selectedDestRegion; selectedDestRegion=r;
+  var oc=Array.from(selectedOriginCountries), dc=Array.from(selectedDestCountries);
+  selectedOriginCountries.clear(); dc.forEach(function(c){selectedOriginCountries.add(c)});
+  selectedDestCountries.clear();   oc.forEach(function(c){selectedDestCountries.add(c)});
+  buildRegionGrids();
+  if(selectedOriginRegion)buildCountryGrid("originCountryGrid","originCountrySection",selectedOriginRegion,selectedOriginCountries,"toggleOriginCountry");
+  else document.getElementById("originCountrySection").style.display="none";
+  if(selectedDestRegion)buildCountryGrid("destCountryGrid","destCountrySection",selectedDestRegion,selectedDestCountries,"toggleDestCountry");
   else document.getElementById("destCountrySection").style.display="none";
 }
 function toggleOriginCountry(country,el){
@@ -2129,18 +2205,17 @@ function renderUpgradeCards(items){
 }
 
 // ── Route search ──
-async function runRouteSearch(){
-  var origin=document.getElementById("origin").value.trim().toUpperCase();
-  var dest=document.getElementById("destination").value.trim().toUpperCase();
-  if(!origin||!dest){alert("Enter origin and destination airport codes.");return}
-  var startDate=document.getElementById("startDate").value,endDate=document.getElementById("endDate").value;
-  if(startDate&&endDate){var diff=(new Date(endDate)-new Date(startDate))/(1000*60*60*24);if(diff>60){alert("Date range cannot exceed 60 days.");return}}
-  var programs=Array.from(selectedPrograms);
-  setLoading(true,"searchBtn","Search Availability");
+// Airport to airport, paged through every result. Called by runRegionSearch
+// when both sides of the Search tab are airports.
+async function runRouteSearch(origin,dest){
+  var startDate=document.getElementById("startDateRegion").value,endDate=document.getElementById("endDateRegion").value;
+  var programs=Array.from(selectedProgramsReg);
+  setLoading(true,"searchBtnRegion","Search");
   try{
     allResults=[];expandedCards.clear();
     for(var i=0;i<programs.length;i++){
-      var cabinArr=selectedCabins&&selectedCabins.size>0?Array.from(selectedCabins):[];
+      if(searchCancelled)break;
+      var cabinArr=selectedCabinsRegion&&selectedCabinsRegion.size>0?Array.from(selectedCabinsRegion):[];
       var cursor=0;var hasMore=true;
       while(hasMore){
         var params=new URLSearchParams({origin_airport:origin,destination_airport:dest,source:programs[i],include_trips:"true"});
@@ -2169,17 +2244,24 @@ async function runRouteSearch(){
     });
     buildProgramFilter(allResults);clearFilters();renderResults(allResults);
   }catch(e){showError("Request failed.")}
-  finally{setLoading(false,"searchBtn","Search Availability")}
+  finally{setLoading(false,"searchBtnRegion","Search")}
 }
 
 // ── Region search ──
 async function runRegionSearch(){
   var regionStart=document.getElementById("startDateRegion").value,regionEnd=document.getElementById("endDateRegion").value;
   if(regionStart&&regionEnd){var diff=(new Date(regionEnd)-new Date(regionStart))/(1000*60*60*24);if(diff>60){alert("Date range cannot exceed 60 days.");return}}
+  var originAP=document.getElementById("originAirport").value.trim().toUpperCase();
+  var destAP=document.getElementById("destAirport").value.trim().toUpperCase();
+  if((originAP&&originAP.length!==3)||(destAP&&destAP.length!==3)){alert("Airport codes are 3 letters.");return}
+  if(originAP&&destAP)return runRouteSearch(originAP,destAP);
+  if(!originAP&&!destAP&&!selectedOriginRegion&&!selectedDestRegion){alert("Pick an airport or region for the origin or destination.");return}
   var programs=Array.from(selectedProgramsReg);
-  var originAirports=getCountryAirports(selectedOriginCountries);
-  var destAirports=getCountryAirports(selectedDestCountries);
-  setLoading(true,"searchBtnRegion","Explore Region");
+  // A typed airport stands in for that side's country list: one airport, and
+  // no region on that side.
+  var originAirports=originAP?new Set([originAP]):getCountryAirports(selectedOriginCountries);
+  var destAirports=destAP?new Set([destAP]):getCountryAirports(selectedDestCountries);
+  setLoading(true,"searchBtnRegion","Search");
   try{
     allResults=[];expandedCards.clear();
     var abortController = new AbortController();
@@ -2199,7 +2281,9 @@ async function runRegionSearch(){
         // One call per destination airport
         destAirports.forEach(function(ap){
           var p=new URLSearchParams(baseParams);
-          if(originAirports&&originAirports.size>0){
+          if(originAP){
+            p.set("origin_airport",originAP);
+          } else if(originAirports&&originAirports.size>0){
             // Use first origin airport if countries selected (too many calls otherwise)
             p.set("origin_region",selectedOriginRegion||"North America");
           } else if(selectedOriginRegion){
@@ -2257,7 +2341,7 @@ async function runRegionSearch(){
     });
     buildProgramFilter(allResults);clearFilters();renderResults(allResults);
   }catch(e){showError("Request failed.")}
-  finally{setLoading(false,"searchBtnRegion","Explore Region")}
+  finally{setLoading(false,"searchBtnRegion","Search")}
 }
 
 // ── Filters ──
@@ -2276,7 +2360,7 @@ function applyFilters(){
   var sortBy=document.getElementById("sortBy").value;
 
   // Get active cabin keys for filtering
-  var cabinFilter = currentMode==="route" ? selectedCabins : selectedCabinsRegion;
+  var cabinFilter = selectedCabinsRegion;
   var cabinKeyMap={"economy":"Y","premium economy":"W","premium":"W","business":"J","first":"F"};
   var activeCabinKeys=[];
   if(cabinFilter&&cabinFilter.size>0){
@@ -2366,7 +2450,7 @@ function renderResults(items){
 
 function expandToTrips(items){
   var cabinKeyMap={"economy":"Y","premium economy":"W","premium":"W","business":"J","first":"F"};
-  var cabinFilter = currentMode==="route" ? selectedCabins : selectedCabinsRegion;
+  var cabinFilter = selectedCabinsRegion;
   var expanded=[];
   items.forEach(function(item){
     var trips=item.AvailabilityTrips||[];
@@ -2629,7 +2713,7 @@ function renderCalendarView() {
   if (!allResults.length) { calDiv.innerHTML = '<div class="empty-state">No results to display</div>'; return; }
 
   // Get cabin filter
-  var cabinFilter = currentMode === "route" ? selectedCabins : selectedCabinsRegion;
+  var cabinFilter = selectedCabinsRegion;
   var cabinKeyMap = {"economy":"Y","premium economy":"W","premium":"W","business":"J","first":"F"};
   var activeCabinKeys = [];
   if (cabinFilter && cabinFilter.size > 0) {
@@ -2922,7 +3006,7 @@ function buildResultCard(item,i){
   var isExpanded=expandedCards.has(id);
 
   // Only show cabins matching the search filter
-  var cabinFilter = currentMode==="route" ? selectedCabins : selectedCabinsRegion;
+  var cabinFilter = selectedCabinsRegion;
   var rows=CABIN_DEFS.filter(function(c){
     if(!item[c.key+"Available"]) return false;
     if(cabinFilter&&cabinFilter.size>0&&!cabinFilter.has(c.label.toLowerCase())) return false;
@@ -2956,11 +3040,7 @@ function buildResultCard(item,i){
     var cabinKeyMap={"economy":"Y","premium":"W","premium economy":"W","business":"J","first":"F"};
     var cabinMap={"economy":"economy","premium economy":"premium","premium":"premium","business":"business","first":"first"};
     var searchedCabins=[];
-    if(currentMode==="route"){
-      if(selectedCabins&&selectedCabins.size>0)selectedCabins.forEach(function(c){searchedCabins.push(c)});
-    } else if(currentMode==="region"){
-      if(selectedCabinsRegion&&selectedCabinsRegion.size>0)selectedCabinsRegion.forEach(function(c){searchedCabins.push(c)});
-    }
+    if(selectedCabinsRegion&&selectedCabinsRegion.size>0)selectedCabinsRegion.forEach(function(c){searchedCabins.push(c)});
     var bestTrips=trips.filter(function(trip){
       var rawCabin=(trip.Cabin||"").toLowerCase();
       var cabin=cabinMap[rawCabin]||rawCabin;
@@ -3163,6 +3243,7 @@ function toggleDarkMode() {
   var lockBtn = document.getElementById("lockDarkModeBtn");
   if (lockBtn) lockBtn.textContent = newIcon;
   localStorage.setItem("afss_theme", newTheme);
+  syncRouteMapTheme();
 }
 
 // Apply saved theme on load
@@ -3342,6 +3423,7 @@ function showCSVUpgradeResults() {
   document.getElementById("csvUpgradeLoading").style.display = "none";
   document.getElementById("upgradeViews").style.display = "block";
   var panel = document.getElementById("csvUpgradePanel");
+  csvSearchShown = false;        // fresh panel, no results on it yet
   panel.innerHTML = buildCSVPanel();
   setUpgradeView(upgradeView);   // a reload shouldn't bounce you back to Search
   // Results shown after Search button tapped
@@ -3438,22 +3520,42 @@ function shiftISODate(iso, days) {
   return d.toISOString().split("T")[0];
 }
 
+// The scan's far end is either one city or a whole region. Typing a city
+// clears the region and picking a region clears the city, so only one is set.
+var HUB_SCAN_REGIONS = ['North America','South America','Europe','Africa','Asia','Oceania'];
+function hubScanPickCity() {
+  var c = document.getElementById("hubScanDest"), r = document.getElementById("hubScanRegion");
+  if (c && r && c.value.trim()) r.value = "";
+}
+function hubScanPickRegion() {
+  var c = document.getElementById("hubScanDest"), r = document.getElementById("hubScanRegion");
+  if (c && r && r.value) c.value = "";
+}
+
 function hubScanControlsHTML() {
   return '<div id="savedDrawer-hub"></div>'+
     '<div class="controls-bar" style="margin-bottom:10px;">'+
     '<div class="controls-row">'+
-      '<div class="control-wrap"><label id="hubScanCityLabel">'+(hubScanDir === "out" ? "To" : "From")+'</label><input type="text" class="filter-input" id="hubScanDest" placeholder="e.g. NRT" maxlength="3" /></div>'+
-      '<div class="input-wrap"><label>Date</label><input type="date" id="hubScanDate" /></div>'+
+      '<div class="control-wrap"><label id="hubScanCityLabel">'+(hubScanDir === "out" ? "To" : "From")+' City</label><input type="text" class="filter-input" id="hubScanDest" placeholder="e.g. NRT" maxlength="3" oninput="hubScanPickCity()" /></div>'+
+      '<div class="control-wrap"><label>or Region</label><select class="control-select" id="hubScanRegion" onchange="hubScanPickRegion()">'+
+        '<option value="">—</option>'+
+        HUB_SCAN_REGIONS.map(function(r){ return '<option value="'+r+'">'+r+'</option>'; }).join("")+
+      '</select></div>'+
     '</div>'+
     '<div class="controls-row">'+
+      '<div class="input-wrap"><label>Date</label><input type="date" id="hubScanDate" /></div>'+
       '<div class="control-wrap"><label>Date Window</label>'+
         '<select class="control-select" id="hubScanWindow">'+
           '<option value="0">Exact date</option>'+
           '<option value="1">± 1 day</option>'+
           '<option value="3">± 3 days</option>'+
           '<option value="7">± 7 days</option>'+
+          '<option value="14">± 14 days</option>'+
+          '<option value="30">± 30 days</option>'+
         '</select>'+
       '</div>'+
+    '</div>'+
+    '<div class="controls-row" style="grid-template-columns:1fr">'+
       '<div class="control-wrap"><label>Min Seats</label>'+
         '<select class="control-select" id="hubScanMin">'+
           '<option value="1">Any (1+)</option>'+
@@ -3495,7 +3597,7 @@ function setHubScanDir(dir) {
   if (out) out.classList.toggle("on", dir === "out");
   if (ret) ret.classList.toggle("on", dir === "ret");
   var lab = document.getElementById("hubScanCityLabel");
-  if (lab) lab.textContent = dir === "out" ? "To" : "From";
+  if (lab) lab.textContent = dir === "out" ? "To City" : "From City";
   if (lastHubScan) runHubScan();
 }
 
@@ -3526,7 +3628,9 @@ function activeUpgradeClasses() {
 
 // Each class arrives as its own export, so join them per flight — one row
 // carrying every cabin. Any class may be missing for a given flight.
-function hubScanRows(dest, from, to, min, classes, dir) {
+// dest is one airport code, or "" with region set to scan every city there.
+function hubScanRows(dest, from, to, min, classes, dir, region) {
+  var inRegion = {};   // memo: searchRegionOf per city, the export repeats them
   var merged = {};
   classes.forEach(function(fc){
     (csvUpgradeByClass[fc] || []).forEach(function(r){
@@ -3537,12 +3641,15 @@ function hubScanRows(dest, from, to, min, classes, dir) {
       var o    = dir === "ret" ? target : origin;
       var city = dir === "ret" ? origin : target;
       if (!hubScanSelected.has(o)) return;
-      if (city !== dest) return;
+      if (region) {
+        if (!(city in inRegion)) inRegion[city] = searchRegionOf(city) === region;
+        if (!inRegion[city]) return;
+      } else if (city !== dest) return;
       if (r.departure_date < from || r.departure_date > to) return;
       var k = upgradeKey(r);
       var row = merged[k];
       if (!row) {
-        row = merged[k] = { hub:o, from:origin, to:target, date:r.departure_date,
+        row = merged[k] = { hub:o, city:city, from:origin, to:target, date:r.departure_date,
                             flight:r.flight_number, aircraft:r.aircraft,
                             seen:r.last_seen, inv:{} };
       }
@@ -3572,6 +3679,8 @@ function hubScanRows(dest, from, to, min, classes, dir) {
 
 function runHubScan() {
   var dest = ((document.getElementById("hubScanDest")||{}).value||"").trim().toUpperCase();
+  var region = (document.getElementById("hubScanRegion")||{}).value||"";
+  if (dest) region = "";
   var date = (document.getElementById("hubScanDate")||{}).value||"";
   var win  = parseInt((document.getElementById("hubScanWindow")||{}).value||"0", 10);
   var min  = parseInt((document.getElementById("hubScanMin")||{}).value||"1", 10);
@@ -3579,15 +3688,15 @@ function runHubScan() {
   var cnt  = document.getElementById("hubScanCount");
   if (!out) return;
 
-  if (dest.length !== 3 || !date) {
-    out.innerHTML = '<div class="empty-state"><div class="empty-icon">✏️</div>Enter a 3-letter airport and a date.</div>';
+  if ((!region && dest.length !== 3) || !date) {
+    out.innerHTML = '<div class="empty-state"><div class="empty-icon">✏️</div>Enter a 3-letter airport or pick a region, and a date.</div>';
     if (cnt) cnt.textContent = "0";
     lastHubScan = null;
     return;
   }
 
   var from = shiftISODate(date, -win), to = shiftISODate(date, win);
-  lastHubScan = { dest:dest, from:from, to:to, min:min, showDate:win > 0, dir:hubScanDir };
+  lastHubScan = { dest:dest, region:region, from:from, to:to, min:min, showDate:win > 0, dir:hubScanDir };
   drawHubScan();
 }
 
@@ -3597,7 +3706,7 @@ function rerunHubScanIfShown() { if (lastHubScan) drawHubScan(); }
 function drawHubScan() {
   var a = lastHubScan;
   var classes = activeUpgradeClasses();
-  renderHubScan(hubScanRows(a.dest, a.from, a.to, a.min, classes, a.dir), classes);
+  renderHubScan(hubScanRows(a.dest, a.from, a.to, a.min, classes, a.dir, a.region), classes);
 }
 
 // "Aug 29, 2026" overruns the narrow date column and collides with the flight
@@ -3627,10 +3736,11 @@ function renderHubScan(byHub, classes) {
 
   var when = a.showDate ? ' between '+formatDate(a.from)+' and '+formatDate(a.to)
                         : ' on '+formatDate(a.from);
+  var place = a.region ? 'anywhere in '+a.region : a.dest;
   if (!total) {
     out.innerHTML = '<div class="empty-state"><div class="empty-icon">⬆️</div>'+
-      'No upgrade space '+(a.dir === "ret" ? 'from '+a.dest+' to any selected hub'
-                                              : 'to '+a.dest+' from any selected hub')+when+'.'+
+      'No upgrade space '+(a.dir === "ret" ? 'from '+place+' to any selected hub'
+                                              : 'to '+place+' from any selected hub')+when+'.'+
       '<div style="font-size:12px;margin-top:8px;">Try a wider date window, a lower minimum, or more hubs.</div></div>';
     return;
   }
@@ -3671,6 +3781,9 @@ function renderHubScan(byHub, classes) {
           (a.showDate ? '<td class="scan-datecell">'+scanDateLabel(r.date)+'</td>' : '')+
           '<td>'+
             '<a href="'+book+'" target="_blank" rel="noopener" class="scan-flight">'+r.flight+' →</a>'+
+            // A region scan mixes cities, so each row says which one it serves.
+            (a.region ? '<div class="scan-sub scan-city">'+(a.dir === "ret" ? r.city+' → '+h : h+' → '+r.city)+
+              (AIRPORT_CITIES[r.city] ? ' · '+AIRPORT_CITIES[r.city] : '')+'</div>' : '')+
             (t ? '<div class="scan-sub scan-times">'+fmt12(t.dep)+' → '+fmt12(t.arr)+'</div>' : '')+
             (r.aircraft ? '<div class="scan-sub scan-craft" title="'+r.aircraft+'">'+r.aircraft+'</div>' : '')+
           '</td>'+
@@ -3689,8 +3802,8 @@ function renderHubScan(byHub, classes) {
 
   out.innerHTML = body+
     '<div class="scan-note">'+
-      total+' nonstop'+(total === 1 ? '' : 's')+(a.dir === "ret" ? ' from ' : ' to ')+a.dest+
-      (AIRPORT_CITIES[a.dest] ? ' ('+AIRPORT_CITIES[a.dest]+')' : '')+when+
+      total+' nonstop'+(total === 1 ? '' : 's')+(a.dir === "ret" ? ' from ' : ' to ')+place+
+      (!a.region && AIRPORT_CITIES[a.dest] ? ' ('+AIRPORT_CITIES[a.dest]+')' : '')+when+
       ' · '+seats+' seat'+(seats === 1 ? '' : 's')+' across '+classes.join("/")+'.<br>'+
       (legend ? legend+'.' : '')+
       (missing.length ? ' No export published yet for '+missing.join(", ")+'.' : '')+
@@ -3712,6 +3825,530 @@ function syncScanStickyOffsets() {
 
 window.addEventListener("resize", syncScanStickyOffsets);
 window.addEventListener("orientationchange", syncScanStickyOffsets);
+
+// ── Route Map ──
+// Nonstop routes on a map, in three shapes:
+//   one airport            every route out of it
+//   airport + region       only the nonstops between them (either way round)
+//   airport + airport      the nonstop between them, and who flies it
+// Data is route_map.json, rebuilt weekly from a public scrape of airline
+// schedules by .github/workflows/update-route-map.yml; Leaflet and the map
+// tiles load the first time the tab opens, so the other tabs pay nothing.
+var ROUTE_MAP_URLS = ["https://raw.githubusercontent.com/ErikHardin/flights/main/route_map.json", "route_map.json"];
+var routeMapData = null, routeMapLoading = null, rmInboundIdx = null;
+var rmMap = null, rmTiles = null, rmLayer = null;
+// mode "explore": code is the airport at the centre, dir "out" lists routes
+// from it and "in" routes into it, region narrows the other end.
+// mode "pair": code → to, the nonstop only.
+var rmState = { mode:"explore", code:"", to:"", dir:"out", region:"", airline:"", alliance:"", sort:"dist", focus:"" };
+var RM_ALLIANCE_COLORS = { star:"#b7791f", oneworld:"#c53030", skyteam:"#2b6cb0", none:"#718096" };
+var RM_CONTINENTS = { NA:"North America", SA:"South America", EU:"Europe", AF:"Africa", AS:"Asia", OC:"Oceania" };
+
+function loadRouteMapData() {
+  if (routeMapData) return Promise.resolve(routeMapData);
+  if (routeMapLoading) return routeMapLoading;
+  routeMapLoading = (async function(){
+    for (var i = 0; i < ROUTE_MAP_URLS.length; i++) {
+      try {
+        var r = await fetch(ROUTE_MAP_URLS[i]);
+        if (!r.ok) continue;
+        var d = await r.json();
+        if (d && d.routes && d.airports) { routeMapData = d; return d; }
+      } catch(e) { /* try the next source */ }
+    }
+    routeMapLoading = null;
+    throw new Error("route data unavailable");
+  })();
+  return routeMapLoading;
+}
+
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  if (loadLeaflet.p) return loadLeaflet.p;
+  loadLeaflet.p = new Promise(function(resolve, reject){
+    var css = document.createElement("link");
+    css.rel = "stylesheet"; css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+    document.head.appendChild(css);
+    var js = document.createElement("script");
+    js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+    js.onload = function(){ resolve(); };
+    js.onerror = function(){ loadLeaflet.p = null; reject(new Error("map library unavailable")); };
+    document.head.appendChild(js);
+  });
+  return loadLeaflet.p;
+}
+
+function rmTileUrl() {
+  var dark = document.documentElement.getAttribute("data-theme") === "dark";
+  // Esri's grey canvas: quiet enough for route lines to read, with a dark twin.
+  // (CARTO's free basemaps now answer with an "API key required" tile.)
+  return "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_" + (dark ? "Dark" : "Light") +
+         "_Gray_Base/MapServer/tile/{z}/{y}/{x}";
+}
+// Called by toggleDarkMode so the map follows the theme.
+function syncRouteMapTheme() { if (rmTiles) rmTiles.setUrl(rmTileUrl()); }
+
+function openRouteMap() {
+  ["rmFromRegion","rmToRegion"].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el && !el.options.length) el.innerHTML = rmRegionOptions();
+  });
+  loadRouteMapData().then(function(d){
+    var u = document.getElementById("rmUpdated");
+    if (u && d.updated) u.textContent = "Route data as of " + formatDate(d.updated);
+  }).catch(function(){});
+  loadLeaflet().catch(function(){});
+  if (rmMap) setTimeout(function(){ rmMap.invalidateSize(); }, 0);
+}
+
+function rmAirlineName(code) {
+  return (typeof AIRLINE_NAMES !== "undefined" && AIRLINE_NAMES[code]) ||
+         (routeMapData && routeMapData.carriers[code]) || code;
+}
+function rmAllianceOf(code) {
+  var e = AIRLINE_ALLIANCE[code];
+  return e ? e.alliance.id : "none";
+}
+function rmAllianceLabel(id) {
+  var a = ALLIANCES.filter(function(x){ return x.id === id; })[0];
+  return a ? a.name : "Unaligned";
+}
+function rmEsc(s) { return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function rmFmtMin(m) { if (!m) return "—"; var h = Math.floor(m/60), mm = m % 60; return (h ? h+"h " : "") + (mm < 10 && h ? "0" : "") + mm + "m"; }
+function rmPlace(code) {
+  var a = routeMapData.airports[code];
+  if (!a) return code;
+  return a[2] ? a[2] + (a[3] ? ", " + a[3] : "") : a[4];
+}
+function rmLL(code) { var a = routeMapData.airports[code]; return [a[0], a[1]]; }
+function rmKm(a, b) {
+  var R = Math.PI/180, p = rmLL(a), q = rmLL(b);
+  var h = Math.pow(Math.sin((q[0]-p[0])*R/2),2) + Math.cos(p[0]*R)*Math.cos(q[0]*R)*Math.pow(Math.sin((q[1]-p[1])*R/2),2);
+  return Math.round(12742 * Math.asin(Math.sqrt(h)));
+}
+
+// An airport code, or else airports whose city or name matches what was typed.
+function rmResolve(q) {
+  var d = routeMapData; q = q.trim();
+  var up = q.toUpperCase();
+  if (d.airports[up]) return { code:up };
+  var lo = q.toLowerCase(), hits = [];
+  Object.keys(d.airports).forEach(function(c){
+    var a = d.airports[c];
+    if ((a[2]||"").toLowerCase().indexOf(lo) !== -1 || (a[4]||"").toLowerCase().indexOf(lo) !== -1) hits.push(c);
+  });
+  // Busiest first: the airport with the most routes is most likely the one meant.
+  hits.sort(function(x, y){ return (d.routes[y]||[]).length - (d.routes[x]||[]).length; });
+  // One airport serving a city of exactly that name (Lisbon) goes straight
+  // to the map; a city with several (Tokyo, London) offers the choice.
+  var exact = hits.filter(function(c){ return (d.airports[c][2]||"").toLowerCase() === lo && (d.routes[c]||[]).length; });
+  if (exact.length === 1) return { code:exact[0] };
+  if (hits.length === 1) return { code:hits[0] };
+  return { matches: hits.slice(0, 8) };
+}
+
+// Routes into an airport. The data lists each airport's outbound routes, so
+// inbound is everyone else's outbound that ends here; built once, on demand.
+function rmInbound(code) {
+  if (!rmInboundIdx) {
+    rmInboundIdx = {};
+    var R = routeMapData.routes;
+    Object.keys(R).forEach(function(o){
+      R[o].forEach(function(r){ (rmInboundIdx[r[0]] = rmInboundIdx[r[0]] || []).push([o, r[1], r[2], r[3]]); });
+    });
+  }
+  return rmInboundIdx[code] || [];
+}
+function rmLeg(from, to) {
+  var rs = routeMapData.routes[from] || [];
+  for (var i = 0; i < rs.length; i++) if (rs[i][0] === to)
+    return { from:from, to:to, km:rs[i][1] || rmKm(from, to), min:rs[i][2], carriers:rs[i][3].split(" ") };
+  return null;
+}
+
+// ── Inputs ──
+// Each end is an airport (code or city) or a region; typing one clears the other.
+function rmSideTyped(side)  { var r = document.getElementById("rm"+side+"Region"); if (r && document.getElementById("rm"+side).value.trim()) r.value = ""; }
+function rmSidePicked(side) { var i = document.getElementById("rm"+side); if (i && document.getElementById("rm"+side+"Region").value) i.value = ""; }
+function rmSwapEnds() {
+  ["", "Region"].forEach(function(suf){
+    var a = document.getElementById("rmFrom"+suf), b = document.getElementById("rmTo"+suf);
+    var t = a.value; a.value = b.value; b.value = t;
+  });
+  if (rmState.code) runRouteMap();
+}
+function rmRegionOptions() {
+  return '<option value="">or region…</option>' + Object.keys(RM_CONTINENTS).map(function(k){
+    return '<option value="'+k+'">'+RM_CONTINENTS[k]+'</option>';
+  }).join("");
+}
+
+// Called with a code from a popup's "Map …" button: centre on that airport alone.
+async function runRouteMap(code) {
+  var $ = function(id){ return document.getElementById(id); };
+  if (code) { $("rmFrom").value = code; $("rmTo").value = ""; $("rmFromRegion").value = ""; $("rmToRegion").value = ""; }
+  var out = $("rmBody"), shell = $("rmShell");
+  var fromQ = $("rmFrom").value.trim(), toQ = $("rmTo").value.trim();
+  var fromReg = $("rmFromRegion").value, toReg = $("rmToRegion").value;
+  // Messages replace the results; the map itself is built once and kept, since
+  // tearing Leaflet down mid-animation throws.
+  shell.style.display = "none"; out.style.display = "block";
+  function msg(icon, text) { out.innerHTML = '<div class="empty-state">'+(icon ? '<div class="empty-icon">'+icon+'</div>' : '')+text+'</div>'; }
+
+  if (!fromQ && !toQ) {
+    return msg("✏️", (fromReg || toReg) ? "Put an airport at one end at least — region to region is the whole sky." : "Type an airport code or city.");
+  }
+  out.innerHTML = '<div class="loading"><div class="spinner"></div>Loading routes…</div>';
+  try { await Promise.all([loadRouteMapData(), loadLeaflet()]); }
+  catch(e) { return msg("⚠️", "Couldn’t load the " + (window.L ? "route data" : "map") + ". Check your connection and try again."); }
+
+  var from = fromQ ? rmResolve(fromQ) : null, to = toQ ? rmResolve(toQ) : null;
+  var amb = (from && !from.code) ? ["From", fromQ, from] : (to && !to.code) ? ["To", toQ, to] : null;
+  if (amb) {
+    var side = amb[0], hits = amb[2].matches;
+    out.innerHTML = hits.length
+      ? '<div class="card"><div class="card-label">'+(side === "From" ? "From" : "To")+': did you mean</div><div class="rm-suggest">' +
+          hits.map(function(c){
+            return '<button class="rm-sugg" onclick="rmPick(\''+side+'\',\''+c+'\')"><b>'+c+'</b> '+rmEsc(routeMapData.airports[c][4])+
+                   '<span>'+rmEsc(rmPlace(c))+' · '+(routeMapData.routes[c]||[]).length+' routes</span></button>';
+          }).join("") + '</div></div>'
+      : '<div class="empty-state"><div class="empty-icon">🔍</div>No airport matches “'+rmEsc(amb[1])+'”.</div>';
+    return;
+  }
+  if (from) $("rmFrom").value = from.code;
+  if (to)   $("rmTo").value = to.code;
+
+  var keep = { sort: rmState.sort || "dist" };
+  if (from && to) {
+    if (from.code === to.code) return msg("✏️", "Pick two different airports.");
+    rmState = { mode:"pair", code:from.code, to:to.code, dir:"out", region:"", airline:"", alliance:"", sort:keep.sort, focus:"" };
+  } else if (from) {
+    rmState = { mode:"explore", code:from.code, to:"", dir:"out", region:toReg, airline:"", alliance:"", sort:keep.sort, focus:"" };
+  } else {
+    rmState = { mode:"explore", code:to.code, to:"", dir:"in", region:fromReg, airline:"", alliance:"", sort:keep.sort, focus:"" };
+  }
+  if (rmState.mode === "explore" && !rmRoutes(true).length) {
+    var c = rmState.code;
+    return msg("🛬", "No nonstop routes listed " + (rmState.dir === "out" ? "from " : "into ") + c +
+      (rmState.region ? (rmState.dir === "out" ? " to " : " from ") + RM_CONTINENTS[rmState.region] : "") +
+      " (" + rmEsc(routeMapData.airports[c][4]) + ").");
+  }
+
+  out.style.display = "none"; out.innerHTML = "";
+  if (!shell.getAttribute("data-built")) { shell.innerHTML = rmShellHTML(); shell.setAttribute("data-built", "1"); }
+  shell.style.display = "block";
+  rmBuildMap();
+  rmRender();
+  window.scrollTo({ top:0 });
+}
+function rmPick(side, code) { document.getElementById("rm"+side).value = code; runRouteMap(); }
+
+function rmShellHTML() {
+  return '<div class="card rm-hero" id="rmHero"></div>'+
+    '<div class="card rm-mapcard"><div id="rmMap"></div>'+
+      '<div class="rm-legend" id="rmLegend"></div></div>'+
+    '<div class="card"><div class="card-label">Alliance</div><div class="hub-chips" id="rmAllianceChips"></div></div>'+
+    '<div class="card" id="rmAirlinesCard"><div class="card-label" id="rmAirlinesLabel">Airlines</div><div id="rmAirlines"></div></div>'+
+    '<div class="card" id="rmRegionsCard"><div class="card-label" id="rmRegionsLabel">By region</div><div id="rmRegions"></div></div>'+
+    '<div class="card"><div class="rm-desthead"><div class="card-label" style="margin:0" id="rmDestLabel">Destinations</div>'+
+      '<select class="control-select rm-sort" id="rmSort" onchange="rmSetSort(this.value)"></select></div><div id="rmDests"></div></div>';
+}
+
+function rmBuildMap() {
+  if (rmMap) { rmMap.invalidateSize(); return; }
+  rmMap = L.map("rmMap", { preferCanvas:true, worldCopyJump:false, zoomControl:true, attributionControl:true });
+  rmTiles = L.tileLayer(rmTileUrl(), {
+    maxZoom: 10, minZoom: 1,
+    attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin'
+  }).addTo(rmMap);
+  rmLayer = L.layerGroup().addTo(rmMap);
+}
+
+// Points along the great circle from a to b. Longitudes are unwrapped against
+// `ref` (default: a's), so a route over the Pacific is drawn across it rather
+// than the long way round, and a second leg carries on from where the first ended.
+function rmArc(a, b, ref) {
+  var R = Math.PI/180, lat1 = a[0]*R, lon1 = a[1]*R, lat2 = b[0]*R, lon2 = b[1]*R;
+  var start = ref == null ? a[1] : ref;
+  var d = 2*Math.asin(Math.sqrt(Math.pow(Math.sin((lat2-lat1)/2),2) + Math.cos(lat1)*Math.cos(lat2)*Math.pow(Math.sin((lon2-lon1)/2),2)));
+  var n = d ? Math.max(8, Math.min(64, Math.round(d*40))) : 1, pts = [], prev = start;
+  for (var i = 0; i <= n; i++) {
+    var lat, lon;
+    if (!d) { lat = i ? b[0] : a[0]; lon = i ? b[1] : a[1]; }
+    else {
+      var f = i/n, A = Math.sin((1-f)*d)/Math.sin(d), B = Math.sin(f*d)/Math.sin(d);
+      var x = A*Math.cos(lat1)*Math.cos(lon1) + B*Math.cos(lat2)*Math.cos(lon2);
+      var y = A*Math.cos(lat1)*Math.sin(lon1) + B*Math.cos(lat2)*Math.sin(lon2);
+      var z = A*Math.sin(lat1) + B*Math.sin(lat2);
+      lat = Math.atan2(z, Math.sqrt(x*x+y*y))/R; lon = Math.atan2(y, x)/R;
+    }
+    while (lon - prev > 180) lon -= 360;
+    while (lon - prev < -180) lon += 360;
+    pts.push([lat, lon]); prev = lon;
+  }
+  return pts;
+}
+
+// ── Explore: routes out of (or into) the centre airport ──
+function rmRoutes(ignoreAirline) {
+  var raw = rmState.dir === "in" ? rmInbound(rmState.code) : (routeMapData.routes[rmState.code] || []);
+  return raw.map(function(r){
+    // `dest` is always the far end, whichever way the route flies.
+    return { dest:r[0], km:r[1], min:r[2], carriers:r[3].split(" ") };
+  }).filter(function(r){
+    var a = routeMapData.airports[r.dest];
+    if (!a) return false;
+    if (rmState.region && a[5] !== rmState.region) return false;
+    if (rmState.alliance && !r.carriers.some(function(c){ return rmAllianceOf(c) === rmState.alliance; })) return false;
+    if (!ignoreAirline && rmState.airline && r.carriers.indexOf(rmState.airline) === -1) return false;
+    return true;
+  });
+}
+function rmFromTo(r) { return rmState.dir === "in" ? [r.dest, rmState.code] : [rmState.code, r.dest]; }
+
+function rmRouteColor() {
+  var id = rmState.alliance || (rmState.airline ? rmAllianceOf(rmState.airline) : "");
+  return id && id !== "none" ? RM_ALLIANCE_COLORS[id] : "#3b82c4";
+}
+
+function rmRender() {
+  var pair = rmState.mode === "pair";
+  document.getElementById("rmAirlinesCard").style.display = pair ? "none" : "block";
+  document.getElementById("rmRegionsCard").style.display  = pair ? "none" : "block";
+  var sorts = [["dist","Farthest first"],["near","Nearest first"],["az","City A–Z"],["carriers","Most airlines"]];
+  document.getElementById("rmSort").style.display = "";
+  document.getElementById("rmSort").innerHTML = sorts.map(function(s){
+    return '<option value="'+s[0]+'"'+(rmState.sort === s[0] ? ' selected' : '')+'>'+s[1]+'</option>';
+  }).join("");
+  rmRenderAlliances();
+  if (pair) return rmRenderPair();
+
+  var d = routeMapData, code = rmState.code, ap = d.airports[code], into = rmState.dir === "in";
+  var all = rmRoutes(true);            // alliance-filtered, before the airline pick
+  var routes = rmRoutes(false);
+
+  // Airlines counts only carriers inside the alliance filter; with one airline
+  // picked, the slot shows how many of its routes nobody else flies.
+  var countries = {}, airlines = {}, longest = null, solo = 0;
+  routes.forEach(function(r){
+    var a = d.airports[r.dest]; countries[a[3]] = 1;
+    r.carriers.forEach(function(c){ if (!rmState.alliance || rmAllianceOf(c) === rmState.alliance) airlines[c] = 1; });
+    if (r.carriers.length === 1) solo++;
+    if (!longest || r.km > longest.km) longest = r;
+  });
+  var filt = rmState.airline ? rmAirlineName(rmState.airline) : rmState.alliance ? rmAllianceLabel(rmState.alliance) : "";
+  var scope = rmState.region ? (into ? "From " : "To ") + RM_CONTINENTS[rmState.region]
+            : into ? "Routes into " + code : "";
+  var ends = into ? "Origins" : "Destinations";
+  document.getElementById("rmHero").innerHTML =
+    '<div class="rm-code">'+(rmState.region ? (into ? rmState.region+' → '+code : code+' → '+rmState.region) : code)+'</div>'+
+    '<div class="rm-name">'+rmEsc(ap[4])+'</div>'+
+    '<div class="rm-place">'+rmEsc(rmPlace(code))+(scope ? ' · <b>'+scope+'</b>' : '')+'</div>'+
+    (filt ? '<div class="rm-filter">Showing '+rmEsc(filt)+' only <button onclick="rmClearFilters()">Show all</button></div>' : '')+
+    '<div class="rm-stats">'+
+      rmStat(routes.length, routes.length === 1 ? ends.slice(0, -1) : ends)+
+      (rmState.airline ? rmStat(solo, "Only them") : rmStat(Object.keys(airlines).length, "Airlines"))+
+      rmStat(Object.keys(countries).length, "Countries")+
+      rmStat(longest ? longest.dest+'<small>'+rmFmtMin(longest.min)+'</small>' : "—", "Longest")+
+    '</div>';
+
+  rmDrawMap(routes);
+  rmRenderAirlines(all);
+  document.getElementById("rmRegionsLabel").textContent = ends + " by " + (rmState.region ? "country" : "region");
+  rmRenderRegions(routes);
+  rmRenderDests(routes);
+}
+function rmStat(v, label) { return '<div class="rm-stat"><b>'+v+'</b><span>'+label+'</span></div>'; }
+
+function rmMarker(code, opts) {
+  return L.circleMarker(rmLL(code), Object.assign({ radius:4, color:"#fff", weight:1, fillOpacity:1 }, opts));
+}
+function rmEndpoint(code, ll) {
+  L.circleMarker(ll || rmLL(code), { radius:7, color:"#fff", weight:2, fillColor:"#1e5a9c", fillOpacity:1 })
+    .bindTooltip(code, { permanent:true, direction:"right", className:"rm-origin-tip" }).addTo(rmLayer);
+}
+function rmFit(points, pad) {
+  if (!rmDrawMapKeepView) rmMap.fitBounds(L.latLngBounds(points).pad(pad || 0.08), { maxZoom:6, animate:false });
+  rmDrawMapKeepView = false;
+  setTimeout(function(){ rmMap.invalidateSize(); }, 0);
+}
+var rmDrawMapKeepView = false;
+
+function rmDrawMap(routes) {
+  if (!rmMap) return;
+  rmLayer.clearLayers();
+  var centre = rmLL(rmState.code), color = rmRouteColor(), bounds = [centre];
+  var many = routes.length > 120;
+  routes.forEach(function(r){
+    var arc = rmArc(centre, rmLL(r.dest)), end = arc[arc.length-1];
+    var focused = rmState.focus === r.dest;
+    L.polyline(arc, { color: focused ? "#e53e3e" : color, weight: focused ? 3 : (many ? 1 : 1.5),
+                      opacity: rmState.focus && !focused ? .25 : (many ? .45 : .7), interactive:false }).addTo(rmLayer);
+    L.circleMarker(end, { radius: focused ? 6 : 4, color:"#fff", weight:1, fillColor: focused ? "#e53e3e" : color, fillOpacity:1 })
+      .bindPopup(rmPopupHTML(r), { maxWidth:240, autoPanPaddingTopLeft:[56, 12] })
+      .on("click", function(){ rmState.focus = r.dest; rmHighlightDest(r.dest); })
+      .addTo(rmLayer);
+    bounds.push(end);
+  });
+  rmEndpoint(rmState.code);
+  rmFit(bounds);
+  document.getElementById("rmLegend").innerHTML = rmState.alliance || rmState.airline
+    ? '<span><i style="background:'+color+'"></i>'+rmEsc(rmState.airline ? rmAirlineName(rmState.airline) : rmAllianceLabel(rmState.alliance))+'</span>'
+    : 'Tap a dot for the airlines on that route.';
+}
+
+function rmPopupHTML(r) {
+  var ft = rmFromTo(r), a = routeMapData.airports[r.dest];
+  return '<div class="rm-pop"><b>'+ft[0]+' → '+ft[1]+'</b><br>'+rmEsc(a[4])+'<br><span>'+rmEsc(rmPlace(r.dest))+'</span>'+
+    '<div class="rm-pop-meta">'+rmFmtMin(r.min)+' · '+r.km.toLocaleString()+' km</div>'+
+    '<div class="rm-pop-carriers">'+r.carriers.map(function(c){ return '<span>'+rmEsc(rmAirlineName(c))+'</span>'; }).join("")+'</div>'+
+    '<div class="rm-pop-actions"><button onclick="runRouteMap(\''+r.dest+'\')">Map '+r.dest+'</button>'+
+    '<button onclick="rmSearchAwards(\''+ft[0]+'\',\''+ft[1]+'\')">Search awards</button></div></div>';
+}
+
+function rmRenderAlliances() {
+  var ids = ["", "star", "oneworld", "skyteam", "none"];
+  document.getElementById("rmAllianceChips").innerHTML = ids.map(function(id){
+    var label = id ? rmAllianceLabel(id) : "All";
+    var dot = id ? '<i class="rm-dot" style="background:'+RM_ALLIANCE_COLORS[id]+'"></i>' : '';
+    return '<span class="hub-chip'+(rmState.alliance === id ? ' on' : '')+'" onclick="rmSetAlliance(\''+id+'\')">'+dot+label+'</span>';
+  }).join("");
+}
+
+function rmRenderAirlines(routes) {
+  var count = {};
+  routes.forEach(function(r){ r.carriers.forEach(function(c){
+    if (rmState.alliance && rmAllianceOf(c) !== rmState.alliance) return;
+    count[c] = (count[c]||0) + 1;
+  }); });
+  var codes = Object.keys(count).sort(function(x, y){ return count[y] - count[x] || x.localeCompare(y); });
+  var max = codes.length ? count[codes[0]] : 1;
+  document.getElementById("rmAirlinesLabel").textContent = codes.length + (codes.length === 1 ? " airline" : " airlines") + " · tap to filter";
+  var limit = rmRenderAirlines.showAll ? codes.length : 12;
+  document.getElementById("rmAirlines").innerHTML = codes.slice(0, limit).map(function(c){
+    var al = rmAllianceOf(c), on = rmState.airline === c;
+    return '<div class="rm-airline'+(on ? ' on' : '')+'" onclick="rmSetAirline(\''+c+'\')">'+
+      '<span class="rm-acode" style="border-color:'+RM_ALLIANCE_COLORS[al]+'">'+c+'</span>'+
+      '<span class="rm-aname">'+rmEsc(rmAirlineName(c))+(al !== "none" ? '<small>'+rmAllianceLabel(al)+'</small>' : '')+'</span>'+
+      '<span class="rm-abar"><span style="width:'+Math.max(4, Math.round(100*count[c]/max))+'%;background:'+RM_ALLIANCE_COLORS[al]+'"></span></span>'+
+      '<span class="rm-anum">'+count[c]+'</span>'+
+    '</div>';
+  }).join("") + (codes.length > 12
+    ? '<div class="filter-clear" onclick="rmRenderAirlines.showAll=!rmRenderAirlines.showAll;rmRender()">'+(rmRenderAirlines.showAll ? 'Show fewer' : 'Show all '+codes.length)+'</div>' : '');
+}
+
+// By continent normally; by country once a region already narrows it.
+function rmRenderRegions(routes) {
+  var by = {}, byCountry = !!rmState.region;
+  routes.forEach(function(r){ var a = routeMapData.airports[r.dest], k = (byCountry ? a[3] : a[5]) || "?"; by[k] = (by[k]||0) + 1; });
+  var keys = Object.keys(by).sort(function(x, y){ return by[y] - by[x]; });
+  var max = keys.length ? by[keys[0]] : 1;
+  document.getElementById("rmRegions").innerHTML = keys.slice(0, 15).map(function(k){
+    return '<div class="rm-region"><span>'+(byCountry ? k : (RM_CONTINENTS[k] || k))+'</span>'+
+      '<span class="rm-abar"><span style="width:'+Math.max(4, Math.round(100*by[k]/max))+'%"></span></span>'+
+      '<b>'+by[k]+'</b></div>';
+  }).join("") || '<div class="empty-state" style="padding:12px">None</div>';
+}
+
+function rmRenderDests(routes) {
+  var s = rmState.sort, into = rmState.dir === "in";
+  var list = routes.slice().sort(function(x, y){
+    if (s === "near") return x.km - y.km;
+    if (s === "az") return rmPlace(x.dest).localeCompare(rmPlace(y.dest));
+    if (s === "carriers") return y.carriers.length - x.carriers.length || y.km - x.km;
+    return y.km - x.km;
+  });
+  document.getElementById("rmDestLabel").textContent = list.length + (into ? (list.length === 1 ? " origin" : " origins") : (list.length === 1 ? " destination" : " destinations"));
+  document.getElementById("rmDests").innerHTML = list.map(function(r){
+    return '<div class="rm-dest" id="rmDest-'+r.dest+'" onclick="rmFocus(\''+r.dest+'\')">'+
+      '<div class="rm-dtop"><b>'+r.dest+'</b><span class="rm-dcity">'+rmEsc(rmPlace(r.dest))+'</span>'+
+        '<span class="rm-dmeta">'+rmFmtMin(r.min)+' · '+r.km.toLocaleString()+' km</span></div>'+
+      rmCarrierTags(r.carriers)+
+    '</div>';
+  }).join("");
+}
+function rmCarrierTags(cs) {
+  return '<div class="rm-dcarriers">'+cs.map(function(c){
+    return '<span style="border-color:'+RM_ALLIANCE_COLORS[rmAllianceOf(c)]+'" title="'+rmEsc(rmAirlineName(c))+'">'+c+'</span>';
+  }).join("")+'</div>';
+}
+
+// ── Pair: A → B, the nonstop only ──
+function rmRenderPair() {
+  var A = rmState.code, B = rmState.to;
+  var leg = rmLeg(A, B), km = leg ? leg.km : rmKm(A, B);
+  var carriers = leg ? leg.carriers.filter(function(c){ return !rmState.alliance || rmAllianceOf(c) === rmState.alliance; }) : [];
+
+  document.getElementById("rmHero").innerHTML =
+    '<div class="rm-code">'+A+' → '+B+'</div>'+
+    '<div class="rm-name">'+rmEsc(rmPlace(A))+' to '+rmEsc(rmPlace(B))+'</div>'+
+    (rmState.alliance ? '<div class="rm-filter">'+rmEsc(rmAllianceLabel(rmState.alliance))+' only <button onclick="rmClearFilters()">Show all</button></div>' : '')+
+    '<div class="rm-stats">'+
+      rmStat(leg ? '✓' : '—', leg ? 'Nonstop' : 'No nonstop')+
+      rmStat(carriers.length, carriers.length === 1 ? "Airline" : "Airlines")+
+      rmStat(leg ? rmFmtMin(leg.min) : "—", "Flight time")+
+      rmStat(km.toLocaleString(), "km")+
+    '</div>';
+
+  // Map: the route if it's flown, else just the two airports.
+  rmLayer.clearLayers();
+  var arc = rmArc(rmLL(A), rmLL(B)), color = carriers.length ? rmRouteColor() : RM_ALLIANCE_COLORS.none;
+  L.polyline(arc, leg ? { color:color, weight:4, opacity:.9 } : { color:color, weight:2, opacity:.5, dashArray:"6 8" })
+    .addTo(rmLayer);
+  rmEndpoint(A);
+  rmEndpoint(B, arc[arc.length-1]);
+  rmFit(arc, 0.15);
+  document.getElementById("rmLegend").innerHTML = leg ? "Nonstop route" : "No nonstop between these airports";
+
+  // List: who flies it.
+  document.getElementById("rmSort").style.display = "none";
+  document.getElementById("rmDestLabel").textContent = leg ? "Airlines on this route" : "Nonstop";
+  document.getElementById("rmDests").innerHTML = !leg
+    ? '<div class="empty-state" style="padding:16px">No airline flies '+A+' → '+B+' nonstop. Map either airport on its own to see where it does fly.'+
+        '<div class="rm-pop-actions" style="justify-content:center"><button onclick="runRouteMap(\''+A+'\')">Map '+A+'</button><button onclick="runRouteMap(\''+B+'\')">Map '+B+'</button></div></div>'
+    : (carriers.length ? carriers.map(function(c){
+        var al = rmAllianceOf(c);
+        return '<div class="rm-airline" style="cursor:default">'+
+          '<span class="rm-acode" style="border-color:'+RM_ALLIANCE_COLORS[al]+'">'+c+'</span>'+
+          '<span class="rm-aname">'+rmEsc(rmAirlineName(c))+(al !== "none" ? '<small>'+rmAllianceLabel(al)+'</small>' : '')+'</span>'+
+          '<span></span><span></span></div>';
+      }).join("") : '<div class="empty-state" style="padding:16px">No '+rmEsc(rmAllianceLabel(rmState.alliance))+' airline on this route.</div>')+
+      '<div class="rm-pop-actions"><button onclick="rmSearchAwards(\''+A+'\',\''+B+'\')">Search awards '+A+' → '+B+'</button></div>';
+}
+
+function rmSetAlliance(id) { rmState.alliance = id; rmState.airline = ""; rmState.focus = ""; rmRender(); }
+function rmSetAirline(c)   { rmState.airline = rmState.airline === c ? "" : c; rmState.focus = ""; rmRender(); }
+function rmClearFilters()  { rmState.alliance = ""; rmState.airline = ""; rmState.focus = ""; rmRender(); }
+function rmSetSort(s)      { rmState.sort = s; rmDrawMapKeepView = true; rmRender(); }
+
+// Tap a row: light its route on the map and scroll the map into view.
+function rmFocus(key) {
+  rmState.focus = rmState.focus === key ? "" : key;
+  rmDrawMapKeepView = true;
+  rmRender();
+  rmHighlightDest(rmState.focus);
+  if (rmState.focus) {
+    var pts = rmArc(rmLL(rmState.code), rmLL(key));
+    rmMap.fitBounds(L.latLngBounds(pts).pad(0.2), { maxZoom:6, animate:false });
+    var mapEl = document.getElementById("rmMap");
+    if (mapEl) mapEl.scrollIntoView({ behavior:"smooth", block:"center" });
+  }
+}
+function rmHighlightDest(key) {
+  document.querySelectorAll(".rm-dest.on").forEach(function(el){ el.classList.remove("on"); });
+  var el = key && document.getElementById("rmDest-"+key);
+  if (el) el.classList.add("on");
+}
+
+// Hand a pair to the Search tab, ready to run (a search spends quota, so it
+// isn't started for you).
+function rmSearchAwards(from, to) {
+  setMode("region");
+  var o = document.getElementById("originAirport"), d = document.getElementById("destAirport");
+  if (o) { o.value = from; pickAirport("origin"); }
+  if (d) { d.value = to; pickAirport("dest"); }
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
 
 // ── Saved searches ──
 // A named search you can tap to refill the controls and re-run. Stored per
@@ -3817,10 +4454,10 @@ function captureSearch(view) {
   if (view === "odds") {
     return { from:val("oddsFrom").trim().toUpperCase(), to:val("oddsTo").trim().toUpperCase(),
              start:val("oddsStart"), end:val("oddsEnd"), min:val("oddsMin"),
-             dir:oddsDir, cls:oddsClass };
+             cls:oddsClass };
   }
   if (view === "hub") {
-    return { dest:val("hubScanDest").trim().toUpperCase(), date:val("hubScanDate"),
+    return { dest:val("hubScanDest").trim().toUpperCase(), region:val("hubScanRegion"), date:val("hubScanDate"),
              window:val("hubScanWindow"), min:val("hubScanMin"), dir:hubScanDir,
              hubs:UA_HUBS.filter(function(h){ return hubScanSelected && hubScanSelected.has(h); }) };
   }
@@ -3844,7 +4481,7 @@ function rollingLength(view, p) {
 
 function autoSearchName(view, p) {
   if (view === "odds") return p.from+" → "+p.to+" · "+p.cls+(+p.min > 1 ? " · "+p.min+"+" : "");
-  if (view === "hub")  return (p.dir === "ret" ? p.dest+" → hubs" : "hubs → "+p.dest)+
+  if (view === "hub")  return (p.dir === "ret" ? (p.dest||p.region)+" → hubs" : "hubs → "+(p.dest||p.region))+
                               (+p.min > 1 ? " · "+p.min+"+" : "");
   var ends = (p.origin||"any")+" → "+(p.dest||"any");
   var cls = (p.classes && p.classes.join("+") !== "PZ") ? " · "+p.classes.join("+") : "";
@@ -3951,19 +4588,19 @@ function recallSearch(id) {
   var d = recallDates(r);
 
   if (r.view === "odds") {
-    // setOddsClass/setOddsDir re-run the search whenever lastOdds is set, so
-    // clear it first and paint the chips directly, then run once at the end.
+    // setOddsClass re-runs the search whenever lastOdds is set, so clear it
+    // first and paint the chips directly, then run once at the end.
     lastOdds = null;
     oddsClass = r.params.cls || oddsClass;
-    oddsDir   = r.params.dir || "out";
     UPGRADE_CLASSES.forEach(function(fc){
       var el = document.getElementById("oddsChip-"+fc);
       if (el) el.classList.toggle("on", fc === oddsClass);
     });
-    var o = document.getElementById("oddsDirOut"), rt = document.getElementById("oddsDirRet");
-    if (o)  o.classList.toggle("on", oddsDir === "out");
-    if (rt) rt.classList.toggle("on", oddsDir === "ret");
-    setVal("oddsFrom", r.params.from); setVal("oddsTo", r.params.to);
+    // Saves made with the old B → A toggle carry dir "ret": fill them in the
+    // way round they were searched, since From/To now say the direction.
+    var ret = r.params.dir === "ret";
+    setVal("oddsFrom", ret ? r.params.to : r.params.from);
+    setVal("oddsTo",   ret ? r.params.from : r.params.to);
     setVal("oddsStart", d.start);      setVal("oddsEnd", d.end);
     setVal("oddsMin", r.params.min || "1");
     runOdds();
@@ -3981,7 +4618,7 @@ function recallSearch(id) {
     if (ho) ho.classList.toggle("on", hubScanDir === "out");
     if (hr) hr.classList.toggle("on", hubScanDir === "ret");
     var lab = document.getElementById("hubScanCityLabel");
-    if (lab) lab.textContent = hubScanDir === "out" ? "To" : "From";
+    if (lab) lab.textContent = hubScanDir === "out" ? "To City" : "From City";
     // Never restore an empty hub set — runHubScan would return nothing and look
     // broken, and toggleHubChip refuses to drop below one anyway.
     var hubs = (r.params.hubs && r.params.hubs.length) ? r.params.hubs : UA_HUBS;
@@ -3990,7 +4627,8 @@ function recallSearch(id) {
       var el = document.querySelector('#hubScanChips [data-hub="'+h+'"]');
       if (el) el.classList.toggle("on", hubScanSelected.has(h));
     });
-    setVal("hubScanDest", r.params.dest); setVal("hubScanDate", d.date);
+    setVal("hubScanDest", r.params.dest); setVal("hubScanRegion", r.params.dest ? "" : r.params.region);
+    setVal("hubScanDate", d.date);
     setVal("hubScanWindow", r.params.window || "0"); setVal("hubScanMin", r.params.min || "1");
     runHubScan();
     return;
@@ -4051,7 +4689,6 @@ function renderSavedDrawers() {
 // the whole file mostly counts months United has not published yet — so keep
 // the range near the dates you would actually book.
 var oddsClass  = "PZ";     // single-select chip
-var oddsDir    = "out";    // "out" = A→B, "ret" = B→A
 var lastOdds   = null;     // args on screen, for redraws
 var oddsBounds = null;     // memoized {first,last} of the loaded rows
 
@@ -4132,19 +4769,30 @@ function seedOddsDates() {
   s.max = e.max = b.last;
 }
 
+// Picking a Travel From date moves Travel To a week past it (held to the
+// last date the export carries), so the usual "this week" window is one tap.
+function syncOddsEnd() {
+  var s = document.getElementById("oddsStart"), e = document.getElementById("oddsEnd");
+  if (!s || !e || !s.value) return;
+  var end = shiftISODate(s.value, 7);
+  if (e.max && end > e.max) end = e.max;
+  e.value = end;
+}
+
 function oddsControlsHTML() {
   var active = activeUpgradeClasses();
   return '<div id="savedDrawer-odds"></div>'+
     '<div class="controls-bar" style="margin-bottom:10px;">'+
-    '<div class="controls-row">'+
+    '<div class="controls-row swap-row">'+
       '<div class="control-wrap"><label id="oddsFromLabel">From</label><input type="text" class="filter-input" id="oddsFrom" placeholder="e.g. EWR" maxlength="3" /></div>'+
+      '<button type="button" class="swap-btn" onclick="swapOddsRoute()" title="Swap From and To" aria-label="Swap From and To">⇄</button>'+
       '<div class="control-wrap"><label id="oddsToLabel">To</label><input type="text" class="filter-input" id="oddsTo" placeholder="e.g. LHR" maxlength="3" /></div>'+
     '</div>'+
     '<div class="controls-row">'+
-      '<div class="input-wrap"><label>Travel From</label><input type="date" id="oddsStart" /></div>'+
+      '<div class="input-wrap"><label>Travel From</label><input type="date" id="oddsStart" onchange="syncOddsEnd()" /></div>'+
       '<div class="input-wrap"><label>Travel To</label><input type="date" id="oddsEnd" /></div>'+
     '</div>'+
-    '<div class="controls-row">'+
+    '<div class="controls-row" style="grid-template-columns:1fr">'+
       '<div class="control-wrap"><label>Min Seats</label>'+
         '<select class="control-select" id="oddsMin">'+
           '<option value="1">Any (1+)</option>'+
@@ -4152,12 +4800,6 @@ function oddsControlsHTML() {
           '<option value="4">4+</option>'+
           '<option value="6">6+</option>'+
         '</select>'+
-      '</div>'+
-      '<div class="control-wrap"><label>Direction</label>'+
-        '<div class="dir-toggle">'+
-          '<button type="button" class="dir-btn'+(oddsDir === "out" ? " on" : "")+'" id="oddsDirOut" onclick="setOddsDir(\'out\')">A → B</button>'+
-          '<button type="button" class="dir-btn'+(oddsDir === "ret" ? " on" : "")+'" id="oddsDirRet" onclick="setOddsDir(\'ret\')">B → A</button>'+
-        '</div>'+
       '</div>'+
     '</div>'+
     '<div class="control-wrap" style="margin-top:6px;"><label>Upgrade Class</label>'+
@@ -4182,15 +4824,13 @@ function oddsControlsHTML() {
   '<div id="oddsResults"><div class="empty-state" style="padding:40px 0;">Enter two airports and the dates you could travel, then tap Check Odds.</div></div>';
 }
 
-// Flipping direction or class re-runs whatever is on screen, so comparing the
-// outbound against the way home, or PZ against RN, is one tap rather than a
-// re-typed search.
-function setOddsDir(dir) {
-  if (oddsDir === dir) return;
-  oddsDir = dir;
-  var o = document.getElementById("oddsDirOut"), r = document.getElementById("oddsDirRet");
-  if (o) o.classList.toggle("on", dir === "out");
-  if (r) r.classList.toggle("on", dir === "ret");
+// Swapping the airports or changing class re-runs whatever is on screen, so
+// comparing the outbound against the way home, or PZ against RN, is one tap
+// rather than a re-typed search.
+function swapOddsRoute() {
+  var a = document.getElementById("oddsFrom"), b = document.getElementById("oddsTo");
+  if (!a || !b) return;
+  var t = a.value; a.value = b.value; b.value = t;
   if (lastOdds) runOdds();
 }
 
@@ -4333,10 +4973,7 @@ function runOdds() {
   if (!s || !e) return bail("Pick the dates you could travel.");
   if (s > e) return bail("The travel range ends before it starts.");
 
-  // Direction is applied here, so everything downstream just works in
-  // origin → destination terms.
-  lastOdds = { origin: oddsDir === "ret" ? b : a, dest: oddsDir === "ret" ? a : b,
-               start:s, end:e, min:min };
+  lastOdds = { origin:a, dest:b, start:s, end:e, min:min };
   drawOdds();
 }
 
@@ -4435,7 +5072,7 @@ function renderOdds(a) {
             (a.min > 1 ? ' at '+a.min+'+ seats' : '')+'.'
           : a.origin+'→'+a.dest+' has no upgrade space of any class in this range.')+
         (others.length ? '<br>Other classes on this pair: '+others.join(', ')+'.' : '')+
-        (revDays ? '<br>The other direction does better: '+a.dest+'→'+a.origin+' shows '+oddsClass+' on '+revDays+' day'+(revDays === 1 ? '' : 's')+'. Tap the direction toggle to see it.' : '')+
+        (revDays ? '<br>The other direction does better: '+a.dest+'→'+a.origin+' shows '+oddsClass+' on '+revDays+' day'+(revDays === 1 ? '' : 's')+'. Tap ⇄ to see it.' : '')+
       '</div></div>';
   }
 
@@ -5104,12 +5741,14 @@ function buildCSVPanel() {
     '<div class="control-wrap" style="margin-bottom:8px;"><label>Upgrade Class</label>'+
       '<div class="hub-chips" id="csvClassChips">'+csvClassChipsHTML()+'</div>'+
     '</div>'+
-    '<div class="controls-row">'+
+    '<div class="controls-row swap-row">'+
       '<div class="control-wrap"><label>Origin Airport</label><input type="text" class="filter-input" id="csvFilterOrigin" placeholder="e.g. ORD" maxlength="3" oninput="" /></div>'+
+      '<button type="button" class="swap-btn" onclick="swapCSVPair(\'csvFilterOrigin\',\'csvFilterDest\')" title="Swap origin and destination" aria-label="Swap origin and destination airports">⇄</button>'+
       '<div class="control-wrap"><label>Dest Airport</label><input type="text" class="filter-input" id="csvFilterDest" placeholder="e.g. LHR" maxlength="3" oninput="" /></div>'+
     '</div>'+
-    '<div class="controls-row">'+
+    '<div class="controls-row swap-row">'+
       '<div class="control-wrap"><label>Origin Region</label><select class="control-select" id="csvFilterOriginRegion" onchange="">'+regionOpts+'</select></div>'+
+      '<button type="button" class="swap-btn" onclick="swapCSVPair(\'csvFilterOriginRegion\',\'csvFilterDestRegion\')" title="Swap origin and destination regions" aria-label="Swap origin and destination regions">⇄</button>'+
       '<div class="control-wrap"><label>Dest Region</label><select class="control-select" id="csvFilterDestRegion" onchange="">'+regionOpts+'</select></div>'+
     '</div>'+
     '<div class="controls-row">'+
@@ -5163,8 +5802,18 @@ function buildCSVPanel() {
   '<div style="text-align:center;font-size:11px;color:var(--grey-light);margin-top:12px;" id="csvGitHubDate"></div>';
 }
 
+var csvSearchShown = false;   // set once results are on screen, so a swap can refresh them
 function runCSVSearch() {
   renderCSVResults();
+}
+
+// Swap two Search-tab fields (airports or regions). The export is local, so
+// once results are showing the swap re-filters them straight away.
+function swapCSVPair(aId, bId) {
+  var a = document.getElementById(aId), b = document.getElementById(bId);
+  if (!a || !b) return;
+  var t = a.value; a.value = b.value; b.value = t;
+  if (csvSearchShown) renderCSVResults();
 }
 
 // ua_schedule.json holds two merged sources: 342 long-haul international
@@ -5279,6 +5928,7 @@ function unplacedNoteHTML(result) {
 }
 
 function renderCSVResults() {
+  csvSearchShown = true;
   var sortBy  = (document.getElementById("csvSortBy")||{}).value||"date";
   var result  = filterCSVRows();
   var filtered = result.rows;
