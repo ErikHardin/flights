@@ -232,11 +232,6 @@
     .rm-in{text-transform:none}
     .rm-opt{text-transform:none;letter-spacing:0;font-weight:400}
     .rm-go{width:100%;margin-top:4px;padding:12px;background:var(--blue-dark);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-weight:700;font-size:14px;cursor:pointer}
-    .rm-link{font-size:11px;font-weight:600;margin-top:3px}
-    .rm-legs{display:flex;align-items:center;gap:6px;margin-top:3px}
-    .rm-legs>span{font-family:'DM Mono',monospace;font-size:10px;color:var(--grey-light);min-width:62px}
-    .rm-legs .rm-dcarriers{margin-top:0}
-    .rm-direct{background:var(--blue-pale)}
     .rm-place b{color:var(--blue-dark);font-weight:600}
     .rm-updated{font-size:11px;color:var(--grey-light);margin-top:6px;min-height:14px}
     .rm-suggest{display:flex;flex-direction:column;gap:6px}
@@ -546,7 +541,7 @@
     </ul>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Route Map</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Nonstop routes on a map. Put one airport in From to see everything out of it: destinations, the airlines flying there (busiest first, tagged by alliance) and a breakdown by region. Add a region at the other end (e.g. CLE to Europe, or Asia to SFO) to see just those nonstops. Put airports at both ends to see the nonstop, if there is one, and every one-stop connection, marked by whether one airline or one alliance flies both legs &mdash; what an award ticket needs. Tap an alliance or an airline to filter, tap a row to light it on the map, and from a popup either map that airport next or send the pair to Search. Route data is refreshed weekly from published schedules, so a route that starts or ends this week may not show yet.
+      Nonstop routes on a map. Put one airport in From to see everything out of it: destinations, the airlines flying there (busiest first, tagged by alliance) and a breakdown by region. Add a region at the other end (e.g. CLE to Europe, or Asia to SFO) to see just those nonstops. Put airports at both ends to see whether a nonstop runs between them and which airlines fly it. Tap an alliance or an airline to filter, tap a row to light it on the map, and from a popup either map that airport next or send the pair to Search. Route data is refreshed weekly from published schedules, so a route that starts or ends this week may not show yet.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Alliances</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
@@ -3822,7 +3817,7 @@ window.addEventListener("orientationchange", syncScanStickyOffsets);
 // Nonstop routes on a map, in three shapes:
 //   one airport            every route out of it
 //   airport + region       only the nonstops between them (either way round)
-//   airport + airport      the nonstop if there is one, plus one-stop connections
+//   airport + airport      the nonstop between them, and who flies it
 // Data is route_map.json, rebuilt weekly from a public scrape of airline
 // schedules by .github/workflows/update-route-map.yml; Leaflet and the map
 // tiles load the first time the tab opens, so the other tabs pay nothing.
@@ -3831,12 +3826,10 @@ var routeMapData = null, routeMapLoading = null, rmInboundIdx = null;
 var rmMap = null, rmTiles = null, rmLayer = null;
 // mode "explore": code is the airport at the centre, dir "out" lists routes
 // from it and "in" routes into it, region narrows the other end.
-// mode "pair": code → to, with one-stop options.
+// mode "pair": code → to, the nonstop only.
 var rmState = { mode:"explore", code:"", to:"", dir:"out", region:"", airline:"", alliance:"", sort:"dist", focus:"" };
 var RM_ALLIANCE_COLORS = { star:"#b7791f", oneworld:"#c53030", skyteam:"#2b6cb0", none:"#718096" };
 var RM_CONTINENTS = { NA:"North America", SA:"South America", EU:"Europe", AF:"Africa", AS:"Asia", OC:"Oceania" };
-var RM_PAIR_LIMIT = 40;     // one-stop options shown before "show all"
-var RM_MAX_DETOUR = 1.8;    // a connection flying 80% further than direct isn't one
 
 function loadRouteMapData() {
   if (routeMapData) return Promise.resolve(routeMapData);
@@ -4015,7 +4008,7 @@ async function runRouteMap(code) {
   var keep = { sort: rmState.sort || "dist" };
   if (from && to) {
     if (from.code === to.code) return msg("✏️", "Pick two different airports.");
-    rmState = { mode:"pair", code:from.code, to:to.code, dir:"out", region:"", airline:"", alliance:"", sort:keep.sort, focus:"", showAll:false };
+    rmState = { mode:"pair", code:from.code, to:to.code, dir:"out", region:"", airline:"", alliance:"", sort:keep.sort, focus:"" };
   } else if (from) {
     rmState = { mode:"explore", code:from.code, to:"", dir:"out", region:toReg, airline:"", alliance:"", sort:keep.sort, focus:"" };
   } else {
@@ -4109,11 +4102,8 @@ function rmRender() {
   var pair = rmState.mode === "pair";
   document.getElementById("rmAirlinesCard").style.display = pair ? "none" : "block";
   document.getElementById("rmRegionsCard").style.display  = pair ? "none" : "block";
-  var sorts = pair
-    ? [["dist","Shortest first"],["time","Least flying"],["az","Via A–Z"],["carriers","Most airlines"]]
-    : [["dist","Farthest first"],["near","Nearest first"],["az","City A–Z"],["carriers","Most airlines"]];
-  if (pair && rmState.sort === "near") rmState.sort = "dist";
-  if (!pair && rmState.sort === "time") rmState.sort = "dist";
+  var sorts = [["dist","Farthest first"],["near","Nearest first"],["az","City A–Z"],["carriers","Most airlines"]];
+  document.getElementById("rmSort").style.display = "";
   document.getElementById("rmSort").innerHTML = sorts.map(function(s){
     return '<option value="'+s[0]+'"'+(rmState.sort === s[0] ? ' selected' : '')+'>'+s[1]+'</option>';
   }).join("");
@@ -4270,131 +4260,47 @@ function rmCarrierTags(cs) {
   }).join("")+'</div>';
 }
 
-// ── Pair: A → B, nonstop and one-stop ──
-// The best "same ticket" signal: an airline flying both legs, else an
-// alliance with a member on each. Award bookings live or die on this.
-// With an alliance picked, only its members count.
-function rmLink(l1, l2) {
-  var same = l1.carriers.filter(function(c){
-    return l2.carriers.indexOf(c) !== -1 && (!rmState.alliance || rmAllianceOf(c) === rmState.alliance);
-  });
-  if (same.length) return { kind:"airline", al: rmAllianceOf(same[0]),
-    label: same.slice(0, 2).map(rmAirlineName).join(" or ") + (same.length > 2 ? " +" + (same.length - 2) : "") + " both legs" };
-  var al = (rmState.alliance && rmState.alliance !== "none" ? [rmState.alliance] : ["star","oneworld","skyteam"]).filter(function(id){
-    return l1.carriers.some(function(c){ return rmAllianceOf(c) === id; }) &&
-           l2.carriers.some(function(c){ return rmAllianceOf(c) === id; });
-  })[0];
-  return al ? { kind:"alliance", label: rmAllianceLabel(al), al: al } : { kind:"mixed", label:"Separate airlines", al:"none" };
-}
-function rmLegOK(leg) {
-  return !rmState.alliance || leg.carriers.some(function(c){ return rmAllianceOf(c) === rmState.alliance; });
-}
-
-function rmPairOptions() {
-  var A = rmState.code, B = rmState.to;
-  var direct = rmLeg(A, B), crow = direct ? direct.km : rmKm(A, B);
-  var opts = [];
-  (routeMapData.routes[A] || []).forEach(function(r){
-    var X = r[0];
-    if (X === B || !routeMapData.airports[X]) return;
-    var l2 = rmLeg(X, B);
-    if (!l2) return;
-    var l1 = { from:A, to:X, km:r[1] || rmKm(A, X), min:r[2], carriers:r[3].split(" ") };
-    var km = l1.km + l2.km;
-    if (km > crow * RM_MAX_DETOUR) return;
-    if (!rmLegOK(l1) || !rmLegOK(l2)) return;
-    opts.push({ via:X, l1:l1, l2:l2, km:km, min:(l1.min||0) + (l2.min||0), detour: km / crow - 1, link: rmLink(l1, l2) });
-  });
-  return { direct: direct && rmLegOK(direct) ? direct : null, anyDirect: !!direct, crow: crow, opts: opts };
-}
-
+// ── Pair: A → B, the nonstop only ──
 function rmRenderPair() {
-  var A = rmState.code, B = rmState.to, d = routeMapData;
-  var p = rmPairOptions(), s = rmState.sort;
-  var opts = p.opts.slice().sort(function(x, y){
-    if (s === "time") return x.min - y.min;
-    if (s === "az") return rmPlace(x.via).localeCompare(rmPlace(y.via));
-    if (s === "carriers") return (y.l1.carriers.length + y.l2.carriers.length) - (x.l1.carriers.length + x.l2.carriers.length) || x.km - y.km;
-    return x.km - y.km;
-  });
-  var best = p.opts.slice().sort(function(x, y){ return x.km - y.km; })[0];
-  var friendly = p.opts.filter(function(o){ return o.link.kind !== "mixed"; }).length;
+  var A = rmState.code, B = rmState.to;
+  var leg = rmLeg(A, B), km = leg ? leg.km : rmKm(A, B);
+  var carriers = leg ? leg.carriers.filter(function(c){ return !rmState.alliance || rmAllianceOf(c) === rmState.alliance; }) : [];
 
   document.getElementById("rmHero").innerHTML =
     '<div class="rm-code">'+A+' → '+B+'</div>'+
     '<div class="rm-name">'+rmEsc(rmPlace(A))+' to '+rmEsc(rmPlace(B))+'</div>'+
-    '<div class="rm-place">'+p.crow.toLocaleString()+' km direct</div>'+
-    (rmState.alliance ? '<div class="rm-filter">'+rmEsc(rmAllianceLabel(rmState.alliance))+' flights only <button onclick="rmClearFilters()">Show all</button></div>' : '')+
+    (rmState.alliance ? '<div class="rm-filter">'+rmEsc(rmAllianceLabel(rmState.alliance))+' only <button onclick="rmClearFilters()">Show all</button></div>' : '')+
     '<div class="rm-stats">'+
-      rmStat(p.direct ? '✓' : '—', p.direct ? 'Nonstop' : (p.anyDirect ? 'Nonstop (other airlines)' : 'No nonstop'))+
-      rmStat(p.opts.length, "One-stop")+
-      rmStat(friendly, "One alliance")+
-      rmStat(best ? best.via+'<small>'+rmFmtMin(best.min)+'</small>' : "—", "Shortest via")+
+      rmStat(leg ? '✓' : '—', leg ? 'Nonstop' : 'No nonstop')+
+      rmStat(carriers.length, carriers.length === 1 ? "Airline" : "Airlines")+
+      rmStat(leg ? rmFmtMin(leg.min) : "—", "Flight time")+
+      rmStat(km.toLocaleString(), "km")+
     '</div>';
 
-  // Map: the nonstop bold, one-stops thin; a focused option drawn on top.
+  // Map: the route if it's flown, else just the two airports.
   rmLayer.clearLayers();
-  var a = rmLL(A), b = rmLL(B), bounds = [a];
-  var shown = rmState.showAll ? opts : opts.slice(0, RM_PAIR_LIMIT);
-  shown.forEach(function(o){
-    var focused = rmState.focus === o.via;
-    var c = focused ? "#e53e3e" : RM_ALLIANCE_COLORS[o.link.al];
-    var leg1 = rmArc(a, rmLL(o.via)), leg2 = rmArc(rmLL(o.via), b, leg1[leg1.length-1][1]);
-    L.polyline(leg1.concat(leg2.slice(1)), { color:c, weight: focused ? 3 : 1.3, opacity: rmState.focus && !focused ? .2 : .6, interactive:false }).addTo(rmLayer);
-    L.circleMarker(leg1[leg1.length-1], { radius: focused ? 6 : 4, color:"#fff", weight:1, fillColor:c, fillOpacity:1 })
-      .bindPopup(rmViaPopupHTML(o), { maxWidth:250, autoPanPaddingTopLeft:[56, 12] })
-      .on("click", function(){ rmState.focus = o.via; rmHighlightDest(o.via); })
-      .addTo(rmLayer);
-    bounds.push(leg1[leg1.length-1]); bounds.push(leg2[leg2.length-1]);
-  });
-  var directArc = rmArc(a, b);
-  if (p.direct) L.polyline(directArc, { color:"#1e5a9c", weight:4, opacity: rmState.focus ? .35 : .9 }).addTo(rmLayer)
-    .bindPopup(rmDirectPopupHTML(p.direct));
-  bounds = bounds.concat([directArc[directArc.length-1]]);
+  var arc = rmArc(rmLL(A), rmLL(B)), color = carriers.length ? rmRouteColor() : RM_ALLIANCE_COLORS.none;
+  L.polyline(arc, leg ? { color:color, weight:4, opacity:.9 } : { color:color, weight:2, opacity:.5, dashArray:"6 8" })
+    .addTo(rmLayer);
   rmEndpoint(A);
-  rmEndpoint(B, directArc[directArc.length-1]);
-  rmFit(bounds, 0.1);
-  document.getElementById("rmLegend").innerHTML =
-    (p.direct ? '<span><i style="background:#1e5a9c"></i>Nonstop</span>' : '')+
-    ['star','oneworld','skyteam'].map(function(id){ return '<span><i style="background:'+RM_ALLIANCE_COLORS[id]+'"></i>'+rmAllianceLabel(id)+'</span>'; }).join("")+
-    '<span><i style="background:'+RM_ALLIANCE_COLORS.none+'"></i>Mixed</span>';
+  rmEndpoint(B, arc[arc.length-1]);
+  rmFit(arc, 0.15);
+  document.getElementById("rmLegend").innerHTML = leg ? "Nonstop route" : "No nonstop between these airports";
 
-  // List: the nonstop first, then the connections.
-  document.getElementById("rmDestLabel").textContent = p.opts.length + (p.opts.length === 1 ? " connection" : " connections");
-  document.getElementById("rmDests").innerHTML =
-    (p.direct ? '<div class="rm-dest rm-direct" onclick="rmFocus(\'\')">'+
-       '<div class="rm-dtop"><b>Nonstop</b><span class="rm-dcity">'+A+' → '+B+'</span>'+
-       '<span class="rm-dmeta">'+rmFmtMin(p.direct.min)+' · '+p.direct.km.toLocaleString()+' km</span></div>'+
-       rmCarrierTags(p.direct.carriers)+
-       '<div class="rm-pop-actions"><button onclick="event.stopPropagation();rmSearchAwards(\''+A+'\',\''+B+'\')">Search awards</button></div></div>' : '')+
-    (shown.length ? shown.map(function(o){
-      return '<div class="rm-dest" id="rmDest-'+o.via+'" onclick="rmFocus(\''+o.via+'\')">'+
-        '<div class="rm-dtop"><b>via '+o.via+'</b><span class="rm-dcity">'+rmEsc(rmPlace(o.via))+'</span>'+
-          '<span class="rm-dmeta">'+rmFmtMin(o.min)+' · +'+Math.round(o.detour*100)+'%</span></div>'+
-        '<div class="rm-link" style="color:'+RM_ALLIANCE_COLORS[o.link.al]+'">'+rmEsc(o.link.label)+'</div>'+
-        '<div class="rm-legs"><span>'+A+'→'+o.via+'</span>'+rmCarrierTags(o.l1.carriers)+'</div>'+
-        '<div class="rm-legs"><span>'+o.via+'→'+B+'</span>'+rmCarrierTags(o.l2.carriers)+'</div>'+
-      '</div>';
-    }).join("") : '<div class="empty-state" style="padding:16px">No one-stop connection'+(rmState.alliance ? ' within '+rmEsc(rmAllianceLabel(rmState.alliance)) : '')+' within '+Math.round((RM_MAX_DETOUR-1)*100)+'% of the direct distance.</div>')+
-    (opts.length > RM_PAIR_LIMIT
-      ? '<div class="filter-clear" onclick="rmState.showAll=!rmState.showAll;rmRender()">'+(rmState.showAll ? 'Show fewer' : 'Show all '+opts.length)+'</div>' : '');
-}
-
-function rmViaPopupHTML(o) {
-  var A = rmState.code, B = rmState.to;
-  return '<div class="rm-pop"><b>'+A+' → '+o.via+' → '+B+'</b><br><span>via '+rmEsc(rmPlace(o.via))+'</span>'+
-    '<div class="rm-pop-meta">'+rmFmtMin(o.min)+' flying · '+o.km.toLocaleString()+' km (+'+Math.round(o.detour*100)+'%)</div>'+
-    '<div class="rm-pop-meta" style="color:'+RM_ALLIANCE_COLORS[o.link.al]+'">'+rmEsc(o.link.label)+'</div>'+
-    '<div class="rm-pop-carriers">'+o.l1.carriers.map(function(c){ return '<span>'+A+'→'+o.via+' '+c+'</span>'; }).join("")+'</div>'+
-    '<div class="rm-pop-carriers">'+o.l2.carriers.map(function(c){ return '<span>'+o.via+'→'+B+' '+c+'</span>'; }).join("")+'</div>'+
-    '<div class="rm-pop-actions"><button onclick="rmSearchAwards(\''+A+'\',\''+o.via+'\')">Search leg 1</button>'+
-    '<button onclick="rmSearchAwards(\''+o.via+'\',\''+B+'\')">Search leg 2</button></div></div>';
-}
-function rmDirectPopupHTML(l) {
-  return '<div class="rm-pop"><b>'+l.from+' → '+l.to+' nonstop</b>'+
-    '<div class="rm-pop-meta">'+rmFmtMin(l.min)+' · '+l.km.toLocaleString()+' km</div>'+
-    '<div class="rm-pop-carriers">'+l.carriers.map(function(c){ return '<span>'+rmEsc(rmAirlineName(c))+'</span>'; }).join("")+'</div>'+
-    '<div class="rm-pop-actions"><button onclick="rmSearchAwards(\''+l.from+'\',\''+l.to+'\')">Search awards</button></div></div>';
+  // List: who flies it.
+  document.getElementById("rmSort").style.display = "none";
+  document.getElementById("rmDestLabel").textContent = leg ? "Airlines on this route" : "Nonstop";
+  document.getElementById("rmDests").innerHTML = !leg
+    ? '<div class="empty-state" style="padding:16px">No airline flies '+A+' → '+B+' nonstop. Map either airport on its own to see where it does fly.'+
+        '<div class="rm-pop-actions" style="justify-content:center"><button onclick="runRouteMap(\''+A+'\')">Map '+A+'</button><button onclick="runRouteMap(\''+B+'\')">Map '+B+'</button></div></div>'
+    : (carriers.length ? carriers.map(function(c){
+        var al = rmAllianceOf(c);
+        return '<div class="rm-airline" style="cursor:default">'+
+          '<span class="rm-acode" style="border-color:'+RM_ALLIANCE_COLORS[al]+'">'+c+'</span>'+
+          '<span class="rm-aname">'+rmEsc(rmAirlineName(c))+(al !== "none" ? '<small>'+rmAllianceLabel(al)+'</small>' : '')+'</span>'+
+          '<span></span><span></span></div>';
+      }).join("") : '<div class="empty-state" style="padding:16px">No '+rmEsc(rmAllianceLabel(rmState.alliance))+' airline on this route.</div>')+
+      '<div class="rm-pop-actions"><button onclick="rmSearchAwards(\''+A+'\',\''+B+'\')">Search awards '+A+' → '+B+'</button></div>';
 }
 
 function rmSetAlliance(id) { rmState.alliance = id; rmState.airline = ""; rmState.focus = ""; rmRender(); }
@@ -4409,9 +4315,7 @@ function rmFocus(key) {
   rmRender();
   rmHighlightDest(rmState.focus);
   if (rmState.focus) {
-    var pts = rmState.mode === "pair"
-      ? rmArc(rmLL(rmState.code), rmLL(key)).concat(rmArc(rmLL(key), rmLL(rmState.to)))
-      : rmArc(rmLL(rmState.code), rmLL(key));
+    var pts = rmArc(rmLL(rmState.code), rmLL(key));
     rmMap.fitBounds(L.latLngBounds(pts).pad(0.2), { maxZoom:6, animate:false });
     var mapEl = document.getElementById("rmMap");
     if (mapEl) mapEl.scrollIntoView({ behavior:"smooth", block:"center" });
