@@ -483,7 +483,7 @@
     </p>
     <ul style="font-size:13px;color:var(--grey-text);line-height:1.7;margin-bottom:16px;padding-left:18px;">
       <li><strong>Search</strong> — one route at a time. Search by origin, destination, date range, and aircraft type, with departure and arrival times for each flight.</li>
-      <li><strong>Hub Scan</strong> — one destination from every United hub at once. Pick a destination, a date (with an optional &plusmn; day window) and a minimum number of seats, tap the hub chips to narrow the list, then Scan Hubs. Results come back as a table per hub, one column per upgrade class.</li>
+      <li><strong>Hub Scan</strong> — one destination from every United hub at once. Pick a destination city or a whole region, a date (with an optional window of up to &plusmn;30 days) and a minimum number of seats, tap the hub chips to narrow the list, then Scan Hubs. Results come back as a table per hub, one column per upgrade class.</li>
       <li><strong>Odds</strong> &mdash; how often a city pair shows space, rather than whether it does today. Enter two airport codes and the dates you could travel, pick a class, and you get the share of days that class appeared, a per-flight and per-weekday breakdown, and all four classes side by side. When a pair shows nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region. The export only records space that exists, so the denominator is the days in your range &mdash; keep it near the dates you would really travel, because United loads inventory close in and a 0% a year out means &ldquo;not published yet&rdquo;, not &ldquo;never&rdquo;.</li>
     </ul>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Alliances</div>
@@ -3467,22 +3467,42 @@ function shiftISODate(iso, days) {
   return d.toISOString().split("T")[0];
 }
 
+// The scan's far end is either one city or a whole region. Typing a city
+// clears the region and picking a region clears the city, so only one is set.
+var HUB_SCAN_REGIONS = ['North America','South America','Europe','Africa','Asia','Oceania'];
+function hubScanPickCity() {
+  var c = document.getElementById("hubScanDest"), r = document.getElementById("hubScanRegion");
+  if (c && r && c.value.trim()) r.value = "";
+}
+function hubScanPickRegion() {
+  var c = document.getElementById("hubScanDest"), r = document.getElementById("hubScanRegion");
+  if (c && r && r.value) c.value = "";
+}
+
 function hubScanControlsHTML() {
   return '<div id="savedDrawer-hub"></div>'+
     '<div class="controls-bar" style="margin-bottom:10px;">'+
     '<div class="controls-row">'+
-      '<div class="control-wrap"><label id="hubScanCityLabel">'+(hubScanDir === "out" ? "To" : "From")+'</label><input type="text" class="filter-input" id="hubScanDest" placeholder="e.g. NRT" maxlength="3" /></div>'+
-      '<div class="input-wrap"><label>Date</label><input type="date" id="hubScanDate" /></div>'+
+      '<div class="control-wrap"><label id="hubScanCityLabel">'+(hubScanDir === "out" ? "To" : "From")+' City</label><input type="text" class="filter-input" id="hubScanDest" placeholder="e.g. NRT" maxlength="3" oninput="hubScanPickCity()" /></div>'+
+      '<div class="control-wrap"><label>or Region</label><select class="control-select" id="hubScanRegion" onchange="hubScanPickRegion()">'+
+        '<option value="">—</option>'+
+        HUB_SCAN_REGIONS.map(function(r){ return '<option value="'+r+'">'+r+'</option>'; }).join("")+
+      '</select></div>'+
     '</div>'+
     '<div class="controls-row">'+
+      '<div class="input-wrap"><label>Date</label><input type="date" id="hubScanDate" /></div>'+
       '<div class="control-wrap"><label>Date Window</label>'+
         '<select class="control-select" id="hubScanWindow">'+
           '<option value="0">Exact date</option>'+
           '<option value="1">± 1 day</option>'+
           '<option value="3">± 3 days</option>'+
           '<option value="7">± 7 days</option>'+
+          '<option value="14">± 14 days</option>'+
+          '<option value="30">± 30 days</option>'+
         '</select>'+
       '</div>'+
+    '</div>'+
+    '<div class="controls-row" style="grid-template-columns:1fr">'+
       '<div class="control-wrap"><label>Min Seats</label>'+
         '<select class="control-select" id="hubScanMin">'+
           '<option value="1">Any (1+)</option>'+
@@ -3524,7 +3544,7 @@ function setHubScanDir(dir) {
   if (out) out.classList.toggle("on", dir === "out");
   if (ret) ret.classList.toggle("on", dir === "ret");
   var lab = document.getElementById("hubScanCityLabel");
-  if (lab) lab.textContent = dir === "out" ? "To" : "From";
+  if (lab) lab.textContent = dir === "out" ? "To City" : "From City";
   if (lastHubScan) runHubScan();
 }
 
@@ -3555,7 +3575,9 @@ function activeUpgradeClasses() {
 
 // Each class arrives as its own export, so join them per flight — one row
 // carrying every cabin. Any class may be missing for a given flight.
-function hubScanRows(dest, from, to, min, classes, dir) {
+// dest is one airport code, or "" with region set to scan every city there.
+function hubScanRows(dest, from, to, min, classes, dir, region) {
+  var inRegion = {};   // memo: searchRegionOf per city, the export repeats them
   var merged = {};
   classes.forEach(function(fc){
     (csvUpgradeByClass[fc] || []).forEach(function(r){
@@ -3566,12 +3588,15 @@ function hubScanRows(dest, from, to, min, classes, dir) {
       var o    = dir === "ret" ? target : origin;
       var city = dir === "ret" ? origin : target;
       if (!hubScanSelected.has(o)) return;
-      if (city !== dest) return;
+      if (region) {
+        if (!(city in inRegion)) inRegion[city] = searchRegionOf(city) === region;
+        if (!inRegion[city]) return;
+      } else if (city !== dest) return;
       if (r.departure_date < from || r.departure_date > to) return;
       var k = upgradeKey(r);
       var row = merged[k];
       if (!row) {
-        row = merged[k] = { hub:o, from:origin, to:target, date:r.departure_date,
+        row = merged[k] = { hub:o, city:city, from:origin, to:target, date:r.departure_date,
                             flight:r.flight_number, aircraft:r.aircraft,
                             seen:r.last_seen, inv:{} };
       }
@@ -3601,6 +3626,8 @@ function hubScanRows(dest, from, to, min, classes, dir) {
 
 function runHubScan() {
   var dest = ((document.getElementById("hubScanDest")||{}).value||"").trim().toUpperCase();
+  var region = (document.getElementById("hubScanRegion")||{}).value||"";
+  if (dest) region = "";
   var date = (document.getElementById("hubScanDate")||{}).value||"";
   var win  = parseInt((document.getElementById("hubScanWindow")||{}).value||"0", 10);
   var min  = parseInt((document.getElementById("hubScanMin")||{}).value||"1", 10);
@@ -3608,15 +3635,15 @@ function runHubScan() {
   var cnt  = document.getElementById("hubScanCount");
   if (!out) return;
 
-  if (dest.length !== 3 || !date) {
-    out.innerHTML = '<div class="empty-state"><div class="empty-icon">✏️</div>Enter a 3-letter airport and a date.</div>';
+  if ((!region && dest.length !== 3) || !date) {
+    out.innerHTML = '<div class="empty-state"><div class="empty-icon">✏️</div>Enter a 3-letter airport or pick a region, and a date.</div>';
     if (cnt) cnt.textContent = "0";
     lastHubScan = null;
     return;
   }
 
   var from = shiftISODate(date, -win), to = shiftISODate(date, win);
-  lastHubScan = { dest:dest, from:from, to:to, min:min, showDate:win > 0, dir:hubScanDir };
+  lastHubScan = { dest:dest, region:region, from:from, to:to, min:min, showDate:win > 0, dir:hubScanDir };
   drawHubScan();
 }
 
@@ -3626,7 +3653,7 @@ function rerunHubScanIfShown() { if (lastHubScan) drawHubScan(); }
 function drawHubScan() {
   var a = lastHubScan;
   var classes = activeUpgradeClasses();
-  renderHubScan(hubScanRows(a.dest, a.from, a.to, a.min, classes, a.dir), classes);
+  renderHubScan(hubScanRows(a.dest, a.from, a.to, a.min, classes, a.dir, a.region), classes);
 }
 
 // "Aug 29, 2026" overruns the narrow date column and collides with the flight
@@ -3656,10 +3683,11 @@ function renderHubScan(byHub, classes) {
 
   var when = a.showDate ? ' between '+formatDate(a.from)+' and '+formatDate(a.to)
                         : ' on '+formatDate(a.from);
+  var place = a.region ? 'anywhere in '+a.region : a.dest;
   if (!total) {
     out.innerHTML = '<div class="empty-state"><div class="empty-icon">⬆️</div>'+
-      'No upgrade space '+(a.dir === "ret" ? 'from '+a.dest+' to any selected hub'
-                                              : 'to '+a.dest+' from any selected hub')+when+'.'+
+      'No upgrade space '+(a.dir === "ret" ? 'from '+place+' to any selected hub'
+                                              : 'to '+place+' from any selected hub')+when+'.'+
       '<div style="font-size:12px;margin-top:8px;">Try a wider date window, a lower minimum, or more hubs.</div></div>';
     return;
   }
@@ -3700,6 +3728,9 @@ function renderHubScan(byHub, classes) {
           (a.showDate ? '<td class="scan-datecell">'+scanDateLabel(r.date)+'</td>' : '')+
           '<td>'+
             '<a href="'+book+'" target="_blank" rel="noopener" class="scan-flight">'+r.flight+' →</a>'+
+            // A region scan mixes cities, so each row says which one it serves.
+            (a.region ? '<div class="scan-sub scan-city">'+(a.dir === "ret" ? r.city+' → '+h : h+' → '+r.city)+
+              (AIRPORT_CITIES[r.city] ? ' · '+AIRPORT_CITIES[r.city] : '')+'</div>' : '')+
             (t ? '<div class="scan-sub scan-times">'+fmt12(t.dep)+' → '+fmt12(t.arr)+'</div>' : '')+
             (r.aircraft ? '<div class="scan-sub scan-craft" title="'+r.aircraft+'">'+r.aircraft+'</div>' : '')+
           '</td>'+
@@ -3718,8 +3749,8 @@ function renderHubScan(byHub, classes) {
 
   out.innerHTML = body+
     '<div class="scan-note">'+
-      total+' nonstop'+(total === 1 ? '' : 's')+(a.dir === "ret" ? ' from ' : ' to ')+a.dest+
-      (AIRPORT_CITIES[a.dest] ? ' ('+AIRPORT_CITIES[a.dest]+')' : '')+when+
+      total+' nonstop'+(total === 1 ? '' : 's')+(a.dir === "ret" ? ' from ' : ' to ')+place+
+      (!a.region && AIRPORT_CITIES[a.dest] ? ' ('+AIRPORT_CITIES[a.dest]+')' : '')+when+
       ' · '+seats+' seat'+(seats === 1 ? '' : 's')+' across '+classes.join("/")+'.<br>'+
       (legend ? legend+'.' : '')+
       (missing.length ? ' No export published yet for '+missing.join(", ")+'.' : '')+
@@ -3849,7 +3880,7 @@ function captureSearch(view) {
              cls:oddsClass };
   }
   if (view === "hub") {
-    return { dest:val("hubScanDest").trim().toUpperCase(), date:val("hubScanDate"),
+    return { dest:val("hubScanDest").trim().toUpperCase(), region:val("hubScanRegion"), date:val("hubScanDate"),
              window:val("hubScanWindow"), min:val("hubScanMin"), dir:hubScanDir,
              hubs:UA_HUBS.filter(function(h){ return hubScanSelected && hubScanSelected.has(h); }) };
   }
@@ -3873,7 +3904,7 @@ function rollingLength(view, p) {
 
 function autoSearchName(view, p) {
   if (view === "odds") return p.from+" → "+p.to+" · "+p.cls+(+p.min > 1 ? " · "+p.min+"+" : "");
-  if (view === "hub")  return (p.dir === "ret" ? p.dest+" → hubs" : "hubs → "+p.dest)+
+  if (view === "hub")  return (p.dir === "ret" ? (p.dest||p.region)+" → hubs" : "hubs → "+(p.dest||p.region))+
                               (+p.min > 1 ? " · "+p.min+"+" : "");
   var ends = (p.origin||"any")+" → "+(p.dest||"any");
   var cls = (p.classes && p.classes.join("+") !== "PZ") ? " · "+p.classes.join("+") : "";
@@ -4010,7 +4041,7 @@ function recallSearch(id) {
     if (ho) ho.classList.toggle("on", hubScanDir === "out");
     if (hr) hr.classList.toggle("on", hubScanDir === "ret");
     var lab = document.getElementById("hubScanCityLabel");
-    if (lab) lab.textContent = hubScanDir === "out" ? "To" : "From";
+    if (lab) lab.textContent = hubScanDir === "out" ? "To City" : "From City";
     // Never restore an empty hub set — runHubScan would return nothing and look
     // broken, and toggleHubChip refuses to drop below one anyway.
     var hubs = (r.params.hubs && r.params.hubs.length) ? r.params.hubs : UA_HUBS;
@@ -4019,7 +4050,8 @@ function recallSearch(id) {
       var el = document.querySelector('#hubScanChips [data-hub="'+h+'"]');
       if (el) el.classList.toggle("on", hubScanSelected.has(h));
     });
-    setVal("hubScanDest", r.params.dest); setVal("hubScanDate", d.date);
+    setVal("hubScanDest", r.params.dest); setVal("hubScanRegion", r.params.dest ? "" : r.params.region);
+    setVal("hubScanDate", d.date);
     setVal("hubScanWindow", r.params.window || "0"); setVal("hubScanMin", r.params.min || "1");
     runHubScan();
     return;
@@ -4463,7 +4495,7 @@ function renderOdds(a) {
             (a.min > 1 ? ' at '+a.min+'+ seats' : '')+'.'
           : a.origin+'→'+a.dest+' has no upgrade space of any class in this range.')+
         (others.length ? '<br>Other classes on this pair: '+others.join(', ')+'.' : '')+
-        (revDays ? '<br>The other direction does better: '+a.dest+'→'+a.origin+' shows '+oddsClass+' on '+revDays+' day'+(revDays === 1 ? '' : 's')+'. Tap the direction toggle to see it.' : '')+
+        (revDays ? '<br>The other direction does better: '+a.dest+'→'+a.origin+' shows '+oddsClass+' on '+revDays+' day'+(revDays === 1 ? '' : 's')+'. Tap ⇄ to see it.' : '')+
       '</div></div>';
   }
 
