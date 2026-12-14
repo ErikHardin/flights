@@ -125,6 +125,7 @@
     .route-row .swap-btn{align-self:end;margin-bottom:6px}
     .controls-row.swap-row{grid-template-columns:1fr 30px 1fr;align-items:end}
     .controls-row.swap-row .swap-btn{margin-bottom:3px}
+    .airport-pick{margin-bottom:10px}
     .swap-divider{display:flex;justify-content:center;margin:-4px 0 6px}
     .input-wrap label{display:block;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--grey-light);margin-bottom:4px}
     .input-wrap input,.input-wrap select{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--text);text-transform:uppercase;outline:none;transition:border-color .15s;-webkit-appearance:none}
@@ -469,13 +470,9 @@
     <p style="font-size:14px;color:var(--text);line-height:1.6;margin-bottom:12px;">
       <strong>Advanced Flight Seat Search</strong> helps you find award travel availability and upgrade opportunities across major airline loyalty programs — and work out how to pay for them.
     </p>
-    <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Region Search</div>
+    <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Search</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Search award availability across entire regions — for example, all flights from North America to Europe. Filter by program, cabin class, and specific countries. Tap a card to see flight details.
-    </p>
-    <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Route Search</div>
-    <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Search a specific origin and destination airport pair over a date range. Shows all available award space across programs with full flight details and pricing.
+      Award availability across programs. Each end is either an airport or a region: two airports searches one route (e.g. CLE to LHR), two regions searches everything between them (e.g. North America to Europe), and you can mix the two (CLE to anywhere in Europe). Narrow a region to specific countries, filter by program and cabin, and tap ⇅ to flip the direction. Tap a card to see flight details.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">UA Upgrades</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:8px;">
@@ -582,46 +579,11 @@
 
 <div class="main">
   <div class="mode-tabs">
-    <button class="mode-tab active" onclick="setMode('region')"    id="tab-region">Region</button>
-    <button class="mode-tab"        onclick="setMode('route')"     id="tab-route">Route</button>
+    <button class="mode-tab active" onclick="setMode('region')"    id="tab-region">Search</button>
     <button class="mode-tab"        onclick="setMode('upgrades')"  id="tab-upgrades">UA Upgrades</button>
     <button class="mode-tab"        onclick="setMode('alliances')" id="tab-alliances">Alliances</button>
     <button class="mode-tab"        onclick="setMode('points')"    id="tab-points">Points</button>
     <button class="mode-tab"        onclick="setMode('transfers')" id="tab-transfers">Transfers</button>
-  </div>
-
-  <!-- ROUTE -->
-  <div id="mode-route" style="display:none">
-    <div class="card">
-      <div class="card-label">Mileage Programs</div>
-      <div class="program-grid" id="programGrid"></div>
-    </div>
-    <div class="card">
-      <div class="card-label">Route</div>
-      <div class="route-row">
-        <div class="input-wrap"><label>From</label><input type="text" id="origin" placeholder="e.g. CLE" maxlength="3" autocomplete="off" /></div>
-        <button type="button" class="swap-btn" onclick="swapRoute()" title="Swap From and To" aria-label="Swap From and To">⇄</button>
-        <div class="input-wrap"><label>To</label><input type="text" id="destination" placeholder="e.g. LHR" maxlength="3" autocomplete="off" /></div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-label">Cabin</div>
-      <div class="toggle-row" id="cabinToggle">
-        <button class="toggle-btn"        onclick="setCabin('')">Any</button>
-        <button class="toggle-btn"        onclick="setCabin('economy')">Eco</button>
-        <button class="toggle-btn"        onclick="setCabin('premium')">Prem</button>
-        <button class="toggle-btn active" onclick="setCabin('business')">Biz</button>
-        <button class="toggle-btn"        onclick="setCabin('first')">First</button>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-label">Date Range</div>
-      <div class="date-row">
-        <div class="input-wrap"><label>Start</label><input type="date" id="startDate" onchange="syncEndDate('startDate','endDate')" /></div>
-        <div class="input-wrap"><label>End</label><input type="date" id="endDate" /></div>
-      </div>
-    </div>
-    <button class="search-btn" onclick="runRouteSearch()" id="searchBtn">Search Availability</button>
   </div>
 
   <!-- REGION -->
@@ -641,7 +603,8 @@
       </div>
     </div>
     <div class="card">
-      <div class="card-label">Origin Region</div>
+      <div class="card-label">Origin</div>
+      <div class="input-wrap airport-pick"><input type="text" id="originAirport" placeholder="Airport, e.g. CLE — or pick a region" maxlength="3" autocomplete="off" oninput="pickAirport('origin')" /></div>
       <div class="region-grid" id="originRegionGrid"></div>
       <div id="originCountrySection" style="display:none">
         <div class="country-section">
@@ -650,9 +613,10 @@
         </div>
       </div>
     </div>
-    <div class="swap-divider"><button type="button" class="swap-btn" onclick="swapRegions()" title="Swap origin and destination regions" aria-label="Swap origin and destination regions">⇅</button></div>
+    <div class="swap-divider"><button type="button" class="swap-btn" onclick="swapRegions()" title="Swap origin and destination" aria-label="Swap origin and destination">⇅</button></div>
     <div class="card">
-      <div class="card-label">Destination Region</div>
+      <div class="card-label">Destination</div>
+      <div class="input-wrap airport-pick"><input type="text" id="destAirport" placeholder="Airport, e.g. LHR — or pick a region" maxlength="3" autocomplete="off" oninput="pickAirport('dest')" /></div>
       <div class="region-grid" id="destRegionGrid"></div>
       <div id="destCountrySection" style="display:none">
         <div class="country-section">
@@ -668,7 +632,7 @@
         <div class="input-wrap"><label>End</label><input type="date" id="endDateRegion" /></div>
       </div>
     </div>
-    <button class="search-btn" onclick="runRegionSearch()" id="searchBtnRegion">Explore Region</button>
+    <button class="search-btn" onclick="runRegionSearch()" id="searchBtnRegion">Search</button>
   </div>
 
   <!-- UPGRADES -->
@@ -911,10 +875,7 @@ function getCarrierEmail(phone, carrier) {
 var CLIENT_ID    = "seats:cid:3Cqzkq2dWuvPdYEhrNOsooSleJo";
 var REDIRECT_URI = "https://ech-technicalsolutions.com/flights/";
 
-var selectedPrograms      = new Set(["united"]);
 var selectedProgramsReg   = new Set(["united"]);
-var selectedCabin         = "business";
-var selectedCabins        = new Set(["business"]);
 var selectedCabinsRegion  = new Set(["business"]);
 var selectedCabinRegion   = "business";
 var selectedOriginRegion  = "";
@@ -1778,7 +1739,6 @@ function init(){
   checkUnlocked();
   hydrateTransferBonuses();   // paint from the local mirror; Firestore refreshes on tab open
   hydrateSavedSearches();     // same idea: the account copy arrives once the PIN resolves
-  buildGrid("programGrid",selectedPrograms,toggleRouteProgram);
   buildGrid("programGridRegion",selectedProgramsReg,toggleRegionProgram);
   buildRegionGrids();setDefaultDates();updateAuthUI();updateUpgradeDeepLink();
   handleOAuthCallback();
@@ -1878,8 +1838,6 @@ function setDefaultDates(){
   var today=new Date();
   var fmt=function(d){return d.toISOString().split("T")[0]};
   var todayStr=fmt(today);
-  document.getElementById("startDate").value=todayStr;
-  document.getElementById("endDate").value=todayStr;
   document.getElementById("startDateRegion").value=todayStr;
   document.getElementById("endDateRegion").value=todayStr;
 }
@@ -1907,11 +1865,11 @@ function syncEndDate(startId,endId){
 // ── Mode ──
 function setMode(mode){
   currentMode=mode;
-  ["route","region","upgrades","alliances","points","transfers"].forEach(function(m){
+  ["region","upgrades","alliances","points","transfers"].forEach(function(m){
     document.getElementById("mode-"+m).style.display=m===mode?"block":"none";
     document.getElementById("tab-"+m).classList.toggle("active",m===mode);
   });
-  if(mode!=="route"&&mode!=="region")document.getElementById("resultsArea").style.display="none";
+  if(mode!=="region")document.getElementById("resultsArea").style.display="none";
   if(mode==="upgrades")fetchUpgradeCSV();
   if(mode==="alliances")renderAllianceList();
   if(mode==="points")renderPointsCalc();
@@ -1919,24 +1877,9 @@ function setMode(mode){
 }
 
 // ── Programs ──
-function toggleRouteProgram(id,btn){if(selectedPrograms.has(id)){if(selectedPrograms.size===1)return;selectedPrograms.delete(id);btn.classList.remove("active")}else{selectedPrograms.add(id);btn.classList.add("active")}}
 function toggleRegionProgram(id,btn){if(selectedProgramsReg.has(id)){if(selectedProgramsReg.size===1)return;selectedProgramsReg.delete(id);btn.classList.remove("active")}else{selectedProgramsReg.add(id);btn.classList.add("active")}}
 
 // ── Cabin ──
-function setCabin(c){
-  // Toggle individual cabin in set
-  if(!selectedCabins){selectedCabins=new Set(["business"])}
-  if(c===""){selectedCabins.clear()}
-  else if(selectedCabins.has(c)){selectedCabins.delete(c)}
-  else{selectedCabins.add(c)}
-  var v=["","economy","premium","business","first"];
-  document.querySelectorAll("#cabinToggle .toggle-btn").forEach(function(b,i){
-    if(v[i]==="")b.classList.toggle("active",selectedCabins.size===0);
-    else b.classList.toggle("active",selectedCabins.has(v[i]));
-  });
-  // Keep backward compat
-  selectedCabin=selectedCabins.size===1?Array.from(selectedCabins)[0]:"";
-}
 function setCabinRegion(c){
   if(!selectedCabinsRegion){selectedCabinsRegion=new Set(["business"])}
   if(c===""){selectedCabinsRegion.clear()}
@@ -1953,6 +1896,7 @@ function setCabinRegion(c){
 // ── Regions + countries ──
 function setOriginRegion(region,btn){
   selectedOriginRegion=selectedOriginRegion===region?"":region;
+  if(selectedOriginRegion)document.getElementById("originAirport").value="";
   selectedOriginCountries.clear();
   document.querySelectorAll("#originRegionGrid .region-btn").forEach(function(b){b.classList.remove("active")});
   if(selectedOriginRegion){btn.classList.add("active");buildCountryGrid("originCountryGrid","originCountrySection",selectedOriginRegion,selectedOriginCountries,"toggleOriginCountry")}
@@ -1960,20 +1904,27 @@ function setOriginRegion(region,btn){
 }
 function setDestRegion(region,btn){
   selectedDestRegion=selectedDestRegion===region?"":region;
+  if(selectedDestRegion)document.getElementById("destAirport").value="";
   selectedDestCountries.clear();
   document.querySelectorAll("#destRegionGrid .region-btn").forEach(function(b){b.classList.remove("active")});
   if(selectedDestRegion){btn.classList.add("active");buildCountryGrid("destCountryGrid","destCountrySection",selectedDestRegion,selectedDestCountries,"toggleDestCountry")}
   else document.getElementById("destCountrySection").style.display="none";
 }
-// Flip From/To on the Route tab. Doesn't search: a search spends quota, so
-// that stays a deliberate tap.
-function swapRoute(){
-  var o=document.getElementById("origin"), d=document.getElementById("destination");
-  var t=o.value; o.value=d.value; d.value=t;
+// Each side of the Search tab is an airport or a region (with optional
+// countries), never both: typing an airport clears that side's region.
+function pickAirport(side){
+  var v=document.getElementById(side+"Airport").value.trim();
+  if(!v)return;
+  if(side==="origin"){ if(!selectedOriginRegion)return; selectedOriginRegion=""; selectedOriginCountries.clear(); document.getElementById("originCountrySection").style.display="none"; }
+  else               { if(!selectedDestRegion)return;   selectedDestRegion="";   selectedDestCountries.clear();   document.getElementById("destCountrySection").style.display="none"; }
+  buildRegionGrids();
 }
-// Flip origin and destination regions, carrying each side's country picks
-// with it, then redraw both grids.
+// Flip origin and destination (airports, regions and country picks), then
+// redraw both grids. Doesn't search: a search spends quota, so that stays a
+// deliberate tap.
 function swapRegions(){
+  var oa=document.getElementById("originAirport"), da=document.getElementById("destAirport");
+  var ta=oa.value; oa.value=da.value; da.value=ta;
   var r=selectedOriginRegion; selectedOriginRegion=selectedDestRegion; selectedDestRegion=r;
   var oc=Array.from(selectedOriginCountries), dc=Array.from(selectedDestCountries);
   selectedOriginCountries.clear(); dc.forEach(function(c){selectedOriginCountries.add(c)});
@@ -2157,18 +2108,17 @@ function renderUpgradeCards(items){
 }
 
 // ── Route search ──
-async function runRouteSearch(){
-  var origin=document.getElementById("origin").value.trim().toUpperCase();
-  var dest=document.getElementById("destination").value.trim().toUpperCase();
-  if(!origin||!dest){alert("Enter origin and destination airport codes.");return}
-  var startDate=document.getElementById("startDate").value,endDate=document.getElementById("endDate").value;
-  if(startDate&&endDate){var diff=(new Date(endDate)-new Date(startDate))/(1000*60*60*24);if(diff>60){alert("Date range cannot exceed 60 days.");return}}
-  var programs=Array.from(selectedPrograms);
-  setLoading(true,"searchBtn","Search Availability");
+// Airport to airport, paged through every result. Called by runRegionSearch
+// when both sides of the Search tab are airports.
+async function runRouteSearch(origin,dest){
+  var startDate=document.getElementById("startDateRegion").value,endDate=document.getElementById("endDateRegion").value;
+  var programs=Array.from(selectedProgramsReg);
+  setLoading(true,"searchBtnRegion","Search");
   try{
     allResults=[];expandedCards.clear();
     for(var i=0;i<programs.length;i++){
-      var cabinArr=selectedCabins&&selectedCabins.size>0?Array.from(selectedCabins):[];
+      if(searchCancelled)break;
+      var cabinArr=selectedCabinsRegion&&selectedCabinsRegion.size>0?Array.from(selectedCabinsRegion):[];
       var cursor=0;var hasMore=true;
       while(hasMore){
         var params=new URLSearchParams({origin_airport:origin,destination_airport:dest,source:programs[i],include_trips:"true"});
@@ -2197,17 +2147,24 @@ async function runRouteSearch(){
     });
     buildProgramFilter(allResults);clearFilters();renderResults(allResults);
   }catch(e){showError("Request failed.")}
-  finally{setLoading(false,"searchBtn","Search Availability")}
+  finally{setLoading(false,"searchBtnRegion","Search")}
 }
 
 // ── Region search ──
 async function runRegionSearch(){
   var regionStart=document.getElementById("startDateRegion").value,regionEnd=document.getElementById("endDateRegion").value;
   if(regionStart&&regionEnd){var diff=(new Date(regionEnd)-new Date(regionStart))/(1000*60*60*24);if(diff>60){alert("Date range cannot exceed 60 days.");return}}
+  var originAP=document.getElementById("originAirport").value.trim().toUpperCase();
+  var destAP=document.getElementById("destAirport").value.trim().toUpperCase();
+  if((originAP&&originAP.length!==3)||(destAP&&destAP.length!==3)){alert("Airport codes are 3 letters.");return}
+  if(originAP&&destAP)return runRouteSearch(originAP,destAP);
+  if(!originAP&&!destAP&&!selectedOriginRegion&&!selectedDestRegion){alert("Pick an airport or region for the origin or destination.");return}
   var programs=Array.from(selectedProgramsReg);
-  var originAirports=getCountryAirports(selectedOriginCountries);
-  var destAirports=getCountryAirports(selectedDestCountries);
-  setLoading(true,"searchBtnRegion","Explore Region");
+  // A typed airport stands in for that side's country list: one airport, and
+  // no region on that side.
+  var originAirports=originAP?new Set([originAP]):getCountryAirports(selectedOriginCountries);
+  var destAirports=destAP?new Set([destAP]):getCountryAirports(selectedDestCountries);
+  setLoading(true,"searchBtnRegion","Search");
   try{
     allResults=[];expandedCards.clear();
     var abortController = new AbortController();
@@ -2227,7 +2184,9 @@ async function runRegionSearch(){
         // One call per destination airport
         destAirports.forEach(function(ap){
           var p=new URLSearchParams(baseParams);
-          if(originAirports&&originAirports.size>0){
+          if(originAP){
+            p.set("origin_airport",originAP);
+          } else if(originAirports&&originAirports.size>0){
             // Use first origin airport if countries selected (too many calls otherwise)
             p.set("origin_region",selectedOriginRegion||"North America");
           } else if(selectedOriginRegion){
@@ -2285,7 +2244,7 @@ async function runRegionSearch(){
     });
     buildProgramFilter(allResults);clearFilters();renderResults(allResults);
   }catch(e){showError("Request failed.")}
-  finally{setLoading(false,"searchBtnRegion","Explore Region")}
+  finally{setLoading(false,"searchBtnRegion","Search")}
 }
 
 // ── Filters ──
@@ -2304,7 +2263,7 @@ function applyFilters(){
   var sortBy=document.getElementById("sortBy").value;
 
   // Get active cabin keys for filtering
-  var cabinFilter = currentMode==="route" ? selectedCabins : selectedCabinsRegion;
+  var cabinFilter = selectedCabinsRegion;
   var cabinKeyMap={"economy":"Y","premium economy":"W","premium":"W","business":"J","first":"F"};
   var activeCabinKeys=[];
   if(cabinFilter&&cabinFilter.size>0){
@@ -2394,7 +2353,7 @@ function renderResults(items){
 
 function expandToTrips(items){
   var cabinKeyMap={"economy":"Y","premium economy":"W","premium":"W","business":"J","first":"F"};
-  var cabinFilter = currentMode==="route" ? selectedCabins : selectedCabinsRegion;
+  var cabinFilter = selectedCabinsRegion;
   var expanded=[];
   items.forEach(function(item){
     var trips=item.AvailabilityTrips||[];
@@ -2657,7 +2616,7 @@ function renderCalendarView() {
   if (!allResults.length) { calDiv.innerHTML = '<div class="empty-state">No results to display</div>'; return; }
 
   // Get cabin filter
-  var cabinFilter = currentMode === "route" ? selectedCabins : selectedCabinsRegion;
+  var cabinFilter = selectedCabinsRegion;
   var cabinKeyMap = {"economy":"Y","premium economy":"W","premium":"W","business":"J","first":"F"};
   var activeCabinKeys = [];
   if (cabinFilter && cabinFilter.size > 0) {
@@ -2950,7 +2909,7 @@ function buildResultCard(item,i){
   var isExpanded=expandedCards.has(id);
 
   // Only show cabins matching the search filter
-  var cabinFilter = currentMode==="route" ? selectedCabins : selectedCabinsRegion;
+  var cabinFilter = selectedCabinsRegion;
   var rows=CABIN_DEFS.filter(function(c){
     if(!item[c.key+"Available"]) return false;
     if(cabinFilter&&cabinFilter.size>0&&!cabinFilter.has(c.label.toLowerCase())) return false;
@@ -2984,11 +2943,7 @@ function buildResultCard(item,i){
     var cabinKeyMap={"economy":"Y","premium":"W","premium economy":"W","business":"J","first":"F"};
     var cabinMap={"economy":"economy","premium economy":"premium","premium":"premium","business":"business","first":"first"};
     var searchedCabins=[];
-    if(currentMode==="route"){
-      if(selectedCabins&&selectedCabins.size>0)selectedCabins.forEach(function(c){searchedCabins.push(c)});
-    } else if(currentMode==="region"){
-      if(selectedCabinsRegion&&selectedCabinsRegion.size>0)selectedCabinsRegion.forEach(function(c){searchedCabins.push(c)});
-    }
+    if(selectedCabinsRegion&&selectedCabinsRegion.size>0)selectedCabinsRegion.forEach(function(c){searchedCabins.push(c)});
     var bestTrips=trips.filter(function(trip){
       var rawCabin=(trip.Cabin||"").toLowerCase();
       var cabin=cabinMap[rawCabin]||rawCabin;
