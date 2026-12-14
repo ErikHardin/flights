@@ -12,6 +12,9 @@ upgrade_history.txt  - one line per route, flight and class, listing every
                        of one row per date, which matters on a phone:
                          origin,destination,flight,class,day day:seats ...
                        day = days since 2026-01-01; ":seats" only when not 1.
+through_routes.json  - flights that stop under one number (UA152 LAX-HKG-SGN),
+                       so the app can count whole-trip space on each leg. See
+                       through_routes.py.
 upgrade_history.json - which snapshots (commits) are in it and which classes
                        each held (the early ones were PZ only), so a rerun
                        doesn't count one twice and Odds can tell "no space"
@@ -23,12 +26,15 @@ upgrade_history.json - which snapshots (commits) are in it and which classes
                                       files in git history (needs a full clone)
 """
 import csv, io, json, os, re, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import through_routes
 from collections import defaultdict
 from datetime import date as Date, datetime, timedelta, timezone
 
 HIST_TXT = "upgrade_history.txt"
 BASE = Date(2026, 1, 1)
 HIST_META = "upgrade_history.json"
+THROUGH = "through_routes.json"
 # "PNPZ Data PZ.csv" is the name the first exports were committed under.
 DATA_FILES = ["PNPZ_Data_PZ.csv", "PNPZ_Data_PN.csv", "PNPZ_Data_RN.csv", "PNPZ_Data_IN.csv", "PNPZ Data PZ.csv"]
 CLASSES = {"PZ", "PN", "RN", "IN"}
@@ -101,6 +107,14 @@ def save(rows, meta):
         json.dump(meta, f, indent=1)
         f.write("\n")
     print(f"{len(snaps)} snapshots, {len(rows):,} rows")
+
+    pairs = defaultdict(lambda: defaultdict(set))
+    for (date, flight, o, d, fc) in rows:
+        pairs[flight][(o, d)].add(date)
+    found = through_routes.find(pairs)
+    with open(THROUGH, "w") as f:
+        f.write("{\n" + ",\n".join(json.dumps(k) + ":" + json.dumps(v) for k, v in found.items()) + "\n}\n")
+    print(f"{sum(len(v) for v in found.values())} through routes")
 
 
 def blobs_at(commit):
