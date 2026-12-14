@@ -279,6 +279,10 @@
     .rm-dcity{flex:1;font-size:12px;color:var(--grey-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .rm-dmeta{font-family:'DM Mono',monospace;font-size:11px;color:var(--grey-light);white-space:nowrap}
     .rm-dcarriers{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+    .rm-osub{font-family:'DM Mono',monospace;font-size:11px;color:var(--grey-light);margin-top:2px}
+    .rm-odests{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+    .rm-odests span{font-family:'DM Mono',monospace;font-size:11px;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px 6px;color:var(--grey-text)}
+    .rm-odests b{color:var(--text)}
     .rm-dcarriers span{font-family:'DM Mono',monospace;font-size:10px;font-weight:600;border:1.5px solid;border-radius:4px;padding:0 4px;color:var(--grey-text)}
     .rm-pop{font-family:'DM Sans',sans-serif;font-size:12px;line-height:1.45}
     .rm-pop span{color:#718096}
@@ -544,7 +548,7 @@
     </ul>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Route Map</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Nonstop routes on a map. Put one airport in From to see everything out of it: destinations, the airlines flying there (busiest first, tagged by alliance) and a breakdown by region. Add a region at the other end (e.g. CLE to Europe, or Asia to SFO) to see just those nonstops. Put airports at both ends to see whether a nonstop runs between them and which airlines fly it. Tap an alliance or an airline to filter, tap a row to light it on the map, and from a popup either map that airport next or send the pair to Search. Route data is refreshed weekly from published schedules, so a route that starts or ends this week may not show yet.
+      Nonstop routes on a map. Put one airport in From to see everything out of it: destinations, the airlines flying there (busiest first, tagged by alliance) and a breakdown by region. Add a region at the other end (e.g. CLE to Europe, or Asia to SFO) to see just those nonstops. Pick a region at both ends (e.g. North America to Europe) to see every nonstop between them, listed by departure airport: tap an airport to see where it flies, then map it on its own. A region pair with more than 2,500 nonstops (such as Europe to Europe) is too many to draw, so put an airport at one end instead. Put airports at both ends to see whether a nonstop runs between them and which airlines fly it. Tap an alliance or an airline to filter, tap a row to light it on the map, and from a popup either map that airport next or send the pair to Search. Route data is refreshed weekly from published schedules, so a route that starts or ends this week may not show yet.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Alliances</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
@@ -1124,13 +1128,13 @@ var AIRPORT_TZ = {
   "MEI":"America/Chicago","GRI":"America/Chicago","LNK":"America/Chicago","FSD":"America/Chicago",
   "SUX":"America/Chicago","RAP":"America/Denver","BIS":"America/Chicago","FAR":"America/Chicago",
   "GFK":"America/Chicago","MOT":"America/Chicago","ICT":"America/Chicago","MHK":"America/Chicago",
-  "COU":"America/Chicago","SGF":"America/Chicago","TYS":"America/New_York","CHA":"America/New_York",
+  "COU":"America/Chicago","SGF":"America/Chicago","TYS":"America/New_York","TRI":"America/New_York","CHA":"America/New_York",
   // US Mountain additions
   "BOI":"America/Boise","IDA":"America/Boise","TWF":"America/Boise","SUN":"America/Boise",
   "GJT":"America/Denver","MTJ":"America/Denver","DRO":"America/Denver","PUB":"America/Denver",
   "COS":"America/Denver","GUC":"America/Denver","ASE":"America/Denver","EGE":"America/Denver",
   "HDN":"America/Denver","CNY":"America/Denver","CDC":"America/Denver","PIH":"America/Denver",
-  "BZN":"America/Denver","MSO":"America/Denver","GPI":"America/Denver","HLN":"America/Denver",
+  "BZN":"America/Denver","MSO":"America/Denver","HLN":"America/Denver",
   "GTF":"America/Denver","FCA":"America/Denver","JAC":"America/Denver","CPR":"America/Denver",
   "CYS":"America/Denver","RKS":"America/Denver","BFF":"America/Denver","LAR":"America/Denver",
   // US Pacific additions
@@ -1219,7 +1223,7 @@ var AIRPORT_TZ = {
   "TUN":"Africa/Tunis","TBR":"Africa/Tunis","MIR":"Africa/Tunis",
   "CMN":"Africa/Casablanca","RAK":"Africa/Casablanca","AGA":"Africa/Casablanca",
   "TNG":"Africa/Casablanca","FEZ":"Africa/Casablanca","OUD":"Africa/Casablanca",
-  "TRI":"Africa/Tripoli","BEN":"Africa/Tripoli","MJI":"Africa/Tripoli",
+  "TIP":"Africa/Tripoli","BEN":"Africa/Tripoli","MJI":"Africa/Tripoli",
   "KRT":"Africa/Khartoum","PZU":"Africa/Khartoum",
   "TNR":"Indian/Antananarivo","MJN":"Indian/Antananarivo","DIE":"Indian/Antananarivo",
   "MRU":"Indian/Mauritius","RRG":"Indian/Mauritius","SEZ":"Indian/Mahe",
@@ -1840,6 +1844,7 @@ function init(){
   buildRegionGrids();setDefaultDates();updateAuthUI();updateUpgradeDeepLink();
   handleOAuthCallback();
   fetchUpgradeCSV();
+  loadAirportRegions();
 }
 
 
@@ -2089,9 +2094,36 @@ function regionFromTimeZone(tz) {
   return null;
 }
 
+// The app's one region list is airport_regions.json, built weekly with the
+// route map (see .github/scripts/build-route-map.py). It loads at start; until
+// it arrives, or for an airport it lacks, the country lists and time zones
+// above stand in.
+var AIRPORT_REGION = null;
+var AIRPORT_REGION_URLS = ["https://raw.githubusercontent.com/ErikHardin/flights/main/airport_regions.json", "airport_regions.json"];
+var AIRPORT_REGION_NAMES = { NA:"North America", SA:"South America", EU:"Europe", AF:"Africa", AS:"Asia", OC:"Oceania" };
+async function loadAirportRegions() {
+  for (var i = 0; i < AIRPORT_REGION_URLS.length; i++) {
+    try {
+      var r = await fetch(AIRPORT_REGION_URLS[i]);
+      if (!r.ok) continue;
+      var d = await r.json(), m = {};
+      Object.keys(d).forEach(function(k){
+        var name = AIRPORT_REGION_NAMES[k];
+        if (name) d[k].split(" ").forEach(function(c){ m[c] = name; });
+      });
+      if (Object.keys(m).length < 1000) continue;   // a broken file: keep looking
+      AIRPORT_REGION = m;
+      // Anything already on screen was placed with the stand-ins.
+      if (typeof csvSearchShown !== "undefined" && csvSearchShown) renderCSVResults();
+      if (typeof rerunHubScanIfShown === "function") rerunHubScanIfShown();
+      return;
+    } catch(e) { /* try the next source */ }
+  }
+}
+
 function searchRegionOf(code) {
   code = (code || "").toUpperCase();
-  return REGION_BY_AIRPORT[code] || regionFromTimeZone(AIRPORT_TZ[code]) || null;
+  return (AIRPORT_REGION && AIRPORT_REGION[code]) || REGION_BY_AIRPORT[code] || regionFromTimeZone(AIRPORT_TZ[code]) || null;
 }
 
 function getCountryAirports(countrySet){
@@ -3882,6 +3914,8 @@ window.addEventListener("orientationchange", syncScanStickyOffsets);
 //   one airport            every route out of it
 //   airport + region       only the nonstops between them (either way round)
 //   airport + airport      the nonstop between them, and who flies it
+//   region + region        every nonstop between them, listed by origin,
+//                          up to RM_REGION_LIMIT routes
 // Data is route_map.json, rebuilt weekly from a public scrape of airline
 // schedules by .github/workflows/update-route-map.yml; Leaflet and the map
 // tiles load the first time the tab opens, so the other tabs pay nothing.
@@ -3891,7 +3925,12 @@ var rmMap = null, rmTiles = null, rmLayer = null;
 // mode "explore": code is the airport at the centre, dir "out" lists routes
 // from it and "in" routes into it, region narrows the other end.
 // mode "pair": code → to, the nonstop only.
-var rmState = { mode:"explore", code:"", to:"", dir:"out", region:"", airline:"", alliance:"", sort:"dist", focus:"" };
+// mode "regions": from (a region) → region; focus is an origin airport and
+// osort orders the origin list.
+var rmState = { mode:"explore", code:"", to:"", from:"", dir:"out", region:"", airline:"", alliance:"", sort:"dist", osort:"routes", focus:"" };
+// More nonstops than this between two regions is too many lines to draw or
+// read (North America, Europe and Asia within themselves run 12k–16k).
+var RM_REGION_LIMIT = 2500;
 var RM_ALLIANCE_COLORS = { star:"#b7791f", oneworld:"#c53030", skyteam:"#2b6cb0", none:"#718096" };
 var RM_CONTINENTS = { NA:"North America", SA:"South America", EU:"Europe", AF:"Africa", AS:"Asia", OC:"Oceania" };
 
@@ -4026,7 +4065,7 @@ function rmSwapEnds() {
     var a = document.getElementById("rmFrom"+suf), b = document.getElementById("rmTo"+suf);
     var t = a.value; a.value = b.value; b.value = t;
   });
-  if (rmState.code) runRouteMap();
+  if (rmState.code || rmState.mode === "regions") runRouteMap();
 }
 function rmRegionOptions() {
   return '<option value="">or region…</option>' + Object.keys(RM_CONTINENTS).map(function(k){
@@ -4046,43 +4085,54 @@ async function runRouteMap(code) {
   shell.style.display = "none"; out.style.display = "block";
   function msg(icon, text) { out.innerHTML = '<div class="empty-state">'+(icon ? '<div class="empty-icon">'+icon+'</div>' : '')+text+'</div>'; }
 
-  if (!fromQ && !toQ) {
-    return msg("✏️", (fromReg || toReg) ? "Put an airport at one end at least — region to region is the whole sky." : "Type an airport code or city.");
+  var regions = !fromQ && !toQ;
+  if (regions && !(fromReg && toReg)) {
+    return msg("✏️", (fromReg || toReg) ? "Add an airport or a region at the other end." : "Type an airport code or city.");
   }
   out.innerHTML = '<div class="loading"><div class="spinner"></div>Loading routes…</div>';
   try { await Promise.all([loadRouteMapData(), loadLeaflet()]); }
   catch(e) { return msg("⚠️", "Couldn’t load the " + (window.L ? "route data" : "map") + ". Check your connection and try again."); }
 
-  var from = fromQ ? rmResolve(fromQ) : null, to = toQ ? rmResolve(toQ) : null;
-  var amb = (from && !from.code) ? ["From", fromQ, from] : (to && !to.code) ? ["To", toQ, to] : null;
-  if (amb) {
-    var side = amb[0], hits = amb[2].matches;
-    out.innerHTML = hits.length
-      ? '<div class="card"><div class="card-label">'+(side === "From" ? "From" : "To")+': did you mean</div><div class="rm-suggest">' +
-          hits.map(function(c){
-            return '<button class="rm-sugg" onclick="rmPick(\''+side+'\',\''+c+'\')"><b>'+c+'</b> '+rmEsc(routeMapData.airports[c][4])+
-                   '<span>'+rmEsc(rmPlace(c))+' · '+(routeMapData.routes[c]||[]).length+' routes</span></button>';
-          }).join("") + '</div></div>'
-      : '<div class="empty-state"><div class="empty-icon">🔍</div>No airport matches “'+rmEsc(amb[1])+'”.</div>';
-    return;
-  }
-  if (from) $("rmFrom").value = from.code;
-  if (to)   $("rmTo").value = to.code;
-
-  var keep = { sort: rmState.sort || "dist" };
-  if (from && to) {
-    if (from.code === to.code) return msg("✏️", "Pick two different airports.");
-    rmState = { mode:"pair", code:from.code, to:to.code, dir:"out", region:"", airline:"", alliance:"", sort:keep.sort, focus:"" };
-  } else if (from) {
-    rmState = { mode:"explore", code:from.code, to:"", dir:"out", region:toReg, airline:"", alliance:"", sort:keep.sort, focus:"" };
+  var keep = { sort: rmState.sort || "dist", osort: rmState.osort || "routes" };
+  if (regions) {
+    var n = rmRegionCount(fromReg, toReg), names = RM_CONTINENTS[fromReg] + " to " + RM_CONTINENTS[toReg];
+    if (!n) return msg("🛬", "No nonstop routes listed from " + names + ".");
+    if (n > RM_REGION_LIMIT) {
+      return msg("🌐", "<b>" + names + " is " + n.toLocaleString() + " nonstops.</b><br>That's too many to draw. Put an airport at one end, or pick a smaller pair of regions.");
+    }
+    rmState = { mode:"regions", code:"", to:"", from:fromReg, dir:"out", region:toReg, airline:"", alliance:"", sort:keep.sort, osort:keep.osort, focus:"" };
+    rmRenderOrigins.showAll = false;
   } else {
-    rmState = { mode:"explore", code:to.code, to:"", dir:"in", region:fromReg, airline:"", alliance:"", sort:keep.sort, focus:"" };
-  }
-  if (rmState.mode === "explore" && !rmRoutes(true).length) {
-    var c = rmState.code;
-    return msg("🛬", "No nonstop routes listed " + (rmState.dir === "out" ? "from " : "into ") + c +
-      (rmState.region ? (rmState.dir === "out" ? " to " : " from ") + RM_CONTINENTS[rmState.region] : "") +
-      " (" + rmEsc(routeMapData.airports[c][4]) + ").");
+    var from = fromQ ? rmResolve(fromQ) : null, to = toQ ? rmResolve(toQ) : null;
+    var amb = (from && !from.code) ? ["From", fromQ, from] : (to && !to.code) ? ["To", toQ, to] : null;
+    if (amb) {
+      var side = amb[0], hits = amb[2].matches;
+      out.innerHTML = hits.length
+        ? '<div class="card"><div class="card-label">'+(side === "From" ? "From" : "To")+': did you mean</div><div class="rm-suggest">' +
+            hits.map(function(c){
+              return '<button class="rm-sugg" onclick="rmPick(\''+side+'\',\''+c+'\')"><b>'+c+'</b> '+rmEsc(routeMapData.airports[c][4])+
+                     '<span>'+rmEsc(rmPlace(c))+' · '+(routeMapData.routes[c]||[]).length+' routes</span></button>';
+            }).join("") + '</div></div>'
+        : '<div class="empty-state"><div class="empty-icon">🔍</div>No airport matches “'+rmEsc(amb[1])+'”.</div>';
+      return;
+    }
+    if (from) $("rmFrom").value = from.code;
+    if (to)   $("rmTo").value = to.code;
+
+    if (from && to) {
+      if (from.code === to.code) return msg("✏️", "Pick two different airports.");
+      rmState = { mode:"pair", code:from.code, to:to.code, from:"", dir:"out", region:"", airline:"", alliance:"", sort:keep.sort, osort:keep.osort, focus:"" };
+    } else if (from) {
+      rmState = { mode:"explore", code:from.code, to:"", from:"", dir:"out", region:toReg, airline:"", alliance:"", sort:keep.sort, osort:keep.osort, focus:"" };
+    } else {
+      rmState = { mode:"explore", code:to.code, to:"", from:"", dir:"in", region:fromReg, airline:"", alliance:"", sort:keep.sort, osort:keep.osort, focus:"" };
+    }
+    if (rmState.mode === "explore" && !rmRoutes(true).length) {
+      var c = rmState.code;
+      return msg("🛬", "No nonstop routes listed " + (rmState.dir === "out" ? "from " : "into ") + c +
+        (rmState.region ? (rmState.dir === "out" ? " to " : " from ") + RM_CONTINENTS[rmState.region] : "") +
+        " (" + rmEsc(routeMapData.airports[c][4]) + ").");
+    }
   }
 
   out.style.display = "none"; out.innerHTML = "";
@@ -4166,13 +4216,17 @@ function rmRender() {
   var pair = rmState.mode === "pair";
   document.getElementById("rmAirlinesCard").style.display = pair ? "none" : "block";
   document.getElementById("rmRegionsCard").style.display  = pair ? "none" : "block";
-  var sorts = [["dist","Farthest first"],["near","Nearest first"],["az","City A–Z"],["carriers","Most airlines"]];
+  var regions = rmState.mode === "regions";
+  var sorts = regions ? [["routes","Most routes"],["az","City A–Z"],["airlines","Most airlines"]]
+                      : [["dist","Farthest first"],["near","Nearest first"],["az","City A–Z"],["carriers","Most airlines"]];
+  var sort = regions ? rmState.osort : rmState.sort;
   document.getElementById("rmSort").style.display = "";
   document.getElementById("rmSort").innerHTML = sorts.map(function(s){
-    return '<option value="'+s[0]+'"'+(rmState.sort === s[0] ? ' selected' : '')+'>'+s[1]+'</option>';
+    return '<option value="'+s[0]+'"'+(sort === s[0] ? ' selected' : '')+'>'+s[1]+'</option>';
   }).join("");
   rmRenderAlliances();
   if (pair) return rmRenderPair();
+  if (regions) return rmRenderRegionPair();
 
   var d = routeMapData, code = rmState.code, ap = d.airports[code], into = rmState.dir === "in";
   var all = rmRoutes(true);            // alliance-filtered, before the airline pick
@@ -4367,10 +4421,184 @@ function rmRenderPair() {
       '<div class="rm-pop-actions"><button onclick="rmSearchAwards(\''+A+'\',\''+B+'\')">Search awards '+A+' → '+B+'</button></div>';
 }
 
+// ── Regions: every nonstop from one region to another ──
+function rmRegionCount(from, to) {
+  var d = routeMapData, n = 0;
+  Object.keys(d.routes).forEach(function(o){
+    var ao = d.airports[o];
+    if (!ao || ao[5] !== from) return;
+    d.routes[o].forEach(function(r){ var a = d.airports[r[0]]; if (a && a[5] === to) n++; });
+  });
+  return n;
+}
+function rmRegionRoutes(ignoreAirline) {
+  var d = routeMapData, out = [];
+  Object.keys(d.routes).forEach(function(o){
+    var ao = d.airports[o];
+    if (!ao || ao[5] !== rmState.from) return;
+    d.routes[o].forEach(function(r){
+      var a = d.airports[r[0]];
+      if (!a || a[5] !== rmState.region) return;
+      var cs = r[3].split(" ");
+      if (rmState.alliance && !cs.some(function(c){ return rmAllianceOf(c) === rmState.alliance; })) return;
+      if (!ignoreAirline && rmState.airline && cs.indexOf(rmState.airline) === -1) return;
+      out.push({ from:o, dest:r[0], km:r[1], min:r[2], carriers:cs });
+    });
+  });
+  return out;
+}
+
+function rmRenderRegionPair() {
+  var all = rmRegionRoutes(true), routes = rmRegionRoutes(false);
+  var froms = {}, tos = {}, airlines = {}, solo = 0;
+  routes.forEach(function(r){
+    froms[r.from] = 1; tos[r.dest] = 1;
+    r.carriers.forEach(function(c){ if (!rmState.alliance || rmAllianceOf(c) === rmState.alliance) airlines[c] = 1; });
+    if (r.carriers.length === 1) solo++;
+  });
+  var filt = rmState.airline ? rmAirlineName(rmState.airline) : rmState.alliance ? rmAllianceLabel(rmState.alliance) : "";
+  document.getElementById("rmHero").innerHTML =
+    '<div class="rm-code">'+rmState.from+' → '+rmState.region+'</div>'+
+    '<div class="rm-name">'+RM_CONTINENTS[rmState.from]+' to '+RM_CONTINENTS[rmState.region]+'</div>'+
+    (filt ? '<div class="rm-filter">Showing '+rmEsc(filt)+' only <button onclick="rmClearFilters()">Show all</button></div>' : '')+
+    '<div class="rm-stats">'+
+      rmStat(routes.length, routes.length === 1 ? "Nonstop" : "Nonstops")+
+      rmStat(Object.keys(froms).length, "From airports")+
+      rmStat(Object.keys(tos).length, "To airports")+
+      (rmState.airline ? rmStat(solo, "Only them") : rmStat(Object.keys(airlines).length, "Airlines"))+
+    '</div>';
+
+  rmDrawRegionMap(routes);
+  rmRenderAirlines(all);
+  document.getElementById("rmRegionsLabel").textContent = "Arriving by country";
+  rmRenderRegions(routes);
+  rmRenderOrigins(routes);
+}
+
+// Arcs for every route; with an origin picked, its routes stand out and the
+// rest fade. Both regions are placed in one frame (the destinations on the
+// world copy nearest the origins), so an arc that takes the other way round,
+// such as Delhi to New York over the pole, is drawn twice: once from its
+// origin and once arriving at its destination.
+function rmNear(lon, ref) { while (lon - ref > 180) lon -= 360; while (lon - ref < -180) lon += 360; return lon; }
+function rmMeanLon(codes) {
+  var x = 0, y = 0, R = Math.PI/180;
+  codes.forEach(function(c){ var l = rmLL(c)[1]*R; x += Math.cos(l); y += Math.sin(l); });
+  return Math.atan2(y, x)/R;
+}
+// The box around the middle 90% of points, so a few stray airports (the
+// data files some far-flung ones under a region) don't zoom the map out.
+function rmCoreBounds(points) {
+  if (points.length < 40) return points;
+  var lat = points.map(function(p){ return p[0]; }).sort(function(a, b){ return a - b; });
+  var lon = points.map(function(p){ return p[1]; }).sort(function(a, b){ return a - b; });
+  var lo = Math.floor(points.length * .05), hi = Math.ceil(points.length * .95) - 1;
+  return [[lat[lo], lon[lo]], [lat[hi], lon[hi]]];
+}
+function rmDrawRegionMap(routes) {
+  if (!rmMap) return;
+  rmLayer.clearLayers();
+  var color = rmRouteColor(), f = rmState.focus, many = routes.length > 120;
+  var origins = {}, dests = {};
+  routes.forEach(function(r){ origins[r.from] = 1; dests[r.dest] = dests[r.dest] || (f === r.from); });
+  var o0 = rmMeanLon(Object.keys(origins)), d0 = rmNear(rmMeanLon(Object.keys(dests)), o0);
+  function oLL(c) { var p = rmLL(c); return [p[0], rmNear(p[1], o0)]; }
+  function dLL(c) { var p = rmLL(c); return [p[0], rmNear(p[1], d0)]; }
+  var bounds = [];
+  routes.forEach(function(r){
+    var start = oLL(r.from), arc = rmArc(start, rmLL(r.dest), start[1]), on = f === r.from;
+    var style = { color: on ? "#e53e3e" : color, weight: on ? 2.5 : (many ? 1 : 1.5),
+                  opacity: f && !on ? .12 : (many ? .35 : .7), interactive:false };
+    L.polyline(arc, style).addTo(rmLayer);
+    var shift = dLL(r.dest)[1] - arc[arc.length-1][1];
+    if (Math.abs(shift) > 180) {
+      L.polyline(arc.map(function(p){ return [p[0], p[1] + shift]; }), style).addTo(rmLayer);
+    }
+    if (!f || on) bounds.push(start, dLL(r.dest));
+  });
+  Object.keys(dests).forEach(function(c){
+    var on = dests[c];
+    L.circleMarker(dLL(c), { radius: on ? 5 : 3, color:"#fff", weight:1, fillColor: on ? "#e53e3e" : color, fillOpacity: f && !on ? .4 : 1 })
+      .bindTooltip(c + " · " + rmEsc(rmPlace(c)), { direction:"top" }).addTo(rmLayer);
+  });
+  Object.keys(origins).forEach(function(c){
+    var on = f === c;
+    L.circleMarker(oLL(c), { radius: on ? 7 : 4, color:"#fff", weight: on ? 2 : 1, fillColor:"#1e5a9c", fillOpacity: f && !on ? .4 : 1 })
+      .bindTooltip(c + " · " + rmEsc(rmPlace(c)), { direction:"top", permanent:on, className: on ? "rm-origin-tip" : "" })
+      .on("click", function(){ rmFocusOrigin(c); })
+      .addTo(rmLayer);
+  });
+  rmDrawRegionMap.fit = rmCoreBounds(bounds);
+  if (bounds.length) rmFit(rmDrawRegionMap.fit);
+  document.getElementById("rmLegend").innerHTML = rmState.alliance || rmState.airline
+    ? '<span><i style="background:'+color+'"></i>'+rmEsc(rmState.airline ? rmAirlineName(rmState.airline) : rmAllianceLabel(rmState.alliance))+'</span>'
+    : 'Tap a dark dot or an origin below to see where it flies.';
+}
+
+// One row per departure airport; the picked one opens to list where it goes.
+function rmRenderOrigins(routes) {
+  var by = {};
+  routes.forEach(function(r){ (by[r.from] = by[r.from] || []).push(r); });
+  var rows = Object.keys(by).map(function(c){
+    var countries = {}, airlines = {};
+    by[c].forEach(function(r){
+      countries[routeMapData.airports[r.dest][3]] = 1;
+      r.carriers.forEach(function(x){ if (!rmState.alliance || rmAllianceOf(x) === rmState.alliance) airlines[x] = 1; });
+    });
+    return { code:c, routes:by[c], countries:Object.keys(countries).length, airlines:Object.keys(airlines).length };
+  });
+  var s = rmState.osort;
+  rows.sort(function(x, y){
+    if (s === "az") return rmPlace(x.code).localeCompare(rmPlace(y.code));
+    if (s === "airlines") return y.airlines - x.airlines || y.routes.length - x.routes.length;
+    return y.routes.length - x.routes.length || x.code.localeCompare(y.code);
+  });
+  var limit = rmRenderOrigins.showAll ? rows.length : 10;
+  rows.forEach(function(o, i){ if (o.code === rmState.focus && i >= limit) limit = i + 1; });
+  var region = RM_CONTINENTS[rmState.region];
+  document.getElementById("rmDestLabel").textContent = rows.length + (rows.length === 1 ? " origin" : " origins");
+  document.getElementById("rmDests").innerHTML = rows.slice(0, limit).map(function(o){
+    var on = rmState.focus === o.code, n = o.routes.length;
+    var open = !on ? "" :
+      '<div class="rm-odests" onclick="event.stopPropagation()">'+
+        o.routes.slice().sort(function(x, y){ return y.carriers.length - x.carriers.length || x.km - y.km; }).map(function(r){
+          return '<span title="'+rmEsc(rmPlace(r.dest))+'"><b>'+r.dest+'</b> '+r.carriers.join(" ")+'</span>';
+        }).join("")+
+      '</div>'+
+      '<div class="rm-pop-actions"><button onclick="event.stopPropagation();rmMapOriginToRegion(\''+o.code+'\')">Map '+o.code+' → '+region+'</button></div>';
+    return '<div class="rm-dest'+(on ? ' on' : '')+'" id="rmOrig-'+o.code+'" onclick="rmFocusOrigin(\''+o.code+'\')">'+
+      '<div class="rm-dtop"><b>'+o.code+'</b><span class="rm-dcity">'+rmEsc(rmPlace(o.code))+'</span>'+
+        '<span class="rm-dmeta">'+n+(n === 1 ? ' route' : ' routes')+'</span></div>'+
+      '<div class="rm-osub">'+o.countries+(o.countries === 1 ? ' country' : ' countries')+' · '+o.airlines+(o.airlines === 1 ? ' airline' : ' airlines')+'</div>'+
+      open+
+    '</div>';
+  }).join("") + (rows.length > 10
+    ? '<div class="filter-clear" onclick="rmRenderOrigins.showAll=!rmRenderOrigins.showAll;rmDrawMapKeepView=true;rmRender()">'+(rmRenderOrigins.showAll ? 'Show fewer' : 'Show all '+rows.length+' origins')+'</div>' : '');
+}
+
+function rmFocusOrigin(code) {
+  rmState.focus = rmState.focus === code ? "" : code;
+  rmDrawMapKeepView = true;
+  rmRender();
+  if (rmState.focus) {
+    var pts = rmDrawRegionMap.fit || [];
+    if (pts.length) rmMap.fitBounds(L.latLngBounds(pts).pad(0.15), { maxZoom:6, animate:false });
+    var row = document.getElementById("rmOrig-"+code);
+    if (row) row.scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }
+}
+// From an origin row: that airport to the same region, in the usual view.
+function rmMapOriginToRegion(code) {
+  document.getElementById("rmFrom").value = code;
+  document.getElementById("rmFromRegion").value = "";
+  document.getElementById("rmTo").value = "";
+  runRouteMap();
+}
+
 function rmSetAlliance(id) { rmState.alliance = id; rmState.airline = ""; rmState.focus = ""; rmRender(); }
 function rmSetAirline(c)   { rmState.airline = rmState.airline === c ? "" : c; rmState.focus = ""; rmRender(); }
 function rmClearFilters()  { rmState.alliance = ""; rmState.airline = ""; rmState.focus = ""; rmRender(); }
-function rmSetSort(s)      { rmState.sort = s; rmDrawMapKeepView = true; rmRender(); }
+function rmSetSort(s)      { if (rmState.mode === "regions") rmState.osort = s; else rmState.sort = s; rmDrawMapKeepView = true; rmRender(); }
 
 // Tap a row: light its route on the map and scroll the map into view.
 function rmFocus(key) {

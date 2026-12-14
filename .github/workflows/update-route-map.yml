@@ -14,14 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build route_map.json
+      - name: Build route_map.json and airport_regions.json
         run: python3 .github/scripts/build-route-map.py route_map.json
 
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -- route_map.json
+          git add -- route_map.json airport_regions.json
           if git diff --staged --quiet; then
             echo "No changes"
           else
