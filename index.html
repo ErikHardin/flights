@@ -3846,7 +3846,7 @@ function captureSearch(view) {
   if (view === "odds") {
     return { from:val("oddsFrom").trim().toUpperCase(), to:val("oddsTo").trim().toUpperCase(),
              start:val("oddsStart"), end:val("oddsEnd"), min:val("oddsMin"),
-             dir:oddsDir, cls:oddsClass };
+             cls:oddsClass };
   }
   if (view === "hub") {
     return { dest:val("hubScanDest").trim().toUpperCase(), date:val("hubScanDate"),
@@ -3980,19 +3980,19 @@ function recallSearch(id) {
   var d = recallDates(r);
 
   if (r.view === "odds") {
-    // setOddsClass/setOddsDir re-run the search whenever lastOdds is set, so
-    // clear it first and paint the chips directly, then run once at the end.
+    // setOddsClass re-runs the search whenever lastOdds is set, so clear it
+    // first and paint the chips directly, then run once at the end.
     lastOdds = null;
     oddsClass = r.params.cls || oddsClass;
-    oddsDir   = r.params.dir || "out";
     UPGRADE_CLASSES.forEach(function(fc){
       var el = document.getElementById("oddsChip-"+fc);
       if (el) el.classList.toggle("on", fc === oddsClass);
     });
-    var o = document.getElementById("oddsDirOut"), rt = document.getElementById("oddsDirRet");
-    if (o)  o.classList.toggle("on", oddsDir === "out");
-    if (rt) rt.classList.toggle("on", oddsDir === "ret");
-    setVal("oddsFrom", r.params.from); setVal("oddsTo", r.params.to);
+    // Saves made with the old B → A toggle carry dir "ret": fill them in the
+    // way round they were searched, since From/To now say the direction.
+    var ret = r.params.dir === "ret";
+    setVal("oddsFrom", ret ? r.params.to : r.params.from);
+    setVal("oddsTo",   ret ? r.params.from : r.params.to);
     setVal("oddsStart", d.start);      setVal("oddsEnd", d.end);
     setVal("oddsMin", r.params.min || "1");
     runOdds();
@@ -4080,7 +4080,6 @@ function renderSavedDrawers() {
 // the whole file mostly counts months United has not published yet — so keep
 // the range near the dates you would actually book.
 var oddsClass  = "PZ";     // single-select chip
-var oddsDir    = "out";    // "out" = A→B, "ret" = B→A
 var lastOdds   = null;     // args on screen, for redraws
 var oddsBounds = null;     // memoized {first,last} of the loaded rows
 
@@ -4175,15 +4174,16 @@ function oddsControlsHTML() {
   var active = activeUpgradeClasses();
   return '<div id="savedDrawer-odds"></div>'+
     '<div class="controls-bar" style="margin-bottom:10px;">'+
-    '<div class="controls-row">'+
+    '<div class="controls-row swap-row">'+
       '<div class="control-wrap"><label id="oddsFromLabel">From</label><input type="text" class="filter-input" id="oddsFrom" placeholder="e.g. EWR" maxlength="3" /></div>'+
+      '<button type="button" class="swap-btn" onclick="swapOddsRoute()" title="Swap From and To" aria-label="Swap From and To">⇄</button>'+
       '<div class="control-wrap"><label id="oddsToLabel">To</label><input type="text" class="filter-input" id="oddsTo" placeholder="e.g. LHR" maxlength="3" /></div>'+
     '</div>'+
     '<div class="controls-row">'+
       '<div class="input-wrap"><label>Travel From</label><input type="date" id="oddsStart" onchange="syncOddsEnd()" /></div>'+
       '<div class="input-wrap"><label>Travel To</label><input type="date" id="oddsEnd" /></div>'+
     '</div>'+
-    '<div class="controls-row">'+
+    '<div class="controls-row" style="grid-template-columns:1fr">'+
       '<div class="control-wrap"><label>Min Seats</label>'+
         '<select class="control-select" id="oddsMin">'+
           '<option value="1">Any (1+)</option>'+
@@ -4191,12 +4191,6 @@ function oddsControlsHTML() {
           '<option value="4">4+</option>'+
           '<option value="6">6+</option>'+
         '</select>'+
-      '</div>'+
-      '<div class="control-wrap"><label>Direction</label>'+
-        '<div class="dir-toggle">'+
-          '<button type="button" class="dir-btn'+(oddsDir === "out" ? " on" : "")+'" id="oddsDirOut" onclick="setOddsDir(\'out\')">A → B</button>'+
-          '<button type="button" class="dir-btn'+(oddsDir === "ret" ? " on" : "")+'" id="oddsDirRet" onclick="setOddsDir(\'ret\')">B → A</button>'+
-        '</div>'+
       '</div>'+
     '</div>'+
     '<div class="control-wrap" style="margin-top:6px;"><label>Upgrade Class</label>'+
@@ -4221,15 +4215,13 @@ function oddsControlsHTML() {
   '<div id="oddsResults"><div class="empty-state" style="padding:40px 0;">Enter two airports and the dates you could travel, then tap Check Odds.</div></div>';
 }
 
-// Flipping direction or class re-runs whatever is on screen, so comparing the
-// outbound against the way home, or PZ against RN, is one tap rather than a
-// re-typed search.
-function setOddsDir(dir) {
-  if (oddsDir === dir) return;
-  oddsDir = dir;
-  var o = document.getElementById("oddsDirOut"), r = document.getElementById("oddsDirRet");
-  if (o) o.classList.toggle("on", dir === "out");
-  if (r) r.classList.toggle("on", dir === "ret");
+// Swapping the airports or changing class re-runs whatever is on screen, so
+// comparing the outbound against the way home, or PZ against RN, is one tap
+// rather than a re-typed search.
+function swapOddsRoute() {
+  var a = document.getElementById("oddsFrom"), b = document.getElementById("oddsTo");
+  if (!a || !b) return;
+  var t = a.value; a.value = b.value; b.value = t;
   if (lastOdds) runOdds();
 }
 
@@ -4372,10 +4364,7 @@ function runOdds() {
   if (!s || !e) return bail("Pick the dates you could travel.");
   if (s > e) return bail("The travel range ends before it starts.");
 
-  // Direction is applied here, so everything downstream just works in
-  // origin → destination terms.
-  lastOdds = { origin: oddsDir === "ret" ? b : a, dest: oddsDir === "ret" ? a : b,
-               start:s, end:e, min:min };
+  lastOdds = { origin:a, dest:b, start:s, end:e, min:min };
   drawOdds();
 }
 
