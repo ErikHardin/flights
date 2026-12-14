@@ -589,7 +589,7 @@
     <ul style="font-size:13px;color:var(--grey-text);line-height:1.7;margin-bottom:16px;padding-left:18px;">
       <li><strong>Search</strong> — one route at a time. Search by origin, destination, date range, and aircraft type, with departure and arrival times for each flight.</li>
       <li><strong>Hub Scan</strong> — one destination from every United hub at once. Pick a destination city or a whole region, a date (with an optional window of up to &plusmn;30 days) and a minimum number of seats, tap the hub chips to narrow the list, then Scan Hubs. Results come back as a table per hub, one column per upgrade class.</li>
-      <li><strong>Odds</strong> &mdash; how often a city pair shows space, rather than whether it does today. Enter two airport codes and the dates you could travel, pick a class, and you get the share of days that class appeared, a per-flight and per-weekday breakdown, and all four classes side by side. When a pair shows nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region. The export only records space that exists, so the denominator is the days in your range &mdash; keep it near the dates you would really travel, because United loads inventory close in and a 0% a year out means &ldquo;not published yet&rdquo;, not &ldquo;never&rdquo;. Odds also counts every saved download of the data, so space that opened and has since gone still counts, and past dates can be rated too. Each new download is added automatically; periods with few downloads read low, and the note under the result says when.</li>
+      <li><strong>Odds</strong> &mdash; how often a city pair shows space, rather than whether it does today. Enter two airport codes and the dates you could travel, choose how many nearby dates to include (&plusmn;3 days unless you change it; the result lists every date that had space), pick a class, and you get the share of days that class appeared, a per-flight and per-weekday breakdown, and all four classes side by side. When a pair shows nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region. The export only records space that exists, so the denominator is the days in your range &mdash; keep it near the dates you would really travel, because United loads inventory close in and a 0% a year out means &ldquo;not published yet&rdquo;, not &ldquo;never&rdquo;. Odds also counts every saved download of the data, so space that opened and has since gone still counts, and past dates can be rated too. Each new download is added automatically; periods with few downloads read low, and the note under the result says when.</li>
     </ul>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Route Map</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
@@ -4931,7 +4931,7 @@ function val(id) { var el = document.getElementById(id); return el ? el.value : 
 function captureSearch(view) {
   if (view === "odds") {
     return { from:val("oddsFrom").trim().toUpperCase(), to:val("oddsTo").trim().toUpperCase(),
-             start:val("oddsStart"), end:val("oddsEnd"), min:val("oddsMin"),
+             start:val("oddsStart"), end:val("oddsEnd"), min:val("oddsMin"), flex:val("oddsFlex"),
              cls:oddsClass };
   }
   if (view === "hub") {
@@ -4958,7 +4958,7 @@ function rollingLength(view, p) {
 }
 
 function autoSearchName(view, p) {
-  if (view === "odds") return p.from+" → "+p.to+" · "+p.cls+(+p.min > 1 ? " · "+p.min+"+" : "");
+  if (view === "odds") return p.from+" → "+p.to+" · "+p.cls+(+p.min > 1 ? " · "+p.min+"+" : "")+(+p.flex ? " · ±"+p.flex+"d" : "");
   if (view === "hub")  return (p.dir === "ret" ? (p.dest||p.region)+" → hubs" : "hubs → "+(p.dest||p.region))+
                               (+p.min > 1 ? " · "+p.min+"+" : "");
   var ends = (p.origin||"any")+" → "+(p.dest||"any");
@@ -5081,6 +5081,7 @@ function recallSearch(id) {
     setVal("oddsTo",   ret ? r.params.from : r.params.to);
     setVal("oddsStart", d.start);      setVal("oddsEnd", d.end);
     setVal("oddsMin", r.params.min || "1");
+    setVal("oddsFlex", r.params.flex || "0");   // older saves searched the exact dates
     runOdds();
     if (d.trimmed) {
       var out = document.getElementById("oddsResults");
@@ -5375,7 +5376,18 @@ function oddsControlsHTML() {
       '<div class="input-wrap"><label>Travel From</label><input type="date" id="oddsStart" onchange="syncOddsEnd()" /></div>'+
       '<div class="input-wrap"><label>Travel To</label><input type="date" id="oddsEnd" /></div>'+
     '</div>'+
-    '<div class="controls-row" style="grid-template-columns:1fr">'+
+    '<div class="controls-row">'+
+      // Space comes and goes day to day, so a date on its own says little:
+      // by default the search takes in the days either side as well.
+      '<div class="control-wrap"><label>Nearby Dates</label>'+
+        '<select class="control-select" id="oddsFlex">'+
+          '<option value="0">Exact dates</option>'+
+          '<option value="1">± 1 day</option>'+
+          '<option value="3" selected>± 3 days</option>'+
+          '<option value="7">± 7 days</option>'+
+          '<option value="14">± 14 days</option>'+
+        '</select>'+
+      '</div>'+
       '<div class="control-wrap"><label>Min Seats</label>'+
         '<select class="control-select" id="oddsMin">'+
           '<option value="1">Any (1+)</option>'+
@@ -5575,8 +5587,11 @@ function runOdds() {
   if (!s || !e) return bail("Pick the dates you could travel.");
   if (s > e) return bail("The travel range ends before it starts.");
 
-  lastOdds = { origin:a, dest:b, start:s, end:e, min:min };
-  logSearch("odds", autoSearchName("odds", captureSearch("odds")), dateSpan(s, e));
+  var flex = parseInt((document.getElementById("oddsFlex")||{}).value||"0", 10) || 0;
+  // start/end are what gets searched; picked is what was asked for, for the labels.
+  lastOdds = { origin:a, dest:b, start:shiftISODate(s, -flex), end:shiftISODate(e, flex), min:min,
+               picked:{ start:s, end:e, flex:flex } };
+  logSearch("odds", autoSearchName("odds", captureSearch("odds")), dateSpan(s, e)+(flex ? " ± "+flex+" days" : ""));
   drawOdds();
 }
 
@@ -5593,6 +5608,21 @@ function rerunOddsIfShown() { if (lastOdds) drawOdds(); }
 function oddsBar(pct, max) {
   var w = max > 0 ? (100 * pct / max) : 0;
   return '<div class="odds-bar"><span style="width:'+(pct > 0 ? Math.max(w, 4) : 0)+'%;background:'+oddsColor(pct)+'"></span></div>';
+}
+
+// Which dates had space, so a near miss is visible: the dates you picked in
+// bold, the nearby ones plain.
+function oddsDatesHTML(days, picked) {
+  var list = Object.keys(days).sort();
+  if (!list.length) return "";
+  var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var shown = list.slice(0, 16).map(function(d){
+    var p = d.split("-"), label = MON[+p[1]-1]+" "+(+p[2]);
+    var mine = picked && d >= picked.start && d <= picked.end;
+    return mine ? '<b style="color:var(--text)">'+label+'</b>' : label;
+  });
+  return '<div class="odds-frac" style="margin-top:6px;line-height:1.5">Space on '+shown.join(", ")+
+         (list.length > 16 ? ' and '+(list.length - 16)+' more' : '')+'</div>';
 }
 
 function renderOdds(a) {
@@ -5656,6 +5686,8 @@ function renderOdds(a) {
     '<div class="odds-pct" style="color:'+oddsColor(dayPct)+'">'+(never ? (noData ? "No data" : "Never") : fmtPct(dayPct))+'</div>'+
     '<div class="odds-frac">'+hitDays+' of '+days+' day'+(days === 1 ? '' : 's')+
       ', '+formatDate(a.start)+' – '+formatDate(a.end)+'</div>'+
+    (a.picked && a.picked.flex ? '<div class="odds-frac">Your dates '+dateSpan(a.picked.start, a.picked.end)+' ± '+a.picked.flex+' days</div>' : '')+
+    oddsDatesHTML(mine.days, a.picked)+
     '<div class="odds-sub">'+
       '<span>Per flight <b style="color:'+oddsColor(flightPct)+'">'+(flightDen ? fmtPct(flightPct) : '—')+'</b></span>'+
       '<span style="color:var(--grey-light);font-size:11px;">'+sightings+' of '+flightDen+
