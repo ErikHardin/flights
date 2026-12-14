@@ -1892,6 +1892,83 @@ function upgradeCSVUrl(fc) {
   return "https://raw.githubusercontent.com/ErikHardin/flights/main/PNPZ_Data_" + fc + ".csv";
 }
 
+// ── Through flights ──
+// Seat Aero lists a one-stop flight three ways: UA152 is LAX→HKG, HKG→SGN and
+// the whole trip LAX→SGN. Space on the whole trip is space on each leg, but a
+// view looking for LAX→HKG never sees a row filed as LAX→SGN. through_routes.json
+// (built with the upgrade history) names those flights; each whole-trip row is
+// copied onto both legs, the second leg shifted to the day it leaves the stop.
+// A leg the export already lists for that flight, date and class keeps its own row.
+var THROUGH_ROUTES_URL = "https://raw.githubusercontent.com/ErikHardin/flights/main/through_routes.json";
+var throughRoutes = null;   // flight -> [[A, B, C, days until the B→C leg]]
+
+async function loadThroughRoutes() {
+  try {
+    var res = await fetch(THROUGH_ROUTES_URL + "?t=" + Date.now());
+    if (!res.ok) return;
+    throughRoutes = await res.json();
+  } catch(e) { return; }   // the views still work on the rows as listed
+  applyThroughRoutes();
+  applyThroughRoutesToHistory();
+  if (csvSearchShown && document.getElementById("csvResultsList")) renderCSVResults();
+  rerunHubScanIfShown();
+  rerunOddsIfShown();
+}
+
+// For one row: the leg rows it stands for, or none.
+function throughLegs(r) {
+  var t = throughRoutes && throughRoutes[r.flight_number];
+  if (!t) return [];
+  var out = [];
+  t.forEach(function(x){
+    if (r.origin_airport !== x[0] || r.destination_airport !== x[2]) return;
+    var via = r.flight_number + " " + x[0] + "→" + x[2];
+    out.push(Object.assign({}, r, { destination_airport:x[1], via:via }));
+    out.push(Object.assign({}, r, { origin_airport:x[1], departure_date:shiftISODate(r.departure_date, x[3]), via:via }));
+  });
+  return out;
+}
+
+function applyThroughRoutes() {
+  if (!throughRoutes) return;
+  Object.keys(csvUpgradeByClass).forEach(function(fc){
+    var rows = (csvUpgradeByClass[fc] || []).filter(function(r){ return !r.via; });
+    var have = {};
+    rows.forEach(function(r){ have[upgradeKey(r)] = 1; });
+    var extra = [];
+    rows.forEach(function(r){
+      throughLegs(r).forEach(function(leg){
+        var k = upgradeKey(leg);
+        if (have[k]) return;
+        have[k] = 1;
+        extra.push(leg);
+      });
+    });
+    csvUpgradeByClass[fc] = extra.length ? rows.concat(extra) : rows;
+  });
+  csvUpgradeData = csvUpgradeByClass.PZ || [];
+  invalidateOddsBounds();
+}
+
+// The same for the saved history Odds reads. Overlap with a leg's own group is
+// harmless there: Odds counts days and flight-days as sets.
+function applyThroughRoutesToHistory() {
+  if (!throughRoutes || !upgradeHistory) return;
+  var groups = upgradeHistory.filter(function(h){ return !h.via; });
+  var extra = [];
+  groups.forEach(function(h){
+    (throughRoutes[h.f] || []).forEach(function(x){
+      if (h.o !== x[0] || h.d !== x[2]) return;
+      var via = h.f + " " + x[0] + "→" + x[2];
+      extra.push({ o:x[0], d:x[1], f:h.f, fc:h.fc, dates:h.dates, seats:h.seats, via:via });
+      extra.push({ o:x[1], d:x[2], f:h.f, fc:h.fc, seats:h.seats, via:via,
+                   dates:x[3] ? h.dates.map(function(d){ return shiftISODate(d, x[3]); }) : h.dates });
+    });
+  });
+  upgradeHistory = groups.concat(extra);
+  invalidateOddsBounds();
+}
+
 function parseUpgradeCSV(text) {
   var lines = text.split("\n").filter(Boolean);
   var out = [];
@@ -1932,6 +2009,7 @@ function ingestPZExport(rows) {
     if (fc !== "PZ" && byClass[fc]) csvUpgradeByClass[fc] = byClass[fc];
   });
   invalidateOddsBounds();
+  applyThroughRoutes();
 }
 
 // A class published as its own file is the explicit choice, so it wins over
@@ -1947,6 +2025,7 @@ async function fetchUpgradeExtraCSVs() {
     } catch(e) { /* keep whatever the combined export gave us */ }
   }));
   invalidateOddsBounds();
+  applyThroughRoutes();
   renderCsvClassChips();
   // Anything already on screen was drawn without these; redraw it now they exist.
   if (upgradeView === "hub"  && document.getElementById("hubScanResults")) rerunHubScanIfShown();
@@ -1978,6 +2057,7 @@ function init(){
   buildGrid("programGridRegion",selectedProgramsReg,toggleRegionProgram);
   buildRegionGrids();setDefaultDates();updateAuthUI();updateUpgradeDeepLink();
   handleOAuthCallback();
+  loadThroughRoutes();
   fetchUpgradeCSV();
   loadAirportRegions();
 }
@@ -3578,6 +3658,7 @@ async function handleCSVFiles(input) {
     results.push({ name:file.name, fc:fc, rows:rows.length });
   }
 
+  applyThroughRoutes();
   csvJustLoaded = true;
   showCSVUpgradeResults();
   csvJustLoaded = false;
@@ -3627,7 +3708,8 @@ function showCSVUpgradeResults() {
 
   // Show count immediately
   var loadedAt = new Date();
-  var immediateStr = "Data as of: just now — " + csvUpgradeData.length.toLocaleString() + " flights";
+  var listed = csvUpgradeData.filter(function(r){ return !r.via; }).length;   // not the leg copies
+  var immediateStr = "Data as of: just now — " + listed.toLocaleString() + " flights";
   var el = document.getElementById("csvGitHubDateTop");
   if (el) el.textContent = immediateStr;
 
@@ -3848,7 +3930,7 @@ function hubScanRows(dest, from, to, min, classes, dir, region) {
       if (!row) {
         row = merged[k] = { hub:o, city:city, from:origin, to:target, date:r.departure_date,
                             flight:r.flight_number, aircraft:r.aircraft,
-                            seen:r.last_seen, inv:{} };
+                            seen:r.last_seen, via:r.via || "", inv:{} };
       }
       row.inv[fc] = invNum(r.inventory);
       if (!row.aircraft) row.aircraft = r.aircraft;
@@ -3972,7 +4054,7 @@ function renderHubScan(byHub, classes) {
     return '<div class="scan-wrap"><table class="scan-table">'+
       '<thead>'+head+labels+'</thead>'+
       '<tbody>'+rows.map(function(r){
-        var t = getFlightTimes(r.flight, r.from, r.to);
+        var t = r.via ? null : getFlightTimes(r.flight, r.from, r.to);
         var book = "https://www.united.com/en/us/fsr/choose-flights?f="+r.from+"&t="+r.to+
                    "&d="+r.date+"&tt=1&at=1&sc=7&px=1&taxng=1&newHP=True";
         return '<tr>'+
@@ -3983,6 +4065,7 @@ function renderHubScan(byHub, classes) {
             (a.region ? '<div class="scan-sub scan-city">'+(a.dir === "ret" ? r.city+' → '+h : h+' → '+r.city)+
               (AIRPORT_CITIES[r.city] ? ' · '+AIRPORT_CITIES[r.city] : '')+'</div>' : '')+
             (t ? '<div class="scan-sub scan-times">'+fmt12(t.dep)+' → '+fmt12(t.arr)+'</div>' : '')+
+            (r.via ? '<div class="scan-sub" style="color:var(--blue-dark)">via '+r.via+'</div>' : '')+
             (r.aircraft ? '<div class="scan-sub scan-craft" title="'+r.aircraft+'">'+r.aircraft+'</div>' : '')+
           '</td>'+
           classes.map(function(fc){
@@ -5118,6 +5201,7 @@ async function loadUpgradeHistory() {
     ]);
     if (!got[0].ok) throw new Error("HTTP " + got[0].status);
     upgradeHistory = parseUpgradeHistory(await got[0].text());
+    applyThroughRoutesToHistory();
     if (got[1] && got[1].ok) {
       var meta = await got[1].json(), days = {}, byClass = {};
       (meta.snapshots || []).forEach(function(x){
@@ -6485,7 +6569,8 @@ function renderCSVResults() {
     var originCity = AIRPORT_CITIES[row.origin_airport]||"";
     var destCity   = AIRPORT_CITIES[row.destination_airport]||"";
     var bookUrl    = row.deeplink || ("https://www.united.com/en/us/fsr/choose-flights?f="+row.origin_airport+"&t="+row.destination_airport+"&d="+row.departure_date+"&tt=1&at=1&sc=7&px=1&taxng=1&newHP=True");
-    var times = getFlightTimes(row.flight_number, row.origin_airport, row.destination_airport);
+    // A leg row copied from a whole trip: the flight's listed times are for the trip.
+    var times = row.via ? null : getFlightTimes(row.flight_number, row.origin_airport, row.destination_airport);
     return '<div class="upgrade-card" style="animation-delay:'+(i*.01)+'s">'+
       '<div class="upgrade-route">'+
         '<div>'+
@@ -6494,6 +6579,7 @@ function renderCSVResults() {
           '</div>'+
           (originCity||destCity ? '<div style="font-size:11px;color:var(--grey-light);margin-top:1px;">'+(originCity||row.origin_airport)+' → '+(destCity||row.destination_airport)+'</div>' : '')+
           '<div class="upgrade-date">'+formatDate(row.departure_date)+' · '+row.flight_number+'</div>'+
+          (row.via ? '<div style="font-size:11px;color:var(--blue-dark);margin-top:2px;">Listed as the whole trip, '+row.via+'</div>' : '')+
           (times ? '<div style="font-size:12px;font-weight:600;color:var(--text);margin-top:2px;">'+fmt12(times.dep)+' → '+fmt12(times.arr)+'</div>' : '')+
           '<div style="font-size:11px;color:var(--grey-light);margin-top:2px;">'+row.aircraft+'</div>'+
         '</div>'+

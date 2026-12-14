@@ -2,7 +2,8 @@ name: Update upgrade history
 
 # Every new upgrade download (from the phone Shortcut or the app's Load CSVs,
 # both committed through the Worker) is added to upgrade_history.txt, which the
-# Odds view reads. Commits made by this workflow don't start it again.
+# Odds view reads, and through_routes.json is worked out again from it.
+# Commits made by this workflow don't start it again.
 on:
   push:
     branches: [main]
@@ -37,7 +38,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -- upgrade_history.txt upgrade_history.json
+          git add -- upgrade_history.txt upgrade_history.json through_routes.json
           if git diff --staged --quiet; then
             echo "No changes"
             exit 0
