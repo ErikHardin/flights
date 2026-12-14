@@ -179,7 +179,8 @@
     .results-count{background:var(--blue-pale);color:var(--blue-dark);padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
 
     /* Result cards */
-    .result-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;box-shadow:var(--shadow);animation:fadeUp .18s ease both;overflow:hidden}
+    .result-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden}
+    .results-more{display:block;width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:12px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--blue-primary);cursor:pointer;margin-bottom:10px}
     @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
     .result-card-header{padding:14px;cursor:pointer;user-select:none}
     .result-route{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
@@ -850,8 +851,8 @@
         </div>
       </div>
       <div class="controls-row">
-        <div class="control-wrap"><label>Airport</label><input type="text" class="filter-input" id="filterAirport" placeholder="Any airport" maxlength="3" oninput="applyFilters()" /></div>
-        <div class="control-wrap"><label>Airline</label><input type="text" class="filter-input" id="filterAirline" placeholder="e.g. UA, LX" maxlength="3" oninput="applyFilters()" /></div>
+        <div class="control-wrap"><label>Airport</label><input type="text" class="filter-input" id="filterAirport" placeholder="Any airport" maxlength="3" oninput="applyFiltersSoon()" /></div>
+        <div class="control-wrap"><label>Airline</label><input type="text" class="filter-input" id="filterAirline" placeholder="e.g. UA, LX" maxlength="3" oninput="applyFiltersSoon()" /></div>
       </div>
       <div class="direct-check-row">
         <input type="checkbox" id="directOnly" onchange="applyFilters()" />
@@ -2352,7 +2353,15 @@ function buildProgramFilter(items){
   Array.from(programs).sort().forEach(function(p){var opt=document.createElement("option");opt.value=p;opt.textContent=p.charAt(0).toUpperCase()+p.slice(1);sel.appendChild(opt)});
   if(current)sel.value=current;
 }
+// Typing in a filter box waits until the typing pauses, instead of
+// re-filtering and redrawing the whole list on every letter.
+var applyFiltersTimer=null;
+function applyFiltersSoon(){
+  clearTimeout(applyFiltersTimer);
+  applyFiltersTimer=setTimeout(applyFilters,200);
+}
 function applyFilters(){
+  clearTimeout(applyFiltersTimer);
   var airport=document.getElementById("filterAirport").value.trim().toUpperCase();
   var airline=document.getElementById("filterAirline").value.trim().toUpperCase();
   var program=document.getElementById("filterProgram").value;
@@ -2481,11 +2490,47 @@ function expandToTrips(items){
   return expanded;
 }
 
+// Cards are drawn a page at a time: drawing thousands at once froze the
+// screen. Filtering and sorting still cover every result; more cards are
+// added as the end of the list scrolls near, or with the Show more button.
+var RESULTS_PAGE=50;
+var resultsShown=0;
+var resultsMoreObserver=null;
 function renderResultCards(expanded){
   expandedResults=expanded;
+  resultsShown=0;
   var list=document.getElementById("resultsList");
   if(!expanded.length){list.innerHTML='<div class="empty-state"><div class="empty-icon">🔍</div>No results match your filters.</div>';return}
-  list.innerHTML=expanded.map(function(entry,i){return buildTripCard(entry,i)}).join("");
+  list.innerHTML="";
+  showMoreResults(RESULTS_PAGE);
+}
+// Draw the next `count` cards (a page if omitted).
+function showMoreResults(count){
+  var list=document.getElementById("resultsList");
+  var end=Math.min(expandedResults.length,resultsShown+(count||RESULTS_PAGE));
+  if(end<=resultsShown)return;
+  var oldBtn=document.getElementById("resultsMoreBtn");
+  if(oldBtn)oldBtn.remove();
+  var html="";
+  for(var i=resultsShown;i<end;i++)html+=buildTripCard(expandedResults[i],i);
+  list.insertAdjacentHTML("beforeend",html);
+  resultsShown=end;
+  if(resultsShown<expandedResults.length){
+    list.insertAdjacentHTML("beforeend",'<button id="resultsMoreBtn" class="results-more" onclick="showMoreResults()">Show more ('+resultsShown+' of '+expandedResults.length+' shown)</button>');
+    if("IntersectionObserver" in window){
+      if(!resultsMoreObserver){
+        resultsMoreObserver=new IntersectionObserver(function(entries){
+          entries.forEach(function(e){
+            if(e.isIntersecting&&document.getElementById("resultsList").style.display!=="none")showMoreResults();
+          });
+        },{rootMargin:"800px 0px"});
+      }
+      resultsMoreObserver.disconnect();
+      resultsMoreObserver.observe(document.getElementById("resultsMoreBtn"));
+    }
+  }else if(resultsMoreObserver){
+    resultsMoreObserver.disconnect();
+  }
 }
 
 function setTripSort(mode, btn) {
@@ -2820,6 +2865,12 @@ function filterByDate(dateStr) {
   calendarViewActive = true;
   toggleCalendarView(); // this will switch to list
   var formatted = formatDate(dateStr);
+  // Make sure every card for this date has been drawn before looking for them.
+  var lastIdx = -1;
+  expandedResults.forEach(function(entry, i) {
+    if ((entry.item.Date || entry.item.DepartsAt || "").substring(0,10) === dateStr) lastIdx = i;
+  });
+  if (lastIdx >= resultsShown) showMoreResults(lastIdx + 1 - resultsShown);
   // Find and set date filter if exists, otherwise just scroll to matching cards
   var cards = document.querySelectorAll(".result-card");
   var found = false;
