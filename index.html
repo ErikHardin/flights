@@ -5588,9 +5588,13 @@ function runOdds() {
   if (s > e) return bail("The travel range ends before it starts.");
 
   var flex = parseInt((document.getElementById("oddsFlex")||{}).value||"0", 10) || 0;
+  // Widened, but not past the dates the data covers: days it can't hold would
+  // count as days without space and drag the rate down.
+  var ws = shiftISODate(s, -flex), we = shiftISODate(e, flex), bd = upgradeDateBounds();
+  if (bd.first && ws < bd.first) ws = s < bd.first ? s : bd.first;
+  if (bd.last  && we > bd.last)  we = e > bd.last  ? e : bd.last;
   // start/end are what gets searched; picked is what was asked for, for the labels.
-  lastOdds = { origin:a, dest:b, start:shiftISODate(s, -flex), end:shiftISODate(e, flex), min:min,
-               picked:{ start:s, end:e, flex:flex } };
+  lastOdds = { origin:a, dest:b, start:ws, end:we, min:min, picked:{ start:s, end:e, flex:flex } };
   logSearch("odds", autoSearchName("odds", captureSearch("odds")), dateSpan(s, e)+(flex ? " ± "+flex+" days" : ""));
   drawOdds();
 }
