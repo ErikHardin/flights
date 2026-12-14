@@ -20,6 +20,43 @@ import urllib.request
 
 SRC = "https://raw.githubusercontent.com/Jonty/airline-route-data/main/airline_routes.json"
 
+# Upstream's continent tags are uneven: some airports are tagged differently
+# from the rest of their country (an Indian airport in North America, a
+# Brazilian one in Europe), some not at all, and all of Russia is Europe.
+# So each airport
+# takes its country's region (the tag most of that country's airports
+# carry), with these exceptions:
+#   - territories whose upstream majority is wrong: the Dutch Caribbean is
+#     tagged Europe, American Samoa North America, Timor-Leste Oceania;
+#   - Russia east of the Urals (60°E) is Asia;
+#   - Turkey is Asia except Istanbul's European side and Thrace.
+COUNTRY_REGION = {"SX": "NA", "CW": "NA", "BQ": "NA", "AS": "OC", "TL": "AS"}
+EUROPEAN_TURKEY = {"IST", "ISL", "TEQ"}
+URALS_LON = 60
+
+
+def fix_regions(airports):
+    """Set each airport's region (index 5) by the rules above, in place.
+    Returns the codes whose region changed."""
+    votes = {}
+    for a in airports.values():
+        if a[5]:
+            votes.setdefault(a[3], {}).setdefault(a[5], 0)
+            votes[a[3]][a[5]] += 1
+    region = {cc: max(sorted(v), key=lambda k: v[k]) for cc, v in votes.items()}
+    region.update(COUNTRY_REGION)
+    changed = []
+    for code, a in airports.items():
+        cc, r = a[3], region.get(a[3], a[5])
+        if cc == "RU":
+            r = "AS" if a[1] >= URALS_LON else "EU"
+        elif cc == "TR":
+            r = "EU" if code in EUROPEAN_TURKEY else "AS"
+        if r != a[5]:
+            changed.append(code)
+            a[5] = r
+    return changed
+
 
 def main(out_path):
     with urllib.request.urlopen(SRC, timeout=120) as r:
@@ -45,6 +82,8 @@ def main(out_path):
                 out.append([rt["iata"], rt.get("km") or 0, rt.get("min") or 0, " ".join(codes)])
         if out:
             routes[code] = out
+
+    fix_regions(airports)
 
     # A sanity floor: a truncated or broken download must not replace good data.
     n = sum(len(v) for v in routes.values())
