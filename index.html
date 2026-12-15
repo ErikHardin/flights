@@ -528,6 +528,14 @@
     .admin-search{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;background:var(--surface);color:var(--text);box-sizing:border-box}
     [data-theme="dark"] .admin-tile.warn,[data-theme="dark"] .admin-pending{background:#2a2110;border-color:#6b4f1d}
     [data-theme="dark"] .admin-tile.warn .admin-tile-k,[data-theme="dark"] .admin-tile.warn .admin-tile-v,[data-theme="dark"] .admin-label.warn{color:#f3c77a}
+    /* Airport suggestions, shared by every airport box */
+    .ap-suggest{position:absolute;z-index:3000;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);box-shadow:var(--shadow);overflow-y:auto;max-height:300px}
+    .ap-opt{display:flex;align-items:baseline;gap:10px;padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--border)}
+    .ap-opt:last-child{border-bottom:none}
+    .ap-opt.on,.ap-opt:hover{background:var(--blue-pale)}
+    .ap-code{font-family:'DM Mono',monospace;font-weight:700;font-size:13px;color:var(--text);flex:none}
+    .ap-name{font-size:12.5px;color:var(--grey-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ap-name small{color:var(--grey-light);font-size:11px}
   </style>
 </head>
 <body>
@@ -589,7 +597,7 @@
     <ul style="font-size:13px;color:var(--grey-text);line-height:1.7;margin-bottom:16px;padding-left:18px;">
       <li><strong>Search</strong> — one route at a time. Search by origin, destination, date range, and aircraft type, with departure and arrival times for each flight.</li>
       <li><strong>Hub Scan</strong> — one destination from every United hub at once. Pick a destination city or a whole region, a date (with an optional window of up to &plusmn;30 days) and a minimum number of seats, tap the hub chips to narrow the list, then Scan Hubs. Results come back as a table per hub, one column per upgrade class.</li>
-      <li><strong>Odds</strong> &mdash; how often a city pair shows space, rather than whether it does today. Enter two airport codes and the dates you could travel, choose how many nearby dates to include (&plusmn;3 days unless you change it; the result lists every date that had space), pick a class, and you get the share of saved downloads that showed that class on the route for those dates &mdash; space seen in 1 of 70 downloads reads about 1%, however short the range &mdash; with a per-flight and per-weekday breakdown and all four classes side by side. Only downloads taken by the last date searched count, since a later one can&rsquo;t show it. When a pair shows nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region. United loads inventory close in, so a 0% a year out means &ldquo;not published yet&rdquo;, not &ldquo;never&rdquo;. Because every saved download counts, space that opened and has since gone still counts, and past dates can be rated too. Each new download is added automatically; periods with few downloads read low, and the note under the result says when.</li>
+      <li><strong>Odds</strong> &mdash; how often a city pair shows space, rather than whether it does today. Enter two airport codes and the dates you could travel, choose how many nearby dates to include (&plusmn;3 days unless you change it; the result lists every date that had space), pick a class, and you get the odds of that upgrade showing up on the route for those dates, with a per-flight and per-weekday breakdown and all four classes side by side. When a pair shows nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region. United loads inventory close in, so a 0% a year out means &ldquo;not published yet&rdquo;, not &ldquo;never&rdquo;. Space that opened and has since gone still counts, and past dates can be rated too.</li>
     </ul>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Route Map</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
@@ -788,7 +796,7 @@
     </div>
     <div class="card">
       <div class="card-label">Origin</div>
-      <div class="input-wrap airport-pick"><input type="text" id="originAirport" placeholder="Airport, e.g. CLE — or pick a region" maxlength="3" autocomplete="off" oninput="pickAirport('origin')" /></div>
+      <div class="input-wrap airport-pick"><input type="text" id="originAirport" placeholder="Airport, e.g. CLE — or pick a region" autocomplete="off" oninput="pickAirport('origin')" /></div>
       <div class="region-grid" id="originRegionGrid"></div>
       <div id="originCountrySection" style="display:none">
         <div class="country-section">
@@ -800,7 +808,7 @@
     <div class="swap-divider"><button type="button" class="swap-btn" onclick="swapRegions()" title="Swap origin and destination" aria-label="Swap origin and destination">⇅</button></div>
     <div class="card">
       <div class="card-label">Destination</div>
-      <div class="input-wrap airport-pick"><input type="text" id="destAirport" placeholder="Airport, e.g. LHR — or pick a region" maxlength="3" autocomplete="off" oninput="pickAirport('dest')" /></div>
+      <div class="input-wrap airport-pick"><input type="text" id="destAirport" placeholder="Airport, e.g. LHR — or pick a region" autocomplete="off" oninput="pickAirport('dest')" /></div>
       <div class="region-grid" id="destRegionGrid"></div>
       <div id="destCountrySection" style="display:none">
         <div class="country-section">
@@ -942,7 +950,7 @@
         </div>
       </div>
       <div class="controls-row">
-        <div class="control-wrap"><label>Airport</label><input type="text" class="filter-input" id="filterAirport" placeholder="Any airport" maxlength="3" oninput="applyFiltersSoon()" /></div>
+        <div class="control-wrap"><label>Airport</label><input type="text" class="filter-input" id="filterAirport" placeholder="Any airport" autocomplete="off" oninput="applyFiltersSoon()" /></div>
         <div class="control-wrap"><label>Airline</label><input type="text" class="filter-input" id="filterAirline" placeholder="e.g. UA, LX" maxlength="3" oninput="applyFiltersSoon()" /></div>
       </div>
       <div class="direct-check-row">
@@ -3815,7 +3823,7 @@ function hubScanControlsHTML() {
   return '<div id="savedDrawer-hub"></div>'+
     '<div class="controls-bar" style="margin-bottom:10px;">'+
     '<div class="controls-row">'+
-      '<div class="control-wrap"><label id="hubScanCityLabel">'+(hubScanDir === "out" ? "To" : "From")+' City</label><input type="text" class="filter-input" id="hubScanDest" placeholder="e.g. NRT" maxlength="3" oninput="hubScanPickCity()" /></div>'+
+      '<div class="control-wrap"><label id="hubScanCityLabel">'+(hubScanDir === "out" ? "To" : "From")+' City</label><input type="text" class="filter-input" id="hubScanDest" placeholder="e.g. NRT" autocomplete="off" oninput="hubScanPickCity()" /></div>'+
       '<div class="control-wrap"><label>or Region</label><select class="control-select" id="hubScanRegion" onchange="hubScanPickRegion()">'+
         '<option value="">—</option>'+
         HUB_SCAN_REGIONS.map(function(r){ return '<option value="'+r+'">'+r+'</option>'; }).join("")+
@@ -5392,9 +5400,9 @@ function oddsControlsHTML() {
   return '<div id="savedDrawer-odds"></div>'+
     '<div class="controls-bar" style="margin-bottom:10px;">'+
     '<div class="controls-row swap-row">'+
-      '<div class="control-wrap"><label id="oddsFromLabel">From</label><input type="text" class="filter-input" id="oddsFrom" placeholder="e.g. EWR" maxlength="3" /></div>'+
+      '<div class="control-wrap"><label id="oddsFromLabel">From</label><input type="text" class="filter-input" id="oddsFrom" placeholder="e.g. EWR" autocomplete="off" /></div>'+
       '<button type="button" class="swap-btn" onclick="swapOddsRoute()" title="Swap From and To" aria-label="Swap From and To">⇄</button>'+
-      '<div class="control-wrap"><label id="oddsToLabel">To</label><input type="text" class="filter-input" id="oddsTo" placeholder="e.g. LHR" maxlength="3" /></div>'+
+      '<div class="control-wrap"><label id="oddsToLabel">To</label><input type="text" class="filter-input" id="oddsTo" placeholder="e.g. LHR" autocomplete="off" /></div>'+
     '</div>'+
     '<div class="controls-row">'+
       '<div class="input-wrap"><label>Travel From</label><input type="date" id="oddsStart" onchange="syncOddsEnd()" /></div>'+
@@ -6438,9 +6446,9 @@ function buildCSVPanel() {
       '<div class="hub-chips" id="csvClassChips">'+csvClassChipsHTML()+'</div>'+
     '</div>'+
     '<div class="controls-row swap-row">'+
-      '<div class="control-wrap"><label>Origin Airport</label><input type="text" class="filter-input" id="csvFilterOrigin" placeholder="e.g. ORD" maxlength="3" oninput="" /></div>'+
+      '<div class="control-wrap"><label>Origin Airport</label><input type="text" class="filter-input" id="csvFilterOrigin" placeholder="e.g. ORD" autocomplete="off" oninput="" /></div>'+
       '<button type="button" class="swap-btn" onclick="swapCSVPair(\'csvFilterOrigin\',\'csvFilterDest\')" title="Swap origin and destination" aria-label="Swap origin and destination airports">⇄</button>'+
-      '<div class="control-wrap"><label>Dest Airport</label><input type="text" class="filter-input" id="csvFilterDest" placeholder="e.g. LHR" maxlength="3" oninput="" /></div>'+
+      '<div class="control-wrap"><label>Dest Airport</label><input type="text" class="filter-input" id="csvFilterDest" placeholder="e.g. LHR" autocomplete="off" oninput="" /></div>'+
     '</div>'+
     '<div class="controls-row swap-row">'+
       '<div class="control-wrap"><label>Origin Region</label><select class="control-select" id="csvFilterOriginRegion" onchange="">'+regionOpts+'</select></div>'+
@@ -7405,6 +7413,123 @@ function setLoading(on,btnId,offLabel){
 function showError(msg){document.getElementById("resultsList").innerHTML='<div class="empty-state"><div class="empty-icon">⚠️</div>'+msg+'</div>';document.getElementById("resultsArea").style.display="block"}
 
 ["origin","destination","filterAirport","filterAirline","upgradeFilterAirport"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("input",function(){this.value=this.value.toUpperCase()})});
+
+// ── Airport suggestions ──
+// Every airport box suggests airports as you type, by code, city or airport
+// name, busiest first; tapping one fills in its code. The names come from the
+// Route Map's airport list, fetched the first time a box is focused; until it
+// arrives the short AIRPORT_CITIES table stands in.
+var AIRPORT_INPUT_IDS = { originAirport:1, destAirport:1, filterAirport:1, hubScanDest:1,
+  oddsFrom:1, oddsTo:1, csvFilterOrigin:1, csvFilterDest:1, rmFrom:1, rmTo:1 };
+// Route Map takes a city name itself (and offers a choice when a city has
+// several airports), so only the other boxes turn leftover text into a code.
+var AIRPORT_KEEP_TEXT = { rmFrom:1, rmTo:1 };
+var apBox = null, apInput = null, apList = [], apOn = -1;
+
+function airportSuggestions(q) {
+  q = q.trim().toLowerCase();
+  if (!q) return [];
+  var d = routeMapData, out = [];
+  if (d) {
+    Object.keys(d.airports).forEach(function(c){
+      var a = d.airports[c], code = c.toLowerCase(), city = (a[2]||"").toLowerCase(), name = (a[4]||"").toLowerCase();
+      var rank = code === q ? 0 : code.indexOf(q) === 0 ? 1 : city.indexOf(q) === 0 ? 2
+               : name.indexOf(q) === 0 ? 3 : (city.indexOf(" " + q) !== -1 || name.indexOf(" " + q) !== -1) ? 4 : -1;
+      if (rank < 0) return;
+      out.push({ code:c, city:a[2] || a[4] || "", country:a[3] || "", name:a[4] || "", rank:rank, busy:(d.routes[c]||[]).length });
+    });
+  } else {
+    Object.keys(AIRPORT_CITIES).forEach(function(c){
+      var code = c.toLowerCase(), city = AIRPORT_CITIES[c].toLowerCase();
+      var rank = code === q ? 0 : code.indexOf(q) === 0 ? 1 : city.indexOf(q) === 0 ? 2 : city.indexOf(" " + q) !== -1 ? 4 : -1;
+      if (rank >= 0) out.push({ code:c, city:AIRPORT_CITIES[c], country:"", name:"", rank:rank, busy:0 });
+    });
+  }
+  out.sort(function(x, y){ return x.rank - y.rank || y.busy - x.busy || (x.code < y.code ? -1 : 1); });
+  return out.slice(0, 8);
+}
+
+function apClose() {
+  if (apBox) apBox.style.display = "none";
+  apInput = null; apList = []; apOn = -1;
+}
+
+function apShow(input) {
+  apList = airportSuggestions(input.value);
+  apOn = -1;
+  // A finished code needs no list.
+  if (!apList.length || (apList.length && apList[0].rank === 0 && input.value.trim().length === 3 && apList.length === 1)) return apClose();
+  if (!apBox) {
+    apBox = document.createElement("div");
+    apBox.className = "ap-suggest";
+    // pointerdown, not click, so the box's blur doesn't close the list first.
+    apBox.addEventListener("pointerdown", function(e){
+      var opt = e.target.closest(".ap-opt");
+      if (!opt) return;
+      e.preventDefault();
+      apPick(+opt.getAttribute("data-i"));
+    });
+    document.body.appendChild(apBox);
+  }
+  apInput = input;
+  apBox.innerHTML = apList.map(function(x, i){
+    return '<div class="ap-opt" data-i="'+i+'"><span class="ap-code">'+x.code+'</span>'+
+      '<span class="ap-name">'+rmEsc(x.city)+(x.country ? ', '+rmEsc(x.country) : '')+
+      (x.name && x.name !== x.city ? ' <small>'+rmEsc(x.name)+'</small>' : '')+'</span></div>';
+  }).join("");
+  var r = input.getBoundingClientRect();
+  apBox.style.left  = (r.left + window.scrollX) + "px";
+  apBox.style.top   = (r.bottom + window.scrollY + 4) + "px";
+  apBox.style.width = Math.max(r.width, 260) + "px";
+  if (r.left + Math.max(r.width, 260) > document.documentElement.clientWidth)
+    apBox.style.left = Math.max(4, document.documentElement.clientWidth - Math.max(r.width, 260) - 4 + window.scrollX) + "px";
+  apBox.style.display = "block";
+}
+
+function apHighlight(i) {
+  apOn = i;
+  Array.prototype.forEach.call(apBox.children, function(el, k){ el.classList.toggle("on", k === i); });
+}
+
+// Fill in the code and fire the box's own input handler, so whatever it does
+// when typed in (clearing a region, filtering) happens for a pick too.
+function apPick(i) {
+  var input = apInput, x = apList[i];
+  if (!input || !x) return;
+  input.value = x.code;
+  apClose();
+  input.dispatchEvent(new Event("input", { bubbles:true }));
+  apClose();
+}
+
+document.addEventListener("focusin", function(e){
+  if (!AIRPORT_INPUT_IDS[e.target.id]) return;
+  loadRouteMapData().catch(function(){});
+});
+document.addEventListener("input", function(e){
+  if (!AIRPORT_INPUT_IDS[e.target.id]) return;
+  if (e.isTrusted === false) return;
+  apShow(e.target);
+});
+document.addEventListener("keydown", function(e){
+  if (!apInput || e.target !== apInput || !apBox || apBox.style.display === "none") return;
+  if (e.key === "ArrowDown") { e.preventDefault(); apHighlight(Math.min(apOn + 1, apList.length - 1)); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); apHighlight(Math.max(apOn - 1, 0)); }
+  else if (e.key === "Enter" && apOn >= 0) { e.preventDefault(); apPick(apOn); }
+  else if (e.key === "Escape") apClose();
+});
+// Leaving a box with a city name in it takes the best match's code, since the
+// searches behind these boxes want a code.
+document.addEventListener("focusout", function(e){
+  var input = e.target;
+  if (!AIRPORT_INPUT_IDS[input.id]) return;
+  if (input === apInput) apClose();
+  var v = input.value.trim();
+  if (AIRPORT_KEEP_TEXT[input.id] || v.length <= 3) return;
+  var best = airportSuggestions(v)[0];
+  if (best) { input.value = best.code; input.dispatchEvent(new Event("input", { bubbles:true })); }
+});
+window.addEventListener("resize", apClose);
 
 try { loadFlightSchedule(); init(); } catch(e) { console.error('Init error:', e.message, e.stack); alert('Init error: ' + e.message); }
 </script>
