@@ -525,6 +525,23 @@
     .admin-tag{font-size:10px;font-weight:600;color:var(--blue-dark);background:var(--blue-pale);padding:1px 6px;border-radius:10px;margin-right:6px;white-space:nowrap}
     .admin-msg{font-size:13px;color:var(--grey-text);text-align:center;padding:16px}
     .admin-msg.err{color:#c0392b}
+    .admin-label-row{display:flex;justify-content:space-between;align-items:center}
+    .admin-refresh{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:15px;border:1.5px solid var(--border);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--blue-dark);letter-spacing:0;text-transform:none;cursor:pointer}
+    .admin-refresh .ic{font-size:14px;display:inline-block}
+    .admin-refresh.spin .ic{animation:adminSpin 1s linear infinite}
+    .admin-refresh:disabled{cursor:default}
+    @keyframes adminSpin{to{transform:rotate(360deg)}}
+    .admin-checked{font-size:11px;color:var(--grey-light);text-align:right;padding:0 4px;margin-top:6px;min-height:14px}
+    .admin-tile-s{font-size:11px;color:var(--grey-light);margin-top:2px}
+    .admin-table{width:100%;border-collapse:collapse}
+    .admin-table th{font-size:11px;font-weight:600;color:var(--grey-text);text-align:right;padding:9px 14px 7px;border-bottom:1px solid var(--surface2)}
+    .admin-table td{padding:9px 14px;border-bottom:1px solid var(--surface2);text-align:right;font-family:'DM Mono',monospace;font-size:13px}
+    .admin-table th:first-child,.admin-table td:first-child{text-align:left}
+    .admin-table tr:last-child td{border-bottom:none}
+    .admin-table .cls{font-family:'DM Sans',sans-serif;font-weight:700}
+    .admin-table .cls small{display:block;font-weight:400;font-size:11px;color:var(--grey-text)}
+    .admin-fresh{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 14px 6px;background:var(--surface2)}
+    .admin-fresh-legend{display:flex;justify-content:space-between;font-size:11px;color:var(--grey-text);padding:0 14px 12px}
     .admin-search{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;background:var(--surface);color:var(--text);box-sizing:border-box}
     [data-theme="dark"] .admin-tile.warn,[data-theme="dark"] .admin-pending{background:#2a2110;border-color:#6b4f1d}
     [data-theme="dark"] .admin-tile.warn .admin-tile-k,[data-theme="dark"] .admin-tile.warn .admin-tile-v,[data-theme="dark"] .admin-label.warn{color:#f3c77a}
@@ -682,9 +699,17 @@
   <div class="admin-body" id="adminBody"></div>
   <!-- Upgrade data refresh, moved here from the hidden triple-tap row on UA Upgrades -->
   <div class="admin-body" id="adminDataWrap" style="display:none">
-    <div class="admin-card">
-      <div class="admin-info"><span>Last download</span><span id="adminDataLast">Checking…</span></div>
-      <div class="admin-info"><span>Saved for Odds history</span><span id="adminDataHist">Checking…</span></div>
+    <div>
+      <div class="admin-label admin-label-row"><span>Status</span><button class="admin-refresh" id="adminDataRefresh" onclick="refreshAdminData()"><span class="ic">&#x21bb;</span> Refresh</button></div>
+      <div class="admin-card">
+        <div class="admin-info"><span>Last download</span><span id="adminDataLast">Checking…</span></div>
+        <div class="admin-info"><span>Saved for Odds history</span><span id="adminDataHist">Checking…</span></div>
+      </div>
+      <div class="admin-checked" id="adminDataChecked"></div>
+    </div>
+    <div>
+      <div class="admin-label">Current data</div>
+      <div id="adminDataSummary"><div class="admin-msg">Loading…</div></div>
     </div>
     <div>
       <div class="admin-label">With the Shortcut</div>
@@ -2035,6 +2060,7 @@ async function fetchUpgradeExtraCSVs() {
   invalidateOddsBounds();
   applyThroughRoutes();
   renderCsvClassChips();
+  renderAdminDataSummary();
   // Anything already on screen was drawn without these; redraw it now they exist.
   if (upgradeView === "hub"  && document.getElementById("hubScanResults")) rerunHubScanIfShown();
   if (upgradeView === "odds" && document.getElementById("oddsResults"))    rerunOddsIfShown();
@@ -2050,6 +2076,7 @@ async function fetchUpgradeCSV() {
     if (!res.ok) throw new Error("HTTP " + res.status);
     ingestPZExport(parseUpgradeCSV(await res.text()));
     showCSVUpgradeResults();
+    renderAdminDataSummary();
     fetchUpgradeExtraCSVs();   // fire and forget; Hub Scan picks them up on arrival
   } catch(e) {
     document.getElementById("csvUpgradeLoading").style.display = "none";
@@ -3667,6 +3694,7 @@ async function handleCSVFiles(input) {
   }
 
   applyThroughRoutes();
+  renderAdminDataSummary();
   csvJustLoaded = true;
   showCSVUpgradeResults();
   csvJustLoaded = false;
@@ -7113,25 +7141,95 @@ function adminShow(view){
   document.getElementById("adminScreen").scrollTop = 0;
   renderAdmin();
   if(view === "bonuses") loadTransferBonuses(true).then(renderBonusAdmin);
-  if(view === "data") loadAdminDataStatus();
+  if(view === "data") { loadAdminDataStatus(); renderAdminDataSummary(); }
+}
+
+// Refresh: check the last download again and reload the upgrade data the summary reads.
+async function refreshAdminData(){
+  var btn = document.getElementById("adminDataRefresh");
+  if(btn.disabled) return;
+  btn.disabled = true; btn.classList.add("spin");
+  document.getElementById("adminDataLast").textContent = "Checking…";
+  document.getElementById("adminDataHist").textContent = "Checking…";
+  try { await Promise.all([loadAdminDataStatus(), fetchUpgradeCSV()]); }
+  finally { btn.disabled = false; btn.classList.remove("spin"); }
+}
+
+// Summary of the upgrade data the app has loaded: one row per flight, date and class.
+function renderAdminDataSummary(){
+  var el = document.getElementById("adminDataSummary");
+  if(!el || adminView !== "data") return;
+  var all = [], per = {};
+  UPGRADE_CLASSES.forEach(function(fc){
+    var rows = (csvUpgradeByClass[fc] || []).filter(function(r){ return !r.via; });   // not the leg copies
+    var routes = {}, seats = 0;
+    rows.forEach(function(r){
+      routes[r.origin_airport+"-"+r.destination_airport] = 1;
+      seats += parseInt(String(r.inventory).replace(/\D/g,""), 10) || 0;
+      all.push(r);
+    });
+    per[fc] = { flights:rows.length, routes:Object.keys(routes).length, seats:seats };
+  });
+  if(!all.length){ el.innerHTML = '<div class="admin-msg">No upgrade data loaded yet.</div>'; return; }
+
+  var routes = {}, seats = 0, first = "", last = "", fresh = [0,0,0];
+  all.forEach(function(r){
+    routes[r.origin_airport+"-"+r.destination_airport] = 1;
+    seats += parseInt(String(r.inventory).replace(/\D/g,""), 10) || 0;
+    var d = r.departure_date;
+    if(d && (!first || d < first)) first = d;
+    if(d && (!last  || d > last))  last  = d;
+    var s = String(r.last_seen).toLowerCase(), n = parseInt(s, 10);
+    if(/day/.test(s)) fresh[n <= 1 ? 0 : n <= 4 ? 1 : 2]++;
+    else if(/week|month|year/.test(s)) fresh[2]++;
+    else fresh[0]++;   // minutes, hours, just now
+  });
+  var fmt = function(n){ return n.toLocaleString("en-US"); };
+  var md  = function(iso){ return new Date(iso+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}); };
+  var days = Math.round((new Date(last+"T12:00:00") - new Date(first+"T12:00:00"))/86400000) + 1;
+  var y1 = first.slice(0,4), y2 = last.slice(0,4);
+  var pct = fresh.map(function(n){ return Math.round(100*n/all.length); });
+
+  el.innerHTML =
+    '<div class="admin-tiles">'+
+      '<div class="admin-tile"><div class="admin-tile-k">Flights with space</div><div class="admin-tile-v">'+fmt(all.length)+'</div><div class="admin-tile-s">all classes</div></div>'+
+      '<div class="admin-tile"><div class="admin-tile-k">Routes</div><div class="admin-tile-v">'+fmt(Object.keys(routes).length)+'</div><div class="admin-tile-s">city pairs</div></div>'+
+      '<div class="admin-tile"><div class="admin-tile-k">Seats</div><div class="admin-tile-v">'+fmt(seats)+'</div><div class="admin-tile-s">sum of all classes</div></div>'+
+      '<div class="admin-tile"><div class="admin-tile-k">Dates covered</div><div class="admin-tile-v" style="font-size:16px;margin-top:6px">'+md(first)+' &rarr; '+md(last)+'</div><div class="admin-tile-s">'+(y1 === y2 ? y1 : y1+' &ndash; '+y2)+' &middot; '+days+' days</div></div>'+
+    '</div>'+
+    '<div class="admin-card" style="margin-top:10px"><table class="admin-table">'+
+      '<tr><th>Class</th><th>Flights</th><th>Routes</th><th>Seats</th></tr>'+
+      UPGRADE_CLASSES.map(function(fc){
+        var p = per[fc];
+        return '<tr><td class="cls">'+fc+'<small>'+(UPGRADE_CLASS_LABELS[fc]||"")+'</small></td><td>'+fmt(p.flights)+'</td><td>'+fmt(p.routes)+'</td><td>'+fmt(p.seats)+'</td></tr>';
+      }).join("")+
+    '</table></div>'+
+    '<div class="admin-card" style="margin-top:10px">'+
+      '<div class="admin-info" style="border-bottom:none;padding-bottom:4px"><span>How recently seen (seats.aero)</span></div>'+
+      '<div class="admin-fresh"><div style="width:'+(100*fresh[0]/all.length)+'%;background:#059669"></div><div style="width:'+(100*fresh[1]/all.length)+'%;background:#6ee7b7"></div><div style="width:'+(100*fresh[2]/all.length)+'%;background:#d1d5db"></div></div>'+
+      '<div class="admin-fresh-legend"><span>&le;1 day '+pct[0]+'%</span><span>2&ndash;4 days '+pct[1]+'%</span><span>older '+pct[2]+'%</span></div>'+
+    '</div>';
 }
 
 // When the upgrade file was last committed, and how much the Odds history holds.
 function loadAdminDataStatus(){
   var last = document.getElementById("adminDataLast"), hist = document.getElementById("adminDataHist");
-  fetch("https://api.github.com/repos/ErikHardin/flights/commits?path=PNPZ_Data_PZ.csv&per_page=1")
+  var a = fetch("https://api.github.com/repos/ErikHardin/flights/commits?path=PNPZ_Data_PZ.csv&per_page=1")
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(c){
       var at = c && c[0] && c[0].commit && c[0].commit.committer && c[0].commit.committer.date;
       last.textContent = at ? adminWhen(at)+" ("+adminAgo(at)+")" : "Couldn't check";
     })
     .catch(function(){ last.textContent = "Couldn't check"; });
-  fetch(UPGRADE_HISTORY_URL + ".json?t=" + Date.now())
+  var b = fetch(UPGRADE_HISTORY_URL + ".json?t=" + Date.now())
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(m){
       hist.textContent = m && m.count ? m.count+" downloads since "+formatDate(m.first) : "Not built yet";
     })
     .catch(function(){ hist.textContent = "Couldn't check"; });
+  return Promise.all([a, b]).then(function(){
+    document.getElementById("adminDataChecked").textContent = "Checked at " + new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+  });
 }
 
 async function loadAdminData(){
