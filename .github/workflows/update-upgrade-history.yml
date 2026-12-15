@@ -28,8 +28,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # A rebuild reads every past version of the data files.
-          fetch-depth: ${{ inputs.rebuild && '0' || '1' }}
+          # Full history: a rebuild reads every past version of the data
+          # files, and the script rebuilds on its own when the history file
+          # is in the older format.
+          fetch-depth: 0
 
       - name: Add this download to the history
         run: python3 .github/scripts/build-upgrade-history.py ${{ inputs.rebuild && '--rebuild' || '' }}
