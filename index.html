@@ -5282,10 +5282,10 @@ function oddsCoverage(a, fc) {
 function oddsHistoryNote(a) {
   if (a.start >= todayISO()) return "";
   var c = oddsCoverage(a, oddsClass);
-  if (!c) return " Past dates need the saved download history, which is still loading.";
-  if (!c.bare) return " Every past date in this range had a "+oddsClass+" download in the two weeks before it.";
-  return " "+c.bare+" of the "+c.past+" past date"+(c.past === 1 ? "" : "s")+" here had no "+oddsClass+
-         " download in the two weeks before, so space on "+(c.bare === 1 ? "it" : "them")+" was likely missed and the rate reads low.";
+  if (!c) return " Past dates are still loading.";
+  if (!c.bare) return "";
+  return " "+c.bare+" of the "+c.past+" past date"+(c.past === 1 ? "" : "s")+" here "+(c.bare === 1 ? "has" : "have")+
+         " little "+oddsClass+" data, so the odds may read low.";
 }
 
 // ── Odds ──
@@ -5711,9 +5711,8 @@ function renderOdds(a) {
   var pct      = oddsPct(hits, dl);
   var roster   = Object.keys(st.roster);
   var pairCity = function(c){ return AIRPORT_CITIES[c] ? ' <span style="color:var(--grey-light);font-weight:500">'+AIRPORT_CITIES[c]+'</span>' : ''; };
-  var dlWord   = function(n){ return n === 1 ? 'download' : 'downloads'; };
 
-  if (cnt) cnt.textContent = hits ? hits + " of " + dl + " " + dlWord(dl) : "0";
+  if (cnt) cnt.textContent = fmtPct(pct);
 
   // ── Unknown airport ────────────────────────────────────────────────────────
   var unknown = [a.origin, a.dest].filter(function(c){ return !st.seen[c]; });
@@ -5744,8 +5743,7 @@ function renderOdds(a) {
     '<div class="odds-pair">'+a.origin+pairCity(a.origin)+' → '+a.dest+pairCity(a.dest)+' · '+oddsClass+
       (a.min > 1 ? ' · '+a.min+'+ seats' : '')+'</div>'+
     '<div class="odds-pct" style="color:'+oddsColor(pct)+'">'+(never ? (noData ? "No data" : "Never") : fmtPct(pct))+'</div>'+
-    '<div class="odds-frac">Space in '+hits+' of '+dl+' '+dlWord(dl)+
-      ', for '+formatDate(a.start)+' – '+formatDate(a.end)+'</div>'+
+    '<div class="odds-frac">'+formatDate(a.start)+' – '+formatDate(a.end)+'</div>'+
     (a.picked && a.picked.flex ? '<div class="odds-frac">Your dates '+dateSpan(a.picked.start, a.picked.end)+' ± '+a.picked.flex+' days</div>' : '')+
     oddsDatesHTML(mine.days, a.picked)+
   '</div>';
@@ -5754,7 +5752,7 @@ function renderOdds(a) {
   var notes = "";
   if (never) {
     var others = classes.filter(function(fc){ return fc !== oddsClass && countKeys(st.byClass[fc].snaps); })
-      .map(function(fc){ var n = countKeys(st.byClass[fc].snaps); return fc+' in '+n+' '+dlWord(n); });
+      .map(function(fc){ return fc+' '+fmtPct(oddsPct(countKeys(st.byClass[fc].snaps), oddsDownloads(fc, a.end))); });
     var revN = countKeys((st.revByClass[oddsClass]||{snaps:{}}).snaps);
     notes = '<div class="odds-card"><h4>No '+oddsClass+' in this range</h4>'+
       '<div style="font-size:12.5px;color:var(--grey-text);line-height:1.6">'+
@@ -5763,7 +5761,7 @@ function renderOdds(a) {
             (a.min > 1 ? ' at '+a.min+'+ seats' : '')+'.'
           : a.origin+'→'+a.dest+' has no upgrade space of any class in this range.')+
         (others.length ? '<br>Other classes on this pair: '+others.join(', ')+'.' : '')+
-        (revN ? '<br>The other direction does better: '+a.dest+'→'+a.origin+' showed '+oddsClass+' in '+revN+' '+dlWord(revN)+'. Tap ⇄ to see it.' : '')+
+        (revN ? '<br>The other direction does better: '+a.dest+'→'+a.origin+' shows '+oddsClass+' '+fmtPct(oddsPct(revN, dl))+'. Tap ⇄ to see it.' : '')+
       '</div></div>';
   }
 
@@ -5793,7 +5791,7 @@ function renderOdds(a) {
               '<td class="k">'+x.o+' → '+x.t+'<div class="odds-tier">'+x.tier+'</div></td>'+
               '<td>'+oddsBar(p, bestPct)+'</td>'+
               '<td class="v" style="color:'+oddsColor(p)+'">'+fmtPct(p)+'</td>'+
-              '<td class="n">'+x.n+'/'+dl+'</td>'+
+              
             '</tr>';
           }).join("")+'</table>'
         // No neighbour beating a zero is itself the answer: the whole area is
@@ -5818,12 +5816,12 @@ function renderOdds(a) {
     // A past range no download of this class covered is a gap, not a 0%.
     var cov = n ? null : oddsCoverage(a, fc);
     if (!classDl[ci] || (cov && cov.none)) return '<tr class="'+(fc === oddsClass ? 'odds-row-on' : '')+'">'+
-      '<td class="k">'+fc+'</td><td></td><td class="v" style="color:var(--grey-light)">No data</td><td class="n">—</td></tr>';
+      '<td class="k">'+fc+'</td><td></td><td class="v" style="color:var(--grey-light)">No data</td></tr>';
     return '<tr class="'+(fc === oddsClass ? 'odds-row-on' : '')+'">'+
       '<td class="k">'+fc+'</td>'+
       '<td>'+oddsBar(p, classMax)+'</td>'+
       '<td class="v" style="color:'+(fc === oddsClass ? 'var(--blue-dark)' : oddsColor(p))+'">'+fmtPct(p)+'</td>'+
-      '<td class="n">'+n+'/'+classDl[ci]+'</td>'+
+      
     '</tr>';
   }).join("");
   var classCard = '<div class="odds-card"><h4>Every class, same range</h4>'+
@@ -5844,7 +5842,7 @@ function renderOdds(a) {
         var n = countKeys(st.perWeekday[i]), p = dowPcts[i];
         return '<tr><td class="k">'+name+'</td><td>'+oddsBar(p, dowMax)+'</td>'+
           '<td class="v" style="color:'+oddsColor(p)+'">'+(dowInRange[i] ? fmtPct(p) : '—')+'</td>'+
-          '<td class="n">'+n+'/'+dl+'</td></tr>';
+          '</tr>';
       }).join("")+'</table></div>';
   }
 
@@ -5865,7 +5863,7 @@ function renderOdds(a) {
         var p = oddsPct(r.n, dl);
         return '<tr><td class="k">'+r.flight+'</td><td>'+oddsBar(p, flightMax)+'</td>'+
           '<td class="v" style="color:'+oddsColor(p)+'">'+fmtPct(p)+'</td>'+
-          '<td class="n">'+r.n+'/'+dl+'</td></tr>';
+          '</tr>';
       }).join("")+'</table></div>';
   }
 
@@ -5875,11 +5873,7 @@ function renderOdds(a) {
   var missing = UPGRADE_CLASSES.filter(function(fc){ return classes.indexOf(fc) === -1; });
   // Just the cabin key and any class with no export — the codes are the one
   // thing the tables above can't explain themselves.
-  var source = upgradeHistory
-    ? 'Odds is the share of saved '+oddsClass+' downloads taken by '+formatDate(a.end)+
-      ' that showed space on this route for these dates, out of '+upgradeHistoryCount+' saved download'+(upgradeHistoryCount === 1 ? '' : 's')+
-      (upgradeHistoryDays.length ? ' since '+formatDate(upgradeHistoryDays[0]) : '')+'.'
-    : 'The saved downloads haven\u2019t loaded, so this counts today\u2019s file only.';
+  var source = upgradeHistory ? '' : 'Past data hasn\u2019t loaded yet, so this uses today\u2019s file only.';
   var note = '<div class="scan-note">'+source+oddsHistoryNote(a)+
     (legend ? ' '+legend+'.' : '')+
     (missing.length ? ' No export published yet for '+missing.join(", ")+'.' : '')+
