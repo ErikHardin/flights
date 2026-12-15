@@ -7,11 +7,13 @@ space that opened and was taken in between. This file keeps every row any
 snapshot ever held, so Odds can say how often a route actually showed space.
 
 upgrade_history.txt  - one line per route, flight and class, listing every
-                       departure date any snapshot showed space on, with the
-                       most seats seen. Grouped this way it is a fifth the size
-                       of one row per date, which matters on a phone:
-                         origin,destination,flight,class,day day:seats ...
-                       day = days since 2026-01-01; ":seats" only when not 1.
+                       departure date any snapshot showed space on and which
+                       snapshots showed it, so Odds can say "in 1 of 70
+                       downloads" rather than "ever":
+                         origin,destination,flight,class,day@runs day@runs ...
+                       day = days since 2026-01-01; runs = "."-joined snapshot
+                       indexes (into upgrade_history.json's list) as "a" or
+                       "a-b", each with ":seats" when not 1, e.g. 249@3-5:2.9
 through_routes.json  - flights that stop under one number (UA152 LAX-HKG-SGN),
                        so the app can count whole-trip space on each leg. See
                        through_routes.py.
@@ -24,6 +26,9 @@ upgrade_history.json - which snapshots (commits) are in it and which classes
                                       now (one snapshot, keyed by HEAD)
   build-upgrade-history.py --rebuild  start over from every version of those
                                       files in git history (needs a full clone)
+
+A history in the older format (no "@", so no record of which snapshot showed
+what) is rebuilt from git history automatically.
 """
 import csv, io, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -68,6 +73,8 @@ def merge(rows, text, classes):
 
 
 def load():
+    """rows: key -> {snapshot index: seats}. None when the file is in the older
+    format, which kept no record of which snapshot showed what."""
     rows, meta = {}, {"snapshots": []}
     if os.path.exists(HIST_TXT):
         with open(HIST_TXT) as f:
@@ -76,26 +83,61 @@ def load():
                     continue
                 o, d, flight, fc, days = line.rstrip("\n").split(",", 4)
                 for tok in days.split():
-                    day, _, seats = tok.partition(":")
+                    day, at, runs = tok.partition("@")
+                    if not at:
+                        return None, meta
                     date = (BASE + timedelta(days=int(day))).isoformat()
-                    rows[(date, flight, o, d, fc)] = int(seats or 1)
+                    rows[(date, flight, o, d, fc)] = decode_runs(runs)
     if os.path.exists(HIST_META):
         with open(HIST_META) as f:
             meta = json.load(f)
     return rows, meta
 
 
+def decode_runs(text):
+    out = {}
+    for run in text.split("."):
+        span, _, seats = run.partition(":")
+        a, _, b = span.partition("-")
+        for i in range(int(a), int(b or a) + 1):
+            out[i] = int(seats or 1)
+    return out
+
+
+def encode_runs(snaps):
+    """{3: 2, 4: 2, 5: 2, 9: 1} -> "3-5:2.9": consecutive snapshots with the
+    same seats share one run, which keeps the file about twice the old size."""
+    items, out, i = sorted(snaps.items()), [], 0
+    while i < len(items):
+        a, seats = items[i]
+        j = i
+        while j + 1 < len(items) and items[j + 1][0] == items[j][0] + 1 and items[j + 1][1] == seats:
+            j += 1
+        b = items[j][0]
+        out.append((str(a) if a == b else f"{a}-{b}") + ("" if seats == 1 else f":{seats}"))
+        i = j + 1
+    return ".".join(out)
+
+
+def fold(rows, snapshot, idx):
+    """Record one snapshot's rows (key -> seats) as snapshot idx."""
+    for key, seats in snapshot.items():
+        rows.setdefault(key, {})[idx] = seats
+
+
 def save(rows, meta):
     groups = defaultdict(list)
-    for (date, flight, o, d, fc), seats in rows.items():
-        groups[(o, d, flight, fc)].append(((Date.fromisoformat(date) - BASE).days, seats))
+    for (date, flight, o, d, fc), snaps in rows.items():
+        groups[(o, d, flight, fc)].append(((Date.fromisoformat(date) - BASE).days, encode_runs(snaps)))
     with open(HIST_TXT, "w") as f:
         f.write("# United upgrade space ever seen, for the Odds view. Built by .github/scripts/build-upgrade-history.py\n")
-        f.write("# origin,destination,flight,class,days  (day = days since 2026-01-01, :n = most seats seen when not 1)\n")
+        f.write("# origin,destination,flight,class,day@runs  (day = days since 2026-01-01; runs = snapshot indexes a or a-b, :n = seats when not 1)\n")
         for key in sorted(groups):
-            days = " ".join(str(day) if seats == 1 else f"{day}:{seats}" for day, seats in sorted(groups[key]))
+            days = " ".join(f"{day}@{runs}" for day, runs in sorted(groups[key]))
             f.write(",".join(key) + "," + days + "\n")
-    snaps = sorted(meta["snapshots"], key=lambda s: s["at"])
+    # Not re-sorted: the runs index this list, so it stays in the order the
+    # snapshots were added, which is commit order.
+    snaps = meta["snapshots"]
     meta = {
         "count": len(snaps),
         "first": snaps[0]["at"][:10] if snaps else "",
@@ -135,14 +177,15 @@ def add_current(rows, meta):
     if any(s["commit"] == commit or s.get("blobs") == blobs for s in meta["snapshots"]):
         print(f"{commit}: this download is already in the history")
         return False
-    n, classes = 0, set()
+    n, classes, snap = 0, set(), {}
     for path in DATA_FILES:
         if os.path.exists(path):
             with open(path, newline="") as f:
-                n += merge(rows, f.read(), classes)
+                n += merge(snap, f.read(), classes)
     if not n:
         print("No upgrade rows found")
         return False
+    fold(rows, snap, len(meta["snapshots"]))
     at = git("log", "-1", "--format=%cI", "HEAD").decode().strip()
     meta["snapshots"].append({"commit": commit, "at": to_utc(at), "rows": n,
                               "classes": sorted(classes), "blobs": blobs})
@@ -160,14 +203,15 @@ def rebuild():
             print(f"{commit} {at[:10]}: same files as an earlier commit, skipped")
             continue
         seen.add(blobs)
-        n, classes = 0, set()
+        n, classes, snap = 0, set(), {}
         for path in DATA_FILES:
             try:
                 text = git("show", f"{commit}:{path}").decode("utf-8", "replace")
             except subprocess.CalledProcessError:
                 continue  # that file didn't exist at this commit
-            n += merge(rows, text, classes)
+            n += merge(snap, text, classes)
         if n:
+            fold(rows, snap, len(meta["snapshots"]))
             meta["snapshots"].append({"commit": commit, "at": to_utc(at), "rows": n,
                                       "classes": sorted(classes), "blobs": blobs})
             print(f"{commit} {at[:10]}: {n:,} rows")
@@ -183,5 +227,8 @@ if __name__ == "__main__":
         save(*rebuild())
     else:
         rows, meta = load()
-        if add_current(rows, meta):
+        if rows is None:
+            print("History is in the older format; rebuilding from git history")
+            save(*rebuild())
+        elif add_current(rows, meta):
             save(rows, meta)

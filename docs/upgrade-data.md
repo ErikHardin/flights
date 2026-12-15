@@ -211,49 +211,47 @@ other two. Search and Hub Scan ask "where is there space right now". Odds asks
 spending PlusPoints, not after.
 
 Enter two airport codes and the dates you could travel, pick a class, and it
-reports two rates over the same range, plus all four classes side by side, a
-per-flight breakdown and a day-of-week pattern.
+reports how often the saved downloads showed space, plus all four classes side
+by side, a per-flight breakdown and a day-of-week pattern.
 
-### What the percentages mean
+### What the percentage means
 
-**The export records only space that exists.** There is no row for a flight with
-nothing open, so the file carries no zeroes and a rate needs a denominator the
-data doesn't supply. That denominator is **the calendar days in the range you
-enter**, which is why the range is a control rather than a fixed window.
+**It is a rate per download, not per day.** Every download of the export is
+saved (see `upgrade_history.txt` below), and the headline is:
 
-| | Definition |
-|---|---|
-| Day rate | Distinct `departure_date`s on the pair meeting the seat minimum ÷ days in range |
-| Flight rate | Distinct `(date, flight_number)` sightings ÷ (roster × days in range) |
+> saved downloads of this class, taken on or before the last date searched,
+> that showed space on the pair on any date in the range
+> ÷ saved downloads of this class taken on or before that date
 
-The roster is the distinct flight numbers seen on the pair across any class
-inside the range, and it is not seat-filtered — a flight showing one seat still
-operates. It does count a seasonal flight the same as a daily one, so the flight
-rate runs conservative on an irregular roster.
+So space that turned up in 1 of 70 downloads reads about 1%, however short the
+range. (It used to be days-with-space ÷ days-in-range, which made a single
+sighting in a two-day range read 50%.) A download taken after the range has
+passed can't show it, so it isn't counted. Each class has its own denominator:
+the early downloads were PZ only.
 
-Both rates are printed with their raw fraction (`2 of 30 days`), because the
-fraction is the part that can be checked.
+The per-flight, per-weekday, per-class and nearby rows use the same rule — the
+downloads that showed that flight, weekday, class or route, over the same
+downloads — and each prints its raw fraction (`2/74`), because the fraction is
+the part that can be checked. The seat minimum is applied to each download's own
+seat count.
+
+`upgrade_history.txt` records, for each route, flight, class and date, which
+downloads showed space and with how many seats (`249@3-5:2.9` = downloads 3 to 5
+with 2 seats, and download 9 with 1). The indexes point into the `snapshots`
+list in `upgrade_history.json`. If the history file can't load, Odds falls back
+to today's file alone, one download, so it can only say yes or no.
 
 ### Why the range matters
 
-United loads upgrade space close in, so the export is heavily front-loaded:
-roughly 850 rows/day for the coming month against ~50/day a year out. A rate
-averaged over the whole file therefore mostly measures how far ahead United has
-published, not how good the route is. EWR→LHR PZ reads 4.4% over the full 338
-days and about 7% over any window you would actually book.
-
-So keep the range near the dates you would really travel. Widen it to compare
-routes or classes against each other — the front-loading biases every pair the
-same way, so the ranking holds even where the absolute number is pessimistic.
-
-The same caveat applies to a zero. No PZ over a month of densely loaded dates is
-a real answer; no PZ over a month a year out mostly means United has not
-published anything there yet.
+United loads upgrade space close in, so a date a year out is in far fewer
+downloads than next week is. Keep the range near the dates you would really
+travel. A zero a year out mostly means United has not published anything there
+yet.
 
 ### Nearby alternatives
 
 When the pair shows nothing for the chosen class, or when a neighbouring airport
-beats it by **2x the days and at least 5 percentage points**, a *Nearby instead*
+beats it by **2x the downloads and at least 5 percentage points**, a *Nearby instead*
 card lists the better options — swapping either end, so "fly from LGA" and "fly
 to IAH" both appear. Only options that actually beat your pair are listed, five
 at most.
