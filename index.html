@@ -553,6 +553,28 @@
     .ap-code{font-family:'DM Mono',monospace;font-weight:700;font-size:13px;color:var(--text);flex:none}
     .ap-name{font-size:12.5px;color:var(--grey-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .ap-name small{color:var(--grey-light);font-size:11px}
+
+    /* Seat map: a typical United layout for a plane type, opened by tapping
+       the aircraft name on an Upgrades or Hub Scan result. */
+    .craft-link{color:var(--blue-dark);text-decoration:underline dotted;text-underline-offset:2px;cursor:pointer}
+    .sm-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:3000;display:flex;align-items:flex-end;justify-content:center}
+    .sm-sheet{background:var(--surface);width:100%;max-width:480px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + var(--safe-bottom));box-shadow:0 -4px 24px rgba(0,0,0,.2)}
+    .sm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .sm-title{font-size:16px;font-weight:600;color:var(--text)}
+    .sm-close{background:var(--surface2);border:none;border-radius:50%;width:28px;height:28px;font-size:14px;color:var(--grey-text);cursor:pointer;flex:none}
+    .sm-note{font-size:11px;color:var(--grey-light);margin:4px 0 10px;line-height:1.4}
+    .sm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+    .sm-tab{background:var(--surface2);border:1.5px solid var(--border);border-radius:16px;padding:5px 11px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--grey-text);cursor:pointer}
+    .sm-tab.on{background:var(--blue-pale);border-color:var(--blue-primary);color:var(--blue-dark);font-weight:600}
+    .sm-sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+    .sm-chip{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--grey-text);background:var(--surface2);border-radius:12px;padding:3px 9px}
+    .sm-chip i{width:10px;height:10px;border-radius:3px;display:inline-block}
+    .sm-plane{background:var(--surface2);border:2px solid var(--border);border-radius:120px 120px 24px 24px;padding:48px 6px 16px}
+    .sm-cabin-l{font-size:11px;font-weight:700;color:var(--grey-text);text-align:center;margin:12px 0 6px}
+    .sm-row{display:flex;justify-content:center;align-items:center;gap:3px;margin:3px 0}
+    .sm-n{width:18px;font-family:'DM Mono',monospace;font-size:9px;color:var(--grey-light);text-align:center;flex:none}
+    .sm-s{border-radius:4px;flex:none;font-size:8px;line-height:1;color:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center}
+    .sm-gap{width:12px;flex:none}
   </style>
 </head>
 <body>
@@ -4102,7 +4124,7 @@ function renderHubScan(byHub, classes) {
               (AIRPORT_CITIES[r.city] ? ' · '+AIRPORT_CITIES[r.city] : '')+'</div>' : '')+
             (t ? '<div class="scan-sub scan-times">'+fmt12(t.dep)+' → '+fmt12(t.arr)+'</div>' : '')+
             (r.via ? '<div class="scan-sub" style="color:var(--blue-dark)">via '+r.via+'</div>' : '')+
-            (r.aircraft ? '<div class="scan-sub scan-craft" title="'+r.aircraft+'">'+r.aircraft+'</div>' : '')+
+            (r.aircraft ? '<div class="scan-sub scan-craft" title="'+r.aircraft+'">'+craftHtml(r.aircraft)+'</div>' : '')+
           '</td>'+
           classes.map(function(fc){
             var n = r.inv[fc] || 0;
@@ -6695,7 +6717,7 @@ function renderCSVResults() {
           '<div class="upgrade-date">'+formatDate(row.departure_date)+' · '+row.flight_number+'</div>'+
           (row.via ? '<div style="font-size:11px;color:var(--blue-dark);margin-top:2px;">Listed as the whole trip, '+row.via+'</div>' : '')+
           (times ? '<div style="font-size:12px;font-weight:600;color:var(--text);margin-top:2px;">'+fmt12(times.dep)+' → '+fmt12(times.arr)+'</div>' : '')+
-          '<div style="font-size:11px;color:var(--grey-light);margin-top:2px;">'+row.aircraft+'</div>'+
+          '<div style="font-size:11px;color:var(--grey-light);margin-top:2px;">'+craftHtml(row.aircraft)+'</div>'+
         '</div>'+
         '<div style="text-align:right;">'+
           '<div style="font-family:DM Mono,monospace;font-size:18px;font-weight:700;color:'+invColor+'">'+row.inventory+'</div>'+
@@ -7622,6 +7644,166 @@ document.addEventListener("focusout", function(e){
   if (best) { input.value = best.code; input.dispatchEvent(new Event("input", { bubbles:true })); }
 });
 window.addEventListener("resize", apClose);
+
+// ── Seat map ────────────────────────────────────────────────────────────────
+// A typical United layout per plane type, drawn from the table below. It is
+// not the seat map of a given flight: United flies some types in more than
+// one layout, and nothing here says which seats are taken.
+// A type lists each version United flies, most common first, as
+// [tab label, cabins, note]. Each cabin is [style, name, first row, seats,
+// seats across], where seats across lists the seat letters with "-" for an
+// aisle. Rows fill from the first row on, and a cabin whose seats don't fill
+// its last row leaves it short. Seat counts are from AeroLOPA and
+// Wikipedia's United fleet table (Dec 2026).
+var SEAT_STYLES = {
+  polaris: { color:"#1e3a8a", size:26 },
+  first:   { color:"#1e3a8a", size:22 },
+  pplus:   { color:"#7c3aed", size:20 },
+  eplus:   { color:"#3b82c4", size:16 },
+  econ:    { color:"#93c5fd", size:16 }
+};
+var EPLUS_FRONT = "Economy Plus is the front rows of Economy.";
+var SEAT_LAYOUTS = {
+  "E175": { name:"Embraer E175", versions:[
+    ["76 seats", [["first","United First",1,12,"A-CD"], ["eplus","Economy Plus",6,16,"AC-DF"], ["econ","Economy",10,48,"AC-DF"]]],
+    ["70 seats", [["first","United First",1,12,"A-CD"], ["eplus","Economy Plus",6,32,"AC-DF"], ["econ","Economy",14,26,"AC-DF"]]]]},
+  "CRJ550": { name:"Bombardier CRJ550", versions:[
+    ["50 seats", [["first","United First",1,10,"A-CD"], ["eplus","Economy Plus",6,20,"AC-DF"], ["econ","Economy",11,20,"AC-DF"]]]]},
+  "A319": { name:"Airbus A319", versions:[
+    ["Classic", [["first","United First",1,12,"AC-DF"], ["eplus","Economy Plus",7,36,"ABC-DEF"], ["econ","Economy",13,78,"ABC-DEF"]]],
+    ["NEXT",    [["first","United First",1,12,"AC-DF"], ["econ","Economy",7,114,"ABC-DEF"]],
+      "The newer United NEXT interior. "+EPLUS_FRONT]]},
+  "A320": { name:"Airbus A320", versions:[
+    ["150 seats", [["first","United First",1,12,"AC-DF"], ["eplus","Economy Plus",7,42,"ABC-DEF"], ["econ","Economy",14,96,"ABC-DEF"]]],
+    ["NEXT · 151", [["first","United First",1,12,"AC-DF"], ["econ","Economy",7,139,"ABC-DEF"]],
+      "The newer United NEXT interior. "+EPLUS_FRONT]]},
+  "A321": { name:"Airbus A321", versions:[
+    ["A321neo · 200", [["first","United First",1,20,"AC-DF"], ["econ","Economy",7,180,"ABC-DEF"]], EPLUS_FRONT],
+    ["A321XLR · 150", [["polaris","United Polaris",1,20,"A-F"], ["pplus","Premium Plus",20,12,"AC-DF"], ["econ","Economy",30,118,"ABC-DEF"]],
+      "The long-range version, flown on a few international routes. "+EPLUS_FRONT]]},
+  "737-700": { name:"Boeing 737-700", versions:[
+    ["126 seats", [["first","United First",1,12,"AC-DF"], ["eplus","Economy Plus",7,36,"ABC-DEF"], ["econ","Economy",13,78,"ABC-DEF"]]]]},
+  "737-800": { name:"Boeing 737-800", versions:[
+    ["54 Econ Plus", [["first","United First",1,16,"AC-DF"], ["eplus","Economy Plus",7,54,"ABC-DEF"], ["econ","Economy",16,96,"ABC-DEF"]]],
+    ["48 Econ Plus", [["first","United First",1,16,"AC-DF"], ["eplus","Economy Plus",7,48,"ABC-DEF"], ["econ","Economy",15,102,"ABC-DEF"]]],
+    ["Guam",         [["first","United First",1,16,"AC-DF"], ["econ","Economy",7,150,"ABC-DEF"]],
+      "Based in Guam for Micronesia routes. "+EPLUS_FRONT]]},
+  "737-900": { name:"Boeing 737-900", versions:[
+    ["45 Econ Plus", [["first","United First",1,20,"AC-DF"], ["eplus","Economy Plus",7,45,"ABC-DEF"], ["econ","Economy",15,114,"ABC-DEF"]]],
+    ["42 Econ Plus", [["first","United First",1,20,"AC-DF"], ["eplus","Economy Plus",7,42,"ABC-DEF"], ["econ","Economy",14,117,"ABC-DEF"]]]]},
+  "737MAX8": { name:"Boeing 737 MAX 8", versions:[
+    ["166 seats", [["first","United First",1,16,"AC-DF"], ["eplus","Economy Plus",7,54,"ABC-DEF"], ["econ","Economy",16,96,"ABC-DEF"]]]]},
+  "737MAX9": { name:"Boeing 737 MAX 9", versions:[
+    ["45 Econ Plus", [["first","United First",1,20,"AC-DF"], ["eplus","Economy Plus",7,45,"ABC-DEF"], ["econ","Economy",15,114,"ABC-DEF"]]],
+    ["48 Econ Plus", [["first","United First",1,20,"AC-DF"], ["eplus","Economy Plus",7,48,"ABC-DEF"], ["econ","Economy",15,111,"ABC-DEF"]]]]},
+  "757-200": { name:"Boeing 757-200", versions:[
+    ["176 seats", [["polaris","United Polaris",1,16,"AC-DF"], ["eplus","Economy Plus",10,42,"ABC-DEF"], ["econ","Economy",17,118,"ABC-DEF"]]]]},
+  "757-300": { name:"Boeing 757-300", versions:[
+    ["234 seats", [["first","United First",1,24,"AC-DF"], ["econ","Economy",8,210,"ABC-DEF"]], EPLUS_FRONT]]},
+  "767-300": { name:"Boeing 767-300ER", versions:[
+    ["167 seats", [["polaris","United Polaris",1,46,"A-D-L"], ["pplus","Premium Plus",20,22,"AB-DE-KL"], ["econ","Economy",30,99,"AB-DEF-KL"]], EPLUS_FRONT],
+    ["203 seats", [["polaris","United Polaris",1,30,"A-D-L"], ["pplus","Premium Plus",20,24,"AB-DE-KL"], ["econ","Economy",30,149,"AB-DEF-KL"]], EPLUS_FRONT]]},
+  "767-400": { name:"Boeing 767-400ER", versions:[
+    ["231 seats", [["polaris","United Polaris",1,34,"A-D-L"], ["pplus","Premium Plus",20,24,"AB-DE-KL"], ["econ","Economy",30,173,"AB-DEF-KL"]], EPLUS_FRONT]]},
+  "777-200": { name:"Boeing 777-200", versions:[
+    ["International · 276", [["polaris","United Polaris",1,50,"A-DG-L"], ["pplus","Premium Plus",20,24,"AB-DEFG-KL"], ["econ","Economy",30,202,"ABC-DEFG-JKL"]],
+      "The 777-200ER flown on international routes. "+EPLUS_FRONT],
+    ["Domestic · 364", [["polaris","United Polaris",1,28,"A-DG-L"], ["econ","Economy",20,336,"ABC-DEFG-JKL"]],
+      "Flown on domestic and Hawaii routes. "+EPLUS_FRONT],
+    ["Domestic · 362", [["polaris","United Polaris",1,32,"A-DG-L"], ["econ","Economy",20,330,"ABC-DEFG-JKL"]],
+      "A 777-200ER flown on domestic routes. "+EPLUS_FRONT]]},
+  "777-300ER": { name:"Boeing 777-300ER", versions:[
+    ["350 seats", [["polaris","United Polaris",1,60,"A-DG-L"], ["pplus","Premium Plus",20,24,"AB-DEFG-KL"], ["econ","Economy",30,266,"ABC-DEFG-JKL"]], EPLUS_FRONT]]},
+  "787-8": { name:"Boeing 787-8", versions:[
+    ["243 seats", [["polaris","United Polaris",1,28,"A-DG-L"], ["pplus","Premium Plus",20,21,"AB-DEF-KL"], ["econ","Economy",30,194,"ABC-DEF-JKL"]], EPLUS_FRONT]]},
+  "787-9": { name:"Boeing 787-9", versions:[
+    ["Standard · 257", [["polaris","United Polaris",1,48,"A-DG-L"], ["pplus","Premium Plus",20,21,"AB-DEF-KL"], ["econ","Economy",30,188,"ABC-DEF-JKL"]], EPLUS_FRONT],
+    ["Elevated · 222", [["polaris","United Polaris",1,64,"A-DG-L"], ["pplus","Premium Plus",20,35,"AB-DEF-KL"], ["econ","Economy",30,123,"ABC-DEF-JKL"]],
+      "United's newer Elevated interior. "+EPLUS_FRONT]]},
+  "787-10": { name:"Boeing 787-10", versions:[
+    ["318 seats", [["polaris","United Polaris",1,44,"A-DG-L"], ["pplus","Premium Plus",20,21,"AB-DEF-KL"], ["econ","Economy",30,253,"ABC-DEF-JKL"]], EPLUS_FRONT]]}
+};
+
+// The aircraft names Seat Aero prints, e.g. "Boeing 737 MAX 9" or
+// "Boeing 737-700w", to a key of SEAT_LAYOUTS ("" when there is none).
+function seatLayoutKey(aircraft) {
+  var a = String(aircraft || "").toLowerCase().replace(/\s+/g, " ");
+  var keys = [
+    [/e175|e-175|erj.?175/, "E175"], [/crj.?550/, "CRJ550"],
+    [/a319/, "A319"], [/a320/, "A320"], [/a321/, "A321"],
+    [/737 ?max ?8/, "737MAX8"], [/737 ?max ?9/, "737MAX9"],
+    [/737-700/, "737-700"], [/737-800/, "737-800"], [/737-900/, "737-900"],
+    [/757-200/, "757-200"], [/757-300/, "757-300"],
+    [/767-300/, "767-300"], [/767-400/, "767-400"],
+    [/777-300/, "777-300ER"], [/777/, "777-200"],
+    [/787-8/, "787-8"], [/787-9/, "787-9"], [/787-10/, "787-10"]
+  ];
+  for (var i = 0; i < keys.length; i++)
+    if (keys[i][0].test(a) && SEAT_LAYOUTS[keys[i][1]]) return keys[i][1];
+  return "";
+}
+
+// The aircraft name as a result shows it: tappable when there is a layout.
+function craftHtml(aircraft) {
+  var key = seatLayoutKey(aircraft), name = String(aircraft || "");
+  if (!key) return name;
+  return '<span class="craft-link" role="button" onclick="event.stopPropagation();openSeatMap(\''+key+'\')">'+name+'</span>';
+}
+
+function openSeatMap(key, vi) {
+  var L = SEAT_LAYOUTS[key];
+  if (!L) return;
+  vi = vi || 0;
+  var V = L.versions[vi];
+  closeSeatMap();
+  var total = 0, counts = [];
+  var body = V[1].map(function(c) {
+    var st = SEAT_STYLES[c[0]], left = c[3], r = c[2], html = "";
+    html += '<div class="sm-cabin-l">'+c[1]+'</div>';
+    while (left > 0) {
+      html += '<div class="sm-row"><span class="sm-n">'+r+'</span>';
+      c[4].split("").forEach(function(ch) {
+        if (ch === "-") html += '<span class="sm-gap"></span>';
+        else if (left-- > 0)
+          html += '<span class="sm-s" style="width:'+st.size+'px;height:'+st.size+'px;background:'+st.color+'">'+ch+'</span>';
+        else html += '<span style="width:'+st.size+'px;flex:none"></span>';
+      });
+      html += '<span class="sm-n">'+r+'</span></div>';
+      r++;
+    }
+    total += c[3];
+    counts.push('<span class="sm-chip"><i style="background:'+st.color+'"></i>'+c[1]+' · '+c[3]+'</span>');
+    return html;
+  }).join("");
+  var many = L.versions.length > 1;
+  var tabs = many ? '<div class="sm-tabs">'+L.versions.map(function(v, i) {
+    return '<button class="sm-tab'+(i === vi ? ' on' : '')+'" onclick="openSeatMap(\''+key+'\','+i+')">'+v[0]+'</button>';
+  }).join("")+'</div>' : '';
+  var el = document.createElement("div");
+  el.className = "sm-backdrop";
+  el.id = "seatMap";
+  el.onclick = function(e){ if (e.target === el) closeSeatMap(); };
+  el.innerHTML =
+    '<div class="sm-sheet">'+
+      '<div class="sm-head"><div class="sm-title">United '+L.name+'</div>'+
+        '<button class="sm-close" onclick="closeSeatMap()" aria-label="Close">✕</button></div>'+
+      '<div class="sm-note">'+(many
+        ? 'United flies '+L.versions.length+' versions of this plane; the first tab is the most common. The app can\'t tell which one your flight uses.'
+        : 'Typical United layout. The plane on your flight may differ.')+'</div>'+
+      tabs+
+      '<div class="sm-sum">'+counts.join("")+'<span class="sm-chip">'+total+' seats</span></div>'+
+      (V[2] ? '<div class="sm-note" style="margin-top:-4px">'+V[2]+'</div>' : '')+
+      '<div class="sm-plane">'+body+'</div>'+
+    '</div>';
+  document.body.appendChild(el);
+  document.body.style.overflow = "hidden";
+}
+function closeSeatMap() {
+  var el = document.getElementById("seatMap");
+  if (!el) return;
+  el.parentNode.removeChild(el);
+  document.body.style.overflow = "";
+}
 
 try { loadFlightSchedule(); init(); } catch(e) { console.error('Init error:', e.message, e.stack); alert('Init error: ' + e.message); }
 </script>
