@@ -553,6 +553,25 @@
     .ap-code{font-family:'DM Mono',monospace;font-weight:700;font-size:13px;color:var(--text);flex:none}
     .ap-name{font-size:12.5px;color:var(--grey-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .ap-name small{color:var(--grey-light);font-size:11px}
+
+    /* Seat map: a typical United layout for a plane type, opened by tapping
+       the aircraft name on an Upgrades or Hub Scan result. */
+    .craft-link{color:var(--blue-dark);text-decoration:underline dotted;text-underline-offset:2px;cursor:pointer}
+    .sm-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:3000;display:flex;align-items:flex-end;justify-content:center}
+    .sm-sheet{background:var(--surface);width:100%;max-width:480px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + var(--safe-bottom));box-shadow:0 -4px 24px rgba(0,0,0,.2)}
+    .sm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .sm-title{font-size:16px;font-weight:600;color:var(--text)}
+    .sm-close{background:var(--surface2);border:none;border-radius:50%;width:28px;height:28px;font-size:14px;color:var(--grey-text);cursor:pointer;flex:none}
+    .sm-note{font-size:11px;color:var(--grey-light);margin:4px 0 10px;line-height:1.4}
+    .sm-sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+    .sm-chip{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--grey-text);background:var(--surface2);border-radius:12px;padding:3px 9px}
+    .sm-chip i{width:10px;height:10px;border-radius:3px;display:inline-block}
+    .sm-plane{background:var(--surface2);border:2px solid var(--border);border-radius:120px 120px 24px 24px;padding:48px 6px 16px}
+    .sm-cabin-l{font-size:11px;font-weight:700;color:var(--grey-text);text-align:center;margin:12px 0 6px}
+    .sm-row{display:flex;justify-content:center;align-items:center;gap:3px;margin:3px 0}
+    .sm-n{width:18px;font-family:'DM Mono',monospace;font-size:9px;color:var(--grey-light);text-align:center;flex:none}
+    .sm-s{border-radius:4px;flex:none;font-size:8px;line-height:1;color:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center}
+    .sm-gap{width:12px;flex:none}
   </style>
 </head>
 <body>
@@ -4102,7 +4121,7 @@ function renderHubScan(byHub, classes) {
               (AIRPORT_CITIES[r.city] ? ' · '+AIRPORT_CITIES[r.city] : '')+'</div>' : '')+
             (t ? '<div class="scan-sub scan-times">'+fmt12(t.dep)+' → '+fmt12(t.arr)+'</div>' : '')+
             (r.via ? '<div class="scan-sub" style="color:var(--blue-dark)">via '+r.via+'</div>' : '')+
-            (r.aircraft ? '<div class="scan-sub scan-craft" title="'+r.aircraft+'">'+r.aircraft+'</div>' : '')+
+            (r.aircraft ? '<div class="scan-sub scan-craft" title="'+r.aircraft+'">'+craftHtml(r.aircraft)+'</div>' : '')+
           '</td>'+
           classes.map(function(fc){
             var n = r.inv[fc] || 0;
@@ -6695,7 +6714,7 @@ function renderCSVResults() {
           '<div class="upgrade-date">'+formatDate(row.departure_date)+' · '+row.flight_number+'</div>'+
           (row.via ? '<div style="font-size:11px;color:var(--blue-dark);margin-top:2px;">Listed as the whole trip, '+row.via+'</div>' : '')+
           (times ? '<div style="font-size:12px;font-weight:600;color:var(--text);margin-top:2px;">'+fmt12(times.dep)+' → '+fmt12(times.arr)+'</div>' : '')+
-          '<div style="font-size:11px;color:var(--grey-light);margin-top:2px;">'+row.aircraft+'</div>'+
+          '<div style="font-size:11px;color:var(--grey-light);margin-top:2px;">'+craftHtml(row.aircraft)+'</div>'+
         '</div>'+
         '<div style="text-align:right;">'+
           '<div style="font-family:DM Mono,monospace;font-size:18px;font-weight:700;color:'+invColor+'">'+row.inventory+'</div>'+
@@ -7622,6 +7641,146 @@ document.addEventListener("focusout", function(e){
   if (best) { input.value = best.code; input.dispatchEvent(new Event("input", { bubbles:true })); }
 });
 window.addEventListener("resize", apClose);
+
+// ── Seat map ────────────────────────────────────────────────────────────────
+// A typical United layout per plane type, drawn from the table below. It is
+// not the seat map of a given flight: United flies some types in more than
+// one layout, and nothing here says which seats are taken.
+// Each cabin is [style, name, first row, seats, seats across], where seats
+// across lists the seat letters with "-" for an aisle. Rows fill from the
+// first row on, and a cabin whose seats don't fill its last row leaves it
+// short. Seat counts are United's most common layout for the type, from
+// AeroLOPA and Wikipedia's United fleet table (Dec 2026).
+var SEAT_STYLES = {
+  polaris: { color:"#1e3a8a", size:26 },
+  first:   { color:"#1e3a8a", size:22 },
+  pplus:   { color:"#7c3aed", size:20 },
+  eplus:   { color:"#3b82c4", size:16 },
+  econ:    { color:"#93c5fd", size:16 }
+};
+var SEAT_LAYOUTS = {
+  "E175":    { name:"Embraer E175", cabins:[
+    ["first","United First",1,12,"A-CD"], ["eplus","Economy Plus",6,16,"AC-DF"], ["econ","Economy",10,48,"AC-DF"]],
+    note:"Some have 70 seats, with more Economy Plus." },
+  "CRJ550":  { name:"Bombardier CRJ550", cabins:[
+    ["first","United First",1,10,"A-CD"], ["eplus","Economy Plus",6,20,"AC-DF"], ["econ","Economy",11,20,"AC-DF"]] },
+  "A319":    { name:"Airbus A319", cabins:[
+    ["first","United First",1,12,"AC-DF"], ["eplus","Economy Plus",7,36,"ABC-DEF"], ["econ","Economy",13,78,"ABC-DEF"]] },
+  "A320":    { name:"Airbus A320", cabins:[
+    ["first","United First",1,12,"AC-DF"], ["eplus","Economy Plus",7,42,"ABC-DEF"], ["econ","Economy",14,96,"ABC-DEF"]] },
+  "A321":    { name:"Airbus A321neo", cabins:[
+    ["first","United First",1,20,"AC-DF"], ["econ","Economy",7,180,"ABC-DEF"]],
+    note:"Economy Plus is the front rows of Economy." },
+  "737-700": { name:"Boeing 737-700", cabins:[
+    ["first","United First",1,12,"AC-DF"], ["eplus","Economy Plus",7,36,"ABC-DEF"], ["econ","Economy",13,78,"ABC-DEF"]] },
+  "737-800": { name:"Boeing 737-800", cabins:[
+    ["first","United First",1,16,"AC-DF"], ["eplus","Economy Plus",7,54,"ABC-DEF"], ["econ","Economy",16,96,"ABC-DEF"]] },
+  "737-900": { name:"Boeing 737-900ER", cabins:[
+    ["first","United First",1,20,"AC-DF"], ["eplus","Economy Plus",7,42,"ABC-DEF"], ["econ","Economy",14,117,"ABC-DEF"]] },
+  "737MAX8": { name:"Boeing 737 MAX 8", cabins:[
+    ["first","United First",1,16,"AC-DF"], ["eplus","Economy Plus",7,54,"ABC-DEF"], ["econ","Economy",16,96,"ABC-DEF"]] },
+  "737MAX9": { name:"Boeing 737 MAX 9", cabins:[
+    ["first","United First",1,20,"AC-DF"], ["eplus","Economy Plus",7,42,"ABC-DEF"], ["econ","Economy",14,117,"ABC-DEF"]] },
+  "757-200": { name:"Boeing 757-200", cabins:[
+    ["polaris","United Polaris",1,16,"AC-DF"], ["eplus","Economy Plus",10,42,"ABC-DEF"], ["econ","Economy",17,118,"ABC-DEF"]] },
+  "757-300": { name:"Boeing 757-300", cabins:[
+    ["first","United First",1,24,"AC-DF"], ["econ","Economy",8,210,"ABC-DEF"]],
+    note:"Economy Plus is the front rows of Economy." },
+  "767-300": { name:"Boeing 767-300ER", cabins:[
+    ["polaris","United Polaris",1,46,"A-D-L"], ["pplus","Premium Plus",20,22,"AB-DE-KL"], ["econ","Economy",30,99,"AB-DEF-KL"]],
+    note:"Economy Plus is the front rows of Economy. Some have 203 seats." },
+  "767-400": { name:"Boeing 767-400ER", cabins:[
+    ["polaris","United Polaris",1,34,"A-D-L"], ["pplus","Premium Plus",20,24,"AB-DE-KL"], ["econ","Economy",30,173,"AB-DEF-KL"]],
+    note:"Economy Plus is the front rows of Economy." },
+  "777-200": { name:"Boeing 777-200ER", cabins:[
+    ["polaris","United Polaris",1,50,"A-DG-L"], ["pplus","Premium Plus",20,24,"AB-DEFG-KL"], ["econ","Economy",30,202,"ABC-DEFG-JKL"]],
+    note:"Economy Plus is the front rows of Economy. This is the international layout; 777-200s flying domestic and Hawaii routes carry about 364 seats." },
+  "777-300ER": { name:"Boeing 777-300ER", cabins:[
+    ["polaris","United Polaris",1,60,"A-DG-L"], ["pplus","Premium Plus",20,24,"AB-DEFG-KL"], ["econ","Economy",30,266,"ABC-DEFG-JKL"]],
+    note:"Economy Plus is the front rows of Economy." },
+  "787-8":   { name:"Boeing 787-8", cabins:[
+    ["polaris","United Polaris",1,28,"A-DG-L"], ["pplus","Premium Plus",20,21,"AB-DEF-KL"], ["econ","Economy",30,194,"ABC-DEF-JKL"]],
+    note:"Economy Plus is the front rows of Economy." },
+  "787-9":   { name:"Boeing 787-9", cabins:[
+    ["polaris","United Polaris",1,48,"A-DG-L"], ["pplus","Premium Plus",20,21,"AB-DEF-KL"], ["econ","Economy",30,188,"ABC-DEF-JKL"]],
+    note:"Economy Plus is the front rows of Economy. Some have 222 seats, with more Polaris and Premium Plus." },
+  "787-10":  { name:"Boeing 787-10", cabins:[
+    ["polaris","United Polaris",1,44,"A-DG-L"], ["pplus","Premium Plus",20,21,"AB-DEF-KL"], ["econ","Economy",30,253,"ABC-DEF-JKL"]],
+    note:"Economy Plus is the front rows of Economy." }
+};
+
+// The aircraft names Seat Aero prints, e.g. "Boeing 737 MAX 9" or
+// "Boeing 737-700w", to a key of SEAT_LAYOUTS ("" when there is none).
+function seatLayoutKey(aircraft) {
+  var a = String(aircraft || "").toLowerCase().replace(/\s+/g, " ");
+  var keys = [
+    [/e175|e-175|erj.?175/, "E175"], [/crj.?550/, "CRJ550"],
+    [/a319/, "A319"], [/a320/, "A320"], [/a321/, "A321"],
+    [/737 ?max ?8/, "737MAX8"], [/737 ?max ?9/, "737MAX9"],
+    [/737-700/, "737-700"], [/737-800/, "737-800"], [/737-900/, "737-900"],
+    [/757-200/, "757-200"], [/757-300/, "757-300"],
+    [/767-300/, "767-300"], [/767-400/, "767-400"],
+    [/777-300/, "777-300ER"], [/777/, "777-200"],
+    [/787-8/, "787-8"], [/787-9/, "787-9"], [/787-10/, "787-10"]
+  ];
+  for (var i = 0; i < keys.length; i++)
+    if (keys[i][0].test(a) && SEAT_LAYOUTS[keys[i][1]]) return keys[i][1];
+  return "";
+}
+
+// The aircraft name as a result shows it: tappable when there is a layout.
+function craftHtml(aircraft) {
+  var key = seatLayoutKey(aircraft), name = String(aircraft || "");
+  if (!key) return name;
+  return '<span class="craft-link" role="button" onclick="event.stopPropagation();openSeatMap(\''+key+'\')">'+name+'</span>';
+}
+
+function openSeatMap(key) {
+  var L = SEAT_LAYOUTS[key];
+  if (!L) return;
+  closeSeatMap();
+  var total = 0, counts = [];
+  var body = L.cabins.map(function(c) {
+    var st = SEAT_STYLES[c[0]], left = c[3], r = c[2], html = "";
+    html += '<div class="sm-cabin-l">'+c[1]+'</div>';
+    while (left > 0) {
+      html += '<div class="sm-row"><span class="sm-n">'+r+'</span>';
+      c[4].split("").forEach(function(ch) {
+        if (ch === "-") html += '<span class="sm-gap"></span>';
+        else if (left-- > 0)
+          html += '<span class="sm-s" style="width:'+st.size+'px;height:'+st.size+'px;background:'+st.color+'">'+ch+'</span>';
+        else html += '<span style="width:'+st.size+'px;flex:none"></span>';
+      });
+      html += '<span class="sm-n">'+r+'</span></div>';
+      r++;
+    }
+    var n = c[3];
+    total += n;
+    counts.push('<span class="sm-chip"><i style="background:'+st.color+'"></i>'+c[1]+' · '+n+'</span>');
+    return html;
+  }).join("");
+  var el = document.createElement("div");
+  el.className = "sm-backdrop";
+  el.id = "seatMap";
+  el.onclick = function(e){ if (e.target === el) closeSeatMap(); };
+  el.innerHTML =
+    '<div class="sm-sheet">'+
+      '<div class="sm-head"><div class="sm-title">United '+L.name+'</div>'+
+        '<button class="sm-close" onclick="closeSeatMap()" aria-label="Close">✕</button></div>'+
+      '<div class="sm-note">Typical United layout, '+total+' seats. The plane on your flight may differ.'+
+        (L.note ? ' '+L.note : '')+'</div>'+
+      '<div class="sm-sum">'+counts.join("")+'</div>'+
+      '<div class="sm-plane">'+body+'</div>'+
+    '</div>';
+  document.body.appendChild(el);
+  document.body.style.overflow = "hidden";
+}
+function closeSeatMap() {
+  var el = document.getElementById("seatMap");
+  if (!el) return;
+  el.parentNode.removeChild(el);
+  document.body.style.overflow = "";
+}
 
 try { loadFlightSchedule(); init(); } catch(e) { console.error('Init error:', e.message, e.stack); alert('Init error: ' + e.message); }
 </script>
