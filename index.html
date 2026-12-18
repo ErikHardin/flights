@@ -172,6 +172,23 @@
     .direct-check-row input{width:15px;height:15px;accent-color:var(--blue-primary);cursor:pointer}
     .direct-check-row label{font-size:12px;font-weight:500;color:var(--grey-text);cursor:pointer}
     .filter-clear{margin-top:8px;font-size:11px;color:var(--grey-light);cursor:pointer;text-align:right}
+    /* Departure/arrival time range (Search tab) */
+    .time-filter{margin-bottom:8px}
+    .time-filter-head{display:flex;justify-content:space-between;align-items:baseline}
+    .time-filter-val{font-size:12px;font-weight:600;color:var(--blue-primary)}
+    .time-range{position:relative;height:28px;margin:2px 10px 0}
+    .time-range-track,.time-range-fill{position:absolute;top:11px;height:6px;border-radius:3px}
+    .time-range-track{left:0;right:0;background:var(--surface2);border:1px solid var(--border);box-sizing:border-box}
+    .time-range-fill{background:var(--blue-primary)}
+    .time-range input{position:absolute;left:-10px;width:calc(100% + 20px);top:0;height:28px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+    .time-range input::-webkit-slider-runnable-track{background:none;border:none}
+    .time-range input::-moz-range-track{background:none;border:none}
+    .time-range input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
+    .time-range input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
+    .time-range-ticks{display:flex;justify-content:space-between;font-size:10px;color:var(--grey-light);margin:0 4px 8px}
+    .time-mode{display:grid;grid-template-columns:1fr 1fr;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+    .time-mode button{background:none;border:none;padding:7px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--grey-text);cursor:pointer}
+    .time-mode button.on{background:var(--blue-primary);color:#fff;font-weight:600}
 
     /* Results */
     .results-header{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
@@ -5006,6 +5023,7 @@ function captureSearch(view) {
            dateFrom:val("csvFilterDateFrom"), dateTo:val("csvFilterDateTo"),
            flight:val("csvFilterFlight"), aircraft:val("csvFilterAircraft"),
            inv:val("csvFilterInv"), sort:val("csvSortBy"),
+           timeFrom:val("csvTimeFrom"), timeTo:val("csvTimeTo"), timeMode:csvTimeMode,
            classes:csvSearchClasses.slice() };
 }
 
@@ -5181,6 +5199,7 @@ function recallSearch(id) {
   setVal("csvFilterDateFrom", p.dateFrom);         setVal("csvFilterDateTo", p.dateTo);
   setVal("csvFilterFlight", p.flight);             setVal("csvFilterAircraft", p.aircraft);
   setVal("csvFilterInv", p.inv);                   setVal("csvSortBy", p.sort);
+  setCsvTimeFilter(p.timeFrom, p.timeTo, p.timeMode);   // saves from before this: full day
   setCsvClasses(p.classes || ["PZ"]);             // saves from before chips were PZ-only
   runCSVSearch();
 }
@@ -6507,6 +6526,7 @@ function buildCSVPanel() {
       '<div class="input-wrap"><label>Date From</label><input type="date" id="csvFilterDateFrom" onchange="syncCsvDateTo()" /></div>'+
       '<div class="input-wrap"><label>Date To</label><input type="date" id="csvFilterDateTo" onchange="" /></div>'+
     '</div>'+
+    csvTimeFilterHTML()+
     '<div class="controls-row">'+
       '<div class="control-wrap"><label>Flight #</label><input type="text" class="filter-input" id="csvFilterFlight" placeholder="e.g. UA123" oninput="" style="text-transform:none" /></div>'+
       '<div class="control-wrap"><label>Aircraft</label><input type="text" class="filter-input" id="csvFilterAircraft" placeholder="e.g. 777" oninput="" style="text-transform:none" /></div>'+
@@ -6552,7 +6572,7 @@ function runCSVSearch() {
   var p = captureSearch("csv");
   var cls = p.classes && p.classes.length ? " · "+p.classes.join("+") : "";
   logSearch("csv", (p.origin||p.originRegion||"anywhere")+" → "+(p.dest||p.destRegion||"anywhere")+cls,
-            dateSpan(p.dateFrom, p.dateTo)+(p.flight ? " · flight "+p.flight : "")+(p.aircraft ? " · "+p.aircraft : ""));
+            dateSpan(p.dateFrom, p.dateTo)+(p.flight ? " · flight "+p.flight : "")+(p.aircraft ? " · "+p.aircraft : "")+csvTimeSummary(p));
   renderCSVResults();
 }
 
@@ -6578,25 +6598,37 @@ function getFlightTimes(flightNum, origin, dest, date) {
   if (!flightNum || !origin || !dest) return null;
   var key = flightNum.replace(/\s+/g,'').toUpperCase() + ' ' + origin + '-' + dest;
   var val = UA_SCHEDULE[key];
-  if (val && typeof val === 'object') val = nearestScheduleTime(val, date);
+  if (val && typeof val === 'object') val = nearestScheduleTime(key, val, date);
   if (!val || typeof val !== 'string') return null;
   var parts = val.split('/');
   if (parts.length < 2 || !parts[0] || !parts[1]) return null;
   return { dep: parts[0], arr: parts[1] };
 }
 
-function nearestScheduleTime(datesByTime, date) {
-  var target = date ? new Date(date + 'T12:00:00Z') : new Date();
-  var best = null, bestScore = Infinity;
-  Object.keys(datesByTime).forEach(function(time) {
-    datesByTime[time].split(' ').forEach(function(d) {
-      var t = new Date('20' + d.slice(0,2) + '-' + d.slice(2,4) + '-' + d.slice(4,6) + 'T12:00:00Z');
-      var days = Math.abs(t - target) / 86400000;
-      // Same weekday first, then the closest date; an exact match scores 0.
-      var score = (t.getUTCDay() === target.getUTCDay() ? 0 : 100000) + days;
-      if (score < bestScore) { bestScore = score; best = time; }
+// Sampled dates as day numbers, parsed once per flight-route: the time filter
+// looks up every row on each move of the slider.
+var SCHEDULE_SAMPLES = {};
+function nearestScheduleTime(key, datesByTime, date) {
+  var samples = SCHEDULE_SAMPLES[key];
+  if (!samples || samples.src !== datesByTime) {
+    samples = [];
+    Object.keys(datesByTime).forEach(function(time) {
+      datesByTime[time].split(' ').forEach(function(d) {
+        samples.push({ day: Date.UTC(2000 + +d.slice(0,2), +d.slice(2,4) - 1, +d.slice(4,6)) / 86400000, time: time });
+      });
     });
-  });
+    samples.src = datesByTime;
+    SCHEDULE_SAMPLES[key] = samples;
+  }
+  var target = date ? Date.UTC(+date.slice(0,4), +date.slice(5,7) - 1, +date.slice(8,10)) / 86400000
+                    : Math.floor(Date.now() / 86400000);
+  var best = null, bestScore = Infinity;
+  for (var i = 0; i < samples.length; i++) {
+    var days = Math.abs(samples[i].day - target);
+    // Same weekday first, then the closest date; an exact match scores 0.
+    var score = (days % 7 === 0 ? 0 : 100000) + days;
+    if (score < bestScore) { bestScore = score; best = samples[i].time; }
+  }
   return best;
 }
 
@@ -6609,6 +6641,99 @@ function fmt12(t) {
   return h + ':' + m + ' ' + ampm;
 }
 
+// ── Departure / arrival time filter (Search tab) ──
+// Two range inputs share one track, in half-hour steps 0..48 (48 = midnight at
+// the end of the day). Times are local to the airport, as the cards show them.
+// At the full day nothing is filtered; narrowed, rows with no known time are
+// hidden and counted, since there is no telling whether they fit.
+var csvTimeMode = "dep";
+
+function csvTimeFilterHTML() {
+  return '<div class="time-filter control-wrap">'+
+    '<div class="time-filter-head"><label>Time</label><span class="time-filter-val" id="csvTimeLabel">Any time</span></div>'+
+    '<div class="time-range">'+
+      '<div class="time-range-track"></div><div class="time-range-fill" id="csvTimeFill" style="left:0;right:0"></div>'+
+      '<input type="range" id="csvTimeFrom" min="0" max="48" step="1" value="0" oninput="onCsvTimeInput(\'from\')" aria-label="Earliest time" />'+
+      '<input type="range" id="csvTimeTo" min="0" max="48" step="1" value="48" oninput="onCsvTimeInput(\'to\')" aria-label="Latest time" />'+
+    '</div>'+
+    '<div class="time-range-ticks"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div>'+
+    '<div class="time-mode" role="group" aria-label="Filter by departure or arrival time">'+
+      '<button type="button" id="csvTimeModeDep" class="on" onclick="setCsvTimeMode(\'dep\')">Departs</button>'+
+      '<button type="button" id="csvTimeModeArr" onclick="setCsvTimeMode(\'arr\')">Arrives</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function csvTimeStepLabel(step) {
+  step = parseInt(step, 10);
+  if (step >= 48) return "12:00 AM";
+  return fmt12(Math.floor(step / 2) + ":" + (step % 2 ? "30" : "00"));
+}
+
+// The active range in minutes, or null when the slider covers the whole day.
+function csvTimeRange() {
+  var a = document.getElementById("csvTimeFrom"), b = document.getElementById("csvTimeTo");
+  if (!a || !b) return null;
+  var from = parseInt(a.value, 10), to = parseInt(b.value, 10);
+  if (from <= 0 && to >= 48) return null;
+  return { from: from * 30, to: to * 30, mode: csvTimeMode };
+}
+
+function updateCsvTimeUI() {
+  var a = document.getElementById("csvTimeFrom"), b = document.getElementById("csvTimeTo");
+  if (!a || !b) return;
+  var from = parseInt(a.value, 10), to = parseInt(b.value, 10);
+  var fill = document.getElementById("csvTimeFill");
+  if (fill) { fill.style.left = (from / 48 * 100) + "%"; fill.style.right = (100 - to / 48 * 100) + "%"; }
+  var label = document.getElementById("csvTimeLabel");
+  if (label) label.textContent = (from <= 0 && to >= 48) ? "Any time" :
+    (csvTimeMode === "arr" ? "Arrives " : "Departs ") + csvTimeStepLabel(from) + " – " + csvTimeStepLabel(to);
+  // When both handles sit at the far right, the upper one would cover the lower: let the lower be grabbed.
+  a.style.zIndex = from >= 47 ? 3 : 1; b.style.zIndex = 2;
+  var dep = document.getElementById("csvTimeModeDep"), arr = document.getElementById("csvTimeModeArr");
+  if (dep) dep.classList.toggle("on", csvTimeMode !== "arr");
+  if (arr) arr.classList.toggle("on", csvTimeMode === "arr");
+}
+
+var csvTimeFrame = 0;
+function onCsvTimeInput(which) {
+  var a = document.getElementById("csvTimeFrom"), b = document.getElementById("csvTimeTo");
+  if (parseInt(a.value, 10) > parseInt(b.value, 10)) {   // handles can't cross
+    if (which === "from") a.value = b.value; else b.value = a.value;
+  }
+  updateCsvTimeUI();
+  if (!csvSearchShown || csvTimeFrame) return;
+  csvTimeFrame = requestAnimationFrame(function(){ csvTimeFrame = 0; renderCSVResults(); });
+}
+
+function setCsvTimeMode(mode) {
+  csvTimeMode = mode === "arr" ? "arr" : "dep";
+  updateCsvTimeUI();
+  if (csvSearchShown) renderCSVResults();
+}
+
+function setCsvTimeFilter(from, to, mode) {
+  var a = document.getElementById("csvTimeFrom"), b = document.getElementById("csvTimeTo");
+  if (a) a.value = (from === undefined || from === "") ? 0 : from;
+  if (b) b.value = (to === undefined || to === "") ? 48 : to;
+  csvTimeMode = mode === "arr" ? "arr" : "dep";
+  updateCsvTimeUI();
+}
+
+function csvTimeSummary(p) {
+  var from = parseInt(p.timeFrom || 0, 10), to = p.timeTo === undefined || p.timeTo === "" ? 48 : parseInt(p.timeTo, 10);
+  if (from <= 0 && to >= 48) return "";
+  return " · " + (p.timeMode === "arr" ? "arr " : "dep ") + csvTimeStepLabel(from) + "–" + csvTimeStepLabel(to);
+}
+
+function noTimeNoteHTML(result) {
+  var n = result.noTimeCount || 0;
+  if (!n) return "";
+  return '<div style="font-size:12px;line-height:1.5;color:var(--grey-text);margin:8px 0;">'+
+         n.toLocaleString()+' flight'+(n === 1 ? '' : 's')+' with no known time '+(n === 1 ? 'is' : 'are')+
+         ' hidden by the time filter.</div>';
+}
+
 // One filter for the Search results and their CSV export. A flight that passes
 // everything else but touches an airport no region can be found for is not
 // silently dropped: it is counted in `unplaced`, and the results say so.
@@ -6619,7 +6744,8 @@ function filterCSVRows() {
   var flight = v("csvFilterFlight").toLowerCase(), aircraft = v("csvFilterAircraft").toLowerCase();
   var dateFrom = v("csvFilterDateFrom"), dateTo = v("csvFilterDateTo");
   var minInv = parseInt(v("csvFilterInv")||"0");
-  var unplaced = {}, unplacedCount = 0;
+  var unplaced = {}, unplacedCount = 0, noTimeCount = 0;
+  var tf = csvTimeRange();
 
   var rows = csvSearchRows().filter(function(row) {
     var o = row.origin_airport.toUpperCase(), d = row.destination_airport.toUpperCase();
@@ -6645,9 +6771,18 @@ function filterCSVRows() {
       missing.forEach(function(a){ unplaced[a] = true; });
       return false;
     }
+    if (tf) {
+      // Leg rows copied from a whole trip show no time on their card, so they count as unknown too.
+      var t = row.via ? null : getFlightTimes(row.flight_number, o, d, row.departure_date);
+      var hm = t ? (tf.mode === "arr" ? t.arr : t.dep) : "";
+      if (!hm) { noTimeCount++; return false; }
+      var mins = parseInt(hm.split(":")[0], 10) * 60 + parseInt(hm.split(":")[1], 10);
+      if (mins < tf.from || mins > tf.to) return false;
+    }
     return true;
   });
-  return { rows: rows, unplacedCount: unplacedCount, unplacedAirports: Object.keys(unplaced).sort() };
+  return { rows: rows, unplacedCount: unplacedCount, unplacedAirports: Object.keys(unplaced).sort(),
+           noTimeCount: noTimeCount };
 }
 
 function unplacedNoteHTML(result) {
@@ -6681,7 +6816,7 @@ function renderCSVResults() {
   var list = document.getElementById("csvResultsList");
   if (!list) return;
 
-  var note = unplacedNoteHTML(result);
+  var note = unplacedNoteHTML(result) + noTimeNoteHTML(result);
   if (!filtered.length) {
     list.innerHTML = note + '<div class="empty-state"><div class="empty-icon">⬆️</div>No upgrades match your filters.</div>';
     return;
@@ -6727,6 +6862,7 @@ function clearCSVFilters() {
     var el=document.getElementById(id);if(el)el.value=id==="csvFilterInv"?"0":id==="csvSortBy"?"date":"";
   });
   setCsvClasses(["PZ"]);
+  setCsvTimeFilter(0, 48, "dep");
   // Results shown after Search button tapped
 }
 
