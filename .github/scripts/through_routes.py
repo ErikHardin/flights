@@ -12,9 +12,9 @@ throw out flight numbers reused for unrelated routes, which domestic numbers
 often are.
 
 The second leg leaves B on a later date when the first leg crosses midnight or
-the date line (UA152 leaves LAX on the 23rd and HKG on the 25th). The offset is
-estimated from the departure time in ua_schedule.json (noon when it has none),
-the great-circle flight time and both airports' time zones.
+the date line (UA152 leaves LAX on the 23rd and HKG on the 24th). The offset is
+estimated from the first leg's departure time in ua_schedule.json (noon when it
+has none), the great-circle flight time and both airports' time zones.
 """
 import json, math, re
 from datetime import datetime, timedelta
@@ -44,7 +44,10 @@ def _utc_offset_hours(code, coords, tzmap, when):
 
 
 def leg2_offset(flight, a, b, coords, tzmap, schedule, ref=datetime(2027, 1, 15, 12)):
-    dep = (schedule.get(flight) or "12:00/").split("/")[0]
+    val = schedule.get(f"{flight} {a}-{b}") or "12:00/"
+    if isinstance(val, dict):                               # times vary by date: any sample will do
+        val = next(iter(val))
+    dep = val.split("/")[0]
     try:
         hh, mm = map(int, dep.split(":"))
     except ValueError:
