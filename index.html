@@ -429,6 +429,19 @@
     .trip-chip{display:flex;justify-content:space-between;align-items:baseline;font-family:'DM Mono',monospace;font-size:12px;font-weight:700;border-radius:5px;padding:2px 4px}
     .trip-chip em{font-style:normal;font-family:'DM Sans',sans-serif;font-size:9px;font-weight:700;opacity:.75}
     .trip-more{font-size:11.5px;color:var(--grey-text);text-align:center;padding:14px 4px}
+    .trip-city{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden}
+    .trip-city-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;cursor:pointer;border-left:4px solid var(--green)}
+    .trip-city-h.wait{border-left-color:#f59e0b}
+    .trip-city-code{font-family:'DM Mono',monospace;font-size:16px;font-weight:600;color:var(--text)}
+    .trip-city-code span{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--grey-text);margin-left:8px}
+    .trip-city-sub{font-size:11.5px;color:var(--grey-text);margin-top:2px}
+    .trip-city-ok{color:var(--green)}
+    .trip-city-one{color:#b45309}
+    [data-theme="dark"] .trip-city-one{color:#f0b44c}
+    .trip-city-chev{color:var(--grey-light);font-size:14px}
+    .trip-city-cols{margin:0;padding:0 6px 6px;border-radius:0}
+    .trip-city-cols .trip-col{padding:0}
+    .trip-city-cols .trip-scroll{height:auto;max-height:60vh;min-height:0}
     .trip-sheet-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:1000;align-items:flex-end;justify-content:center}
     .trip-sheet{width:100%;max-width:560px;max-height:85vh;overflow-y:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:10px 12px calc(16px + var(--safe-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.2)}
     .trip-sheet-grab{width:38px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 10px;cursor:pointer}
@@ -7745,10 +7758,11 @@ function renderCSVRoundTrip() {
         return '<span class="trip-chip '+seatTone(n)+'"><em>'+fc+'</em>'+(n || '–')+'</span>';
       }).join("")+'</div></div>';
   };
-  var column = function(title, flights, start){
+  // at(f, i): the tile's index in csvShownFlights, which the sheet opens by.
+  var column = function(title, flights, at){
     return '<div class="trip-col"><div class="trip-col-h"><span>'+title+'</span><b>'+flights.length+'</b></div>'+
       '<div class="trip-scroll">'+(flights.length
-        ? flights.slice(0, 200).map(function(f, i){ return tile(f, start + i); }).join("") +
+        ? flights.slice(0, 200).map(function(f, i){ return tile(f, at(f, i)); }).join("") +
           (flights.length > 200 ? '<div class="trip-more">First 200 of '+flights.length+'</div>' : '')
         : '<div class="trip-more">No upgrade space on this leg.</div>')+'</div></div>';
   };
@@ -7756,9 +7770,93 @@ function renderCSVRoundTrip() {
                  unplacedAirports: out.unplacedAirports.concat(back.unplacedAirports).filter(function(x, i, arr){ return arr.indexOf(x) === i; }).sort(),
                  noTimeCount: out.noTimeCount + back.noTimeCount };
 
-  list.innerHTML = unplacedNoteHTML(merged) + noTimeNoteHTML(merged) +
-    '<div class="trip-banner '+banner[0]+'">'+banner[1]+'</div>'+
-    '<div class="trip-cols">'+column('Out · '+a+' → '+b, outF, 0)+column('Back · '+b+' → '+a, backF, outF.length)+'</div>';
+  var notes = unplacedNoteHTML(merged) + noTimeNoteHTML(merged);
+
+  // An end searched by region (no airport) splits the results by city there,
+  // so the out and back for the same city sit together.
+  var aRegion = !v("csvFilterOrigin") && !!v("csvFilterOriginRegion");
+  var bRegion = !v("csvFilterDest")   && !!v("csvFilterDestRegion");
+  if (aRegion || bRegion) {
+    var toggle = '<div class="dir-toggle" style="margin:0 0 10px">'+
+      '<button type="button" class="dir-btn'+(csvTripGroup === "city" ? " on" : "")+'" onclick="setCsvTripGroup(\'city\')">By city</button>'+
+      '<button type="button" class="dir-btn'+(csvTripGroup === "all" ? " on" : "")+'" onclick="setCsvTripGroup(\'all\')">All flights</button>'+
+    '</div>';
+    if (csvTripGroup === "city") {
+      list.innerHTML = notes + tripCityGroupsHTML(outF, backF, a, b, aRegion, bRegion, column, toggle);
+      return;
+    }
+    notes += '<div class="trip-banner '+banner[0]+'">'+banner[1]+'</div>' + toggle;
+  } else {
+    notes += '<div class="trip-banner '+banner[0]+'">'+banner[1]+'</div>';
+  }
+  list.innerHTML = notes +
+    '<div class="trip-cols">'+column('Out · '+a+' → '+b, outF, function(f, i){ return i; })+
+                              column('Back · '+b+' → '+a, backF, function(f, i){ return outF.length + i; })+'</div>';
+}
+
+// ── Round trip by city ──
+// A group per city at the region end(s): out flights to it and back flights
+// from it. With regions at both ends a group is a city pair, "FRA ⇄ NRT".
+// Cities open both ways come first, then the most flights. A row opens into
+// the same two columns, holding only that city's flights.
+var csvTripGroup = "city";    // "city" or "all", for a round trip with a region end
+var csvTripOpen = {};         // group key -> open, kept across re-renders
+function setCsvTripGroup(g) {
+  csvTripGroup = g === "all" ? "all" : "city";
+  if (csvSearchShown) renderCSVResults();
+}
+function toggleTripCity(key) {
+  csvTripOpen[key] = !csvTripOpen[key];
+  if (csvSearchShown) renderCSVResults();
+}
+
+function tripCityGroupsHTML(outF, backF, a, b, aRegion, bRegion, column, toggle) {
+  var groups = {}, order = [];
+  // A flight's airport at each end of the trip: out flies A→B, back flies B→A.
+  var add = function(f, leg){
+    var ea = leg === "out" ? f.o : f.d, eb = leg === "out" ? f.d : f.o;
+    var key = (aRegion ? ea : "") + "|" + (bRegion ? eb : "");
+    var g = groups[key];
+    if (!g) { g = groups[key] = { key:key, a:aRegion ? ea : a, b:bRegion ? eb : b, out:[], back:[] }; order.push(g); }
+    g[leg].push(f);
+  };
+  outF.forEach(function(f){ add(f, "out"); });
+  backF.forEach(function(f){ add(f, "back"); });
+  order.sort(function(x, y){
+    var bx = x.out.length && x.back.length ? 1 : 0, by = y.out.length && y.back.length ? 1 : 0;
+    if (bx !== by) return by - bx;
+    var n = (y.out.length + y.back.length) - (x.out.length + x.back.length);
+    return n || (x.key < y.key ? -1 : 1);
+  });
+
+  var both = order.filter(function(g){ return g.out.length && g.back.length; }).length;
+  var unit = aRegion && bRegion ? "city pair" : "city";
+  var counts = outF.length+' out, '+backF.length+' back';
+  var banner = both ? '<div class="trip-banner ok">✓ '+both+' '+(both === 1 ? unit : unit === "city" ? "cities" : "city pairs")+' open both ways — '+counts+'</div>'
+             : order.length ? '<div class="trip-banner wait">No '+unit+' open both ways yet — '+counts+'</div>'
+             : '<div class="trip-banner wait">No upgrade space either way yet</div>';
+  var idx = new Map();   // flight -> its index in csvShownFlights (every out, then every back)
+  outF.concat(backF).forEach(function(f, i){ idx.set(f, i); });
+  var at = function(f){ return idx.get(f); };
+  var city = function(code){ return AIRPORT_CITIES[code] || ""; };
+
+  return banner + toggle + order.map(function(g){
+    var open = !!csvTripOpen[g.key], ok = g.out.length && g.back.length;
+    var code = aRegion && bRegion ? g.a+' ⇄ '+g.b : aRegion ? g.a : g.b;
+    var name = aRegion && bRegion ? "" : city(code);
+    var status = ok ? '<b class="trip-city-ok">✓ Both ways</b>'
+               : g.out.length ? '<b class="trip-city-one">Out only</b>' : '<b class="trip-city-one">Back only</b>';
+    var body = '';
+    if (open) {
+      body = '<div class="trip-cols trip-city-cols">'+column('Out · '+g.a+' → '+g.b, g.out, at)+column('Back · '+g.b+' → '+g.a, g.back, at)+'</div>';
+    }
+    return '<div class="trip-city">'+
+      '<div class="trip-city-h '+(ok ? 'ok' : 'wait')+'" onclick="toggleTripCity(\''+g.key+'\')">'+
+        '<div><div class="trip-city-code">'+code+(name ? '<span>'+name+'</span>' : '')+'</div>'+
+        '<div class="trip-city-sub">'+status+' '+g.out.length+' out · '+g.back.length+' back</div></div>'+
+        '<span class="trip-city-chev">'+(open ? '▾' : '▸')+'</span>'+
+      '</div>'+body+'</div>';
+  }).join("");
 }
 
 // The plane type on a round-trip tile, shortened to fit ("777-300ER"), and a
