@@ -785,6 +785,32 @@
     .cmp-kv{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;color:var(--grey-text)}.cmp-kv b{color:var(--text)}
     .cmp-lounge{background:var(--surface2);border-radius:6px;padding:6px 8px;margin-top:5px;font-size:12px;color:var(--text)}
     .cmp-lounge div{font-size:11px;color:var(--grey-light);margin-top:1px}
+    .cmp-new{background:var(--blue-primary);color:#fff;border:none;border-radius:var(--radius-sm);padding:7px 12px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+    .cmp-sec{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-light);margin:14px 4px 7px}
+    .cmp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:11px 12px;margin-bottom:10px;cursor:pointer}
+    .cmp-card-n{font-size:14px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px;margin-bottom:2px}
+    .cmp-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#f0a04b}
+    .cmp-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+    .cmp-chip{display:inline-flex;align-items:center;gap:5px;background:var(--surface2);border-radius:6px;padding:2px 7px 2px 2px;font-family:'DM Mono',monospace;font-size:11.5px;font-weight:600;color:var(--text)}
+    .cmp-chip.best{background:var(--green-pale);color:var(--green)}
+    .cmp-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--grey-light);margin-top:8px}
+    .cmp-from{font-weight:600;color:var(--blue-dark);background:var(--blue-pale);border-radius:10px;padding:1px 8px}
+    .cmp-avs{display:inline-flex;margin-right:6px;vertical-align:middle}
+    .cmp-avs span{width:20px;height:20px;border-radius:50%;background:var(--blue-pale);color:var(--blue-dark);font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--surface);margin-left:-6px}
+    .cmp-avs span:first-child{margin-left:0}
+    .cmp-title{font-size:19px;font-weight:700;color:var(--text);margin:0 4px 4px;cursor:default}.cmp-title[role=button]{cursor:pointer}.cmp-title em{font-style:normal;font-size:13px;color:var(--grey-light)}
+    .cmp-shrow{display:flex;align-items:center;font-size:12px;color:var(--grey-text);margin:0 4px 12px;cursor:pointer}
+    .cmp-banner{background:var(--blue-pale);border:1px solid var(--blue-primary);color:var(--blue-dark);border-radius:var(--radius-sm);padding:8px 10px;font-size:13px;font-weight:600;margin:4px 0 12px}
+    .cmp-foot{display:block;margin:4px auto 10px;font-size:13px}
+    .cmp-dim{position:fixed;inset:0;background:rgba(15,23,35,.45);z-index:970}
+    .cmp-sheet{position:fixed;left:0;right:0;bottom:0;z-index:980;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);padding:10px 16px calc(16px + var(--safe-bottom));max-width:480px;margin:0 auto;max-height:82vh;display:flex;flex-direction:column}
+    .cmp-grab{width:36px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 10px;flex:none}
+    .cmp-people{overflow-y:auto;flex:1;min-height:80px}
+    .cmp-person{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--border);font-size:14px;color:var(--text);cursor:pointer}
+    .cmp-ini{flex:none;width:30px;height:30px;border-radius:50%;background:var(--blue-pale);color:var(--blue-dark);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+    .cmp-pn{flex:1;min-width:0}
+    .cmp-box{flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--grey-light);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
+    .cmp-box.on{background:var(--blue-primary);border-color:var(--blue-primary)}
 
     /* Home screen redesign: bottom tab bar, Home page, More sheet, shorter Search */
     .mode-groups{display:none}
@@ -2240,6 +2266,8 @@ function migrateAdminSaves(id){
     }
     var admCmp = adm && adm.compare && adm.compare.stringValue;
     if (admCmp && !(mine && mine.compare && mine.compare.stringValue)) patch.compare = admCmp;
+    // Comparisons the admin passcode saved on its own ("_admin") change owner.
+    if (typeof cmpAdoptAdmin === "function") cmpAdoptAdmin(id, currentUserName);
     if (!Object.keys(patch).length) return;
     return fbPatch("/saved_searches/" + id, patch).then(function(r){
       if (!r || r.error || currentUserId !== id) return;
@@ -9708,10 +9736,12 @@ function renderHome(){
   var rows="";
   if(typeof cmpLoad==="function"&&savedScope()){
     cmpLoad();
-    var filled=cmpFilled();
-    if(filled.length){
-      var s0=cmpState.slots[filled[0]].legs;
-      rows+='<button class="home-rec" onclick="setMode(\'compare\')"><div><b>'+escapeHTMLText(s0[0].from+" → "+s0[s0.length-1].to)+'</b> <span class="what">· Compare '+filled.map(function(i){ return CMP_LETTERS[i]; }).join("/")+'</span></div><span class="when">'+homeWhen(cmpState.updated)+'</span></button>';
+    // The comparison changed most recently, mine or shared with me.
+    var lastCmp=cmpAll.own.concat(cmpAll.shared).filter(function(r){ return cmpFilledOf(r.slots).length; })
+      .sort(function(a,b){ return (b.updated||0)-(a.updated||0); })[0];
+    if(lastCmp){
+      var lf=cmpFilledOf(lastCmp.slots);
+      rows+='<button class="home-rec" data-id="'+escapeHTMLText(lastCmp.id)+'" onclick="setMode(\'compare\');cmpOpenId(this.dataset.id)"><div><b>'+escapeHTMLText(cmpTitle(lastCmp))+'</b> <span class="what">· Compare '+lf.map(function(i){ return CMP_LETTERS[i]; }).join("/")+'</span></div><span class="when">'+homeWhen(lastCmp.updated)+'</span></button>';
     }
   }
   if(savedScope()) loadRecent().slice(0,4).forEach(function(r,i){
@@ -9752,79 +9782,212 @@ try { loadFlightSchedule(); init(); } catch(e) { console.error('Init error:', e.
 var CMP_LETTERS = ["A", "B", "C"];
 var CMP_COLORS = ["#4f8fdc", "#e0a245", "#b07ce8"];
 var CMP_CABINS = [["economy","Eco"],["premium","Prem"],["business","Biz"],["first","First"]];
-var cmpState = { slots: [null, null, null], lookups: {}, updated: 0 };
-var cmpView = "list";          // list | build | compare
+var cmpState = { slots: [null, null, null], lookups: {}, updated: 0 };   // the open comparison's flights
+var cmpView = "index";         // index (every comparison) | list (one comparison's flights) | build | compare
 var cmpTab = "side";           // side | layovers | timeline
 var cmpDraft = null;           // { slot, legs, form, results, loading, error, adding }
+var cmpCur = null;             // the open comparison's record
+var cmpAll = { own: [], shared: [] };
+var cmpGone = [];              // ids deleted here whose cloud copy may still need deleting
+var cmpSeen = {};              // shared comparisons opened on this device
+var cmpShare = null;           // the share sheet: { users, picked, q, loading, error, busy }
 var cmpLoadedScope = null;
 
-function cmpKey() { return "afss_compare_" + (savedScope() || "anon"); }
-// The comparison follows the signed-in account: it is kept on this device for
-// speed and offline use, and on the account's saved_searches record (field
-// "compare"), the same record that syncs saved searches. The admin passcode has
-// no account record, so it gets one of its own, "_admin".
-function cmpSyncId() { return currentUserId || (isAdmin ? "_admin" : ""); }
-var cmpPushTimer = null;
-function cmpForStore() {
+// Every comparison is kept, each its own document, saved_searches/cmp_<id>
+// (that collection is the one the Firestore rules already open to the app):
+//   type "comparison", owner (account id), ownerName, name, created, updated (ms),
+//   data (JSON: slots, lookups), sharedWith (JSON [{id, name}]), and a field
+//   to_<account id> = "1" for each person it's shared with, so each person finds
+//   theirs with one query. Only the owner changes it; someone it's shared with
+//   can only take themselves off it. The list is mirrored on the device for speed
+//   and offline use. The admin passcode, until it's linked to an account, owns
+//   its comparisons as "_admin".
+function cmpMe() { return currentUserId || (isAdmin ? "_admin" : ""); }
+function cmpMyName() { return currentUserName || (isAdmin ? "Admin" : ""); }
+function cmpToField(id) { return "to_" + String(id).replace(/[^A-Za-z0-9_]/g, "_"); }
+function cmpKey() { return "afss_compares_" + (savedScope() || "anon"); }
+function cmpNewId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function cmpIsMine(rec) { return !!rec && rec.owner === cmpMe(); }
+function cmpReadOnly() { return !!cmpCur && !cmpIsMine(cmpCur); }
+function cmpOkLookups(lk) {
   // A lookup still running isn't worth keeping: it would never be retried.
-  var lk = {};
-  Object.keys(cmpState.lookups || {}).forEach(function (k) { if (cmpState.lookups[k].status === "ok") lk[k] = cmpState.lookups[k]; });
-  return { slots: cmpState.slots, lookups: lk, updated: cmpState.updated || 0 };
+  var out = {};
+  Object.keys(lk || {}).forEach(function (k) { if (lk[k] && lk[k].status === "ok") out[k] = lk[k]; });
+  return out;
 }
-function cmpSave() {
-  cmpState.updated = Date.now();
-  try { localStorage.setItem(cmpKey(), JSON.stringify(cmpForStore())); } catch (e) {}
-  cmpPush();
+function cmpSlots(s) { s = Array.isArray(s) ? s : []; return [s[0] || null, s[1] || null, s[2] || null]; }
+function cmpClean(rec) {
+  return { id: rec.id, owner: rec.owner, ownerName: rec.ownerName || "", name: rec.name || "", slots: cmpSlots(rec.slots),
+           lookups: cmpOkLookups(rec.lookups), created: rec.created || 0, updated: rec.updated || 0,
+           sharedWith: Array.isArray(rec.sharedWith) ? rec.sharedWith : [], dirty: !!rec.dirty };
 }
-function cmpPush() {
-  var id = cmpSyncId();
-  if (!id) return;
-  clearTimeout(cmpPushTimer);
+function cmpFromDoc(d) {
+  var data = {}, sw = [];
+  try { data = JSON.parse(d.data || "{}") || {}; } catch (e) {}
+  try { sw = JSON.parse(d.sharedWith || "[]") || []; } catch (e) {}
+  return cmpClean({ id: String(d._id).replace(/^cmp_/, ""), owner: d.owner, ownerName: d.ownerName, name: d.name, slots: data.slots,
+                    lookups: data.lookups, created: +d.created || 0, updated: +d.updated || 0, sharedWith: sw });
+}
+function cmpDocFields(rec) {
+  var f = { type: "comparison", owner: rec.owner, ownerName: rec.ownerName || "", name: rec.name || "",
+            data: JSON.stringify({ slots: rec.slots, lookups: cmpOkLookups(rec.lookups) }),
+            created: rec.created || 0, updated: rec.updated || 0, sharedWith: JSON.stringify(rec.sharedWith || []) };
+  (rec.sharedWith || []).forEach(function (p) { f[cmpToField(p.id)] = "1"; });
+  return f;
+}
+function cmpSort() {
+  var by = function (a, b) { return (b.updated || 0) - (a.updated || 0); };
+  cmpAll.own.sort(by); cmpAll.shared.sort(by);
+}
+function cmpCache() {
+  if (cmpLoadedScope !== (savedScope() || "anon")) return;
+  try { localStorage.setItem(cmpKey(), JSON.stringify({ own: cmpAll.own.map(cmpClean), shared: cmpAll.shared.map(cmpClean), gone: cmpGone, seen: cmpSeen })); } catch (e) {}
+}
+// Send one of mine to the cloud. dirty stays set until it's there, and a dirty
+// record wins over the cloud copy when the list is next fetched.
+var cmpPushTimers = {};
+function cmpPushRec(rec, now) {
+  if (!cmpIsMine(rec)) return;
+  rec.dirty = true;
+  clearTimeout(cmpPushTimers[rec.id]);
   // Lookups finishing one after another save in a burst; send the last one.
-  cmpPushTimer = setTimeout(function () {
-    if (cmpSyncId() !== id) return;
-    fbPatch("/saved_searches/" + id, { compare: JSON.stringify(cmpForStore()) }).catch(function () {});
-  }, 800);
+  cmpPushTimers[rec.id] = setTimeout(function () {
+    if (!cmpIsMine(rec)) return;
+    var sent = JSON.stringify(cmpDocFields(rec));
+    fbSet("/saved_searches/cmp_" + rec.id, JSON.parse(sent)).then(function (r) {
+      if (r && !r.error && JSON.stringify(cmpDocFields(rec)) === sent) { rec.dirty = false; cmpCache(); }
+    }).catch(function () {});
+  }, now ? 0 : 800);
 }
-function cmpApply(raw) {
-  cmpState = { slots: [null, null, null], lookups: {}, updated: 0 };
-  if (!raw || !Array.isArray(raw.slots)) return;
-  cmpState.slots = [raw.slots[0] || null, raw.slots[1] || null, raw.slots[2] || null];
-  Object.keys(raw.lookups || {}).forEach(function (k) { if (raw.lookups[k] && raw.lookups[k].status === "ok") cmpState.lookups[k] = raw.lookups[k]; });
-  cmpState.updated = raw.updated || 0;
+// The open comparison changed (flights or lookups).
+function cmpSave() {
+  if (!cmpCur) return;
+  cmpCur.slots = cmpState.slots; cmpCur.lookups = cmpState.lookups;
+  if (!cmpIsMine(cmpCur)) return;    // someone else's: what's found here isn't saved to it
+  cmpCur.updated = cmpState.updated = Date.now();
+  if (cmpAll.own.indexOf(cmpCur) < 0) cmpAll.own.unshift(cmpCur);
+  cmpSort(); cmpCache(); cmpPushRec(cmpCur);
+}
+function cmpUse(rec) {
+  cmpCur = rec;
+  rec.slots = cmpSlots(rec.slots); rec.lookups = rec.lookups || {};
+  cmpState = { slots: rec.slots, lookups: rec.lookups, updated: rec.updated || 0 };
 }
 function cmpLoad() {
   var scope = savedScope() || "anon";
   if (cmpLoadedScope === scope) return;
   cmpLoadedScope = scope;
+  cmpAll = { own: [], shared: [] }; cmpGone = []; cmpSeen = {}; cmpShare = null;
+  cmpCur = null; cmpDraft = null; cmpView = "index";
+  cmpState = { slots: [null, null, null], lookups: {}, updated: 0 };
   var raw = null;
   try { raw = JSON.parse(localStorage.getItem(cmpKey()) || "null"); } catch (e) {}
-  cmpApply(raw);
+  if (raw) {
+    cmpAll.own = (raw.own || []).map(cmpClean);
+    cmpAll.shared = (raw.shared || []).map(cmpClean);
+    cmpGone = Array.isArray(raw.gone) ? raw.gone : [];
+    cmpSeen = raw.seen || {};
+  }
+  cmpSort();
   cmpPull();
 }
-// Fetch the account's copy; the newer of the two wins. A copy made here before
-// syncing existed, or while offline, is sent up.
+// The single comparison the tab kept before (afss_compare_<scope> on the device,
+// field "compare" on the account's saved_searches record) becomes a saved one.
+// Its id comes from its own timestamp, so a second run can't make a copy.
+function cmpMigrateOld(me) {
+  var key = "afss_compare_" + (savedScope() || "anon"), local = null;
+  try { local = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
+  var filled = function (x) { return x && Array.isArray(x.slots) && x.slots.some(function (s) { return s && s.legs && s.legs.length; }); };
+  return fbGet("/saved_searches/" + me).catch(function () { return null; }).then(function (doc) {
+    if (cmpMe() !== me) return;
+    var remote = null, rs = doc && doc.fields && doc.fields.compare && doc.fields.compare.stringValue;
+    try { remote = rs ? JSON.parse(rs) : null; } catch (e) {}
+    var pick = filled(local) ? local : null;
+    if (filled(remote) && (!pick || (remote.updated || 0) >= (pick.updated || 0))) pick = remote;
+    try { localStorage.removeItem(key); } catch (e) {}
+    if (!pick) return;
+    var id = "m" + (pick.updated || Date.now()).toString(36);
+    if (!cmpAll.own.some(function (r) { return r.id === id; }) && cmpGone.indexOf(id) < 0) {
+      cmpAll.own.push(cmpClean({ id: id, owner: me, ownerName: cmpMyName(), name: "", slots: pick.slots, lookups: pick.lookups,
+                                 created: pick.updated || Date.now(), updated: pick.updated || Date.now(), sharedWith: [], dirty: true }));
+      cmpSort(); cmpCache();
+    }
+    var rec = cmpAll.own.filter(function (r) { return r.id === id; })[0];
+    if (!rec) return;
+    return fbSet("/saved_searches/cmp_" + id, cmpDocFields(rec)).then(function (r) {
+      if (!r || r.error) return;
+      rec.dirty = false; cmpCache();
+      if (rs) return fbPatch("/saved_searches/" + me, { compare: "" });
+    });
+  }).catch(function () {});
+}
+// Fetch my comparisons and the ones shared with me. Mine changed here and not
+// yet sent (dirty) win and are sent; the cloud wins otherwise.
 var cmpPulling = false;
 function cmpPull() {
-  var id = cmpSyncId(), scope = cmpLoadedScope;
-  if (!id || cmpPulling) return;
+  var me = cmpMe(), scope = cmpLoadedScope;
+  if (!me || cmpPulling) return;
   cmpPulling = true;
-  fbGet("/saved_searches/" + id).then(function (doc) {
-    if (cmpSyncId() !== id || cmpLoadedScope !== scope) return;   // someone else signed in meanwhile
-    var remote = null;
-    try { remote = JSON.parse(((doc && doc.fields && doc.fields.compare) || {}).stringValue || "null"); } catch (e) {}
-    var rUp = remote && remote.updated || 0, lUp = cmpState.updated || 0;
-    if (rUp > lUp) {
-      cmpApply(remote);
-      try { localStorage.setItem(cmpKey(), JSON.stringify(cmpForStore())); } catch (e) {}
-      if (currentMode === "compare" && cmpView !== "build") cmpRender();
-      if (currentMode === "home") renderHome();
-    } else if (lUp > rUp && cmpFilled().length) {
-      cmpPush();
+  cmpMigrateOld(me).then(function () {
+    return Promise.all([fbQuery("saved_searches", "owner", me), fbQuery("saved_searches", cmpToField(me), "1")]);
+  }).then(function (got) {
+    if (cmpMe() !== me || cmpLoadedScope !== scope) return;   // someone else signed in meanwhile
+    var editing = cmpView === "build" && cmpCur;
+    var remote = {};
+    got[0].forEach(function (d) { if (d.type === "comparison") { var r = cmpFromDoc(d); remote[r.id] = r; } });
+    var own = [];
+    cmpAll.own.forEach(function (l) {
+      var r = remote[l.id];
+      delete remote[l.id];
+      if (l.dirty || l === editing) { own.push(l); cmpPushRec(l); }
+      else if (r) own.push(r);
+      // Neither changed here nor in the cloud any more: deleted elsewhere.
+    });
+    Object.keys(remote).forEach(function (id) {
+      if (cmpGone.indexOf(id) >= 0) return;
+      own.push(remote[id]);
+    });
+    cmpGone.forEach(function (id) { cmpDeleteRemote(id); });
+    var shared = got[1].map(cmpFromDoc).filter(function (r) { return r.owner !== me; });
+    cmpAll = { own: own, shared: shared };
+    cmpSort(); cmpCache();
+    // The open one: point it at the fresh copy, unless its flights are being edited.
+    if (cmpCur && !editing) {
+      var fresh = own.concat(shared).filter(function (r) { return r.id === cmpCur.id; })[0];
+      if (fresh) cmpUse(fresh);
+      // One of mine not in the cloud yet stays open; someone else's that's gone closes.
+      else if (!cmpIsMine(cmpCur)) { cmpCur = null; if (cmpView !== "index") cmpView = "index"; }
     }
-  }).catch(function () {}).then(function () { cmpPulling = false; });
+    if (currentMode === "compare" && cmpView !== "build" && !cmpShare) cmpRender();
+    if (currentMode === "home") renderHome();
+  }).catch(function () { /* offline: the device copy stands */ }).then(function () { cmpPulling = false; });
 }
-function openCompare() { var fresh = cmpLoadedScope !== (savedScope() || "anon"); cmpLoad(); if (!fresh) cmpPull(); if (cmpView === "build" && !cmpDraft) cmpView = "list"; cmpRender(); }
+function cmpDeleteRemote(id) {
+  fbDelete("/saved_searches/cmp_" + id).then(function () {
+    cmpGone = cmpGone.filter(function (x) { return x !== id; }); cmpCache();
+  }).catch(function () {});
+}
+// The admin passcode's comparisons move to the account it was just linked to.
+function cmpAdoptAdmin(id, name) {
+  return fbQuery("saved_searches", "owner", "_admin").then(function (docs) {
+    return Promise.all(docs.filter(function (d) { return d.type === "comparison"; }).map(function (d) {
+      var rec = cmpFromDoc(d); rec.owner = id; rec.ownerName = name || "";
+      return fbSet("/saved_searches/cmp_" + rec.id, cmpDocFields(rec));
+    }));
+  }).catch(function () {}).then(function () {
+    try { localStorage.removeItem("afss_compares_admin"); } catch (e) {}
+    cmpLoadedScope = null;
+    if (typeof savedScope === "function" && savedScope()) { cmpLoad(); if (currentMode === "compare") cmpRender(); }
+  });
+}
+function openCompare() {
+  var fresh = cmpLoadedScope !== (savedScope() || "anon");
+  cmpLoad(); if (!fresh) cmpPull();
+  cmpShare = null;
+  if (cmpView === "build" && !cmpDraft) cmpView = cmpCur ? "list" : "index";
+  if (!cmpCur) cmpView = "index";
+  cmpRender();
+}
 function cmpEsc(t) { return escapeHTMLText(t == null ? "" : t); }
 // Home draws before this script loads; draw it again so it can list the comparison.
 setTimeout(function () { if (currentMode === "home") renderHome(); }, 0);
@@ -9894,7 +10057,8 @@ function cmpBadge(i, size) {
   var st = size ? ' style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 2) + 'px;border-radius:5px"' : "";
   return '<span class="cmp-badge cmp-b' + CMP_LETTERS[i] + '"' + st + '>' + CMP_LETTERS[i] + '</span>';
 }
-function cmpFilled() { var out = []; cmpState.slots.forEach(function (s, i) { if (s && s.legs && s.legs.length) out.push(i); }); return out; }
+function cmpFilledOf(slots) { var out = []; (slots || []).forEach(function (s, i) { if (s && s.legs && s.legs.length) out.push(i); }); return out; }
+function cmpFilled() { return cmpFilledOf(cmpState.slots); }
 
 // ── Lookups (terminals, switch time, lounges) ──
 function cmpLookupFor(conn) { return cmpState.lookups[conn.key] || null; }
@@ -9966,11 +10130,139 @@ function cmpDepartLounges(conn) {
 function cmpRender() {
   var el = document.getElementById("mode-compare");
   if (!el) return;
-  el.innerHTML = cmpView === "build" ? cmpBuildHTML() : cmpView === "compare" ? cmpCompareHTML() : cmpListHTML();
+  if (cmpView !== "index" && !cmpCur) cmpView = "index";
+  el.innerHTML = cmpView === "build" ? cmpBuildHTML() : cmpView === "compare" ? cmpCompareHTML() : cmpView === "list" ? cmpListHTML() : cmpIndexHTML();
+  if (cmpShare) cmpShareRender();
 }
 
+// ── Every comparison ──
+// "First L." keeps the cards and banners short.
+function cmpShort(name) {
+  var p = String(name || "").trim().split(/\s+/);
+  return p.length > 1 ? p[0] + " " + p[p.length - 1].charAt(0).toUpperCase() + "." : (p[0] || "");
+}
+function cmpInitials(name) {
+  var p = String(name || "").trim().split(/\s+/);
+  return ((p[0] || "").charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : "")).toUpperCase() || "?";
+}
+// The name it was given, or one made from its first flight.
+function cmpRoute(rec) {
+  var f = cmpFilledOf(rec.slots);
+  if (!f.length) return "";
+  var legs = rec.slots[f[0]].legs;
+  return legs[0].from + " → " + legs[legs.length - 1].to;
+}
+function cmpTitle(rec) { return rec.name || cmpRoute(rec) || "New comparison"; }
+function cmpPeople(list) {
+  var n = list.map(function (p) { return cmpShort(p.name); });
+  return n.length <= 2 ? n.join(" and ") : n.slice(0, -1).join(", ") + " and " + n[n.length - 1];
+}
+function cmpAvatars(list) {
+  return '<span class="cmp-avs">' + list.slice(0, 4).map(function (p) { return '<span>' + cmpEsc(cmpInitials(p.name)) + '</span>'; }).join("") + '</span>';
+}
+function cmpCardHTML(rec, mine) {
+  var f = cmpFilledOf(rec.slots), h = "";
+  var sums = {}; f.forEach(function (i) { sums[i] = cmpSummary(rec.slots[i]); });
+  var best = f.length > 1 ? f.slice().sort(function (a, b) { return sums[a].total - sums[b].total; })[0] : -1;
+  var dot = !mine && !cmpSeen[rec.id] ? '<span class="cmp-dot" title="New"></span>' : "";
+  h += '<div class="cmp-card" data-id="' + cmpEsc(rec.id) + '" onclick="cmpOpenId(this.dataset.id)">' +
+    '<div class="cmp-card-n">' + dot + cmpEsc(cmpTitle(rec)) + '</div>';
+  if (f.length) {
+    var s0 = sums[f[0]];
+    if (rec.name) h += '<div class="cmp-rt">' + cmpEsc(s0.first.from) + '<i>→</i>' + cmpEsc(s0.last.to) + '</div>';
+    h += '<div class="cmp-sm">' + cmpDay(s0.first.dep) + ' · ' + cmpCabinLabel(s0.first.cabin) + '</div>' +
+      '<div class="cmp-chips">' + f.map(function (i) {
+        return '<span class="cmp-chip' + (i === best ? " best" : "") + '">' + cmpBadge(i, 16) + cmpDur(sums[i].total) + '</span>';
+      }).join("") + '</div>';
+  } else h += '<div class="cmp-sm">No flights yet</div>';
+  h += '<div class="cmp-meta">';
+  if (mine) h += '<span>Updated ' + homeWhen(rec.updated) + '</span>' + (rec.sharedWith.length ? cmpAvatars(rec.sharedWith) : '<span>Only you</span>');
+  else h += '<span class="cmp-from">From ' + cmpEsc(cmpShort(rec.ownerName) || "someone") + '</span><span>' + homeWhen(rec.updated) + '</span>';
+  return h + '</div></div>';
+}
+function cmpIndexHTML() {
+  var h = '<div class="cmp-head"><h3>Compare</h3><button class="cmp-new" onclick="cmpNew()">+ New comparison</button></div>';
+  if (!cmpAll.own.length && !cmpAll.shared.length)
+    return h + '<div class="cmp-sm" style="margin:0 4px 10px">Each comparison holds up to three flights, built one leg at a time on any airlines. Compare then lines them up: total time, layovers, terminals, time to switch and lounges. Every comparison is saved, and you can share one with other people who use the app.</div>' +
+      '<button class="search-btn" onclick="cmpNew()">Start a comparison</button>';
+  h += '<div class="cmp-sec">My comparisons · ' + cmpAll.own.length + '</div>';
+  if (!cmpAll.own.length) h += '<div class="cmp-sm" style="margin:0 4px 10px">None yet. Tap + New comparison to start one.</div>';
+  cmpAll.own.forEach(function (r) { h += cmpCardHTML(r, true); });
+  if (cmpAll.shared.length) {
+    h += '<div class="cmp-sec">Shared with me · ' + cmpAll.shared.length + '</div>';
+    cmpAll.shared.forEach(function (r) { h += cmpCardHTML(r, false); });
+  }
+  return h;
+}
+function cmpNew() {
+  var me = cmpMe();
+  if (!me) return;
+  var now = Date.now();
+  // Not listed until it's saved with a flight or a name, so backing out leaves nothing behind.
+  cmpUse({ id: cmpNewId(), owner: me, ownerName: cmpMyName(), name: "", slots: [null, null, null], lookups: {}, created: now, updated: now, sharedWith: [] });
+  cmpView = "list"; cmpRender(); window.scrollTo(0, 0);
+}
+function cmpOpenId(id) {
+  var rec = cmpAll.own.concat(cmpAll.shared).filter(function (r) { return r.id === id; })[0];
+  if (!rec) return;
+  cmpUse(rec);
+  if (!cmpIsMine(rec) && !cmpSeen[id]) { cmpSeen[id] = 1; cmpCache(); }
+  cmpView = "list"; cmpRender(); window.scrollTo(0, 0);
+  // Someone else's: show what it is now, not what this device last saw.
+  if (!cmpIsMine(rec)) fbGet("/saved_searches/cmp_" + id).then(function (doc) {
+    if (cmpCur !== rec || !doc || !doc.fields) return;
+    var fresh = cmpFromDoc(fbDecodeDoc(doc));
+    if (fresh.updated === rec.updated || fresh.owner === cmpMe()) return;
+    var i = cmpAll.shared.indexOf(rec);
+    if (i >= 0) cmpAll.shared[i] = fresh;
+    cmpUse(fresh); cmpCache();
+    if (currentMode === "compare" && (cmpView === "list" || cmpView === "compare")) { if (cmpView === "compare") cmpRunLookups(); cmpRender(); }
+  }).catch(function () {});
+}
+function cmpBack() { cmpCur = null; cmpShare = null; cmpView = "index"; cmpRender(); window.scrollTo(0, 0); }
+function cmpRename() {
+  if (!cmpCur || cmpReadOnly()) return;
+  var n = prompt("Name this comparison", cmpCur.name || cmpRoute(cmpCur));
+  if (n == null) return;
+  cmpCur.name = n.trim().slice(0, 80);
+  cmpSave(); cmpRender();
+}
+function cmpDeleteCur() {
+  if (!cmpCur || cmpReadOnly()) return;
+  var rec = cmpCur;
+  if (!confirm("Delete “" + cmpTitle(rec) + "”?" + (rec.sharedWith.length ? " It will also disappear for " + cmpPeople(rec.sharedWith) + "." : ""))) return;
+  cmpAll.own = cmpAll.own.filter(function (r) { return r !== rec; });
+  clearTimeout(cmpPushTimers[rec.id]);
+  if (cmpGone.indexOf(rec.id) < 0) cmpGone.push(rec.id);
+  cmpCache(); cmpDeleteRemote(rec.id);
+  cmpBack();
+  if (currentMode === "home") renderHome();
+}
+// Someone else's comparison: take myself off it. Their copy keeps everything else.
+function cmpLeaveCur() {
+  if (!cmpCur || !cmpReadOnly()) return;
+  var rec = cmpCur, me = cmpMe();
+  if (!confirm("Remove “" + cmpTitle(rec) + "” from your list? " + (cmpShort(rec.ownerName) || "The owner") + " can share it with you again.")) return;
+  cmpAll.shared = cmpAll.shared.filter(function (r) { return r.id !== rec.id; });
+  cmpCache(); cmpBack();
+  fbGet("/saved_searches/cmp_" + rec.id).then(function (doc) {
+    var sw = [];
+    try { sw = JSON.parse((doc && doc.fields && doc.fields.sharedWith || {}).stringValue || "[]") || []; } catch (e) {}
+    var patch = { sharedWith: JSON.stringify(sw.filter(function (p) { return p.id !== me; })) };
+    patch[cmpToField(me)] = "";
+    return fbPatch("/saved_searches/cmp_" + rec.id, patch);
+  }).catch(function () {});
+}
+
+// ── One comparison's flights ──
 function cmpListHTML() {
-  var h = "";
+  var ro = cmpReadOnly(), rec = cmpCur, h = "";
+  h += '<div class="cmp-head"><button class="cmp-link" style="padding-left:0" onclick="cmpBack()">‹ All comparisons</button>' +
+    (ro ? "" : '<button class="cmp-new" onclick="cmpShareOpen()">Share</button>') + '</div>';
+  h += '<div class="cmp-title"' + (ro ? "" : ' onclick="cmpRename()" role="button"') + '>' + cmpEsc(cmpTitle(rec)) + (ro ? "" : ' <em>✎</em>') + '</div>';
+  if (ro) h += '<div class="cmp-banner">Shared by ' + cmpEsc(cmpShort(rec.ownerName) || "someone") + ' · view only</div>';
+  else if (rec.sharedWith.length) h += '<div class="cmp-shrow" onclick="cmpShareOpen()">' + cmpAvatars(rec.sharedWith) + 'Shared with ' + cmpEsc(cmpPeople(rec.sharedWith)) + '</div>';
+  else h += '<div style="height:6px"></div>';
   cmpState.slots.forEach(function (slot, i) {
     if (!slot || !slot.legs || !slot.legs.length) return;
     var s = cmpSummary(slot);
@@ -9982,22 +10274,132 @@ function cmpListHTML() {
         x += ' · <span class="cmp-warn">Terminal ' + cmpEsc(lk.conn.arriveTerminal) + ' → ' + cmpEsc(lk.conn.departTerminal) + '</span>';
       return x;
     }).join(" · ") : "Nonstop";
-    h += '<div class="cmp-slot" onclick="cmpEdit(' + i + ')">' + cmpBadge(i) +
+    h += '<div class="cmp-slot"' + (ro ? ' style="cursor:default"' : ' onclick="cmpEdit(' + i + ')"') + '>' + cmpBadge(i) +
       '<div class="cmp-slot-body"><div class="cmp-rt">' + cmpChain(slot.legs) + '</div>' +
       '<div class="cmp-sm">' + flights + '</div>' +
       '<div class="cmp-sm">' + cmpDay(s.first.dep) + ' · <b>' + cmpTime(s.first.dep) + ' → ' + cmpTime(s.last.arr) + (s.last.arr.substring(0, 10) !== s.first.dep.substring(0, 10) ? "+" + Math.round((cmpWall(s.last.arr.substring(0,10)+"T00:00") - cmpWall(s.first.dep.substring(0,10)+"T00:00")) / 1440) : "") + '</b></div>' +
       '<div class="cmp-sm">' + cmpDur(s.total) + ' · ' + lays + '</div></div>' +
-      '<button class="cmp-x" aria-label="Remove flight ' + CMP_LETTERS[i] + '" onclick="event.stopPropagation();cmpRemove(' + i + ')">✕</button></div>';
+      (ro ? "" : '<button class="cmp-x" aria-label="Remove flight ' + CMP_LETTERS[i] + '" onclick="event.stopPropagation();cmpRemove(' + i + ')">✕</button>') + '</div>';
   });
-  var free = cmpState.slots.indexOf(null) >= 0 ? cmpState.slots.filter(function (x) { return !x; }).length : 0;
-  if (free) h += '<div class="cmp-slot cmp-empty" onclick="cmpEdit(' + cmpState.slots.indexOf(null) + ')">+ Build flight <span style="color:var(--grey-light);font-weight:500;margin-left:6px">(' + free + ' of 3 left)</span></div>';
+  var free = cmpState.slots.filter(function (x) { return !x; }).length;
+  if (free && !ro) h += '<div class="cmp-slot cmp-empty" onclick="cmpEdit(' + cmpState.slots.indexOf(null) + ')">+ Build flight <span style="color:var(--grey-light);font-weight:500;margin-left:6px">(' + free + ' of 3 left)</span></div>';
   var n = cmpFilled().length;
-  h += '<button class="search-btn" ' + (n < 2 ? "disabled" : "") + ' onclick="cmpOpenCompare()">' + (n < 2 ? "Build at least 2 flights to compare" : "Compare " + n + " flights") + '</button>';
-  if (!n) h = '<div class="cmp-sm" style="margin:0 4px 10px">Build up to three flights, one leg at a time, on any airlines. Compare then lines them up: total time, layovers, terminals, time to switch and lounges.</div>' + h;
+  if (ro && n < 2) h += '<div class="cmp-sm" style="margin:0 4px 10px">' + (n ? "Only one flight so far." : "No flights yet.") + '</div>';
+  if (!ro || n >= 2) h += '<button class="search-btn" ' + (n < 2 ? "disabled" : "") + ' onclick="cmpOpenCompare()">' + (n < 2 ? "Build at least 2 flights to compare" : "Compare " + n + " flights") + '</button>';
+  if (!n && !ro) h = h.replace('<div style="height:6px"></div>', '<div class="cmp-sm" style="margin:0 4px 10px">Build up to three flights, one leg at a time, on any airlines. Compare then lines them up: total time, layovers, terminals, time to switch and lounges.</div>');
+  if (ro) h += '<button class="cmp-link cmp-foot" onclick="cmpLeaveCur()">Remove from my list</button>';
+  else if (cmpAll.own.indexOf(rec) >= 0) h += '<button class="cmp-link cmp-foot cmp-bad" onclick="cmpDeleteCur()">Delete this comparison</button>';
   return h;
 }
 
+// ── Sharing with other people who use the app ──
+function cmpShareOpen() {
+  if (!cmpCur || cmpReadOnly()) return;
+  if (!cmpFilled().length && !cmpCur.name) { alert("Build a flight first, then share the comparison."); return; }
+  cmpShare = { users: null, picked: {}, q: "", error: "", busy: false };
+  cmpShareRender();
+  // Names only: the user records also hold PINs, which this has no use for.
+  fbList("approved_users", "pageSize=300&mask.fieldPaths=firstName&mask.fieldPaths=lastName").then(function (list) {
+    if (!cmpShare) return;
+    var me = cmpMe();
+    cmpShare.users = list.filter(function (u) { return u._id !== me; })
+      .map(function (u) { return { id: u._id, name: ((u.firstName || "") + " " + (u.lastName || "")).trim() || "Unnamed" }; })
+      .sort(function (a, b) { return a.name.localeCompare(b.name); });
+    cmpShareRender();
+  }).catch(function () { if (cmpShare) { cmpShare.error = "Couldn't load the people who use the app. Check the connection and try again."; cmpShareRender(); } });
+}
+function cmpShareClose() {
+  cmpShare = null;
+  var el = document.getElementById("cmpShareWrap"); if (el) el.remove();
+}
+function cmpShareRender() {
+  var el = document.getElementById("cmpShareWrap");
+  if (!el) {
+    el = document.createElement("div"); el.id = "cmpShareWrap";
+    el.innerHTML = '<div class="cmp-dim" onclick="cmpShareClose()"></div><div class="cmp-sheet" role="dialog" aria-label="Share comparison"></div>';
+    document.body.appendChild(el);
+  }
+  var sh = cmpShare, rec = cmpCur, sheet = el.querySelector(".cmp-sheet");
+  if (!sh || !rec) return cmpShareClose();
+  if (!sheet.dataset.built) {
+    sheet.dataset.built = "1";
+    sheet.innerHTML = '<div class="cmp-grab"></div>' +
+      '<div class="cmp-head" style="margin-bottom:2px"><h3>Share “' + cmpEsc(cmpTitle(rec)) + '”</h3><button class="cmp-link" onclick="cmpShareClose()">Cancel</button></div>' +
+      '<div class="cmp-sm" style="margin:0 2px 8px">It shows on their Compare tab under Shared with me. Changes you make later show for them too.</div>' +
+      '<input class="cmp-in" id="cmpShareQ" type="search" placeholder="Search people" autocomplete="off" oninput="cmpShare.q=this.value;cmpShareRender()">' +
+      '<div class="cmp-people" id="cmpSharePeople"></div><div id="cmpShareFoot"></div>';
+  }
+  var people = document.getElementById("cmpSharePeople"), foot = document.getElementById("cmpShareFoot");
+  var shared = {}; rec.sharedWith.forEach(function (p) { shared[p.id] = 1; });
+  var h = "";
+  if (sh.error) h = '<div class="cmp-sm cmp-bad" style="margin:8px 2px">' + cmpEsc(sh.error) + '</div>';
+  else if (!sh.users) h = '<div class="loading"><div class="spinner"></div>Loading…</div>';
+  else {
+    var q = sh.q.trim().toLowerCase();
+    var list = sh.users.filter(function (u) { return !q || u.name.toLowerCase().indexOf(q) >= 0; });
+    // Anyone it's shared with comes first.
+    list.sort(function (a, b) { return (shared[b.id] ? 1 : 0) - (shared[a.id] ? 1 : 0); });
+    if (!list.length) h = '<div class="cmp-sm" style="margin:8px 2px">' + (sh.users.length ? "No one matches." : "No one else uses the app yet.") + '</div>';
+    list.forEach(function (u) {
+      h += '<div class="cmp-person"' + (shared[u.id] ? "" : ' data-id="' + cmpEsc(u.id) + '" onclick="cmpSharePick(this.dataset.id)" role="checkbox" aria-checked="' + (sh.picked[u.id] ? "true" : "false") + '"') + '>' +
+        '<span class="cmp-ini">' + cmpEsc(cmpInitials(u.name)) + '</span><span class="cmp-pn">' + cmpEsc(u.name) + (shared[u.id] ? '<span class="cmp-sub" style="display:block">Already shared</span>' : "") + '</span>' +
+        (shared[u.id] ? '<button class="cmp-link cmp-ok" data-id="' + cmpEsc(u.id) + '" onclick="cmpUnshare(this.dataset.id)" ' + (sh.busy ? "disabled" : "") + '>✓ Shared · Remove</button>'
+                      : '<span class="cmp-box' + (sh.picked[u.id] ? " on" : "") + '">' + (sh.picked[u.id] ? "✓" : "") + '</span>') + '</div>';
+    });
+  }
+  people.innerHTML = h;
+  var n = Object.keys(sh.picked).length;
+  foot.innerHTML = '<button class="search-btn" style="margin:12px 0 0" ' + (n && !sh.busy ? "" : "disabled") + ' onclick="cmpShareSend()">' +
+    (sh.busy ? "Sharing…" : n ? "Share with " + n + (n === 1 ? " person" : " people") : "Pick people to share with") + '</button>';
+}
+function cmpSharePick(id) {
+  if (!cmpShare || cmpShare.busy) return;
+  if (cmpShare.picked[id]) delete cmpShare.picked[id]; else cmpShare.picked[id] = 1;
+  cmpShareRender();
+}
+// Sharing isn't a change to the flights, so it doesn't move "Updated"; it's sent at once.
+function cmpShareSave(done) {
+  var rec = cmpCur;
+  if (cmpAll.own.indexOf(rec) < 0) { cmpAll.own.unshift(rec); cmpSort(); }
+  rec.dirty = true; cmpCache();
+  clearTimeout(cmpPushTimers[rec.id]);
+  cmpShare.busy = true; cmpShareRender();
+  var sent = JSON.stringify(cmpDocFields(rec));
+  fbSet("/saved_searches/cmp_" + rec.id, JSON.parse(sent)).then(function (r) {
+    if (!r || r.error) throw new Error("refused");
+    if (JSON.stringify(cmpDocFields(rec)) === sent) { rec.dirty = false; cmpCache(); }
+    done(true);
+  }).catch(function () { done(false); });
+}
+function cmpShareSend() {
+  var sh = cmpShare, rec = cmpCur;
+  if (!sh || !rec || sh.busy) return;
+  var add = (sh.users || []).filter(function (u) { return sh.picked[u.id]; });
+  if (!add.length) return;
+  add.forEach(function (u) { if (!rec.sharedWith.some(function (p) { return p.id === u.id; })) rec.sharedWith.push({ id: u.id, name: u.name }); });
+  cmpShareSave(function (ok) {
+    if (!cmpShare) return;
+    cmpShare.busy = false;
+    if (!ok) { cmpShare.error = ""; alert("Sharing didn't go through. It will be sent when the connection is back."); cmpPushRec(rec, true); }
+    cmpShareClose(); cmpRender();
+  });
+}
+function cmpUnshare(id) {
+  var rec = cmpCur;
+  if (!cmpShare || !rec || cmpShare.busy) return;
+  var p = rec.sharedWith.filter(function (x) { return x.id === id; })[0];
+  if (!p || !confirm("Stop sharing with " + p.name + "? It will disappear from their Compare tab.")) return;
+  rec.sharedWith = rec.sharedWith.filter(function (x) { return x.id !== id; });
+  cmpShareSave(function (ok) {
+    if (!cmpShare) return;
+    cmpShare.busy = false;
+    if (!ok) { alert("That didn't go through. It will be sent when the connection is back."); cmpPushRec(rec, true); }
+    cmpShareRender(); cmpRender();
+  });
+}
+
 function cmpRemove(i) {
+  if (cmpReadOnly()) return;
   if (!confirm("Remove flight " + CMP_LETTERS[i] + "?")) return;
   cmpState.slots[i] = null; cmpPrune(); cmpSave(); cmpRender();
 }
@@ -10009,6 +10411,7 @@ function cmpPrune() {
 
 // ── Builder ──
 function cmpEdit(i) {
+  if (cmpReadOnly()) return;
   var slot = cmpState.slots[i];
   var legs = slot && slot.legs ? JSON.parse(JSON.stringify(slot.legs)) : [];
   cmpDraft = { slot: i, legs: legs, results: null, loading: false, error: "", adding: !legs.length,
@@ -10205,7 +10608,7 @@ function cmpOpenCompare() { cmpView = "compare"; cmpTab = "side"; cmpRunLookups(
 function cmpSetTab(t) { cmpTab = t; cmpRender(); }
 function cmpCompareHTML() {
   var idx = cmpFilled();
-  var h = '<div class="cmp-head"><h3>Compare</h3><span><button class="cmp-link" id="cmpShareBtn" onclick="cmpSharePDF()">Share PDF</button><button class="cmp-link" onclick="cmpView=\'list\';cmpRender()">‹ Flights</button></span></div>';
+  var h = '<div class="cmp-head"><h3>' + cmpEsc(cmpTitle(cmpCur)) + '</h3><span><button class="cmp-link" id="cmpShareBtn" onclick="cmpSharePDF()">Share PDF</button><button class="cmp-link" onclick="cmpView=\'list\';cmpRender()">‹ Flights</button></span></div>';
   h += '<div class="toggle-row" style="margin-bottom:12px">' + [["side", "Side by side"], ["layovers", "Layovers"], ["timeline", "Timeline"]].map(function (t) {
     return '<button class="toggle-btn' + (cmpTab === t[0] ? " active" : "") + '" onclick="cmpSetTab(\'' + t[0] + '\')">' + t[1] + '</button>';
   }).join("") + '</div>';
