@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dark mode options (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ---------- Palettes: each one is only a swap of the app's CSS variables ---------- */
+  .t-current{
+    --bg:#0f0f13; --surface:#1a1a24; --surface2:#22222e; --border:#2e2e3e;
+    --text:#e8e8f0; --grey-text:#9999bb; --grey-light:#6666aa;
+    --blue-pale:#1a2040; --blue-dark:#6699ff; --blue-primary:#4477dd; --blue-light:#6aaee8;
+    --green-pale:#0a2010; --green:#44bb66; --green-border:#226633;
+    --badge-direct-bg:#dcfce7; --badge-direct-fg:#16a34a; --btn-a:#4477dd; --btn-b:#6699ff;
+    --shadow:0 4px 24px rgba(0,0,0,.4);
+  }
+  .t-slate{ /* A: soft blue-grey, like a "dimmed" theme */
+    --bg:#1c2330; --surface:#252e3d; --surface2:#2e3849; --border:#3a4659;
+    --text:#e6edf3; --grey-text:#a9b6c6; --grey-light:#8492a4;
+    --blue-pale:#20385a; --blue-dark:#8cc0f0; --blue-primary:#5b9bd5; --blue-light:#7fb4e6;
+    --green-pale:#173a2c; --green:#4cc38a; --green-border:#2b6b4c;
+    --badge-direct-bg:#173a2c; --badge-direct-fg:#6ad7a0; --btn-a:#3f7fc0; --btn-b:#2f6aa8;
+    --shadow:0 2px 12px rgba(0,0,0,.25);
+  }
+  .t-navy{ /* B: deep airline navy */
+    --bg:#0b1628; --surface:#12213a; --surface2:#1a2c4a; --border:#273d60;
+    --text:#eaf1fb; --grey-text:#a3b6d0; --grey-light:#7389a8;
+    --blue-pale:#14365f; --blue-dark:#9ccbff; --blue-primary:#4da3ff; --blue-light:#7dbbff;
+    --green-pale:#0f3a2e; --green:#34d399; --green-border:#1f6b52;
+    --badge-direct-bg:#0f3a2e; --badge-direct-fg:#4ee0a8; --btn-a:#2f86e8; --btn-b:#1f63c4;
+    --shadow:0 4px 18px rgba(0,0,0,.35);
+  }
+  .t-graphite{ /* C: neutral charcoal, no colour cast */
+    --bg:#1b1b1d; --surface:#262628; --surface2:#303033; --border:#414145;
+    --text:#ededed; --grey-text:#b4b4b8; --grey-light:#8c8c92;
+    --blue-pale:#22324a; --blue-dark:#8bb8f0; --blue-primary:#4f8fdc; --blue-light:#79aae8;
+    --green-pale:#1c3328; --green:#5cc98a; --green-border:#2f6b4a;
+    --badge-direct-bg:#1c3328; --badge-direct-fg:#6fd69b; --btn-a:#3d7fd0; --btn-b:#2c66b3;
+    --shadow:0 2px 12px rgba(0,0,0,.3);
+  }
+  :root{--radius:14px;--radius-sm:8px}
+
+  /* ---------- Page ---------- */
+  *{box-sizing:border-box}
+  body{margin:0;background:#dfe6ee;font-family:'DM Sans',sans-serif;color:#1a2533;padding:28px 16px 48px}
+  h1{max-width:1280px;margin:0 auto 6px;font-size:20px}
+  .intro{max-width:1280px;margin:0 auto 22px;color:#4a5568;font-size:14px;line-height:1.5}
+  .grid{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px}
+  .opt h2{font-size:15px;margin:0 0 4px}
+  .opt-tag{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#1e5a9c}
+  .opt p.what{font-size:13px;color:#4a5568;line-height:1.5;margin:0 0 12px;min-height:58px}
+  .swatches{display:flex;gap:4px;margin-bottom:10px}
+  .swatches i{width:22px;height:22px;border-radius:6px;border:1px solid rgba(0,0,0,.15)}
+
+  /* ---------- Phone (app styles, copied from index.html) ---------- */
+  .phone{background:var(--bg);border:10px solid #111;border-radius:38px;height:720px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.25);color:var(--text)}
+  .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 16px 12px;display:flex;justify-content:space-between;align-items:center}
+  .app-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-primary)}
+  .hr{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--grey-light)}
+  .main{padding:12px}
+  .mode-group-label{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-light);margin:0 0 4px 4px}
+  .mode-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px;margin-bottom:12px}
+  .mode-tab{padding:8px 4px;font-size:11px;font-weight:500;color:var(--grey-text);border-radius:6px;text-align:center}
+  .mode-tab.active{background:var(--surface);color:var(--blue-primary);font-weight:600;box-shadow:var(--shadow)}
+  .card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:12px;margin-bottom:12px}
+  label{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-light);margin-bottom:4px}
+  .row{display:grid;grid-template-columns:1fr 30px 1fr;gap:6px;align-items:end;margin-bottom:10px}
+  .in{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:9px 10px;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--text)}
+  .in.focus{border-color:var(--blue-primary);background:var(--surface)}
+  .swap{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface2);color:var(--blue-primary);display:flex;align-items:center;justify-content:center;font-weight:700;margin-bottom:4px}
+  .progs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .prog-btn{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:8px 4px;font-size:11px;font-weight:500;color:var(--grey-text);text-align:center}
+  .prog-btn.active{background:var(--blue-pale);border-color:var(--blue-primary);color:var(--blue-dark);font-weight:600}
+  .search-btn{background:linear-gradient(135deg,var(--btn-a),var(--btn-b));color:#fff;border-radius:var(--radius);padding:13px;font-size:14px;font-weight:600;text-align:center;margin-bottom:12px}
+  .rh{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px;font-size:12px;font-weight:600;color:var(--grey-text)}
+  .results-count{background:var(--blue-pale);color:var(--blue-dark);padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+  .result-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;padding:12px}
+  .result-route{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+  .result-airports{font-family:'DM Mono',monospace;font-size:19px;font-weight:500}
+  .result-arrow{color:var(--blue-light);margin:0 4px;font-size:15px}
+  .result-date{font-size:12px;color:var(--grey-light);margin-top:2px}
+  .source-badge{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;background:var(--surface2);color:var(--grey-text);padding:3px 9px;border-radius:20px}
+  .cabin-row{display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border-radius:var(--radius-sm);padding:7px 10px;margin-top:4px}
+  .cl{display:flex;align-items:center;gap:8px}
+  .cabin-dot{width:8px;height:8px;border-radius:50%}
+  .cabin-name{font-size:12px;font-weight:600;color:var(--grey-text)}
+  .cabin-sub{font-size:10px;color:var(--grey-light);font-family:'DM Mono',monospace}
+  .cr{display:flex;align-items:center;gap:6px}
+  .cabin-points{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:var(--blue-dark)}
+  .direct-badge{font-size:10px;font-weight:600;background:var(--badge-direct-bg);color:var(--badge-direct-fg);padding:2px 7px;border-radius:10px}
+  .pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--green-pale);color:var(--green)}
+</style>
+</head>
+<body>
+<h1>Dark mode: three alternatives</h1>
+<p class="intro">Each phone is the same Search screen with only the dark-mode colours swapped. The first is today's dark mode for comparison. Light mode isn't touched by any of these.</p>
+
+<div class="grid" id="grid"></div>
+
+<template id="phone">
+  <div class="phone">
+    <div class="header"><div class="app-title">✈ Flight Seat Search</div><div class="hr"><span class="pill">Connected</span>☀️ ℹ️</div></div>
+    <div class="main">
+      <div class="mode-group-label">Award space</div>
+      <div class="mode-tabs"><div class="mode-tab active">Search</div><div class="mode-tab">Route map</div><div class="mode-tab">Upgrades</div></div>
+      <div class="card">
+        <div class="row">
+          <div><label>From</label><div class="in focus">SFO</div></div>
+          <div class="swap">⇄</div>
+          <div><label>To</label><div class="in">NRT</div></div>
+        </div>
+        <label>Program</label>
+        <div class="progs"><div class="prog-btn active">United</div><div class="prog-btn">Aeroplan</div><div class="prog-btn">Alaska</div></div>
+      </div>
+      <div class="search-btn">Search award space</div>
+      <div class="rh">Results <span class="results-count">14 found</span></div>
+      <div class="result-card">
+        <div class="result-route">
+          <div><div class="result-airports">SFO<span class="result-arrow">→</span>NRT</div><div class="result-date">Thu, Mar 12 · UA 837</div></div>
+          <span class="source-badge">United</span>
+        </div>
+        <div class="cabin-row"><div class="cl"><span class="cabin-dot" style="background:#1d4ed8"></span><div><div class="cabin-name">Business</div><div class="cabin-sub">2 seats · I</div></div></div><div class="cr"><span class="direct-badge">Direct</span><span class="cabin-points">88,000</span></div></div>
+        <div class="cabin-row"><div class="cl"><span class="cabin-dot" style="background:#b45309"></span><div><div class="cabin-name">Premium</div><div class="cabin-sub">4 seats · O</div></div></div><div class="cr"><span class="direct-badge">Direct</span><span class="cabin-points">55,000</span></div></div>
+      </div>
+      <div class="result-card">
+        <div class="result-route">
+          <div><div class="result-airports">SFO<span class="result-arrow">→</span>HND</div><div class="result-date">Fri, Mar 13 · UA 875</div></div>
+          <span class="source-badge">United</span>
+        </div>
+        <div class="cabin-row"><div class="cl"><span class="cabin-dot" style="background:#1d4ed8"></span><div><div class="cabin-name">Business</div><div class="cabin-sub">1 seat · I</div></div></div><div class="cr"><span class="direct-badge">Direct</span><span class="cabin-points">88,000</span></div></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+  var opts = [
+    {cls:"t-current", tag:"Today", name:"Current dark", what:"Near-black with a purple tint. Grey labels read as violet and are hard to read, and the green \"Direct\" badges stay light-mode bright.", sw:["#0f0f13","#1a1a24","#22222e","#4477dd","#6666aa"]},
+    {cls:"t-slate", tag:"Option A", name:"Slate", what:"Softer blue-grey instead of black, like GitHub's \"dimmed\" theme. Lower glare, and the app's light-mode blue carries over most closely.", sw:["#1c2330","#252e3d","#2e3849","#5b9bd5","#8492a4"]},
+    {cls:"t-navy", tag:"Option B", name:"Midnight navy", what:"Deep navy with brighter sky-blue accents. Feels most like an airline app at night and gives the most colour.", sw:["#0b1628","#12213a","#1a2c4a","#4da3ff","#7389a8"]},
+    {cls:"t-graphite", tag:"Option C", name:"Graphite", what:"Neutral charcoal with no colour cast, like iOS system dark. Calmest of the three, with blue only on buttons and highlights.", sw:["#1b1b1d","#262628","#303033","#4f8fdc","#8c8c92"]}
+  ];
+  var grid = document.getElementById("grid"), tpl = document.getElementById("phone");
+  opts.forEach(function(o){
+    var d = document.createElement("div"); d.className = "opt";
+    d.innerHTML = '<div class="opt-tag">'+o.tag+'</div><h2>'+o.name+'</h2>' +
+      '<div class="swatches">'+o.sw.map(function(c){return '<i style="background:'+c+'"></i>';}).join("")+'</div>' +
+      '<p class="what">'+o.what+'</p>';
+    var p = tpl.content.cloneNode(true); p.firstElementChild.classList.add(o.cls);
+    d.appendChild(p); grid.appendChild(d);
+  });
+</script>
+</body>
+</html>
