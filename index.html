@@ -7799,6 +7799,9 @@ function renderCSVRoundTrip() {
 // from it. With regions at both ends a group is a city pair, "FRA ⇄ NRT".
 // Cities open both ways come first, then the most flights. A row opens into
 // the same two columns, holding only that city's flights.
+// Airports grouped as one city. Only Tokyo: out to NRT and back from HND is
+// still Tokyo both ways. Tiles keep showing the exact airport.
+var TRIP_CITY_AIRPORTS = { NRT:"Tokyo", HND:"Tokyo" };
 var csvTripGroup = "city";    // "city" or "all", for a round trip with a region end
 var csvTripOpen = {};         // group key -> open, kept across re-renders
 function setCsvTripGroup(g) {
@@ -7813,11 +7816,14 @@ function toggleTripCity(key) {
 function tripCityGroupsHTML(outF, backF, a, b, aRegion, bRegion, column, toggle) {
   var groups = {}, order = [];
   // A flight's airport at each end of the trip: out flies A→B, back flies B→A.
+  var place = function(code){ return TRIP_CITY_AIRPORTS[code] || code; };
   var add = function(f, leg){
     var ea = leg === "out" ? f.o : f.d, eb = leg === "out" ? f.d : f.o;
-    var key = (aRegion ? ea : "") + "|" + (bRegion ? eb : "");
+    var key = (aRegion ? place(ea) : "") + "|" + (bRegion ? place(eb) : "");
     var g = groups[key];
-    if (!g) { g = groups[key] = { key:key, a:aRegion ? ea : a, b:bRegion ? eb : b, out:[], back:[] }; order.push(g); }
+    if (!g) { g = groups[key] = { key:key, a:aRegion ? place(ea) : a, b:bRegion ? place(eb) : b,
+                                  aAirports:{}, bAirports:{}, out:[], back:[] }; order.push(g); }
+    g.aAirports[ea] = 1; g.bAirports[eb] = 1;
     g[leg].push(f);
   };
   outF.forEach(function(f){ add(f, "out"); });
@@ -7842,8 +7848,14 @@ function tripCityGroupsHTML(outF, backF, a, b, aRegion, bRegion, column, toggle)
 
   return banner + toggle + order.map(function(g){
     var open = !!csvTripOpen[g.key], ok = g.out.length && g.back.length;
-    var code = aRegion && bRegion ? g.a+' ⇄ '+g.b : aRegion ? g.a : g.b;
-    var name = aRegion && bRegion ? "" : city(code);
+    // A grouped city shows its airports in the row, "Tokyo NRT · HND".
+    var label = function(side){
+      var c = side === "a" ? g.a : g.b, ap = Object.keys(side === "a" ? g.aAirports : g.bAirports).sort();
+      return TRIP_CITY_AIRPORTS[ap[0]] ? c + ' <span>' + ap.join(' · ') + '</span>' : c;
+    };
+    var code = aRegion && bRegion ? label("a")+' ⇄ '+label("b") : aRegion ? label("a") : label("b");
+    var single = aRegion && bRegion ? "" : aRegion ? g.a : g.b;
+    var name = single && !/ /.test(code) ? city(single) : "";
     var status = ok ? '<b class="trip-city-ok">✓ Both ways</b>'
                : g.out.length ? '<b class="trip-city-one">Out only</b>' : '<b class="trip-city-one">Back only</b>';
     var body = '';
