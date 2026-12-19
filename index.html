@@ -9527,11 +9527,11 @@ function cmpFormVal() {
   ["from", "to", "date"].forEach(function (k) { var el = document.getElementById("cmpF_" + k); if (el) f[k] = el.value.trim(); });
   f.from = f.from.toUpperCase().replace(/[^A-Z,]/g, ""); f.to = f.to.toUpperCase().replace(/[^A-Z,]/g, "");
 }
-function cmpSetCabin(c) { cmpFormVal(); cmpDraft.form.cabin = c; cmpRender(); }
+function cmpSetCabin(c) { cmpFormVal(); if (cmpDraft.manual) cmpManualVal(); cmpDraft.form.cabin = c; cmpRender(); }
 function cmpAddLeg() {
   var last = cmpDraft.legs[cmpDraft.legs.length - 1];
   cmpDraft.form = { from: last ? last.to : "", to: "", date: last ? last.arr.substring(0, 10) : cmpDraft.form.date, cabin: last ? last.cabin : cmpDraft.form.cabin };
-  cmpDraft.results = null; cmpDraft.error = ""; cmpDraft.adding = true; cmpRender();
+  cmpDraft.results = null; cmpDraft.error = ""; cmpDraft.manual = false; cmpDraft.m = {}; cmpDraft.adding = true; cmpRender();
 }
 function cmpRemoveLeg(n) { cmpDraft.legs.splice(n); cmpDraft.adding = !cmpDraft.legs.length; cmpDraft.results = null; cmpRender(); }
 function cmpSaveBuild() {
@@ -9578,6 +9578,40 @@ function cmpPick(n) {
   r.cabin = cmpDraft.form.cabin; r.date = cmpDraft.form.date;
   cmpDraft.legs.push(r); cmpDraft.results = null; cmpDraft.adding = false; cmpRender();
 }
+// Manual entry: for flights the seats.aero search doesn't list (no award
+// seats that day). Times are the airports' local times, like the search's.
+function cmpToggleManual() { cmpFormVal(); cmpManualVal(); cmpDraft.manual = !cmpDraft.manual; cmpDraft.error = ""; cmpRender(); }
+function cmpManualVal() {
+  var m = cmpDraft.m || (cmpDraft.m = {});
+  ["flight", "dep", "arr", "arrDate", "ac"].forEach(function (k) { var el = document.getElementById("cmpM_" + k); if (el) m[k] = el.value.trim(); });
+  return m;
+}
+function cmpManualHTML(f) {
+  var m = cmpDraft.m || {};
+  var v = function (k) { return cmpEsc(m[k] || ""); };
+  return '<input class="cmp-in" id="cmpM_flight" placeholder="Flight number, e.g. BA184" value="' + v("flight") + '" autocomplete="off" style="text-transform:uppercase">' +
+    '<div class="cmp-row2"><label class="cmp-sub">Departs (local)<input class="cmp-in" type="time" id="cmpM_dep" value="' + v("dep") + '"></label>' +
+    '<label class="cmp-sub">Arrives (local)<input class="cmp-in" type="time" id="cmpM_arr" value="' + v("arr") + '"></label></div>' +
+    '<label class="cmp-sub">Arrival date<input class="cmp-in" type="date" id="cmpM_arrDate" value="' + cmpEsc(m.arrDate || f.date) + '"></label>' +
+    '<input class="cmp-in" id="cmpM_ac" placeholder="Aircraft (optional), e.g. Boeing 777-200" value="' + v("ac") + '" autocomplete="off">' +
+    '<button class="search-btn" style="margin-bottom:0" onclick="cmpAddManual()">Add this flight</button>';
+}
+function cmpAddManual() {
+  cmpFormVal();
+  var f = cmpDraft.form, m = cmpManualVal();
+  var flight = (m.flight || "").toUpperCase().replace(/\s+/g, "");
+  if (!/^[A-Z]{3}$/.test(f.from) || !/^[A-Z]{3}$/.test(f.to)) { alert("For a manual flight, enter one 3-letter airport code each for From and To."); return; }
+  if (!f.date) { alert("Pick the departure date."); return; }
+  if (!/^[A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(flight)) { alert("Enter the flight number, e.g. BA184."); return; }
+  if (!m.dep || !m.arr) { alert("Enter the departure and arrival times."); return; }
+  var arrDate = m.arrDate || f.date;
+  var leg = { from: f.from, to: f.to, flight: flight, carriers: flight.substring(0, 2), aircraft: m.ac || "",
+              dep: f.date + "T" + m.dep + ":00Z", arr: arrDate + "T" + m.arr + ":00Z", dur: 0,
+              cabin: f.cabin, date: f.date, manual: true };
+  var d = cmpLegDur(leg);
+  if (!(d > 0) || d > 24 * 60) { alert("That flight would take " + cmpDur(d) + ". Check the times and the arrival date."); return; }
+  cmpDraft.legs.push(leg); cmpDraft.m = {}; cmpDraft.manual = false; cmpDraft.results = null; cmpDraft.adding = false; cmpRender();
+}
 function cmpLayNote(m) {
   if (m < 0) return ' · <span class="cmp-bad">⚠ Leaves before you land</span>';
   if (m < 45) return ' · <span class="cmp-warn">⚠ Tight</span>';
@@ -9609,12 +9643,14 @@ function cmpBuildHTML() {
       '<div class="toggle-row" style="margin-bottom:10px">' + CMP_CABINS.map(function (c) {
         return '<button class="toggle-btn' + (f.cabin === c[0] ? " active" : "") + '" onclick="cmpSetCabin(\'' + c[0] + '\')">' + c[1] + '</button>';
       }).join("") + '</div>' +
-      '<button class="search-btn" style="margin-bottom:0" onclick="cmpFind()" ' + (d.loading ? "disabled" : "") + '>' + (d.loading ? "Finding flights…" : "Find flights") + '</button></div>';
+      (d.manual ? cmpManualHTML(f) :
+      '<button class="search-btn" style="margin-bottom:0" onclick="cmpFind()" ' + (d.loading ? "disabled" : "") + '>' + (d.loading ? "Finding flights…" : "Find flights") + '</button>') +
+      '<button class="cmp-link" style="display:block;margin:10px auto 0" onclick="cmpToggleManual()">' + (d.manual ? "Search for flights instead" : "Or enter a flight manually") + '</button></div>';
     if (d.error) h += '<div class="cmp-sm cmp-bad" style="margin:0 4px 10px">' + cmpEsc(d.error) + '</div>';
-    if (d.results) {
+    if (d.results && !d.manual) {
       var prev = d.legs[d.legs.length - 1];
       h += '<div class="card-label" style="margin:4px 4px 8px">' + d.results.length + ' nonstop flight' + (d.results.length === 1 ? "" : "s") + ' · tap one to add it</div>';
-      if (!d.results.length) h += '<div class="cmp-sm" style="margin:0 4px 12px">No nonstop flights found. The list comes from seats.aero, so it only has flights with award seats in some cabin on that day. Try nearby airports or another date.</div>';
+      if (!d.results.length) h += '<div class="cmp-sm" style="margin:0 4px 12px">No nonstop flights found. The list comes from seats.aero, so it only has flights with award seats in some cabin on that day. Try nearby airports or another date, or enter the flight manually.</div>';
       d.results.forEach(function (r, n) {
         var lay = prev ? cmpWall(r.dep) - cmpWall(prev.arr) : null;
         h += '<div class="cmp-res" onclick="cmpPick(' + n + ')"><div class="cmp-dur">' + cmpDur(r.dur || cmpLegDur(r)) + '</div>' +
