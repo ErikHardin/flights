@@ -4636,7 +4636,7 @@ var rmMap = null, rmTiles = null, rmLayer = null;
 // mode "pair": code → to, the nonstop only.
 // mode "regions": from (a region) → region; focus is an origin airport and
 // osort orders the origin list.
-var rmState = { mode:"explore", code:"", to:"", from:"", dir:"out", region:"", airline:"", alliance:"", sort:"dist", osort:"routes", focus:"" };
+var rmState = { mode:"explore", code:"", to:"", from:"", dir:"out", region:"", airline:"", alliance:"", sort:"near", osort:"routes", focus:"" };
 // More nonstops than this between two regions is too many lines to draw or
 // read (North America, Europe and Asia within themselves run 12k–16k).
 var RM_REGION_LIMIT = 2500;
@@ -4803,7 +4803,7 @@ async function runRouteMap(code) {
   try { await Promise.all([loadRouteMapData(), loadLeaflet()]); }
   catch(e) { return msg("⚠️", "Couldn’t load the " + (window.L ? "route data" : "map") + ". Check your connection and try again."); }
 
-  var keep = { sort: rmState.sort || "dist", osort: rmState.osort || "routes" };
+  var keep = { sort: rmState.sort || "near", osort: rmState.osort || "routes" };
   if (regions) {
     var n = rmRegionCount(fromReg, toReg), names = RM_CONTINENTS[fromReg] + " to " + RM_CONTINENTS[toReg];
     if (!n) return msg("🛬", "No nonstop routes listed from " + names + ".");
@@ -4928,7 +4928,7 @@ function rmRender() {
   document.getElementById("rmRegionsCard").style.display  = pair ? "none" : "block";
   var regions = rmState.mode === "regions";
   var sorts = regions ? [["routes","Most routes"],["az","City A–Z"],["airlines","Most airlines"]]
-                      : [["dist","Farthest first"],["near","Nearest first"],["az","City A–Z"],["carriers","Most airlines"]];
+                      : [["near","Nearest first"],["dist","Farthest first"],["az","City A–Z"],["carriers","Most airlines"]];
   var sort = regions ? rmState.osort : rmState.sort;
   document.getElementById("rmSort").style.display = "";
   document.getElementById("rmSort").innerHTML = sorts.map(function(s){
@@ -4944,12 +4944,12 @@ function rmRender() {
 
   // Airlines counts only carriers inside the alliance filter; with one airline
   // picked, the slot shows how many of its routes nobody else flies.
-  var countries = {}, airlines = {}, longest = null, solo = 0;
+  var countries = {}, airlines = {}, shortest = null, solo = 0;
   routes.forEach(function(r){
     var a = d.airports[r.dest]; countries[a[3]] = 1;
     r.carriers.forEach(function(c){ if (!rmState.alliance || rmAllianceOf(c) === rmState.alliance) airlines[c] = 1; });
     if (r.carriers.length === 1) solo++;
-    if (!longest || r.km > longest.km) longest = r;
+    if (!shortest || r.km < shortest.km) shortest = r;
   });
   var filt = rmState.airline ? rmAirlineName(rmState.airline) : rmState.alliance ? rmAllianceLabel(rmState.alliance) : "";
   var scope = rmState.region ? (into ? "From " : "To ") + RM_CONTINENTS[rmState.region]
@@ -4964,7 +4964,7 @@ function rmRender() {
       rmStat(routes.length, routes.length === 1 ? ends.slice(0, -1) : ends)+
       (rmState.airline ? rmStat(solo, "Only them") : rmStat(Object.keys(airlines).length, "Airlines"))+
       rmStat(Object.keys(countries).length, "Countries")+
-      rmStat(longest ? longest.dest+'<small>'+rmFmtMin(longest.min)+'</small>' : "—", "Longest")+
+      rmStat(shortest ? shortest.dest+'<small>'+rmFmtMin(shortest.min)+'</small>' : "—", "Shortest")+
     '</div>';
 
   rmDrawMap(routes);
@@ -5071,7 +5071,8 @@ function rmRenderDests(routes) {
     if (s === "near") return x.km - y.km;
     if (s === "az") return rmPlace(x.dest).localeCompare(rmPlace(y.dest));
     if (s === "carriers") return y.carriers.length - x.carriers.length || y.km - x.km;
-    return y.km - x.km;
+    if (s === "dist") return y.km - x.km;
+    return x.km - y.km;
   });
   document.getElementById("rmDestLabel").textContent = list.length + (into ? (list.length === 1 ? " origin" : " origins") : (list.length === 1 ? " destination" : " destinations"));
   document.getElementById("rmDests").innerHTML = list.map(function(r){
