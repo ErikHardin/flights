@@ -8130,9 +8130,8 @@ function shareTripPicked() {
   };
   var text = '⬆ United upgrade space\n'+a+' ⇄ '+b+
     (p.out.length  ? '\n\nOUTBOUND\n'+p.out.map(line).join('\n')  : '')+
-    (p.back.length ? '\n\nRETURN\n'+p.back.map(line).join('\n') : '')+
-    '\n\n'+seatCountsAsOf();
-  shareText(text);
+    (p.back.length ? '\n\nRETURN\n'+p.back.map(line).join('\n') : '');
+  shareText(text + '\n\n' + seatCountsAsOf(text));
 }
 
 function openTripSheet(idx) {
@@ -8339,7 +8338,7 @@ function shareUpgrade(origin, dest, date, flight, aircraft, inventory) {
     usDate(date) + ' · ' + flight + '\n' +
     aircraft + '\n' +
     inventory + ' upgrade seat(s) available\n\n' +
-    seatCountsAsOf();
+    seatCountsAsOf(inventory);
   shareText(text);
 }
 
@@ -8349,10 +8348,14 @@ function usDate(iso) {
   return p.length === 3 ? p[1] + "/" + p[2] + "/" + p[0] : String(iso || "");
 }
 
-// The closing line of a shared message: when the counts were read, "7:17 pm".
-function seatCountsAsOf() {
+// The close of a shared message: what the class codes in it mean (only the
+// ones the message uses), then when the counts were read, "7:17 pm".
+var SHARE_CLASS_NAMES = { PZ:"Polaris", PN:"GS Polaris", RN:"Premium Plus", IN:"Saver Award Polaris" };
+function seatCountsAsOf(text) {
   var d = new Date(), h = d.getHours(), m = d.getMinutes();
-  return 'Seat counts as of today at ' + (h % 12 || 12) + ':' + String(m).padStart(2, "0") + ' ' + (h < 12 ? 'am' : 'pm') + '.';
+  var used = Object.keys(SHARE_CLASS_NAMES).filter(function(fc){ return new RegExp("\\b" + fc + " ?\\d").test(text); });
+  var key = used.map(function(fc){ return fc + " = " + SHARE_CLASS_NAMES[fc]; }).join(", ");
+  return (key ? key + '\n' : '') + 'Seat counts as of today at ' + (h % 12 || 12) + ':' + String(m).padStart(2, "0") + ' ' + (h < 12 ? 'am' : 'pm') + '.';
 }
 
 function shareText(text) {
