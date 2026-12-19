@@ -1294,6 +1294,7 @@
     <button class="more-item" onclick="closeMoreSheet();setMode('alliances')"><i>🤝</i><div>Alliances<span>Partners by program</span></div></button>
     <button class="more-item" onclick="closeMoreSheet();setMode('points')"><i>💰</i><div>Points<span>Value a redemption</span></div></button>
     <button class="more-item" onclick="closeMoreSheet();setMode('transfers')"><i>🔁</i><div>Transfers<span>Card partners and bonuses</span></div></button>
+    <button class="more-item" onclick="signOut()"><i>🚪</i><div>Sign out<span id="moreSignedIn">Signed in on this device</span></div></button>
   </div>
 
   <!-- RESULTS -->
@@ -2172,27 +2173,52 @@ var BOOKING_URLS = {
 };
 
 // ── Lock screen ──
+// A sign-in is remembered on this device for AUTH_DAYS from when the PIN was
+// entered (afss_signed_in_at), surviving the app or tab being closed. It used to
+// live in sessionStorage, which forgot it on every close. Each open still checks
+// the PIN in the background and goes back to the lock screen if it no longer works.
+var AUTH_DAYS = 30;
+var AUTH_KEYS = ["afss_unlocked","afss_pin","afss_uid","afss_uname","afss_admin","afss_signed_in_at"];
+var authStore = {
+  getItem: function(k){ try { return localStorage.getItem(k); } catch(e) { return null; } },
+  setItem: function(k,v){ try { localStorage.setItem(k,v); } catch(e) {} },
+  removeItem: function(k){ try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch(e) {} }
+};
+function authClear(){ AUTH_KEYS.forEach(function(k){ authStore.removeItem(k); }); }
+function authStarted(){ authStore.setItem("afss_signed_in_at", String(Date.now())); }
 function checkUnlocked(){
+  try {
+    // A tab signed in before sign-ins were remembered: carry it over.
+    if (sessionStorage.getItem("afss_unlocked")==="1" && authStore.getItem("afss_unlocked")!=="1") {
+      AUTH_KEYS.forEach(function(k){ var v = sessionStorage.getItem(k); if (v != null) authStore.setItem(k, v); });
+      authStarted();
+    }
+  } catch(e) {}
+  var at = +authStore.getItem("afss_signed_in_at") || 0;
+  if (authStore.getItem("afss_unlocked")==="1" && (!at || Date.now() - at > AUTH_DAYS*864e5)) authClear();
   // Restore admin across a refresh — verifyPin only runs on a fresh unlock.
-  isAdmin = sessionStorage.getItem("afss_admin")==="1";
-  if(sessionStorage.getItem("afss_unlocked")!=="1") return;
+  isAdmin = authStore.getItem("afss_admin")==="1";
+  if(authStore.getItem("afss_unlocked")!=="1") return;
   document.getElementById("lockScreen").style.display="none";if(currentMode==="home")renderHome();
   // The account is resolved on unlock and lost on refresh; afss_pin was already
   // being stored here and never read, so re-resolve from it in the background.
-  var pin = sessionStorage.getItem("afss_pin")||"";
+  var pin = authStore.getItem("afss_pin")||"";
   currentUserPin = pin;
   refreshAdminButton();
   if (isAdmin) {
-    currentUserName = sessionStorage.getItem("afss_uname")||"";
-    currentUserId = sessionStorage.getItem("afss_uid")||"";
+    currentUserName = authStore.getItem("afss_uname")||"";
+    currentUserId = authStore.getItem("afss_uid")||"";
     hydrateSavedSearches(); renderSavedDrawers();
     linkAdminAccount();
+    // A changed admin passcode signs out every device that remembered the old one.
+    fetch(WORKER+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({passcode:pin})})
+      .then(function(r){ if (r.status === 401) relock(); }).catch(function(){ /* offline: stay signed in */ });
     return;
   }
-  currentUserName = sessionStorage.getItem("afss_uname")||"";
+  currentUserName = authStore.getItem("afss_uname")||"";
   // The account id was stored alongside the PIN on unlock, so a refresh — or a
   // refresh with no network — restores the right person's saves immediately.
-  var uid = sessionStorage.getItem("afss_uid")||"";
+  var uid = authStore.getItem("afss_uid")||"";
   if (uid) { currentUserId = uid; hydrateSavedSearches(); renderSavedDrawers(); }
   if (pin) {
     fbQuery("approved_users","pin",pin).then(function(users){
@@ -2201,7 +2227,7 @@ function checkUnlocked(){
       if (Array.isArray(users) && !users.length) { relock(); return; }
       if (!users) return;
       currentUserName = adminUserName(users[0]);
-      sessionStorage.setItem("afss_uname", currentUserName);
+      authStore.setItem("afss_uname", currentUserName);
       // A different account than the cached id means the cached one is stale;
       // setCurrentUser resets everything before loading the right list.
       if (users[0]._id !== currentUserId) { currentUserId = ""; setCurrentUser(users[0]._id); }
@@ -2211,11 +2237,18 @@ function checkUnlocked(){
 }
 // Back to the lock screen, forgetting this session's account.
 function relock(){
-  ["afss_unlocked","afss_pin","afss_uid","afss_uname","afss_admin"].forEach(function(k){ sessionStorage.removeItem(k); });
+  authClear();
   isAdmin = false; currentUserId = ""; currentUserPin = ""; currentUserName = "";
   savedSearches = []; renderSavedDrawers(); refreshAdminButton();
   pinEntry = ""; updatePinDots(false);
   document.getElementById("lockScreen").style.display = "";
+}
+function signOut(){
+  if(!confirm("Sign out? You'll need your PIN to get back in.")) return;
+  closeMoreSheet();
+  if(typeof closeAdmin==="function" && document.getElementById("adminScreen").style.display==="block") closeAdmin();
+  relock();
+  setMode("home");
 }
 // The admin passcode signs in as the user record marked adminLink "1" (set with
 // "This is me" on a user's page in the Users console), so the admin has a name,
@@ -2227,12 +2260,12 @@ function linkAdminAccount(){
     if (!isAdmin || !Array.isArray(users)) return;
     if (!users.length) {
       // Unmarked since this session started: back to the passcode's own saves.
-      if (currentUserId) { currentUserId = ""; currentUserName = ""; sessionStorage.removeItem("afss_uid"); sessionStorage.removeItem("afss_uname"); hydrateSavedSearches(); renderSavedDrawers(); }
+      if (currentUserId) { currentUserId = ""; currentUserName = ""; authStore.removeItem("afss_uid"); authStore.removeItem("afss_uname"); hydrateSavedSearches(); renderSavedDrawers(); }
       return;
     }
     var u = users[0];
     currentUserName = adminUserName(u);
-    sessionStorage.setItem("afss_uname", currentUserName);
+    authStore.setItem("afss_uname", currentUserName);
     if (u._id !== currentUserId) { currentUserId = ""; setCurrentUser(u._id); }
     else loadSavedSearches();
     migrateAdminSaves(u._id);
@@ -2290,14 +2323,15 @@ async function verifyPin(){
       // The admin passcode — this is the only branch that unlocks bonus editing.
       // A UI gate, not a security boundary: the Firestore key is client-side either way.
       isAdmin=true;
-      sessionStorage.setItem("afss_admin","1");
+      authStore.setItem("afss_admin","1");
       currentUserPin=pinEntry;
       currentUserId="";                    // set by linkAdminAccount once the linked record is found
       hydrateSavedSearches(); renderSavedDrawers();
       refreshAdminButton();
       linkAdminAccount();
-      sessionStorage.setItem("afss_unlocked","1");
-      sessionStorage.setItem("afss_pin",pinEntry);
+      authStore.setItem("afss_unlocked","1");
+      authStore.setItem("afss_pin",pinEntry);
+      authStarted();
       document.getElementById("lockScreen").style.display="none";if(currentMode==="home")renderHome();
       fetchQuotaOnLogin();
       return;
@@ -2306,7 +2340,7 @@ async function verifyPin(){
     var users=await fbQuery("approved_users","pin",pinEntry);
     if(users.length>0){
       isAdmin=false;
-      sessionStorage.removeItem("afss_admin");
+      authStore.removeItem("afss_admin");
       currentUserPin=pinEntry;
       currentUserId="";                    // force setCurrentUser to rebuild scope
       // The document id, not the PIN: changing a PIN rewrites this same record,
@@ -2314,10 +2348,11 @@ async function verifyPin(){
       setCurrentUser(users[0]._id);
       refreshAdminButton();
       currentUserName = adminUserName(users[0]);
-      sessionStorage.setItem("afss_uname", currentUserName);
+      authStore.setItem("afss_uname", currentUserName);
       recordSignIn(users[0]._id, currentUserName);
-      sessionStorage.setItem("afss_unlocked","1");
-      sessionStorage.setItem("afss_pin",pinEntry);
+      authStore.setItem("afss_unlocked","1");
+      authStore.setItem("afss_pin",pinEntry);
+      authStarted();
       document.getElementById("lockScreen").style.display="none";if(currentMode==="home")renderHome();
       fetchQuotaOnLogin();
       return;
@@ -5813,7 +5848,7 @@ function purgeLegacySavedSearches() {
 function setCurrentUser(id) {
   if (!id || currentUserId === id) return;
   currentUserId = id;
-  try { sessionStorage.setItem("afss_uid", id); } catch(e) {}
+  try { authStore.setItem("afss_uid", id); } catch(e) {}
   savedLoaded = false;
   // Never carry the previous account's list across a switch — not in memory,
   // and not on screen while the network answers.
@@ -8741,7 +8776,7 @@ async function submitChangePin() {
   var user = users[0];
   await fbSet("/approved_users/" + user._id, Object.assign({}, user, { pin: newPin, tempPin: false }));
   currentUserPin = newPin;
-  sessionStorage.setItem("afss_pin", newPin);
+  authStore.setItem("afss_pin", newPin);
 
   hideChangePin();
   alert("PIN updated successfully!");
@@ -9618,6 +9653,11 @@ function closeSeatMap() {
 
 // ══ Home screen, bottom bar and the shorter Search form ══════════════════════
 function openMoreSheet(){
+  var who=document.getElementById("moreSignedIn");
+  if(who){
+    var at=+authStore.getItem("afss_signed_in_at")||Date.now(), left=Math.max(1,Math.ceil((at+AUTH_DAYS*864e5-Date.now())/864e5));
+    who.textContent=(currentUserName?"Signed in as "+currentUserName:isAdmin?"Signed in with the admin passcode":"Signed in")+" · remembered "+left+" more day"+(left===1?"":"s");
+  }
   document.getElementById("moreDim").style.display="block";
   requestAnimationFrame(function(){ document.getElementById("moreSheet").classList.add("open"); });
 }
@@ -10073,7 +10113,7 @@ function cmpPost(path, payload) {
       return j;
     }); });
 }
-function cmpPin() { return currentUserPin || sessionStorage.getItem("afss_pin") || ""; }
+function cmpPin() { return currentUserPin || authStore.getItem("afss_pin") || ""; }
 function cmpRunLookups() {
   var byAirport = {};
   cmpFilled().forEach(function (i) {
