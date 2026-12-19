@@ -694,6 +694,31 @@
     #mode-miles .filter-input.mm-pdate{width:150px;flex:none;height:34px;font-size:12px}
     .mm-flags{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px}
     .mm-mini{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--grey-text)}.mm-mini input{width:16px;height:16px;accent-color:var(--blue-primary)}
+    .mm-yrs{display:flex;align-items:flex-end;gap:7px;height:92px;margin:10px 2px 4px}
+    .mm-yrs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
+    .mm-yrs i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--blue-primary)}
+    .mm-yrs i.cur{background:repeating-linear-gradient(45deg,var(--blue-primary) 0 4px,var(--blue-dark) 4px 8px)}
+    .mm-yrs b{font-family:'DM Mono',monospace;font-size:9.5px;color:var(--grey-text);font-weight:500}.mm-yrs span{font-size:9.5px;color:var(--grey-light)}
+    .mm-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .mm-stat{background:var(--surface2);border-radius:10px;padding:8px}
+    .mm-stat .v{font-family:'DM Mono',monospace;font-size:15px;font-weight:600;color:var(--text)}.mm-stat .k{font-size:10px;color:var(--grey-light);margin-top:2px}
+    .mm-eta{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-top:1px solid var(--border);color:var(--grey-text)}
+    .mm-lbl+.mm-eta{border-top:none;margin-top:2px}.mm-eta b{font-family:'DM Mono',monospace;font-weight:500;color:var(--text)}
+    .mm-seg{display:flex;background:var(--surface2);border-radius:10px;padding:3px;gap:3px;margin:8px 0 10px}
+    .mm-seg button{flex:1;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;padding:7px 0;border-radius:8px;color:var(--grey-text);cursor:pointer}
+    .mm-seg button.on{background:var(--blue-primary);color:#fff}
+    .mm-need{display:flex;align-items:baseline;gap:6px;margin:1px 0 2px}.mm-need .mm-big{font-size:22px}
+    .mm-cmp{margin-top:10px}.mm-cmp>div{display:flex;align-items:center;gap:8px;font-size:11px;margin:5px 0;color:var(--grey-text)}
+    .mm-cmp span{width:66px}.mm-cmp .tr{flex:1;height:8px;background:var(--surface2);border-radius:5px;overflow:hidden}
+    .mm-cmp .tr i{display:block;height:100%;border-radius:5px}.mm-cmp b{font-family:'DM Mono',monospace;font-weight:500;width:52px;text-align:right;color:var(--text)}
+    .mm-gap{border-radius:10px;padding:9px 10px;margin-top:10px;font-size:11.5px;line-height:1.5;color:var(--text)}
+    .mm-gap.behind{background:rgba(217,161,58,.16)}.mm-gap.behind b{color:#c98a1e}
+    .mm-gap.ahead{background:var(--green-pale)}.mm-gap.ahead b{color:var(--green)}
+    .mm-pct{display:inline-block;font-size:10px;font-weight:700;border-radius:8px;padding:1px 7px;background:rgba(217,161,58,.16);color:#c98a1e;margin-left:4px}
+    .mm-pct.done{background:var(--green-pale);color:var(--green)}
+    .mm-flip{background:var(--green-pale);color:var(--green);border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;padding:5px 8px;cursor:pointer;flex:none}
+    .mm-fold{display:flex;justify-content:space-between;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-top:14px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--text);cursor:pointer}
+    .mm-fold span:last-child{font-family:'DM Mono',monospace;color:var(--grey-text)}
     .mm-progline{font-size:12px;color:var(--grey-text);margin:-6px 2px 10px}.mm-progline .mm-link{font-size:12px;padding:0}
     .mm-prog{display:block;width:100%;text-align:left;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 12px;margin-top:8px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text)}
     .mm-prog b{display:block;font-size:14px}.mm-prog span{font-size:11px;color:var(--grey-light);font-family:'DM Mono',monospace}
@@ -10006,6 +10031,7 @@ var mmData = { program:"", data:{} };     // data: { UA:{ base, flights }, ... }
 var mmScope = "", mmLoadedFor = "";
 var mmAdd = null;                          // the Add flight form while open
 var mmPicking = false;                     // the program picker is open
+var mmShowFlown = false;                   // the flown-flights box is open
 var mmPhoto = null;                        // Add from photo: { status:"reading"|"review"|"error", rows, note, error }
 
 function mmKey(scope) { return "afss_mm_" + scope; }
@@ -10025,7 +10051,7 @@ function mmFrom(s) {
 function mmHydrate() {
   var scope = savedScope();
   if (scope === mmScope) return;
-  mmScope = scope; mmLoadedFor = ""; mmAdd = null; mmPicking = false; mmPhoto = null;
+  mmScope = scope; mmLoadedFor = ""; mmAdd = null; mmPicking = false; mmPhoto = null; mmShowFlown = false;
   mmData = { program:"", data:{} };
   if (!scope) return;
   try { var s = mmFrom(JSON.parse(localStorage.getItem(mmKey(scope)) || "null")); if (s) mmData = s; } catch(e) {}
@@ -10097,6 +10123,8 @@ function mmWhyNot(f) {
   var r = mmProg().rules;
   return !f.op && !r.partner ? "Partner · doesn't count" : f.award && !r.award ? "Award · doesn't count" : f.basic && !r.basic ? "Basic Economy · doesn't count" : "";
 }
+// Flown once its date has passed, or sooner when marked flown on the day.
+function mmFlown(f, today) { return f.date < (today || todayISO()) || !!f.flown; }
 function mmTotals() {
   var cur = mmCur(), today = todayISO(), since = cur.base ? cur.base.date : "";
   var d = new Date(); d.setFullYear(d.getFullYear() - 1);
@@ -10104,8 +10132,8 @@ function mmTotals() {
   var t = { flown:0, booked:0, year:0, yearFlights:0, fullYear:false };
   cur.flights.forEach(function(f) {
     if (!mmCounts(f)) return;
-    if (f.date >= today) { t.booked += f.mi; return; }
-    if (!since || f.date > since) t.flown += f.mi;
+    if (!mmFlown(f, today)) { t.booked += f.mi; return; }
+    if (!since || f.date > since || f.date >= today) t.flown += f.mi;
     if (f.date >= yearAgo) { t.year += f.mi; t.yearFlights++; }
     else t.fullYear = true;          // the log reaches back a year, so the pace is a real one
   });
@@ -10169,7 +10197,7 @@ function renderMillionMiler() {
     '<button class="mm-link" onclick="mmOpenAdd()">+ Add flight</button></span></div>' +
     '<div class="mm-progline">' + P.name + ' · <button class="mm-link" onclick="mmChangeProgram()">Change</button></div>';
   if (!cur.base) html += mmBaseHtml(true);
-  else html += mmProgressHtml(t) + mmLadderHtml(t.lifetime) + mmPaceHtml(t);
+  else { var st = mmStats(); html += mmProgressHtml(t) + mmLadderHtml(t.lifetime) + mmAvgHtml(t, st) + mmGoalHtml(t, st); }
   html += mmLogHtml(t);
   el.innerHTML = html;
 }
@@ -10198,10 +10226,10 @@ function mmProgressHtml(t) {
     '<span><i style="background:' + color + ';opacity:.35"></i>+' + mmNum(t.booked) + ' booked</span></div></div>';
 }
 
-function mmEta(left, perYear) {
+function mmEta(left, perYear, month) {
   if (left / perYear > 25) return "25+ years";
   var d = new Date(Date.now() + left / perYear * 365.25 * 864e5);
-  return left / perYear > 3 ? String(d.getFullYear()) : d.toLocaleDateString("en-US", { month:"short", year:"numeric" });
+  return left / perYear > 3 && !month ? String(d.getFullYear()) : d.toLocaleDateString("en-US", { month:"short", year:"numeric" });
 }
 
 function mmLadderHtml(L) {
@@ -10217,12 +10245,130 @@ function mmLadderHtml(L) {
   }).join("") + '</div>';
 }
 
-function mmPaceHtml(t) {
-  if (!t.yearFlights) return '';
-  return '<div class="card"><div class="mm-lbl">Last 12 months</div>' +
-    '<div class="mm-pace"><span class="mm-big" style="font-size:17px">' + mmNum(t.year) + ' mi</span><span class="mm-sm">' + t.yearFlights + ' flight' + (t.yearFlights === 1 ? '' : 's') + ' logged</span></div>' +
-    '<div class="mm-sm">' + (t.fullYear ? 'From the counted flights in your log. The finish date above uses this pace.'
-      : 'From the counted flights in your log. Once it goes back a full year, you\'ll also see when you\'d reach the next level at this pace.') + '</div></div>';
+// ── Averages and a goal ──
+// From the counted flights flown so far, whatever the base date: the log is
+// the user's flying history.
+function mmISO(d) { return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function mmYearsAgo(n) { var d = new Date(); d.setFullYear(d.getFullYear() - n); return mmISO(d); }
+function mmStats() {
+  var today = todayISO(), ago1 = mmYearsAgo(1), ago3 = mmYearsAgo(3), thisYear = today.slice(0, 4);
+  var st = { years:{}, first:"", total:0, n:0, y1:0, n1:0, y3:0, ytd:0, routes:{} };
+  mmCur().flights.forEach(function(f) {
+    if (!mmCounts(f) || !mmFlown(f, today)) return;
+    var y = f.date.slice(0, 4);
+    st.years[y] = (st.years[y] || 0) + f.mi;
+    st.total += f.mi; st.n++;
+    if (!st.first || f.date < st.first) st.first = f.date;
+    if (f.date >= ago1) { st.y1 += f.mi; st.n1++; }
+    if (f.date >= ago3) {
+      st.y3 += f.mi;
+      var k = [f.from, f.to].sort().join("-");
+      st.routes[k] = st.routes[k] || { n:0, mi:f.mi, a:f.from, b:f.to }; st.routes[k].n++;
+    }
+    if (y === thisYear) st.ytd += f.mi;
+  });
+  var span = st.first ? (Date.now() - new Date(+st.first.slice(0,4), +st.first.slice(5,7) - 1, +st.first.slice(8,10))) / (365.25 * 864e5) : 0;
+  st.full1 = span >= 1;                     // the log reaches back far enough for each average
+  st.full3 = span >= 3;
+  st.all = span >= 1 ? st.total / span : 0;
+  st.avg3 = st.full3 ? st.y3 / 3 : 0;
+  st.perFlight = st.n ? st.total / st.n : 0;
+  return st;
+}
+
+function mmNextLevel(L) {
+  var lv = mmProg().levels;
+  for (var i = 0; i < lv.length; i++) if (L < lv[i].m) return { lv:lv[i], after:lv[i+1] || null };
+  return null;
+}
+function mmYearLabel(iso) { return iso.slice(0, 4); }
+
+function mmAvgHtml(t, st) {
+  if (!st.n) return '';
+  var thisYear = +todayISO().slice(0, 4), years = [];
+  for (var y = Math.max(+st.first.slice(0, 4), thisYear - 5); y <= thisYear; y++) years.push(y);
+  var max = Math.max.apply(null, years.map(function(y){ return st.years[y] || 0; })) || 1;
+  var k = function(n){ return n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n); };
+  var bars = '<div class="mm-yrs">' + years.map(function(y) {
+    var v = st.years[y] || 0;
+    return '<div><b>' + k(v) + '</b><i class="' + (y === thisYear ? 'cur' : '') + '" style="height:' + Math.max(2, v / max * 100).toFixed(0) + '%"></i><span>' + y + '</span></div>';
+  }).join("") + '</div>';
+  var stat = function(v, label){ return '<div class="mm-stat"><div class="v">' + v + '</div><div class="k">' + label + '</div></div>'; };
+  var html = '<div class="card"><div class="mm-lbl">Your flying</div>' + bars + '<div class="mm-stats">' +
+    stat(mmNum(st.y1), 'miles, last 12 months') +
+    (st.full3 ? stat(mmNum(st.avg3), 'a year, last 3 years') : st.full1 ? stat(mmNum(st.all), 'a year since ' + mmYearLabel(st.first)) : '') +
+    stat(st.n1, 'flight' + (st.n1 === 1 ? '' : 's') + ', last 12 months') +
+    stat(mmNum(st.perFlight), 'miles per flight') + '</div>' +
+    (st.full1 ? '' : '<div class="mm-sm" style="margin-top:8px">Once your log goes back a full year, you\'ll also see when you\'d reach the next level at your pace.</div>') + '</div>';
+  var nx = mmNextLevel(t.lifetime);
+  if (nx && st.full1 && st.y1) {
+    var left = nx.lv.m - t.lifetime, row = function(label, pace){ return pace ? '<div class="mm-eta"><span>' + label + '</span><b>' + mmEta(left, pace, true) + '</b></div>' : ''; };
+    html += '<div class="card"><div class="mm-lbl">' + mmShort(nx.lv.m) + ' at your pace</div>' +
+      row('Last 12 months', st.y1) + (st.full3 ? row('Last 3 years', st.avg3) : '') + row('Since ' + mmYearLabel(st.first), st.all) +
+      '<div class="mm-sm" style="margin-top:6px">' + mmNum(left) + ' miles to go.' +
+      (nx.after ? ' ' + mmShort(nx.after.m) + ' (' + nx.after.name.replace(/ for life$/, '') + ') at your 12-month pace: ' + mmEta(nx.after.m - t.lifetime, st.y1) + '.' : '') + '</div></div>';
+  }
+  return html;
+}
+
+var MM_GOAL_YEARS = [3, 4, 5, 7, 10];
+function mmGoalHtml(t, st) {
+  var nx = mmNextLevel(t.lifetime); if (!nx) return '';
+  var cur = mmCur(), g = cur.goal && cur.goal.m === nx.lv.m ? cur.goal : null, today = todayISO();
+  var seg = '<div class="mm-seg">' + MM_GOAL_YEARS.map(function(n) {
+    return '<button class="' + (g && g.years === n ? 'on' : '') + '" onclick="mmSetGoal(' + n + ')">' + n + ' yrs</button>';
+  }).join("") + '</div>';
+  var html = '<div class="card"><div class="mm-lbl">Goal: ' + mmShort(nx.lv.m) + ' within</div>' + seg;
+  if (!g) return html + '<div class="mm-sm">Pick how many years you want to reach ' + mmShort(nx.lv.m) + ' in.</div></div>';
+  var by = new Date(+g.by.slice(0,4), +g.by.slice(5,7) - 1, +g.by.slice(8,10));
+  var yrsLeft = (by - Date.now()) / (365.25 * 864e5), left = nx.lv.m - t.lifetime;
+  var byTxt = by.toLocaleDateString("en-US", { month:"short", year:"numeric" });
+  if (yrsLeft <= 0) return html + '<div class="mm-sm">Your goal date, ' + byTxt + ', has passed. Pick a new goal.</div></div>';
+  var need = left / Math.max(yrsLeft, 1/12), flightsYr = st.perFlight ? need / st.perFlight : 0;
+  html += '<div class="mm-sm">By <b>' + byTxt + '</b> you need</div>' +
+    '<div class="mm-need"><span class="mm-big">' + mmNum(need) + '</span><span class="mm-sm">miles a year</span></div>' +
+    '<div class="mm-sm">That\'s <b>' + mmNum(need / 12) + ' a month</b>' +
+    (flightsYr ? ', about <b>' + mmNum(flightsYr) + ' flights a year</b>' + (flightsYr >= 24 ? ' (' + mmNum(flightsYr / 12) + ' a month)' : '') + ' at your ' + mmNum(st.perFlight) + '-mile average' : '') + '.</div>';
+  if (st.full1 && st.y1) {
+    var top = Math.max(need, st.y1), k = function(n){ return (Math.round(n / 100) / 10) + "k"; };
+    html += '<div class="mm-cmp"><div><span>Goal</span><div class="tr"><i style="width:' + (need / top * 100).toFixed(1) + '%;background:#d9b65c"></i></div><b>' + k(need) + '</b></div>' +
+      '<div><span>Your pace</span><div class="tr"><i style="width:' + (st.y1 / top * 100).toFixed(1) + '%;background:var(--blue-primary)"></i></div><b>' + k(st.y1) + '</b></div></div>';
+    var gap = need - st.y1;
+    if (gap > 0) {
+      var more = st.perFlight ? Math.round(gap / st.perFlight) : 0, rt = mmLongRoute(st), trips = rt ? Math.round(gap / (rt.mi * 2)) : 0;
+      html += '<div class="mm-gap behind"><b>' + mmNum(gap) + ' miles a year behind.</b>' +
+        (more ? ' That\'s about ' + more + ' more flight' + (more === 1 ? '' : 's') + ' a year' + (trips >= 1 ? ', or ' + trips + ' extra ' + mmCity(rt.a) + '–' + mmCity(rt.b) + ' round trip' + (trips === 1 ? '' : 's') : '') + '.' : '') + '</div>';
+    } else {
+      html += '<div class="mm-gap ahead"><b>On track</b>, ' + mmNum(-gap) + ' miles a year ahead. At this pace you\'d reach ' + mmShort(nx.lv.m) + ' around ' + mmEta(left, st.y1, true) + '.</div>';
+    }
+  }
+  html += '</div>';
+  var pct = Math.min(100, st.ytd / need * 100);
+  html += '<div class="card"><div class="mm-lbl">This year toward the goal</div>' +
+    '<div class="mm-bar"><i style="width:' + pct.toFixed(1) + '%;background:var(--blue-primary)"></i></div>' +
+    '<div class="mm-sm"><b>' + mmNum(st.ytd) + '</b> of ' + mmNum(need) + ' flown in ' + today.slice(0, 4) + ' <span class="mm-pct' + (pct >= 100 ? ' done' : '') + '">' + Math.floor(pct) + '%</span></div></div>';
+  return html;
+}
+
+// The long route flown most in the last 3 years (2,000+ miles, else the longest
+// flown more than once), for "N extra round trips".
+function mmLongRoute(st) {
+  var long = null, any = null;
+  Object.keys(st.routes).forEach(function(k) {
+    var r = st.routes[k]; if (r.n < 2) return;
+    if (r.mi >= 2000 && (!long || r.n > long.n || (r.n === long.n && r.mi > long.mi))) long = r;
+    if (!any || r.mi > any.mi) any = r;
+  });
+  return long || any;
+}
+
+function mmSetGoal(years) {
+  var nx = mmNextLevel(mmTotals().lifetime); if (!nx) return;
+  var cur = mmCur();
+  if (cur.goal && cur.goal.years === years && cur.goal.m === nx.lv.m) cur.goal = null;      // tap again to clear
+  else { var d = new Date(); d.setFullYear(d.getFullYear() + years); cur.goal = { m:nx.lv.m, years:years, by:mmISO(d) }; }
+  mmSave();
+  renderMillionMiler();
 }
 
 function mmBaseHtml(first) {
@@ -10258,7 +10404,7 @@ function mmLogHtml(t) {
   var cur = mmCur(), P = mmProg(), today = todayISO(), since = cur.base ? cur.base.date : "";
   var booked = [], flown = [], earlier = [];
   cur.flights.slice().sort(function(a, b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).forEach(function(f) {
-    (f.date >= today ? booked : (!since || f.date > since) ? flown : earlier).push(f);
+    (!mmFlown(f, today) ? booked : (!since || f.date > since || f.date >= today) ? flown : earlier).push(f);
   });
   booked.reverse();                                    // soonest first
   var html = '';
@@ -10270,11 +10416,25 @@ function mmLogHtml(t) {
     return '<div class="mm-sec"><span>' + title + '</span>' + (total != null ? '<span>+' + mmNum(total) + '</span>' : '') + '</div>' +
       '<div class="card mm-list">' + list.map(mmRowHtml).join("") + '</div>';
   };
-  html += sec("Booked", booked, t.booked);
-  html += sec(since ? "Flown since " + mmDay(since) : "Flown", flown, t.flown);
-  html += sec(since ? "On or before " + mmDay(since) + " (already in " + P.airline + "'s number)" : "", earlier, null);
+  html += sec("Upcoming", booked, t.booked);
+  var past = flown.length + earlier.length;
+  if (past) {
+    html += '<button class="mm-fold" onclick="mmToggleFlown()"><span>' + (mmShowFlown ? '▾' : '▸') + ' Flown flights</span><span>' + past + '</span></button>';
+    if (mmShowFlown) html += '<div class="mm-foldbox">' + sec(since ? "Flown since " + mmDay(since) : "Flown", flown, t.flown) +
+      sec(since ? "On or before " + mmDay(since) + " (already in " + P.airline + "'s number)" : "", earlier, null) + '</div>';
+  }
   if (!cur.flights.length) html += '<div class="mm-sm mm-none">No flights logged yet. Tap <b>+ Add flight</b> to add one.</div>';
   return html;
+}
+
+function mmToggleFlown() { mmShowFlown = !mmShowFlown; renderMillionMiler(); }
+
+// Marks an upcoming flight flown now, so it counts without waiting for its date to pass.
+function mmMarkFlown(id) {
+  var f = mmCur().flights.filter(function(x){ return x.id === id; })[0]; if (!f) return;
+  f.flown = true;
+  mmSave();
+  renderMillionMiler();
 }
 
 function mmRowHtml(f) {
@@ -10282,6 +10442,7 @@ function mmRowHtml(f) {
   return '<div class="mm-row' + (why ? ' no' : '') + '"><div><div class="mm-r">' + escapeHTMLText(f.fn + ' ' + f.from + '→' + f.to) + '</div>' +
     '<div class="mm-d">' + mmDate(f.date) + (why ? ' <span class="mm-pill">' + why + '</span>' : '') + '</div></div>' +
     '<div class="mm-mi">' + mmNum(f.mi) + '</div>' +
+    (mmFlown(f) ? '' : '<button class="mm-flip" onclick="mmMarkFlown(\'' + f.id + '\')">✓ Flown</button>') +
     '<button class="mm-del" onclick="mmDelete(\'' + f.id + '\')" aria-label="Remove">✕</button></div>';
 }
 
