@@ -870,6 +870,14 @@
       <div class="admin-label">Current data</div>
       <div id="adminDataSummary"><div class="admin-msg">Loading…</div></div>
     </div>
+    <div id="nativeRefreshBlock" style="display:none">
+      <div class="admin-label">In the app</div>
+      <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div class="admin-row-s" style="font-size:13px;margin:0">The app pulls all four classes from seats.aero itself and saves them for everyone. It does this on its own when it's opened and the data is over two hours old.</div>
+        <button class="admin-btn primary" style="flex:none" onclick="nativeRefreshUpgrades()">Refresh now</button>
+        <div id="nativeRefreshStatus" style="font-size:12px;line-height:1.6"></div>
+      </div>
+    </div>
     <div>
       <div class="admin-label">With the Shortcut</div>
       <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
@@ -3769,6 +3777,27 @@ async function pushUpgradeCSV(text, fc) {
   } catch(e) {
     return { ok:false, error:e.message };
   }
+}
+
+// ── iPhone app ──
+// Inside the AFSS iPhone app the page can ask the app to pull the upgrade data
+// from seats.aero itself, in its own browser view, which Cloudflare lets
+// through. The app answers through window.afssNativeStatus.
+var nativeApp = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.afssNative;
+function nativeRefreshUpgrades(){ if (nativeApp) nativeApp.postMessage({ action: "refresh" }); }
+window.afssNativeStatus = function(s){
+  var el = document.getElementById("nativeRefreshStatus");
+  if (!el || !s) return;
+  var lines = [];
+  if (s.message) lines.push((s.state === "failed" || s.state === "signedOut" || s.state === "challenge") ? '<span style="color:#c0392b">' + escapeHTMLText(s.message) + '</span>' : escapeHTMLText(s.message));
+  if (s.lastSuccess) lines.push("Last saved by the app: " + adminWhen(s.lastSuccess) + " (" + adminAgo(s.lastSuccess) + ")");
+  el.innerHTML = lines.join("<br>");
+  if (s.state === "ok" && document.getElementById("adminDataWrap").style.display !== "none") loadAdminDataStatus();
+};
+function escapeHTMLText(t){ return String(t).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+if (nativeApp) {
+  document.getElementById("nativeRefreshBlock").style.display = "";
+  nativeApp.postMessage({ action: "status" });
 }
 
 // Splice exports together, keeping the original lines rather than rebuilding

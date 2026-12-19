@@ -1,0 +1,44 @@
+# AFSS for iPhone
+
+A native shell around the site (`https://ech-technicalsolutions.com/flights/`)
+that also refreshes the upgrade data from seats.aero by itself. The site is
+loaded live, so web changes reach the app without a new build. Only changes
+under `ios/` need one.
+
+## What it adds to the site
+
+- Booking links (United, Delta, Aeroplan) and the `x-safari-https://` links open
+  in Safari. The site and seats.aero sign-in stay in the app.
+- The page's CSV exports open a share sheet.
+- **Admin → Upgrade data → In the app**: a **Refresh now** button and status
+  line. After the first successful refresh, the app refreshes by itself when
+  it's opened and the data is over two hours old, and tries in the background
+  when iOS allows. See `docs/upgrade-data.md`.
+
+## First-time setup (on the Mac)
+
+1. Open `ios/AFSS.xcodeproj` in Xcode. Under the AFSS target's **Signing &
+   Capabilities**, pick your team; Xcode registers the bundle ID
+   `com.ech-technicalsolutions.afss` (change it there if you'd rather use
+   another). Commit and push that change (`DEVELOPMENT_TEAM` in
+   `project.pbxproj`).
+2. **App Store Connect → Apps → +**: a new iOS app with that bundle ID.
+3. **Product → Xcode Cloud → Create Workflow**, for the AFSS scheme:
+   - **Start condition**: branch changes on `main`, and under **Files and
+     Folders** limit it to `ios/`. The upgrade data is committed to this repo
+     several times a day; without this, every data commit starts a build.
+   - **Actions**: Archive, iOS, with **TestFlight (Internal Testing Only)**.
+   - **Post-Actions**: TestFlight Internal Testing, with your tester group.
+4. Start a build. Xcode Cloud sets the build number itself.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `AFSS/AFSSApp.swift` | App entry; refreshes on open and schedules background refreshes |
+| `AFSS/RootView.swift` | The full-screen site, plus the seats.aero sign-in sheet |
+| `AFSS/SiteController.swift` | Links, dialogs, downloads and the page ↔ app messages |
+| `AFSS/UpgradeRefresher.swift` | The hidden seats.aero view: pull, check, save, status |
+| `AFSS/ExportScript.swift` | The script that pulls the four classes (the Shortcut's) |
+| `AFSS/Config.swift` | URLs, hosts and timings |
+| `AFSS-Info.plist` | Background refresh permission and the export-compliance answer |
