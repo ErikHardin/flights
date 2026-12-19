@@ -8349,10 +8349,12 @@ function usDate(iso) {
   return p.length === 3 ? p[1] + "/" + p[2] + "/" + p[0] : String(iso || "");
 }
 
-// The closing line of a shared message: when the counts were read, "7:17 pm".
+// The close of a shared message: what the class codes mean, then when the
+// counts were read, "7:17 pm".
+var SHARE_CLASS_KEY = "PZ = Polaris, PN = GS Polaris, RN = Premium Plus, IN = Saver Award Polaris";
 function seatCountsAsOf() {
   var d = new Date(), h = d.getHours(), m = d.getMinutes();
-  return 'Seat counts as of today at ' + (h % 12 || 12) + ':' + String(m).padStart(2, "0") + ' ' + (h < 12 ? 'am' : 'pm') + '.';
+  return SHARE_CLASS_KEY + '\n' + 'Seat counts as of today at ' + (h % 12 || 12) + ':' + String(m).padStart(2, "0") + ' ' + (h < 12 ? 'am' : 'pm') + '.';
 }
 
 function shareText(text) {
