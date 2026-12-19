@@ -4636,7 +4636,7 @@ var rmMap = null, rmTiles = null, rmLayer = null;
 // mode "pair": code → to, the nonstop only.
 // mode "regions": from (a region) → region; focus is an origin airport and
 // osort orders the origin list.
-var rmState = { mode:"explore", code:"", to:"", from:"", dir:"out", region:"", airline:"", alliance:"", sort:"dist", osort:"routes", focus:"" };
+var rmState = { mode:"explore", code:"", to:"", from:"", dir:"out", region:"", airline:"", alliance:"", sort:"near", osort:"routes", focus:"" };
 // More nonstops than this between two regions is too many lines to draw or
 // read (North America, Europe and Asia within themselves run 12k–16k).
 var RM_REGION_LIMIT = 2500;
@@ -4803,7 +4803,7 @@ async function runRouteMap(code) {
   try { await Promise.all([loadRouteMapData(), loadLeaflet()]); }
   catch(e) { return msg("⚠️", "Couldn’t load the " + (window.L ? "route data" : "map") + ". Check your connection and try again."); }
 
-  var keep = { sort: rmState.sort || "dist", osort: rmState.osort || "routes" };
+  var keep = { sort: rmState.sort || "near", osort: rmState.osort || "routes" };
   if (regions) {
     var n = rmRegionCount(fromReg, toReg), names = RM_CONTINENTS[fromReg] + " to " + RM_CONTINENTS[toReg];
     if (!n) return msg("🛬", "No nonstop routes listed from " + names + ".");
@@ -4928,7 +4928,7 @@ function rmRender() {
   document.getElementById("rmRegionsCard").style.display  = pair ? "none" : "block";
   var regions = rmState.mode === "regions";
   var sorts = regions ? [["routes","Most routes"],["az","City A–Z"],["airlines","Most airlines"]]
-                      : [["dist","Farthest first"],["near","Nearest first"],["az","City A–Z"],["carriers","Most airlines"]];
+                      : [["near","Nearest first"],["dist","Farthest first"],["az","City A–Z"],["carriers","Most airlines"]];
   var sort = regions ? rmState.osort : rmState.sort;
   document.getElementById("rmSort").style.display = "";
   document.getElementById("rmSort").innerHTML = sorts.map(function(s){
@@ -4944,12 +4944,12 @@ function rmRender() {
 
   // Airlines counts only carriers inside the alliance filter; with one airline
   // picked, the slot shows how many of its routes nobody else flies.
-  var countries = {}, airlines = {}, longest = null, solo = 0;
+  var countries = {}, airlines = {}, shortest = null, solo = 0;
   routes.forEach(function(r){
     var a = d.airports[r.dest]; countries[a[3]] = 1;
     r.carriers.forEach(function(c){ if (!rmState.alliance || rmAllianceOf(c) === rmState.alliance) airlines[c] = 1; });
     if (r.carriers.length === 1) solo++;
-    if (!longest || r.km > longest.km) longest = r;
+    if (!shortest || r.km < shortest.km) shortest = r;
   });
   var filt = rmState.airline ? rmAirlineName(rmState.airline) : rmState.alliance ? rmAllianceLabel(rmState.alliance) : "";
   var scope = rmState.region ? (into ? "From " : "To ") + RM_CONTINENTS[rmState.region]
@@ -4964,7 +4964,7 @@ function rmRender() {
       rmStat(routes.length, routes.length === 1 ? ends.slice(0, -1) : ends)+
       (rmState.airline ? rmStat(solo, "Only them") : rmStat(Object.keys(airlines).length, "Airlines"))+
       rmStat(Object.keys(countries).length, "Countries")+
-      rmStat(longest ? longest.dest+'<small>'+rmFmtMin(longest.min)+'</small>' : "—", "Longest")+
+      rmStat(shortest ? shortest.dest+'<small>'+rmFmtMin(shortest.min)+'</small>' : "—", "Shortest")+
     '</div>';
 
   rmDrawMap(routes);
@@ -5071,7 +5071,8 @@ function rmRenderDests(routes) {
     if (s === "near") return x.km - y.km;
     if (s === "az") return rmPlace(x.dest).localeCompare(rmPlace(y.dest));
     if (s === "carriers") return y.carriers.length - x.carriers.length || y.km - x.km;
-    return y.km - x.km;
+    if (s === "dist") return y.km - x.km;
+    return x.km - y.km;
   });
   document.getElementById("rmDestLabel").textContent = list.length + (into ? (list.length === 1 ? " origin" : " origins") : (list.length === 1 ? " destination" : " destinations"));
   document.getElementById("rmDests").innerHTML = list.map(function(r){
@@ -9165,8 +9166,12 @@ function renderAdminUser(body){
 
   var busy = adminBusy[u._id];
   html += '<div style="display:flex;flex-direction:column;gap:8px">'+
+    // Once a record is marked as the admin's, only that record offers a choice
+    // ("Not me"); the others offer "This is me" again once it's unmarked.
     (u.adminLink === "1"
-      ? '<div class="admin-msg">This is you: the admin passcode signs in as '+adminEsc(name)+'.</div>'
+      ? '<div class="admin-msg">This is you: the admin passcode signs in as '+adminEsc(name)+'.</div>'+
+        '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminUnlinkSelf(this.dataset.id)"'+(busy?' disabled':'')+'>'+(busy==="unlink"?"Saving…":"Not me")+'</button>'
+      : adminData.approved.some(function(x){ return x.adminLink === "1"; }) ? ''
       : '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminLinkSelf(this.dataset.id)"'+(busy?' disabled':'')+'>'+(busy==="link"?"Saving…":"This is me (admin passcode signs in as this user)")+'</button>')+
     '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminEditUser(this.dataset.id)"'+(busy?' disabled':'')+'>Edit details</button>'+
     '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminResetPin(this.dataset.id)"'+(busy?' disabled':'')+'>'+(busy==="reset"?"Sending…":"Send PIN reset")+'</button>'+
@@ -9188,6 +9193,22 @@ async function adminLinkSelf(id){
     var r = await fbPatch("/approved_users/" + id, { adminLink:"1" });
     if(!r || r.error) throw new Error((r && r.error && r.error.message) || "refused");
   } catch(e) { console.error("Link failed:", e); alert("That didn't save. Check the connection and try again."); }
+  delete adminBusy[id];
+  await loadAdminData();
+  linkAdminAccount();
+}
+
+// Unmarks the admin's own record, so "This is me" shows on every user again.
+// Saves already moved to this account stay with it.
+async function adminUnlinkSelf(id){
+  var u = adminData.approved.filter(function(x){ return x._id === id; })[0];
+  if(!u || adminBusy[id]) return;
+  if(!confirm("Stop signing in as " + adminUserName(u) + " with the admin passcode? Saved searches stay with this account.")) return;
+  adminBusy[id] = "unlink"; renderAdmin();
+  try {
+    var r = await fbPatch("/approved_users/" + id, { adminLink:"" });
+    if(!r || r.error) throw new Error((r && r.error && r.error.message) || "refused");
+  } catch(e) { console.error("Unlink failed:", e); alert("That didn't save. Check the connection and try again."); }
   delete adminBusy[id];
   await loadAdminData();
   linkAdminAccount();
@@ -9389,7 +9410,7 @@ var AIRPORT_INPUT_IDS = { originAirport:1, destAirport:1, filterAirport:1, hubSc
 // Route Map takes a city name itself (and offers a choice when a city has
 // several airports), so only the other boxes turn leftover text into a code.
 var AIRPORT_KEEP_TEXT = { rmFrom:1, rmTo:1 };
-var apBox = null, apInput = null, apList = [], apOn = -1;
+var apBox = null, apInput = null, apList = [], apOn = -1, apShieldT = 0;
 
 function airportSuggestions(q) {
   q = q.trim().toLowerCase();
@@ -9433,9 +9454,16 @@ function apShow(input) {
       if (!opt) return;
       e.preventDefault();
       apPick(+opt.getAttribute("data-i"));
+      // On a phone the tap's click arrives after this, and with the list gone
+      // it would land on whatever sits under it (on Route Map, a region menu,
+      // which then opens). Leave the list in place, invisible, to catch it.
+      apBox.style.opacity = "0"; apBox.style.display = "block";
+      clearTimeout(apShieldT); apShieldT = setTimeout(apUnshield, 700);
     });
+    apBox.addEventListener("click", apUnshield);
     document.body.appendChild(apBox);
   }
+  clearTimeout(apShieldT); apBox.style.opacity = "";
   apInput = input;
   apBox.innerHTML = apList.map(function(x, i){
     return '<div class="ap-opt" data-i="'+i+'"><span class="ap-code">'+x.code+'</span>'+
@@ -9449,6 +9477,10 @@ function apShow(input) {
   if (r.left + Math.max(r.width, 260) > document.documentElement.clientWidth)
     apBox.style.left = Math.max(4, document.documentElement.clientWidth - Math.max(r.width, 260) - 4 + window.scrollX) + "px";
   apBox.style.display = "block";
+}
+
+function apUnshield() {
+  if (apBox && apBox.style.opacity === "0") { apBox.style.display = "none"; apBox.style.opacity = ""; }
 }
 
 function apHighlight(i) {
