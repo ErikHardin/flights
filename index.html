@@ -676,6 +676,11 @@
     .mm-chk{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--text);padding:8px 0;border-top:1px solid var(--border);cursor:pointer}
     .mm-chk:first-of-type{border-top:none}.mm-chk input{width:20px;height:20px;accent-color:var(--blue-primary);flex:none}
     .mm-empty{font-size:13px;color:var(--grey-text);text-align:center;padding:10px}
+    /* iOS Safari gives date inputs a native width and height that ignore width:100%, so the date ran past the card's edge and stood taller than its neighbour */
+    #mode-miles .control-wrap{min-width:0}
+    #mode-miles .filter-input{box-sizing:border-box;height:38px}
+    #mode-miles .filter-input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:normal}
+    #mode-miles .filter-input::-webkit-date-and-time-value{text-align:left}
     .mm-progline{font-size:12px;color:var(--grey-text);margin:-6px 2px 10px}.mm-progline .mm-link{font-size:12px;padding:0}
     .mm-prog{display:block;width:100%;text-align:left;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 12px;margin-top:8px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text)}
     .mm-prog b{display:block;font-size:14px}.mm-prog span{font-size:11px;color:var(--grey-light);font-family:'DM Mono',monospace}
