@@ -716,7 +716,6 @@
     .mm-gap.ahead{background:var(--green-pale)}.mm-gap.ahead b{color:var(--green)}
     .mm-pct{display:inline-block;font-size:10px;font-weight:700;border-radius:8px;padding:1px 7px;background:rgba(217,161,58,.16);color:#c98a1e;margin-left:4px}
     .mm-pct.done{background:var(--green-pale);color:var(--green)}
-    .mm-flip{background:var(--green-pale);color:var(--green);border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;padding:5px 8px;cursor:pointer;flex:none}
     .mm-fold{display:flex;justify-content:space-between;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-top:14px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--text);cursor:pointer}
     .mm-fold span:last-child{font-family:'DM Mono',monospace;color:var(--grey-text)}
     .mm-progline{font-size:12px;color:var(--grey-text);margin:-6px 2px 10px}.mm-progline .mm-link{font-size:12px;padding:0}
@@ -10123,8 +10122,8 @@ function mmWhyNot(f) {
   var r = mmProg().rules;
   return !f.op && !r.partner ? "Partner · doesn't count" : f.award && !r.award ? "Award · doesn't count" : f.basic && !r.basic ? "Basic Economy · doesn't count" : "";
 }
-// Flown once its date has passed, or sooner when marked flown on the day.
-function mmFlown(f, today) { return f.date < (today || todayISO()) || !!f.flown; }
+// Flown once its date has passed.
+function mmFlown(f, today) { return f.date < (today || todayISO()); }
 function mmTotals() {
   var cur = mmCur(), today = todayISO(), since = cur.base ? cur.base.date : "";
   var d = new Date(); d.setFullYear(d.getFullYear() - 1);
@@ -10133,7 +10132,7 @@ function mmTotals() {
   cur.flights.forEach(function(f) {
     if (!mmCounts(f)) return;
     if (!mmFlown(f, today)) { t.booked += f.mi; return; }
-    if (!since || f.date > since || f.date >= today) t.flown += f.mi;
+    if (!since || f.date > since) t.flown += f.mi;
     if (f.date >= yearAgo) { t.year += f.mi; t.yearFlights++; }
     else t.fullYear = true;          // the log reaches back a year, so the pace is a real one
   });
@@ -10404,7 +10403,7 @@ function mmLogHtml(t) {
   var cur = mmCur(), P = mmProg(), today = todayISO(), since = cur.base ? cur.base.date : "";
   var booked = [], flown = [], earlier = [];
   cur.flights.slice().sort(function(a, b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).forEach(function(f) {
-    (!mmFlown(f, today) ? booked : (!since || f.date > since || f.date >= today) ? flown : earlier).push(f);
+    (!mmFlown(f, today) ? booked : (!since || f.date > since) ? flown : earlier).push(f);
   });
   booked.reverse();                                    // soonest first
   var html = '';
@@ -10429,20 +10428,11 @@ function mmLogHtml(t) {
 
 function mmToggleFlown() { mmShowFlown = !mmShowFlown; renderMillionMiler(); }
 
-// Marks an upcoming flight flown now, so it counts without waiting for its date to pass.
-function mmMarkFlown(id) {
-  var f = mmCur().flights.filter(function(x){ return x.id === id; })[0]; if (!f) return;
-  f.flown = true;
-  mmSave();
-  renderMillionMiler();
-}
-
 function mmRowHtml(f) {
   var why = mmWhyNot(f);
   return '<div class="mm-row' + (why ? ' no' : '') + '"><div><div class="mm-r">' + escapeHTMLText(f.fn + ' ' + f.from + '→' + f.to) + '</div>' +
     '<div class="mm-d">' + mmDate(f.date) + (why ? ' <span class="mm-pill">' + why + '</span>' : '') + '</div></div>' +
     '<div class="mm-mi">' + mmNum(f.mi) + '</div>' +
-    (mmFlown(f) ? '' : '<button class="mm-flip" onclick="mmMarkFlown(\'' + f.id + '\')">✓ Flown</button>') +
     '<button class="mm-del" onclick="mmDelete(\'' + f.id + '\')" aria-label="Remove">✕</button></div>';
 }
 
