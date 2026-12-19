@@ -2835,6 +2835,8 @@ function inSearchRegion(code, region) {
 }
 // seats.aero searches by continent, so "USA" asks for North America and the
 // results are cut down to US airports afterwards.
+// How a region reads in a picker: USA carries its flag, as on the Search button.
+function regionLabel(region) { return region === "USA" ? "🇺🇸 USA" : region; }
 function apiRegion(region) { return region === "USA" ? "North America" : region; }
 
 function searchRegionOf(code) {
@@ -4353,7 +4355,7 @@ function hubScanControlsHTML() {
       '<div class="control-wrap"><label id="hubScanCityLabel">'+(hubScanDir === "out" ? "To" : "From")+' City</label><input type="text" class="filter-input" id="hubScanDest" placeholder="e.g. NRT" autocomplete="off" oninput="hubScanPickCity()" /></div>'+
       '<div class="control-wrap"><label>or Region</label><select class="control-select" id="hubScanRegion" onchange="hubScanPickRegion()">'+
         '<option value="">—</option>'+
-        HUB_SCAN_REGIONS.map(function(r){ return '<option value="'+r+'">'+r+'</option>'; }).join("")+
+        HUB_SCAN_REGIONS.map(function(r){ return '<option value="'+r+'">'+regionLabel(r)+'</option>'; }).join("")+
       '</select></div>'+
     '</div>'+
     '<div class="controls-row">'+
@@ -4805,7 +4807,7 @@ function rmSwapEnds() {
 }
 function rmRegionOptions() {
   return '<option value="">or region…</option>' + Object.keys(RM_CONTINENTS).map(function(k){
-    return '<option value="'+k+'">'+RM_CONTINENTS[k]+'</option>';
+    return '<option value="'+k+'">'+regionLabel(RM_CONTINENTS[k])+'</option>';
   }).join("");
 }
 
@@ -7649,7 +7651,7 @@ async function deleteTransferBonus(card, code){
 function buildCSVPanel() {
   var regionOpts='<option value="">Any Region</option>'+
     ['North America','USA','South America','Europe','Africa','Asia','Oceania'].map(function(r){
-      return '<option value="'+r+'">'+r+'</option>';
+      return '<option value="'+r+'">'+regionLabel(r)+'</option>';
     }).join('');
   return '<div id="savedDrawer-search"></div>'+
     '<div class="controls-bar" style="margin-bottom:10px;">'+
