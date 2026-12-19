@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="AFSS" />
+  <meta name="apple-mobile-web-app-title" content="Hardin Flights" />
   <script>
     // Generate app icon dynamically
     window.addEventListener('load', function() {
@@ -95,6 +95,9 @@
     .header-top{display:flex;align-items:center;justify-content:space-between}
     .app-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
     .header-right{display:flex;align-items:center;gap:8px}
+    /* Inside the iPhone app the title isn't needed; keep the buttons on the right */
+    .native-app .app-title{display:none}
+    .native-app .header-right{margin-left:auto}
     .auth-pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;cursor:pointer}
     .auth-pill.connected{background:var(--green-pale);color:var(--green)}
     .auth-pill.disconnected{background:#fee2e2;color:#dc2626}
@@ -3948,6 +3951,7 @@ window.afssNativeStatus = function(s){
 };
 function escapeHTMLText(t){ return String(t).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
 if (nativeApp) {
+  document.documentElement.classList.add("native-app");
   document.getElementById("nativeRefreshBlock").style.display = "";
   nativeApp.postMessage({ action: "status" });
 }
