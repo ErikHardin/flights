@@ -1,0 +1,155 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compare — saved comparisons and sharing (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#1b1b1d;--surface:#262628;--surface2:#303033;--border:#414145;--text:#ededed;--grey:#b4b4b8;--grey-l:#8c8c92;--blue-pale:#22324a;--blue-dark:#8bb8f0;--blue:#4f8fdc;--green-pale:#1c3328;--green:#5cc98a;--green-b:#2f6b4a;--new:#f0a04b;
+--a:#4f8fdc;--b:#e0a245;--c:#b07ce8}
+*{box-sizing:border-box}body{margin:0;background:#111113;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+h1{font-size:20px;margin:0 auto 4px;max-width:1300px}.intro{max-width:1300px;margin:0 auto 22px;color:var(--grey);font-size:14px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:26px;justify-content:center}.opt{width:300px}.opt h2{font-size:15px;margin:0 0 4px}.opt p{font-size:12.5px;color:var(--grey);line-height:1.5;margin:0 0 12px;min-height:112px}
+.phone{position:relative;background:var(--bg);border:9px solid #000;border-radius:34px;padding:14px 10px 70px;height:680px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.new{outline:2px dashed var(--new);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 10px}.top h3{margin:0;font-size:16px}
+.lnk{color:var(--blue-dark);font-size:12px;font-weight:600}
+.pbtn{background:var(--blue);color:#fff;font-size:11.5px;font-weight:700;border-radius:8px;padding:5px 10px}
+.sec{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--grey-l);margin:12px 2px 6px;text-transform:uppercase;display:flex;justify-content:space-between}
+.cc{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 10px;margin-bottom:8px;position:relative}
+.cc .nm{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--new);display:inline-block}
+.rt{font-family:'DM Mono',monospace;font-size:12px;font-weight:600;margin-top:2px}.rt i{font-style:normal;color:var(--grey-l)}
+.sm{font-size:11px;color:var(--grey);margin-top:2px;line-height:1.4}.sm b{color:var(--text)}
+.chips{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:4px;background:var(--surface2);border-radius:6px;padding:2px 6px 2px 2px;font-family:'DM Mono',monospace;font-size:10.5px;font-weight:600}
+.chip.best{background:var(--green-pale);color:var(--green)}
+.badge{flex:none;width:22px;height:22px;border-radius:7px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#111}
+.chip .badge{width:16px;height:16px;font-size:9.5px;border-radius:4px}
+.ba{background:var(--a)}.bb{background:var(--b)}.bc{background:var(--c)}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--grey-l);margin-top:7px}
+.av{display:inline-flex}.av span{width:18px;height:18px;border-radius:50%;font-size:8.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--surface);margin-left:-5px;color:#111}
+.av span:first-child{margin-left:0}
+.from{font-size:10px;font-weight:600;color:var(--blue-dark);background:var(--blue-pale);border-radius:10px;padding:1px 7px}
+.empty{border:1.5px dashed var(--border);background:transparent;color:var(--grey);text-align:center;font-size:12.5px;font-weight:600;padding:14px;border-radius:12px;margin-bottom:8px}
+.slot{display:flex;gap:9px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 10px;margin-bottom:8px}
+.x{margin-left:auto;color:var(--grey-l);font-size:13px}
+.btn{background:var(--blue);color:#fff;text-align:center;font-weight:700;font-size:13.5px;border-radius:10px;padding:11px;margin-top:4px}
+.title{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:700;margin:4px 2px 2px}.title em{font-style:normal;font-size:12px;color:var(--grey-l)}
+.shrow{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--grey);margin:2px 2px 10px}
+.banner{background:var(--blue-pale);border:1px solid var(--blue);color:var(--blue-dark);border-radius:9px;padding:7px 9px;font-size:11.5px;font-weight:600;margin-bottom:9px}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:150px;background:var(--bg);border-radius:18px 18px 0 0;border-top:1px solid var(--border);padding:10px 12px}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 8px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-weight:700;font-size:14px}.sh span{font-size:11.5px;color:var(--blue-dark);font-weight:600}
+.inp{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:12px;color:var(--grey-l);margin:8px 0}
+.user{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:1px solid var(--border);font-size:12.5px}
+.user .ini{width:28px;height:28px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#111}
+.user .em{font-size:10.5px;color:var(--grey-l)}
+.box{margin-left:auto;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--grey-l);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#fff}.box.on{background:var(--blue);border-color:var(--blue)}
+.already{margin-left:auto;font-size:10.5px;color:var(--green);font-weight:600}
+.sendbar{position:absolute;left:12px;right:12px;bottom:14px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);display:flex;padding:7px 0 12px}
+.tabbar div{flex:1;text-align:center;font-size:9px;font-weight:600;color:var(--grey-l)}.tabbar div i{display:block;font-style:normal;font-size:16px;filter:grayscale(1);opacity:.55}
+.tabbar .on{color:var(--blue)}.tabbar .on i{filter:none;opacity:1}
+.notes{max-width:1300px;margin:30px auto 0;color:var(--grey);font-size:13.5px;line-height:1.6}.notes h3{color:var(--text);font-size:15px;margin:0 0 6px}.notes li{margin-bottom:4px}
+</style></head><body>
+<h1>Compare — keep every comparison, and share them with other users</h1>
+<div class="intro">Dashed orange marks what's new. Today the Compare tab holds one comparison (flights A, B and C), so starting the next one means removing the last one's flights. In this version, each comparison is saved on its own with a name, and the Compare tab lists them all. You can share a comparison with other people who have an account in the app; it then shows up on their Compare tab, under <b>Shared with me</b>, the next time they sign in.</div>
+<div class="row">
+
+ <!-- 1 -->
+ <div class="opt"><h2>1 · The Compare tab: all your comparisons</h2><p>The tab now opens on a list. <b>My comparisons</b> holds every one you've built, newest first, and each one stays until you delete it. Each card shows its flights' total times; the fastest is in green. <b>Shared with me</b> lists the ones other users sent you. An orange dot marks one you haven't opened yet.</p>
+  <div class="phone">
+   <div class="top"><h3>Compare</h3><span class="pbtn new">+ New comparison</span></div>
+
+   <div class="sec new" style="outline-offset:1px"><span>My comparisons · 3</span></div>
+   <div class="cc new">
+    <div class="nm">London in March</div>
+    <div class="rt">CLE<i>→</i>LHR</div>
+    <div class="sm">Fri Mar 12 · Business</div>
+    <div class="chips"><span class="chip best"><span class="badge ba">A</span>10h 50m</span><span class="chip"><span class="badge bb">B</span>11h 50m</span><span class="chip"><span class="badge bc">C</span>13h 05m</span></div>
+    <div class="meta"><span>Updated today</span><span class="av" title="Shared with 2"><span style="background:#7cc4a0">AM</span><span style="background:#e8a0a0">JP</span></span></div>
+   </div>
+   <div class="cc new">
+    <div class="nm">Tokyo spring break</div>
+    <div class="rt">CLE<i>→</i>HND</div>
+    <div class="sm">Sat Apr 3 · Business</div>
+    <div class="chips"><span class="chip"><span class="badge ba">A</span>16h 20m</span><span class="chip best"><span class="badge bb">B</span>15h 35m</span></div>
+    <div class="meta"><span>Updated 3 days ago</span><span>Only you</span></div>
+   </div>
+   <div class="cc new">
+    <div class="nm">Denver ski trip</div>
+    <div class="rt">CLE<i>→</i>DEN</div>
+    <div class="sm">Thu Jan 21 · First</div>
+    <div class="chips"><span class="chip best"><span class="badge ba">A</span>3h 25m</span><span class="chip"><span class="badge bb">B</span>5h 40m</span><span class="chip"><span class="badge bc">C</span>6h 10m</span></div>
+    <div class="meta"><span>Updated Dec 2</span><span>Only you</span></div>
+   </div>
+
+   <div class="sec new" style="outline-offset:1px"><span>Shared with me · 1</span></div>
+   <div class="cc new">
+    <div class="nm"><span class="dot"></span>Lisbon options</div>
+    <div class="rt">CLE<i>→</i>LIS</div>
+    <div class="sm">Mon May 10 · Premium</div>
+    <div class="chips"><span class="chip"><span class="badge ba">A</span>12h 15m</span><span class="chip best"><span class="badge bb">B</span>10h 40m</span></div>
+    <div class="meta"><span class="from">From Jordan P.</span><span>Yesterday</span></div>
+   </div>
+
+   <div class="tabbar"><div><i>🏠</i>Home</div><div><i>🔎</i>Search</div><div><i>⬆️</i>Upgrades</div><div class="on"><i>⚖️</i>Compare</div><div><i>☰</i>More</div></div>
+  </div></div>
+
+ <!-- 2 -->
+ <div class="opt"><h2>2 · Open one of yours</h2><p>Tap a card to open it. This is the same screen as today, flights A, B and C plus the Compare button, with three changes: a name you can edit, a <b>Share</b> button, and a line showing who you've shared it with. <b>‹ All comparisons</b> goes back to the list. <b>+ New comparison</b> on the list starts an empty one and doesn't touch the others.</p>
+  <div class="phone">
+   <div class="top"><span class="lnk new">‹ All comparisons</span><span class="pbtn new">Share</span></div>
+   <div class="title new">London in March <em>✎</em></div>
+   <div class="shrow new"><span class="av"><span style="background:#7cc4a0">AM</span><span style="background:#e8a0a0">JP</span></span>Shared with Alex M. and Jordan P.</div>
+
+   <div class="slot"><div class="badge ba">A</div><div style="flex:1"><div class="rt">CLE<i>→</i>EWR<i>→</i>LHR</div><div class="sm">UA4501 <span style="color:var(--grey-l)">First</span> · UA940 <span style="color:var(--grey-l)">Biz</span></div><div class="sm">Fri Mar 12 · <b>3:10 PM → 7:00 AM+1</b></div><div class="sm">10h 50m · 1h 55m in Newark</div></div><span class="x">✕</span></div>
+   <div class="slot"><div class="badge bb">B</div><div style="flex:1"><div class="rt">CLE<i>→</i>EWR<i>→</i>LHR</div><div class="sm">UA4501 <span style="color:var(--grey-l)">First</span> · BA184 <span style="color:var(--grey-l)">Biz</span></div><div class="sm">Fri Mar 12 · <b>3:10 PM → 8:00 AM+1</b></div><div class="sm">11h 50m · 3h 10m in Newark · <span style="color:var(--new);font-weight:600">Terminal C → B</span></div></div><span class="x">✕</span></div>
+   <div class="slot"><div class="badge bc">C</div><div style="flex:1"><div class="rt">CLE<i>→</i>ORD<i>→</i>LHR</div><div class="sm">UA2210 <span style="color:var(--grey-l)">First</span> · UA958 <span style="color:var(--grey-l)">Biz</span></div><div class="sm">Fri Mar 12 · <b>1:45 PM → 8:50 AM+1</b></div><div class="sm">13h 05m · 2h 20m in Chicago</div></div><span class="x">✕</span></div>
+   <div class="btn">Compare 3 flights</div>
+   <div style="text-align:center;font-size:11.5px;color:#e07070;font-weight:600;margin-top:12px" class="new">Delete this comparison</div>
+
+   <div class="tabbar"><div><i>🏠</i>Home</div><div><i>🔎</i>Search</div><div><i>⬆️</i>Upgrades</div><div class="on"><i>⚖️</i>Compare</div><div><i>☰</i>More</div></div>
+  </div></div>
+
+ <!-- 3 -->
+ <div class="opt"><h2>3 · Share with other users</h2><p><b>Share</b> opens a list of everyone with an account in the app. Tick the people to send it to; anyone it's already shared with is marked. They see the comparison as it is now, and any change you make later shows up for them too. (The existing <b>Share PDF</b> on the compare view stays as it is, for sending to people outside the app.)</p>
+  <div class="phone">
+   <div class="top"><span class="lnk">‹ All comparisons</span><span class="pbtn">Share</span></div>
+   <div class="title">London in March <em>✎</em></div>
+   <div class="dim"></div>
+   <div class="sheet new"><div class="grab"></div>
+    <div class="sh">Share “London in March” <span>Cancel</span></div>
+    <div class="sm">It will appear on their Compare tab under Shared with me.</div>
+    <div class="inp">🔍 Search users</div>
+    <div class="user"><div class="ini" style="background:#7cc4a0">AM</div><div>Alex M.<div class="em">Already shared</div></div><span class="already">✓ Shared · Remove</span></div>
+    <div class="user"><div class="ini" style="background:#e8a0a0">JP</div><div>Jordan P.<div class="em">Already shared</div></div><span class="already">✓ Shared · Remove</span></div>
+    <div class="user"><div class="ini" style="background:#a0b8e8">CR</div><div>Casey R.</div><div class="box on">✓</div></div>
+    <div class="user"><div class="ini" style="background:#e8d0a0">SL</div><div>Sam L.</div><div class="box"></div></div>
+    <div class="user"><div class="ini" style="background:#c8a0e8">TW</div><div>Taylor W.</div><div class="box on">✓</div></div>
+    <div class="user"><div class="ini" style="background:#a0e0e0">MB</div><div>Morgan B.</div><div class="box"></div></div>
+    <div class="sendbar"><div class="btn">Share with 2 people</div></div>
+   </div>
+  </div></div>
+
+ <!-- 4 -->
+ <div class="opt"><h2>4 · What the other user sees</h2><p>When Jordan signs in, the comparison is on their Compare tab under <b>Shared with me</b>. Opening it shows who sent it, the same flights, and the same Compare view (side by side, layovers, timeline). It's view only, so they can't change your flights, and they can take it off their list with <b>Remove from my list</b>.</p>
+  <div class="phone">
+   <div class="top"><span class="lnk new">‹ All comparisons</span><span></span></div>
+   <div class="title">London in March</div>
+   <div class="banner new">Shared by Erik H. · view only</div>
+
+   <div class="slot"><div class="badge ba">A</div><div style="flex:1"><div class="rt">CLE<i>→</i>EWR<i>→</i>LHR</div><div class="sm">UA4501 <span style="color:var(--grey-l)">First</span> · UA940 <span style="color:var(--grey-l)">Biz</span></div><div class="sm">Fri Mar 12 · <b>3:10 PM → 7:00 AM+1</b></div><div class="sm">10h 50m · 1h 55m in Newark</div></div></div>
+   <div class="slot"><div class="badge bb">B</div><div style="flex:1"><div class="rt">CLE<i>→</i>EWR<i>→</i>LHR</div><div class="sm">UA4501 <span style="color:var(--grey-l)">First</span> · BA184 <span style="color:var(--grey-l)">Biz</span></div><div class="sm">Fri Mar 12 · <b>3:10 PM → 8:00 AM+1</b></div><div class="sm">11h 50m · 3h 10m in Newark · <span style="color:var(--new);font-weight:600">Terminal C → B</span></div></div></div>
+   <div class="slot"><div class="badge bc">C</div><div style="flex:1"><div class="rt">CLE<i>→</i>ORD<i>→</i>LHR</div><div class="sm">UA2210 <span style="color:var(--grey-l)">First</span> · UA958 <span style="color:var(--grey-l)">Biz</span></div><div class="sm">Fri Mar 12 · <b>1:45 PM → 8:50 AM+1</b></div><div class="sm">13h 05m · 2h 20m in Chicago</div></div></div>
+   <div class="btn">Compare 3 flights</div>
+   <div style="text-align:center;font-size:11.5px;color:var(--grey);font-weight:600;margin-top:12px" class="new">Remove from my list</div>
+
+   <div class="tabbar"><div><i>🏠</i>Home</div><div><i>🔎</i>Search</div><div><i>⬆️</i>Upgrades</div><div class="on"><i>⚖️</i>Compare</div><div><i>☰</i>More</div></div>
+  </div></div>
+
+</div>
+<div class="notes"><h3>How it would work</h3><ul>
+<li>Each comparison is saved to your account, as the single one is today, so the list is the same on the iPhone app and the website.</li>
+<li>The comparison you have now becomes the first saved one in the list, so nothing is lost.</li>
+<li>Each comparison still holds up to 3 flights (A, B, C).</li>
+<li>Sharing works only with people who have an account in the app. Names and colors above are placeholders.</li>
+</ul></div>
+</body></html>
