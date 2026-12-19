@@ -324,6 +324,21 @@
     .odds-table td.n{font-size:11px;color:var(--grey-light);text-align:right;white-space:nowrap;width:1%;padding-left:6px}
     .odds-tier{font-family:'DM Sans',sans-serif;font-size:10px;font-weight:500;color:var(--grey-light);margin-top:2px}
     .odds-row-on td{background:var(--blue-pale)}
+    /* When space opens: one flight's space by days before departure, inside Odds */
+    .odds-flight-btn{font:inherit;color:var(--blue-dark);background:none;border:none;padding:6px 0;min-height:32px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+    .tl-panel{background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin:4px 0 6px}
+    .tl-title{font-size:13px;font-weight:600;color:var(--text);line-height:1.4;margin:10px 0 10px;font-family:'DM Sans',sans-serif}
+    .tl-classes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:var(--surface);border-radius:var(--radius-sm);padding:3px}
+    .tl-classes button{min-height:36px;border:none;border-radius:6px;background:none;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--grey-text);cursor:pointer}
+    .tl-classes button.on{background:var(--blue-pale);color:var(--blue-dark)}
+    .tl-classes button:disabled{opacity:.45;cursor:default}
+    .tl-row{display:grid;grid-template-columns:78px minmax(0,1fr) 38px;align-items:center;gap:8px;margin-bottom:7px;font-family:'DM Sans',sans-serif}
+    .tl-label{font-size:12px;color:var(--grey-text);text-align:right;font-weight:500}
+    .tl-track{height:16px;background:var(--surface);border-radius:4px;overflow:hidden}
+    .tl-fill{height:16px;border-radius:4px}
+    .tl-pct{font-family:'DM Mono',monospace;font-size:12px;font-weight:600;color:var(--text);text-align:right}
+    .tl-best{font-size:12.5px;line-height:1.5;color:var(--blue-dark);background:var(--blue-pale);border-radius:var(--radius-sm);padding:8px 10px;margin-top:8px;font-family:'DM Sans',sans-serif}
+    .tl-note{font-size:11px;line-height:1.5;color:var(--grey-text);margin-top:8px;font-family:'DM Sans',sans-serif;font-weight:400}
     .odds-row-on td.k,.odds-row-on td.v{color:var(--blue-dark)}
     /* Bar sits behind the cells so a long route list stays scannable without
        a second column of numbers. */
@@ -413,6 +428,33 @@
     .saved-chev{transition:transform .15s;font-size:12px}
     .saved-chev.open{transform:rotate(180deg)}
     .saved-body{padding:0 12px 8px}
+    .saved-actions{display:flex;align-items:center;gap:2px;flex:none}
+    .saved-bell{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface2);color:var(--grey-light);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+    .saved-bell.on{border-color:var(--blue-primary);background:var(--blue-pale);color:var(--blue-dark)}
+    /* Upgrade alerts card, top of UA Upgrades */
+    .alert-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px;margin-bottom:12px}
+    .alert-head{display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-text);margin-bottom:4px}
+    .alert-count{font-size:11px;letter-spacing:0;background:var(--blue-primary);color:#fff;border-radius:20px;padding:2px 8px}
+    .alert-empty{font-size:12.5px;color:var(--grey-text);line-height:1.5;padding:6px 0}
+    .alert-item{display:flex;width:100%;gap:10px;align-items:flex-start;text-align:left;padding:10px 0;border:none;border-top:1px solid var(--surface2);background:none;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text)}
+    .alert-main{flex:1;min-width:0;display:block}
+    .alert-route{font-family:'DM Mono',monospace;font-size:14px;font-weight:500}
+    .alert-flight{font-size:12px;color:var(--grey-text)}
+    .alert-sub{display:block;font-size:12px;color:var(--grey-text);margin-top:3px}
+    .alert-from{display:block;font-size:11px;color:var(--grey-text);margin-top:2px}
+    .alert-seats{flex:none;font-family:'DM Mono',monospace;font-size:13px;font-weight:600;background:var(--green-pale);color:var(--green);border:1px solid var(--green-border);border-radius:8px;padding:3px 8px}
+    .alert-btn{width:100%;min-height:44px;margin-top:8px;border:1.5px solid var(--border);background:var(--surface2);color:var(--blue-dark);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+    .alert-btn.primary{background:var(--blue-dark);border-color:var(--blue-dark);color:#fff}
+    .alert-settings-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding:10px 0 0;border:none;border-top:1px solid var(--surface2);background:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--text)}
+    .alert-settings-sum{font-weight:500;color:var(--grey-text)}
+    .alert-settings{padding-top:10px}
+    .alert-choice{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .alert-choice button{min-height:44px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--grey-text);cursor:pointer}
+    .alert-choice button.on{background:var(--blue-pale);border-color:var(--blue-primary);color:var(--blue-dark);font-weight:600}
+    .alert-check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--grey-text);margin-top:10px}
+    .alert-check input{width:18px;height:18px}
+    .alert-msg{font-size:12px;margin-top:8px;min-height:16px;color:var(--grey-text)}
+    .alert-msg.err{color:#dc2626}
 
     /* Loading/empty */
     .loading{text-align:center;padding:40px 20px;color:var(--grey-light)}
@@ -900,6 +942,7 @@
     </div>
     <div id="csvUpgradeError" style="display:none" class="empty-state"><div class="empty-icon">⚠️</div>Could not load upgrade data.</div>
     <div id="upgradeViews" style="display:none">
+      <div id="alertsCard"></div>
       <div class="sub-tabs">
         <button class="sub-tab active" id="subtab-search" onclick="setUpgradeView('search')">Search</button>
         <button class="sub-tab"        id="subtab-hub"    onclick="setUpgradeView('hub')">Hub Scan</button>
@@ -1041,6 +1084,7 @@ function loadFlightSchedule() {
   var today = new Date().toISOString().split("T")[0].substring(0,7); // YYYY-MM
   if (cached && cachedDate === today) {
     UA_SCHEDULE = JSON.parse(cached);
+    scheduleTried = true;
     return;
   }
   fetch("https://raw.githubusercontent.com/ErikHardin/flights/main/ua_schedule.json")
@@ -1054,7 +1098,8 @@ function loadFlightSchedule() {
       } catch (e) { localStorage.removeItem("ua_schedule_v2"); }
       localStorage.removeItem("ua_schedule");      // the old flight-number-only schedule
     })
-    .catch(function(){});
+    .catch(function(){})
+    .then(function(){ scheduleTried = true; if (typeof renderAlertsCard === "function") renderAlertsCard(); });
 }
 
 // Firebase config
@@ -1984,6 +2029,7 @@ async function loadThroughRoutes() {
     if (!res.ok) return;
     throughRoutes = await res.json();
   } catch(e) { return; }   // the views still work on the rows as listed
+  finally { throughRoutesTried = true; renderAlertsCard(); }
   applyThroughRoutes();
   applyThroughRoutesToHistory();
   if (csvSearchShown && document.getElementById("csvResultsList")) renderCSVResults();
@@ -2104,6 +2150,8 @@ async function fetchUpgradeExtraCSVs() {
   applyThroughRoutes();
   renderCsvClassChips();
   renderAdminDataSummary();
+  upgradeExtrasTried = true;
+  renderAlertsCard();
   // Anything already on screen was drawn without these; redraw it now they exist.
   if (upgradeView === "hub"  && document.getElementById("hubScanResults")) rerunHubScanIfShown();
   if (upgradeView === "odds" && document.getElementById("oddsResults"))    rerunOddsIfShown();
@@ -3783,6 +3831,7 @@ function showCSVUpgradeResults() {
   csvSearchShown = false;        // fresh panel, no results on it yet
   panel.innerHTML = buildCSVPanel();
   setUpgradeView(upgradeView);   // a reload shouldn't bounce you back to Search
+  renderAlertsCard();
   // Results shown after Search button tapped
 
   // Show count immediately
@@ -4907,6 +4956,477 @@ function rmSearchAwards(from, to) {
   window.scrollTo({ top:0, behavior:"smooth" });
 }
 
+// <alert-match>
+// ── Upgrade alert matching ──
+// Which flights a saved upgrade search would show right now, as one list of
+// hits. Both ends of the alert feature use this block, so they agree on what
+// "new" means: the app's "New since your last visit" card, and the job that
+// texts people after each data refresh, .github/scripts/check-upgrade-alerts.js,
+// which cuts this block out of index.html by its marker comments and runs it
+// under Node. So: no DOM, no app globals. Everything it needs comes in `data`:
+//   byClass  { PZ:[rows], PN:[...], ... } rows as parseUpgradeCSV makes them,
+//            through-route legs already added (withThroughLegs, for Node)
+//   regionOf code -> "Europe" etc., or null when unknown
+//   schedule ua_schedule.json, for the Search view's time filter
+var AlertMatch = (function(){
+  var CLASSES = ["PZ","PN","RN","IN"];
+  var HUBS = ["EWR","ORD","IAD","DEN","IAH","LAX","SFO","GUM"];
+  // Email-to-text addresses, as getCarrierEmail has them.
+  var GATEWAYS = {
+    verizon:"@vtext.com", att:"@txt.att.net", tmobile:"@tmomail.net",
+    sprint:"@messaging.sprintpcs.com", boost:"@sms.myboostmobile.com",
+    cricket:"@sms.cricketwireless.net", metro:"@mymetropcs.com", uscellular:"@email.uscc.net"
+  };
+  var CARRIER_NAMES = {
+    verizon:"Verizon", att:"AT&T", tmobile:"T-Mobile", sprint:"Sprint", boost:"Boost",
+    cricket:"Cricket", metro:"Metro", uscellular:"US Cellular"
+  };
+
+  function seats(v) { return parseInt(String(v || "").replace(/[^0-9]/g, ""), 10) || 0; }
+  function shift(iso, n) {
+    var p = iso.split("-");
+    return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)).toISOString().slice(0, 10);
+  }
+  function dayNum(iso) {
+    var p = iso.split("-");
+    return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5);
+  }
+  function rolling(s) { return s.rolling !== null && s.rolling !== undefined; }
+
+  // Same lookup as getFlightTimes: keyed "UA152 LAX-SGN", either "dep/arr" or
+  // times by sampled date, where the nearest same-weekday sample wins.
+  function times(schedule, flight, o, d, date) {
+    var v = schedule && schedule[String(flight).replace(/\s+/g, "").toUpperCase() + " " + o + "-" + d];
+    if (v && typeof v === "object") {
+      var target = dayNum(date), best = null, bestScore = Infinity;
+      Object.keys(v).forEach(function(t){
+        String(v[t]).split(" ").forEach(function(s){
+          var day = Math.round(Date.UTC(2000 + +s.slice(0, 2), +s.slice(2, 4) - 1, +s.slice(4, 6)) / 864e5);
+          var gap = Math.abs(day - target), score = (gap % 7 === 0 ? 0 : 100000) + gap;
+          if (score < bestScore) { bestScore = score; best = t; }
+        });
+      });
+      v = best;
+    }
+    if (!v || typeof v !== "string") return null;
+    var p = v.split("/");
+    return p[0] && p[1] ? { dep:p[0], arr:p[1] } : null;
+  }
+
+  function hit(fc, r) {
+    var o = (r.origin_airport || "").toUpperCase(), d = (r.destination_airport || "").toUpperCase();
+    return { key: fc + "|" + r.departure_date + "|" + r.flight_number + "|" + o + "|" + d,
+             fc:fc, o:o, d:d, date:r.departure_date, flight:r.flight_number,
+             aircraft:r.aircraft || "", seats:seats(r.inventory) };
+  }
+
+  // The Search view: filterCSVRows, with the saved controls in place of the DOM.
+  function searchHits(p, data, today) {
+    var out = [], o0 = (p.origin || "").toUpperCase(), d0 = (p.dest || "").toUpperCase();
+    var flight = (p.flight || "").toLowerCase(), aircraft = (p.aircraft || "").toLowerCase();
+    var min = parseInt(p.inv || "0", 10) || 0;
+    var tFrom = parseInt(p.timeFrom || 0, 10) || 0;
+    var tTo = (p.timeTo === undefined || p.timeTo === "") ? 48 : parseInt(p.timeTo, 10);
+    var timed = !(tFrom <= 0 && tTo >= 48);
+    var classes = (p.classes && p.classes.length) ? p.classes : ["PZ"];
+    classes.forEach(function(fc){
+      (data.byClass[fc] || []).forEach(function(r){
+        var o = (r.origin_airport || "").toUpperCase(), d = (r.destination_airport || "").toUpperCase();
+        if (r.departure_date < today) return;
+        if (o0 && o !== o0) return;
+        if (d0 && d !== d0) return;
+        if (flight && String(r.flight_number).toLowerCase().indexOf(flight) === -1) return;
+        if (p.dateFrom && r.departure_date < p.dateFrom) return;
+        if (p.dateTo && r.departure_date > p.dateTo) return;
+        if (aircraft && String(r.aircraft || "").toLowerCase().indexOf(aircraft) === -1) return;
+        if (seats(r.inventory) < min) return;
+        if (p.originRegion && data.regionOf(o) !== p.originRegion) return;
+        if (p.destRegion && data.regionOf(d) !== p.destRegion) return;
+        if (timed) {
+          var t = r.via ? null : times(data.schedule, r.flight_number, o, d, r.departure_date);
+          var hm = t ? (p.timeMode === "arr" ? t.arr : t.dep) : "";
+          if (!hm) return;
+          var mins = parseInt(hm.split(":")[0], 10) * 60 + parseInt(hm.split(":")[1], 10);
+          if (mins < tFrom * 30 || mins > tTo * 30) return;
+        }
+        out.push(hit(fc, r));
+      });
+    });
+    return out;
+  }
+
+  // Hub Scan: every class with data, each one clearing the minimum on its own.
+  function hubHits(s, data, today) {
+    var p = s.params, date = rolling(s) ? today : p.date;
+    var dest = (p.dest || "").toUpperCase(), region = dest ? "" : (p.region || "");
+    if (!date || (!region && dest.length !== 3)) return [];
+    var win = parseInt(p.window || "0", 10) || 0, min = parseInt(p.min || "1", 10) || 1;
+    var from = shift(date, -win), to = shift(date, win);
+    if (from < today) from = today;
+    var hubs = (p.hubs && p.hubs.length) ? p.hubs : HUBS, out = [];
+    CLASSES.forEach(function(fc){
+      (data.byClass[fc] || []).forEach(function(r){
+        var o = (r.origin_airport || "").toUpperCase(), d = (r.destination_airport || "").toUpperCase();
+        var hub = p.dir === "ret" ? d : o, city = p.dir === "ret" ? o : d;
+        if (hubs.indexOf(hub) === -1) return;
+        if (region ? data.regionOf(city) !== region : city !== dest) return;
+        if (r.departure_date < from || r.departure_date > to) return;
+        if (seats(r.inventory) < min) return;
+        out.push(hit(fc, r));
+      });
+    });
+    return out;
+  }
+
+  // Odds: the nonstops (and through-flight legs) on the pair, in its class.
+  function oddsHits(s, data, today) {
+    var p = s.params, ret = p.dir === "ret";
+    var a = ((ret ? p.to : p.from) || "").toUpperCase(), b = ((ret ? p.from : p.to) || "").toUpperCase();
+    var start = p.start, end = p.end;
+    if (rolling(s)) { start = today; end = shift(today, Math.max(s.rolling - 1, 0)); }
+    if (a.length !== 3 || b.length !== 3 || !start || !end) return [];
+    var flex = parseInt(p.flex || "0", 10) || 0, min = parseInt(p.min || "1", 10) || 1;
+    var from = shift(start, -flex), to = shift(end, flex), fc = p.cls || "PZ", out = [];
+    if (from < today) from = today;
+    (data.byClass[fc] || []).forEach(function(r){
+      if ((r.origin_airport || "").toUpperCase() !== a || (r.destination_airport || "").toUpperCase() !== b) return;
+      if (r.departure_date < from || r.departure_date > to) return;
+      if (seats(r.inventory) < min) return;
+      out.push(hit(fc, r));
+    });
+    return out;
+  }
+
+  // Every flight the saved search shows now with at least `atLeast` seats,
+  // one hit per flight, date and class. Past dates never count.
+  function hitsFor(s, data, today, atLeast) {
+    var list = s.view === "hub"  ? hubHits(s, data, today)
+             : s.view === "odds" ? oddsHits(s, data, today)
+             : searchHits(s.params || {}, data, today);
+    var seen = {}, out = [];
+    list.forEach(function(h){
+      if (h.seats < (atLeast || 1) || seen[h.key]) return;
+      seen[h.key] = 1;
+      out.push(h);
+    });
+    out.sort(function(x, y){ return x.date < y.date ? -1 : x.date > y.date ? 1 : y.seats - x.seats; });
+    return out;
+  }
+
+  // Leg rows for flights that stop under one number, as throughLegs adds them
+  // in the app. through: flight -> [[A, B, C, days until the B→C leg]].
+  function withThroughLegs(byClass, through) {
+    if (!through) return byClass;
+    var out = {};
+    Object.keys(byClass).forEach(function(fc){
+      var rows = byClass[fc].filter(function(r){ return !r.via; }), have = {}, extra = [];
+      rows.forEach(function(r){ have[r.departure_date + "|" + r.flight_number + "|" + r.origin_airport + "|" + r.destination_airport] = 1; });
+      rows.forEach(function(r){
+        (through[r.flight_number] || []).forEach(function(x){
+          if (r.origin_airport !== x[0] || r.destination_airport !== x[2]) return;
+          var via = r.flight_number + " " + x[0] + "→" + x[2];
+          [Object.assign({}, r, { destination_airport:x[1], via:via }),
+           Object.assign({}, r, { origin_airport:x[1], departure_date:shift(r.departure_date, x[3]), via:via })]
+          .forEach(function(leg){
+            var k = leg.departure_date + "|" + leg.flight_number + "|" + leg.origin_airport + "|" + leg.destination_airport;
+            if (have[k]) return;
+            have[k] = 1;
+            extra.push(leg);
+          });
+        });
+      });
+      out[fc] = rows.concat(extra);
+    });
+    return out;
+  }
+
+  // "Sun Dec 20", read in UTC so the date never slips a day.
+  function shortDate(iso) {
+    var p = iso.split("-"), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getUTCDay()] + " " +
+           ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()] + " " + d.getUTCDate();
+  }
+
+  function textAddress(phone, carrier) {
+    var digits = String(phone || "").replace(/\D/g, "");
+    if (digits.length === 11 && digits.charAt(0) === "1") digits = digits.slice(1);
+    if (digits.length !== 10 || !GATEWAYS[carrier]) return "";
+    return digits + GATEWAYS[carrier];
+  }
+
+  return { CLASSES:CLASSES, CARRIER_NAMES:CARRIER_NAMES, hitsFor:hitsFor, withThroughLegs:withThroughLegs,
+           shortDate:shortDate, textAddress:textAddress, shift:shift };
+})();
+// </alert-match>
+
+
+// ── Upgrade alerts ──
+// A bell on a saved upgrade search turns on its alert. The card at the top of
+// UA Upgrades then lists the flights that search shows now and didn't the last
+// time you marked them seen; with texts on, the job that runs after each data
+// refresh (.github/scripts/check-upgrade-alerts.js) texts the same thing.
+//
+// All of it lives on the saved_searches record beside the searches, written
+// field by field (fbPatch) so the app and the texting job never erase each
+// other: alertSeen is the app's, alertTexted the job's.
+var alertSeen  = {};       // saved search id -> [hit keys] already seen in the app
+var alertPrefs = { delivery:"app", phone:"", carrier:"", min:1, daily:true };
+var alertSettingsOpen = false;
+var alertShowAll = false;  // the card lists 5 until asked for more
+var alertDraftDelivery = null;   // the choice on screen until Save
+// Hits are only compared once everything that adds rows has had its say, or a
+// late class file would make its flights look new.
+var upgradeExtrasTried = false, throughRoutesTried = false, scheduleTried = false;
+var ALERT_SEEN_CAP = 3000; // keys kept per search; Firestore holds 1 MB a record
+
+function alertKey(scope) { return "afss_alerts_" + scope; }
+
+function cacheAlertState() {
+  var scope = savedScope();
+  if (!scope) return;
+  try { localStorage.setItem(alertKey(scope), JSON.stringify({ seen:alertSeen, prefs:alertPrefs })); }
+  catch(e) { /* the account copy is the durable one */ }
+}
+
+function hydrateAlertState() {
+  alertSeen = {};
+  alertPrefs = { delivery:"app", phone:"", carrier:"", min:1, daily:true };
+  var scope = savedScope();
+  if (!scope) return;
+  try {
+    var s = JSON.parse(localStorage.getItem(alertKey(scope)) || "null");
+    if (s && s.seen) alertSeen = s.seen;
+    if (s && s.prefs) alertPrefs = Object.assign(alertPrefs, s.prefs);
+  } catch(e) {}
+}
+
+// The account copy, from the saved_searches record loadSavedSearches read.
+function alertStateFromDoc(fields) {
+  var str = function(k){ return (fields[k] || {}).stringValue; };
+  try { if (str("alertSeen")) alertSeen = JSON.parse(str("alertSeen")) || {}; } catch(e) {}
+  if (str("alertDelivery")) alertPrefs.delivery = str("alertDelivery");
+  if (str("alertPhone") !== undefined) alertPrefs.phone = str("alertPhone");
+  if (str("alertCarrier") !== undefined) alertPrefs.carrier = str("alertCarrier");
+  if (fields.alertMin) alertPrefs.min = parseInt(fields.alertMin.integerValue, 10) || 1;
+  if (fields.alertDaily) alertPrefs.daily = !!fields.alertDaily.booleanValue;
+  cacheAlertState();
+}
+
+function persistAlertSeen() {
+  cacheAlertState();
+  if (!currentUserId) return;
+  fbPatch("/saved_searches/" + currentUserId, { alertSeen: JSON.stringify(alertSeen) }).catch(function(){});
+}
+
+function persistAlertPrefs() {
+  cacheAlertState();
+  if (!currentUserId) return Promise.resolve(false);
+  return fbPatch("/saved_searches/" + currentUserId, {
+    alertDelivery: alertPrefs.delivery, alertPhone: alertPrefs.phone, alertCarrier: alertPrefs.carrier,
+    alertMin: alertPrefs.min, alertDaily: alertPrefs.daily
+  }).then(function(res){ return !(res && res.error); }).catch(function(){ return false; });
+}
+
+function alertReady() {
+  return !!(csvUpgradeData && csvUpgradeData.length) && upgradeExtrasTried && throughRoutesTried && scheduleTried;
+}
+
+function alertData() {
+  var byClass = {};
+  UPGRADE_CLASSES.forEach(function(fc){
+    byClass[fc] = csvUpgradeByClass[fc] || (fc === "PZ" ? csvUpgradeData : []) || [];
+  });
+  return { byClass:byClass, regionOf:searchRegionOf, schedule:UA_SCHEDULE };
+}
+
+function alertingSearches() {
+  return savedSearches.filter(function(r){ return r.alert; });
+}
+
+function currentAlertHits(r, data) {
+  return AlertMatch.hitsFor(r, data || alertData(), todayISO(), alertPrefs.min || 1);
+}
+
+// The newest-first list for the card. A search with no record yet (turned on
+// before the data loaded, or on another device) starts from what it shows now.
+function newAlertHits() {
+  if (!alertReady()) return null;
+  var data = alertData(), out = [], baselined = false;
+  alertingSearches().forEach(function(r){
+    var hits = currentAlertHits(r, data);
+    if (!alertSeen[r.id]) {
+      alertSeen[r.id] = hits.slice(0, ALERT_SEEN_CAP).map(function(h){ return h.key; });
+      baselined = true;
+      return;
+    }
+    var seen = {};
+    alertSeen[r.id].forEach(function(k){ seen[k] = 1; });
+    hits.forEach(function(h){ if (!seen[h.key]) out.push({ search:r, hit:h }); });
+  });
+  if (baselined) persistAlertSeen();
+  return out;
+}
+
+function markAlertsSeen() {
+  if (!alertReady()) return;
+  var data = alertData();
+  alertingSearches().forEach(function(r){
+    alertSeen[r.id] = currentAlertHits(r, data).slice(0, ALERT_SEEN_CAP).map(function(h){ return h.key; });
+  });
+  alertShowAll = false;
+  persistAlertSeen();
+  renderAlertsCard();
+}
+
+function toggleSearchAlert(ev, id) {
+  if (ev) ev.stopPropagation();
+  var r = savedSearches.filter(function(x){ return x.id === id; })[0];
+  if (!r) return;
+  r.alert = !r.alert;
+  // Turning one on starts from what it shows now: only space that opens later
+  // is news. Before the data loads, newAlertHits does this on arrival.
+  if (r.alert && alertReady())
+    alertSeen[r.id] = currentAlertHits(r).slice(0, ALERT_SEEN_CAP).map(function(h){ return h.key; });
+  else delete alertSeen[r.id];
+  persistAlertSeen();
+  persistSavedSearches();     // redraws the drawers and the card
+}
+
+// Tapping a new flight opens its saved search in the view it came from.
+function openAlertSearch(id) {
+  var r = savedSearches.filter(function(x){ return x.id === id; })[0];
+  if (!r) return;
+  setUpgradeView(r.view === "hub" || r.view === "odds" ? r.view : "search");
+  recallSearch(id);
+}
+
+function toggleAlertSettings() {
+  alertSettingsOpen = !alertSettingsOpen;
+  alertDraftDelivery = null;
+  renderAlertsCard();
+}
+
+function setAlertDelivery(d) {
+  alertDraftDelivery = d === "text" ? "text" : "app";
+  renderAlertsCard();
+}
+
+function saveAlertSettings() {
+  var msg = document.getElementById("alertSettingsMsg");
+  var say = function(t, cls){ if (msg) { msg.textContent = t; msg.className = "alert-msg " + (cls || ""); } };
+  var phone = ((document.getElementById("alertPhone") || {}).value || "").trim();
+  var carrier = (document.getElementById("alertCarrier") || {}).value || "";
+  var min = parseInt((document.getElementById("alertMin") || {}).value || "1", 10) || 1;
+  var dailyEl = document.getElementById("alertDaily");
+  var daily = dailyEl ? !!dailyEl.checked : alertPrefs.daily;
+  var delivery = alertDraftDelivery || alertPrefs.delivery;
+  if (delivery === "text") {
+    if (!currentUserId) return say("Texts need a signed-in account. This passcode has none.", "err");
+    if (!AlertMatch.textAddress(phone, carrier)) return say("Enter a 10-digit US mobile number and pick its carrier.", "err");
+  }
+  var minChanged = min !== alertPrefs.min;
+  alertPrefs.delivery = delivery; alertPrefs.min = min; alertPrefs.daily = daily;
+  if (delivery === "text") { alertPrefs.phone = phone; alertPrefs.carrier = carrier; }
+  alertDraftDelivery = null;
+  // A new minimum changes which flights count, so start the list over from now.
+  if (minChanged) alertingSearches().forEach(function(r){ delete alertSeen[r.id]; });
+  say("Saving…");
+  persistAlertPrefs().then(function(ok){
+    if (minChanged) newAlertHits();
+    alertSettingsOpen = !ok;
+    renderAlertsCard();
+    if (!ok) {
+      var m = document.getElementById("alertSettingsMsg");
+      if (m) { m.textContent = currentUserId ? "Saved on this device, but not to your account. Check the connection." : "Saved on this device."; m.className = "alert-msg err"; }
+    }
+  });
+}
+
+var BELL_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>';
+
+function alertBellHTML(r) {
+  return '<button type="button" class="saved-bell'+(r.alert ? ' on' : '')+'" aria-pressed="'+(r.alert ? 'true' : 'false')+'"'+
+    ' aria-label="'+(r.alert ? 'Turn off alert for ' : 'Alert me about ')+escapeAttr(r.name)+'"'+
+    ' onclick="toggleSearchAlert(event,\''+r.id+'\')">'+BELL_SVG+'</button>';
+}
+
+function escapeAttr(s) {
+  return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function alertDeliverySummary() {
+  if (alertPrefs.delivery !== "text" || !alertPrefs.phone) return "In the app only";
+  var d = String(alertPrefs.phone || "").replace(/\D/g, "").slice(-10);
+  var shown = d.length === 10 ? "("+d.slice(0,3)+") "+d.slice(3,6)+"-"+d.slice(6) : alertPrefs.phone;
+  return "Texts to " + shown;
+}
+
+function alertSettingsHTML() {
+  var text = (alertDraftDelivery || alertPrefs.delivery) === "text";
+  var carriers = Object.keys(AlertMatch.CARRIER_NAMES).map(function(k){
+    return '<option value="'+k+'"'+(alertPrefs.carrier === k ? ' selected' : '')+'>'+AlertMatch.CARRIER_NAMES[k]+'</option>';
+  }).join("");
+  var mins = [1,2,4,6].map(function(n){
+    return '<option value="'+n+'"'+(alertPrefs.min === n ? ' selected' : '')+'>'+(n === 1 ? 'Any (1+)' : n+'+')+'</option>';
+  }).join("");
+  return '<div class="alert-settings">'+
+    '<div class="alert-choice" role="group" aria-label="How to tell you">'+
+      '<button type="button" class="'+(text ? 'on' : '')+'" aria-pressed="'+text+'" onclick="setAlertDelivery(\'text\')">Text message</button>'+
+      '<button type="button" class="'+(text ? '' : 'on')+'" aria-pressed="'+!text+'" onclick="setAlertDelivery(\'app\')">In-app only</button>'+
+    '</div>'+
+    (text ? '<div class="controls-row" style="margin-top:10px">'+
+      '<div class="control-wrap"><label for="alertPhone">Mobile number</label><input type="tel" class="filter-input" id="alertPhone" inputmode="tel" autocomplete="tel" placeholder="555 123 4567" value="'+escapeAttr(alertPrefs.phone)+'" /></div>'+
+      '<div class="control-wrap"><label for="alertCarrier">Carrier</label><select class="control-select" id="alertCarrier"><option value="">Pick one</option>'+carriers+'</select></div>'+
+    '</div>' : '')+
+    '<div class="controls-row" style="margin-top:10px;grid-template-columns:1fr">'+
+      '<div class="control-wrap"><label for="alertMin">Only when at least</label><select class="control-select" id="alertMin">'+mins+'</select></div>'+
+    '</div>'+
+    (text ? '<label class="alert-check"><input type="checkbox" id="alertDaily"'+(alertPrefs.daily ? ' checked' : '')+' /> At most one text a day for each search</label>' : '')+
+    '<button type="button" class="alert-btn primary" onclick="saveAlertSettings()">Save settings</button>'+
+    '<div id="alertSettingsMsg" class="alert-msg"></div>'+
+  '</div>';
+}
+
+function renderAlertsCard() {
+  var slot = document.getElementById("alertsCard");
+  if (!slot) return;
+  var on = alertingSearches();
+  if (!on.length) { slot.innerHTML = ""; return; }
+  var items = newAlertHits();
+  var body;
+  if (items === null) {
+    body = '<div class="alert-empty">Checking your alerts…</div>';
+  } else if (!items.length) {
+    body = '<div class="alert-empty">Nothing new on your '+(on.length === 1 ? 'alert' : on.length+' alerts')+' since you last looked.</div>';
+  } else {
+    var SHOW = alertShowAll ? 100 : 5;
+    body = items.slice(0, SHOW).map(function(x){
+      var h = x.hit;
+      return '<button type="button" class="alert-item" onclick="openAlertSearch(\''+x.search.id+'\')">'+
+        '<span class="alert-main">'+
+          '<span class="alert-route">'+h.o+' → '+h.d+'</span> <span class="alert-flight">'+h.flight+'</span>'+
+          '<span class="alert-sub">'+AlertMatch.shortDate(h.date)+(h.aircraft ? ' · '+h.aircraft : '')+'</span>'+
+          '<span class="alert-from">From “'+escapeAttr(x.search.name)+'”</span>'+
+        '</span>'+
+        '<span class="alert-seats">'+h.fc+' '+h.seats+'</span>'+
+      '</button>';
+    }).join("")+
+    (items.length > SHOW
+      ? (alertShowAll ? '<div class="alert-empty">and '+(items.length - SHOW)+' more. Tap one to open its search and see them all.</div>'
+                      : '<button type="button" class="alert-btn" onclick="alertShowAll=true;renderAlertsCard()">Show '+Math.min(items.length - SHOW, 95)+' more</button>')
+      : '')+
+    '<button type="button" class="alert-btn" onclick="markAlertsSeen()">Mark all seen</button>';
+  }
+  slot.innerHTML = '<div class="alert-card">'+
+    '<div class="alert-head"><span>New since your last visit</span>'+
+      (items && items.length ? '<span class="alert-count">'+items.length+'</span>' : '')+'</div>'+
+    body+
+    '<button type="button" class="alert-settings-toggle" aria-expanded="'+alertSettingsOpen+'" onclick="toggleAlertSettings()">'+
+      '<span>Alert settings</span><span class="alert-settings-sum">'+alertDeliverySummary()+' '+(alertSettingsOpen ? '▴' : '▾')+'</span></button>'+
+    (alertSettingsOpen ? alertSettingsHTML() : '')+
+  '</div>';
+}
+
 // ── Saved searches ──
 // A named search you can tap to refill the controls and re-run. Stored per
 // account so it follows you between devices, with a local mirror that paints
@@ -4958,12 +5478,14 @@ function cacheSavedSearches() {
 function hydrateSavedSearches() {
   purgeLegacySavedSearches();
   savedSearches = [];
+  alertSeen = {};
   var scope = savedScope();
   if (!scope) return;               // showing nothing beats showing someone else's
   try {
     var saved = JSON.parse(localStorage.getItem(savedKey(scope))||"[]");
     if (Array.isArray(saved)) savedSearches = saved;
   } catch(e) { /* corrupt storage shouldn't break the tab */ }
+  hydrateAlertState();
 }
 
 // fbSet only encodes scalars, so the list travels as one JSON string. Its own
@@ -4981,6 +5503,7 @@ async function loadSavedSearches() {
     // No document yet, or unreachable: the local mirror is this account's own,
     // so leaving it is correct.
     if (!doc || !doc.fields) return;
+    alertStateFromDoc(doc.fields);
     var raw = (doc.fields.searches||{}).stringValue || "[]";
     var list = JSON.parse(raw);
     if (!Array.isArray(list)) return;
@@ -4998,7 +5521,8 @@ function persistSavedSearches() {
   cacheSavedSearches();
   renderSavedDrawers();
   if (!currentUserId) return;                     // admin passcode has no account record
-  fbSet("/saved_searches/" + currentUserId, { searches: JSON.stringify(savedSearches) })
+  // Only this field: the same record holds the alert state and the texting job's notes.
+  fbPatch("/saved_searches/" + currentUserId, { searches: JSON.stringify(savedSearches) })
     .catch(function(){ /* offline; the mirror already has it */ });
 }
 
@@ -5223,7 +5747,8 @@ function savedDrawerHTML(view) {
       return '<div class="saved-item" onclick="recallSearch(\''+r.id+'\')">'+
         '<div><div class="saved-airports">'+r.name+'</div>'+
         '<div class="saved-detail">'+savedSubtitle(r)+'</div></div>'+
-        '<div class="saved-del" onclick="deleteSavedSearch(event,\''+r.id+'\')">✕</div>'+
+        '<div class="saved-actions">'+alertBellHTML(r)+
+        '<div class="saved-del" onclick="deleteSavedSearch(event,\''+r.id+'\')">✕</div></div>'+
       '</div>';
     }).join("")+
     (currentUserId ? '' : '<div class="saved-detail" style="padding-top:8px">On this device only — no account signed in.</div>')+
@@ -5236,6 +5761,7 @@ function renderSavedDrawers() {
     var slot = document.getElementById("savedDrawer-"+view);
     if (slot) slot.innerHTML = savedDrawerHTML(view);
   });
+  renderAlertsCard();
 }
 
 // ── Upgrade history ──
@@ -5306,6 +5832,7 @@ async function loadUpgradeHistory() {
     ]);
     if (!got[0].ok) throw new Error("HTTP " + got[0].status);
     upgradeHistory = parseUpgradeHistory(await got[0].text());
+    historyLeadCover = null;
     applyThroughRoutesToHistory();
     if (got[1] && got[1].ok) {
       var meta = await got[1].json(), days = {}, byClass = {};
@@ -5725,6 +6252,7 @@ function runOdds() {
   if (bd.first && ws < bd.first) ws = s < bd.first ? s : bd.first;
   if (bd.last  && we > bd.last)  we = e > bd.last  ? e : bd.last;
   // start/end are what gets searched; picked is what was asked for, for the labels.
+  if (!lastOdds || lastOdds.origin !== a || lastOdds.dest !== b) oddsTimelineFlight = null;
   lastOdds = { origin:a, dest:b, start:ws, end:we, min:min, picked:{ start:s, end:e, flex:flex } };
   logSearch("odds", autoSearchName("odds", captureSearch("odds")), dateSpan(s, e)+(flex ? " ± "+flex+" days" : ""));
   drawOdds();
@@ -5933,11 +6461,15 @@ function renderOdds(a) {
       (never ? 'Flights seen on this pair' : 'Which flights carry it')+
       '</h4><table class="odds-table">'+
       rows.map(function(r){
-        var p = oddsPct(r.n, dl);
-        return '<tr><td class="k">'+r.flight+'</td><td>'+oddsBar(p, flightMax)+'</td>'+
+        var p = oddsPct(r.n, dl), open = oddsTimelineFlight === r.flight;
+        return '<tr><td class="k"><button type="button" class="odds-flight-btn" aria-expanded="'+open+'"'+
+            ' onclick="toggleOddsTimeline(\''+r.flight+'\')">'+r.flight+(open ? ' ▴' : ' ▾')+'</button></td>'+
+          '<td>'+oddsBar(p, flightMax)+'</td>'+
           '<td class="v" style="color:'+oddsColor(p)+'">'+fmtPct(p)+'</td>'+
-          '</tr>';
-      }).join("")+'</table></div>';
+          '</tr>'+
+          (open ? '<tr><td colspan="3">'+spaceTimelineHTML(a.origin, a.dest, r.flight)+'</td></tr>' : '');
+      }).join("")+'</table>'+
+      '<div class="tl-note">Tap a flight to see how far ahead its space tends to show.</div></div>';
   }
 
   // ── Footnote ───────────────────────────────────────────────────────────────
@@ -5953,6 +6485,146 @@ function renderOdds(a) {
   '</div>';
 
   out.innerHTML = hero + notes + nearbyCard + classCard + dowCard + flightCard + note;
+}
+
+
+// ── When space opens ──
+// For one flight on the Odds pair: of the saved downloads taken N days before
+// one of its departures, how many showed space. "PZ is usually there inside
+// 30 days, rarely 4 months out" says when to start looking.
+//
+// Which departures count: every date the flight has shown any class of space
+// on, since the data carries no schedule of the days it flies. And a download
+// only counts for days ahead it actually reached: each one's furthest date
+// with any space stands in for how far its export ran.
+var oddsTimelineFlight = null;   // flight number whose panel is open
+var oddsTimelineClass  = null;   // its class tab; null = the Odds class
+var historyLeadCover   = null;   // download index -> furthest days ahead it held
+var TIMELINE_BUCKETS = [
+  [121, Infinity, "121+ days"], [61, 120, "61–120 days"], [31, 60, "31–60 days"],
+  [15, 30, "15–30 days"], [8, 14, "8–14 days"], [4, 7, "4–7 days"], [0, 3, "0–3 days"]
+];
+
+function toggleOddsTimeline(f) {
+  oddsTimelineFlight = oddsTimelineFlight === f ? null : f;
+  oddsTimelineClass = null;
+  drawOdds();
+}
+
+function setOddsTimelineClass(fc) {
+  oddsTimelineClass = fc;
+  drawOdds();
+}
+
+function timelineBucket(lead) {
+  for (var i = 0; i < TIMELINE_BUCKETS.length; i++)
+    if (lead >= TIMELINE_BUCKETS[i][0] && lead <= TIMELINE_BUCKETS[i][1]) return i;
+  return -1;
+}
+
+function historySnapDays() {
+  return upgradeHistorySnaps.map(function(s){ return s.day ? isoDayNumber(s.day) : null; });
+}
+
+function historyCover() {
+  if (historyLeadCover) return historyLeadCover;
+  var snapDay = historySnapDays(), cover = [];
+  upgradeHistory.forEach(function(h){
+    for (var j = 0; j < h.dates.length; j++) {
+      var dn = isoDayNumber(h.dates[j]);
+      eachHistorySnap(h.runs[j], 1, function(k){
+        var lead = dn - snapDay[k];
+        if (!(cover[k] >= lead)) cover[k] = lead;
+      });
+    }
+  });
+  return (historyLeadCover = cover);
+}
+
+// { classes:[fc with any history], buckets:[{label, pct|null, n}], near, far }
+function spaceTimeline(o, d, f, fc) {
+  var entries = upgradeHistory.filter(function(h){ return h.o === o && h.d === d && h.f === f; });
+  var snapDay = historySnapDays(), cover = historyCover();
+  var days = {}, has = {};
+  entries.forEach(function(h){
+    has[h.fc] = 1;
+    h.dates.forEach(function(x){ days[isoDayNumber(x)] = 1; });
+  });
+  var dayList = Object.keys(days).map(Number);
+  var seen = TIMELINE_BUCKETS.map(function(){ return 0; }), tot = seen.slice(), got = {};
+  entries.forEach(function(h){
+    if (h.fc !== fc) return;
+    h.dates.forEach(function(x, j){
+      var dn = isoDayNumber(x);
+      eachHistorySnap(h.runs[j], 1, function(k){
+        if (got[dn + "@" + k]) return;          // a through leg can repeat its own row
+        got[dn + "@" + k] = 1;
+        var b = timelineBucket(dn - snapDay[k]);
+        if (b >= 0) seen[b]++;
+      });
+    });
+  });
+  upgradeHistorySnaps.forEach(function(s, k){
+    if (snapDay[k] === null || (s.classes || UPGRADE_CLASSES).indexOf(fc) === -1) return;
+    dayList.forEach(function(dn){
+      var lead = dn - snapDay[k];
+      if (lead < 0 || lead > (cover[k] === undefined ? -1 : cover[k])) return;
+      var b = timelineBucket(lead);
+      if (b >= 0) tot[b]++;
+    });
+  });
+  var pool = function(from, to){
+    var s2 = 0, t2 = 0;
+    for (var i = from; i <= to; i++) { s2 += seen[i]; t2 += tot[i]; }
+    return t2 >= 10 ? Math.round(100 * s2 / t2) : null;
+  };
+  return {
+    classes: UPGRADE_CLASSES.filter(function(c){ return has[c]; }),
+    buckets: TIMELINE_BUCKETS.map(function(b, i){
+      return { label:b[2], n:tot[i], pct: tot[i] >= 10 ? Math.min(100, Math.round(100 * seen[i] / tot[i])) : null };
+    }),
+    near: pool(3, 6),       // 0–30 days
+    far:  pool(0, 1)        // 61+ days
+  };
+}
+
+function spaceTimelineHTML(o, d, f) {
+  if (!upgradeHistory || !upgradeHistorySnaps.length)
+    return '<div class="tl-panel"><div class="tl-note" style="margin:0">Past downloads are still loading.</div></div>';
+  var fc = oddsTimelineClass || oddsClass;
+  var t = spaceTimeline(o, d, f, fc);
+  var tabs = '<div class="tl-classes" role="group" aria-label="Upgrade class">'+UPGRADE_CLASSES.map(function(c){
+    var on = c === fc, any = t.classes.indexOf(c) !== -1;
+    return '<button type="button" class="'+(on ? 'on' : '')+'" aria-pressed="'+on+'"'+
+      (any || on ? ' onclick="setOddsTimelineClass(\''+c+'\')"' : ' disabled title="No '+c+' ever seen on this flight"')+'>'+c+'</button>';
+  }).join("")+'</div>';
+
+  var title;
+  if (t.near === null && t.far === null) title = 'Not enough saved downloads of '+fc+' for this flight yet.';
+  else if (t.near !== null && t.far !== null)
+    title = 'Within 30 days of departure, '+fc+' showed on '+t.near+'% of downloads. More than 2 months out, '+t.far+'%.';
+  else if (t.near !== null) title = 'Within 30 days of departure, '+fc+' showed on '+t.near+'% of downloads.';
+  else title = 'More than 2 months out, '+fc+' showed on '+t.far+'% of downloads.';
+
+  var bars = t.buckets.map(function(b){
+    var fill = b.pct === null ? 0 : b.pct;
+    return '<div class="tl-row"><div class="tl-label">'+b.label+'</div>'+
+      '<div class="tl-track"><div class="tl-fill" style="width:'+fill+'%;background:'+(fill >= 50 ? 'var(--blue-primary)' : 'var(--blue-light)')+'"></div></div>'+
+      '<div class="tl-pct">'+(b.pct === null ? '—' : b.pct+'%')+'</div></div>';
+  }).join("");
+
+  // The furthest-out window that does as well as any: when it's worth starting to look.
+  var rated = t.buckets.filter(function(b){ return b.pct !== null; });
+  var top = rated.reduce(function(m, b){ return Math.max(m, b.pct); }, 0);
+  var best = rated.filter(function(b){ return b.pct > 0 && b.pct >= top - 5; })[0];
+  var first = upgradeHistorySnaps[0].day, last = upgradeHistorySnaps[upgradeHistorySnaps.length - 1].day;
+  return '<div class="tl-panel">'+tabs+
+    '<div class="tl-title">'+title+'</div>'+bars+
+    (best ? '<div class="tl-best"><b>Best time to start looking:</b> '+best.label+' before departure. Closer in, the odds are '+(best.pct >= top ? 'no better' : 'only a little better')+'.</div>' : '')+
+    '<div class="tl-note">Each bar is the share of saved downloads that showed '+fc+' on '+f+' '+o+' → '+d+
+      ', for departures that many days ahead. It counts the dates this flight has shown any upgrade space on. '+
+      upgradeHistorySnaps.length+' downloads, '+formatDate(first)+' – '+formatDate(last)+'. A dash means too few downloads to say.</div>'+
+  '</div>';
 }
 
 // ── Alliances tab ──

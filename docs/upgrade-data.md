@@ -381,3 +381,53 @@ immediately. Add it to `AIRPORT_TZ` to place it.
 
 DJT is Palm Beach, Florida: the airport was renamed and recoded from PBI in
 August 2026.
+
+## Upgrade alerts
+
+A bell on a saved upgrade search (Search, Hub Scan or Odds) turns on an alert
+for it. The **New since your last visit** card at the top of UA Upgrades lists
+the flights those searches show now that they didn't when you last tapped
+**Mark all seen**. A search starts from what it shows when its bell is turned
+on, so only space that opens later counts as new. Past dates never count.
+
+**Alert settings** in that card choose between texts and the app only, and set
+a minimum number of seats for every alert. Texts go to a US mobile number
+through its carrier's email-to-text address, and can be held to one a day per
+search.
+
+Everything is stored on the person's `saved_searches` record, beside their
+searches: `alertSeen` (the app's), `alertDelivery`, `alertPhone`,
+`alertCarrier`, `alertMin`, `alertDaily`, and `alertTexted` (the texting job's).
+Each is written on its own field mask, so the app and the job never erase each
+other. The admin passcode has no account record, so its alerts stay on that
+device and can't text.
+
+### Turning texts on
+
+Texts are sent by `.github/scripts/check-upgrade-alerts.js`, the last step of
+**Update upgrade history**, so they go out after every new download. It needs
+two repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Where it comes from |
+|---|---|
+| `FIREBASE_SERVICE_ACCOUNT` | Firebase console → Project settings → Service accounts → Generate new private key. Paste the whole JSON file. The app's public key can't list everyone's saved searches. |
+| `RESEND_API_KEY` | The same Resend key the Worker sends its texts with. |
+
+Without them the step logs that texts are off and the history update carries
+on. Run it by hand with `--dry-run` to print the texts it would send without
+sending or saving anything.
+
+The matching is the `AlertMatch` block in `index.html`, between the
+`// <alert-match>` comments. The script cuts that block out and runs it, so a
+text and the in-app card always agree. Keep that block free of the DOM and of
+other app globals.
+
+## When space opens
+
+In **Odds**, tap a flight under **Which flights carry it** to see, for each
+class, the share of saved downloads that showed space on that flight by how
+far ahead the departure was. It uses every download in `upgrade_history.txt`,
+not only the dates searched. The departures counted are the dates the flight
+has shown any class of space on, since the data has no schedule of the days it
+flies. A download only counts for as far ahead as its export reached, and a
+window with fewer than 10 downloads shows a dash.
