@@ -9559,29 +9559,79 @@ try { loadFlightSchedule(); init(); } catch(e) { console.error('Init error:', e.
 var CMP_LETTERS = ["A", "B", "C"];
 var CMP_COLORS = ["#4f8fdc", "#e0a245", "#b07ce8"];
 var CMP_CABINS = [["economy","Eco"],["premium","Prem"],["business","Biz"],["first","First"]];
-var cmpState = { slots: [null, null, null], lookups: {} };
+var cmpState = { slots: [null, null, null], lookups: {}, updated: 0 };
 var cmpView = "list";          // list | build | compare
 var cmpTab = "side";           // side | layovers | timeline
 var cmpDraft = null;           // { slot, legs, form, results, loading, error, adding }
 var cmpLoadedScope = null;
 
 function cmpKey() { return "afss_compare_" + (savedScope() || "anon"); }
-function cmpSave() { cmpState.updated = Date.now(); try { localStorage.setItem(cmpKey(), JSON.stringify(cmpState)); } catch (e) {} }
+// The comparison follows the signed-in account: it is kept on this device for
+// speed and offline use, and on the account's saved_searches record (field
+// "compare"), the same record that syncs saved searches. The admin passcode has
+// no account record, so it gets one of its own, "_admin".
+function cmpSyncId() { return currentUserId || (isAdmin ? "_admin" : ""); }
+var cmpPushTimer = null;
+function cmpForStore() {
+  // A lookup still running isn't worth keeping: it would never be retried.
+  var lk = {};
+  Object.keys(cmpState.lookups || {}).forEach(function (k) { if (cmpState.lookups[k].status === "ok") lk[k] = cmpState.lookups[k]; });
+  return { slots: cmpState.slots, lookups: lk, updated: cmpState.updated || 0 };
+}
+function cmpSave() {
+  cmpState.updated = Date.now();
+  try { localStorage.setItem(cmpKey(), JSON.stringify(cmpForStore())); } catch (e) {}
+  cmpPush();
+}
+function cmpPush() {
+  var id = cmpSyncId();
+  if (!id) return;
+  clearTimeout(cmpPushTimer);
+  // Lookups finishing one after another save in a burst; send the last one.
+  cmpPushTimer = setTimeout(function () {
+    if (cmpSyncId() !== id) return;
+    fbPatch("/saved_searches/" + id, { compare: JSON.stringify(cmpForStore()) }).catch(function () {});
+  }, 800);
+}
+function cmpApply(raw) {
+  cmpState = { slots: [null, null, null], lookups: {}, updated: 0 };
+  if (!raw || !Array.isArray(raw.slots)) return;
+  cmpState.slots = [raw.slots[0] || null, raw.slots[1] || null, raw.slots[2] || null];
+  Object.keys(raw.lookups || {}).forEach(function (k) { if (raw.lookups[k] && raw.lookups[k].status === "ok") cmpState.lookups[k] = raw.lookups[k]; });
+  cmpState.updated = raw.updated || 0;
+}
 function cmpLoad() {
   var scope = savedScope() || "anon";
   if (cmpLoadedScope === scope) return;
   cmpLoadedScope = scope;
-  cmpState = { slots: [null, null, null], lookups: {} };
-  try {
-    var raw = JSON.parse(localStorage.getItem(cmpKey()) || "null");
-    if (raw && Array.isArray(raw.slots)) {
-      cmpState.slots = [raw.slots[0] || null, raw.slots[1] || null, raw.slots[2] || null];
-      cmpState.lookups = raw.lookups || {};
-      cmpState.updated = raw.updated || 0;
-    }
-  } catch (e) {}
+  var raw = null;
+  try { raw = JSON.parse(localStorage.getItem(cmpKey()) || "null"); } catch (e) {}
+  cmpApply(raw);
+  cmpPull();
 }
-function openCompare() { cmpLoad(); if (cmpView === "build" && !cmpDraft) cmpView = "list"; cmpRender(); }
+// Fetch the account's copy; the newer of the two wins. A copy made here before
+// syncing existed, or while offline, is sent up.
+var cmpPulling = false;
+function cmpPull() {
+  var id = cmpSyncId(), scope = cmpLoadedScope;
+  if (!id || cmpPulling) return;
+  cmpPulling = true;
+  fbGet("/saved_searches/" + id).then(function (doc) {
+    if (cmpSyncId() !== id || cmpLoadedScope !== scope) return;   // someone else signed in meanwhile
+    var remote = null;
+    try { remote = JSON.parse(((doc && doc.fields && doc.fields.compare) || {}).stringValue || "null"); } catch (e) {}
+    var rUp = remote && remote.updated || 0, lUp = cmpState.updated || 0;
+    if (rUp > lUp) {
+      cmpApply(remote);
+      try { localStorage.setItem(cmpKey(), JSON.stringify(cmpForStore())); } catch (e) {}
+      if (currentMode === "compare" && cmpView !== "build") cmpRender();
+      if (currentMode === "home") renderHome();
+    } else if (lUp > rUp && cmpFilled().length) {
+      cmpPush();
+    }
+  }).catch(function () {}).then(function () { cmpPulling = false; });
+}
+function openCompare() { var fresh = cmpLoadedScope !== (savedScope() || "anon"); cmpLoad(); if (!fresh) cmpPull(); if (cmpView === "build" && !cmpDraft) cmpView = "list"; cmpRender(); }
 function cmpEsc(t) { return escapeHTMLText(t == null ? "" : t); }
 // Home draws before this script loads; draw it again so it can list the comparison.
 setTimeout(function () { if (currentMode === "home") renderHome(); }, 0);
