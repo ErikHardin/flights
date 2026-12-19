@@ -636,6 +636,51 @@
     .pt-row .pt-v{font-family:'DM Mono',monospace;font-weight:500;color:var(--text)}
     .pt-foot{font-size:10px;color:var(--grey-light);line-height:1.5;text-align:center;padding:0 4px}
 
+    /* Million Miler */
+    .mm-head{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 10px;font-size:17px;font-weight:700;color:var(--text)}
+    .mm-link{background:none;border:none;color:var(--blue-dark);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;padding:4px 0}
+    .mm-top{display:flex;align-items:center;gap:14px}
+    .mm-ring{position:relative;width:118px;height:118px;flex:none}.mm-ring svg{transform:rotate(-90deg)}
+    .mm-ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+    .mm-ring-c b{font-size:23px;font-weight:700;color:var(--text)}.mm-ring-c span{font-size:10px;color:var(--grey-light)}
+    .mm-lbl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-light)}
+    .mm-big{font-family:'DM Mono',monospace;font-size:21px;font-weight:600;color:var(--text)}
+    .mm-sm{font-size:11.5px;color:var(--grey-text);line-height:1.45}.mm-sm b{color:var(--text)}
+    .mm-bar{height:8px;border-radius:5px;background:var(--surface2);overflow:hidden;display:flex;margin:10px 0 6px}.mm-bar i{display:block;height:100%}
+    .mm-legend{display:flex;gap:4px 10px;font-size:10.5px;color:var(--grey-text);flex-wrap:wrap}.mm-legend span{display:flex;align-items:center;gap:4px}.mm-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+    .mm-step{display:flex;align-items:center;gap:9px;font-size:12px;margin-top:6px}
+    .mm-dot{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10.5px;color:#111;flex:none}
+    .mm-step-t{flex:1}.mm-step-t b{display:block;font-size:12.5px;color:var(--text)}.mm-step-t span{font-size:10.5px;color:var(--grey-light)}
+    .mm-step.done .mm-step-t b{color:var(--grey-text)}
+    .mm-earned{color:var(--green);font-size:10.5px;font-weight:700}.mm-togo{font-family:'DM Mono',monospace;font-size:11px;color:var(--grey-text)}
+    .mm-pace{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0}
+    .mm-base{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px}
+    .mm-btn{background:var(--blue-primary);color:#fff;border:none;border-radius:var(--radius-sm);padding:9px 14px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+    .mm-btn.ghost{background:var(--blue-pale);color:var(--blue-dark);font-size:12px;padding:8px 10px}
+    .mm-btn.wide{display:block;width:100%;padding:12px;margin-bottom:12px}.mm-btn:disabled{opacity:.45;cursor:default}
+    .mm-btns{display:flex;gap:8px;margin-top:4px}.mm-btns .reset-btn{margin-top:0;flex:1}.mm-btns .mm-btn{flex:1}
+    .mm-msg{font-size:12px;color:#c53030;min-height:4px;margin:2px 0 4px}
+    .mm-sec{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--grey-light);margin:14px 2px 5px;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px}
+    .mm-list{padding:2px 12px}
+    .mm-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--border)}.mm-row:first-child{border-top:none}
+    .mm-row>div:first-child{flex:1;min-width:0}
+    .mm-r{font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:var(--text)}.mm-d{font-size:10.5px;color:var(--grey-light);margin-top:1px}
+    .mm-mi{font-family:'DM Mono',monospace;font-size:12.5px;font-weight:600;color:var(--text)}
+    .mm-row.no .mm-r,.mm-row.no .mm-mi{color:var(--grey-light);text-decoration:line-through}
+    .mm-pill{display:inline-block;font-size:9.5px;font-weight:700;border-radius:8px;padding:1px 6px;background:var(--surface2);color:#c53030}
+    .mm-del{background:none;border:none;color:var(--grey-light);font-size:13px;cursor:pointer;padding:4px 2px}
+    .mm-none{text-align:center;padding:16px 8px}
+    .mm-hint{margin:0 0 8px}
+    .mm-legs{flex-wrap:wrap;margin-bottom:10px}.mm-legs .toggle-btn{font-family:'DM Mono',monospace;font-size:12px}
+    .mm-found{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--green-pale);border:1px solid var(--green-border);border-radius:var(--radius-sm);padding:10px;margin-top:4px}
+    .mm-chk{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--text);padding:8px 0;border-top:1px solid var(--border);cursor:pointer}
+    .mm-chk:first-of-type{border-top:none}.mm-chk input{width:20px;height:20px;accent-color:var(--blue-primary);flex:none}
+    .mm-empty{font-size:13px;color:var(--grey-text);text-align:center;padding:10px}
+    .mm-progline{font-size:12px;color:var(--grey-text);margin:-6px 2px 10px}.mm-progline .mm-link{font-size:12px;padding:0}
+    .mm-prog{display:block;width:100%;text-align:left;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 12px;margin-top:8px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text)}
+    .mm-prog b{display:block;font-size:14px}.mm-prog span{font-size:11px;color:var(--grey-light);font-family:'DM Mono',monospace}
+    .mm-prog.on{background:var(--blue-pale);border-color:var(--blue-primary)}.mm-prog.on b{color:var(--blue-dark)}
+
     /* Admin: a full screen over the app, opened from the header (admin passcode only) */
     .admin-screen{position:fixed;inset:0;background:var(--bg);z-index:990;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + var(--safe-bottom))}
     .admin-head{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--border);padding:calc(10px + var(--safe-top)) 12px 10px;display:flex;align-items:center;gap:6px}
@@ -1280,6 +1325,9 @@
   <!-- COMPARE -->
   <div id="mode-compare" style="display:none"></div>
 
+  <!-- MILLION MILER -->
+  <div id="mode-miles" style="display:none"></div>
+
   <!-- BOTTOM TAB BAR + MORE SHEET -->
   <nav class="tabbar" id="tabBar" aria-label="Main">
     <div class="tabbar-in">
@@ -1297,6 +1345,7 @@
     <button class="more-item" onclick="closeMoreSheet();setMode('alliances')"><i>🤝</i><div>Alliances<span>Partners by program</span></div></button>
     <button class="more-item" onclick="closeMoreSheet();setMode('points')"><i>💰</i><div>Points<span>Value a redemption</span></div></button>
     <button class="more-item" onclick="closeMoreSheet();setMode('transfers')"><i>🔁</i><div>Transfers<span>Card partners and bonuses</span></div></button>
+    <button class="more-item" onclick="closeMoreSheet();setMode('miles')"><i>✈️</i><div>Million Miler<span>Lifetime miles toward United, Delta or American status</span></div></button>
     <button class="more-item" onclick="signOut()"><i>🚪</i><div>Sign out<span id="moreSignedIn">Signed in on this device</span></div></button>
   </div>
 
@@ -2658,7 +2707,7 @@ function syncEndDate(startId,endId){
 function setMode(mode){
   currentMode=mode;
   if (typeof renderTripSelectBar === "function") setTimeout(renderTripSelectBar, 0);   // only on the upgrade Search tab
-  ["home","region","upgrades","alliances","points","transfers","routemap","compare"].forEach(function(m){
+  ["home","region","upgrades","alliances","points","transfers","routemap","compare","miles"].forEach(function(m){
     document.getElementById("mode-"+m).style.display=m===mode?"block":"none";
     var t=document.getElementById("tab-"+m); if(t)t.classList.toggle("active",m===mode);
   });
@@ -2675,6 +2724,7 @@ function setMode(mode){
   if(mode==="transfers"){renderTransfers();loadTransferBonuses();}
   if(mode==="routemap")openRouteMap();
   if(mode==="compare")openCompare();
+  if(mode==="miles")openMillionMiler();
   if(mode==="home")renderHome();
 }
 
@@ -9880,6 +9930,446 @@ function renderHome(){
     '<div class="home-grp">◆ Points &amp; Programs</div><div class="home-tiles three">'+
     tile("alliances","🤝","Alliances","")+tile("points","💰","Points","")+tile("transfers","🔁","Transfers","")+'</div>';
   el.innerHTML=html;
+}
+
+// ══ Million Miler ════════════════════════════════════════════════════════════
+// Lifetime flight miles toward one airline's million-miler levels. Each person
+// picks United, Delta or American; each program keeps its own starting point
+// and log, so switching back finds them again. The starting point is the
+// lifetime number the airline shows and the date it was read; counted flights
+// flown after that date are added on top, and booked ones are shown beside it.
+// What counts differs by program (MM_PROGRAMS.rules): flights that don't count
+// stay in the log, crossed out. Distances are great-circle miles between
+// route_map.json's airports; airlines credit their own scheduled distance, so a
+// route can differ by a few miles, which the next update from the airline's
+// site absorbs.
+//
+// Saved per account on saved_searches/<id>, field millionMiler (one JSON
+// string, written alone with fbPatch so the searches and alert fields on the
+// same record are left as they are), with a local mirror per account.
+var MM_PROGRAMS = {
+  UA: {
+    name:"United MileagePlus", airline:"United", site:"united.com", account:"MileagePlus account",
+    levels:[
+      { m:1e6, name:"Premier Gold for life",     color:"#d9b65c" },
+      { m:2e6, name:"Premier Platinum for life", color:"#a9adb8" },
+      { m:3e6, name:"Premier 1K for life",       color:"#5b8fd6" },
+      { m:4e6, name:"Global Services for life",  color:"#9b6fd6" }],
+    // Paid tickets on flights operated by United or United Express.
+    rules:{ partner:false, award:false, basic:false },
+    partnerLabel:"Operated by a partner airline (not United or United Express)"
+  },
+  DL: {
+    name:"Delta SkyMiles", airline:"Delta", site:"delta.com", account:"SkyMiles account (Million Miler)",
+    levels:[
+      { m:1e6, name:"Gold Medallion for life",     color:"#d9b65c" },
+      { m:2e6, name:"Platinum Medallion for life", color:"#a9adb8" },
+      { m:3e6, name:"Diamond Medallion for life",  color:"#6fb3d6" },
+      { m:5e6, name:"Delta 360° for life",         color:"#3a3a40", ink:"#fff" }],
+    // Miles flown on Delta and Delta partner-marketed flights, awards
+    // included; Basic Economy and similar fares don't count.
+    rules:{ partner:true, award:true, basic:false },
+    partnerLabel:"Partner airline flight"
+  },
+  AA: {
+    name:"American AAdvantage", airline:"American", site:"aa.com", account:"AAdvantage account (Million Miler)",
+    levels:[
+      { m:1e6, name:"Gold for life",               color:"#d9b65c" },
+      { m:2e6, name:"Platinum for life",           color:"#a9adb8" },
+      { m:4e6, name:"Platinum Pro for life",       color:"#7d8ea8" },
+      { m:5e6, name:"Executive Platinum for life", color:"#2f4f7f", ink:"#fff" }],
+    // Distance on American-marketed flights and base miles on eligible partner
+    // flights, on paid tickets; award tickets don't count.
+    rules:{ partner:true, award:false, basic:true },
+    partnerLabel:"Partner airline flight"
+  }
+};
+var mmData = { program:"", data:{} };     // data: { UA:{ base, flights }, ... }; base: { miles, date "YYYY-MM-DD" }
+var mmScope = "", mmLoadedFor = "";
+var mmAdd = null;                          // the Add flight form while open
+var mmPicking = false;                     // the program picker is open
+
+function mmKey(scope) { return "afss_mm_" + scope; }
+function mmProg() { return MM_PROGRAMS[mmData.program] || null; }
+function mmCur() {
+  var p = mmData.program;
+  if (!mmData.data[p]) mmData.data[p] = { base:null, flights:[] };
+  return mmData.data[p];
+}
+// Accept what was stored: { program, data }.
+function mmFrom(s) {
+  if (!s || typeof s !== "object") return null;
+  if (s.data && typeof s.data === "object") return { program:MM_PROGRAMS[s.program] ? s.program : "", data:s.data };
+  return null;
+}
+
+function mmHydrate() {
+  var scope = savedScope();
+  if (scope === mmScope) return;
+  mmScope = scope; mmLoadedFor = ""; mmAdd = null; mmPicking = false;
+  mmData = { program:"", data:{} };
+  if (!scope) return;
+  try { var s = mmFrom(JSON.parse(localStorage.getItem(mmKey(scope)) || "null")); if (s) mmData = s; } catch(e) {}
+}
+
+// The account copy wins over the mirror: it is what other devices wrote.
+function mmLoad() {
+  if (!currentUserId || mmLoadedFor === currentUserId) return;
+  var forUser = currentUserId;
+  mmLoadedFor = forUser;
+  fbGet("/saved_searches/" + forUser).then(function(doc) {
+    if (currentUserId !== forUser || !doc || !doc.fields || !doc.fields.millionMiler) return;
+    var s = mmFrom(JSON.parse(doc.fields.millionMiler.stringValue || "null"));
+    if (!s) return;
+    mmData = s;
+    mmCache();
+    if (currentMode === "miles" && !mmAdd) renderMillionMiler();
+  }).catch(function(){ mmLoadedFor = ""; });
+}
+
+function mmCache() {
+  if (!mmScope) return;
+  try { localStorage.setItem(mmKey(mmScope), JSON.stringify(mmData)); } catch(e) {}
+}
+
+function mmSave() {
+  mmCache();
+  if (!currentUserId) return;
+  fbPatch("/saved_searches/" + currentUserId, { millionMiler: JSON.stringify(mmData) }).catch(function(){});
+}
+
+function openMillionMiler() {
+  mmHydrate();
+  renderMillionMiler();
+  mmLoad();
+  // Airports for distances: loaded once, shared with the Route Map.
+  if (!routeMapData) loadRouteMapData().then(function(){ if (currentMode === "miles" && !mmAdd) renderMillionMiler(); }).catch(function(){});
+}
+
+// ── Program ──
+function mmPickProgram(code) {
+  if (!MM_PROGRAMS[code]) return;
+  mmData.program = code;
+  mmPicking = false;
+  mmSave();
+  renderMillionMiler();
+}
+function mmChangeProgram() { mmPicking = true; renderMillionMiler(); }
+function mmCancelPick() { mmPicking = false; renderMillionMiler(); }
+
+function mmPickerHtml() {
+  var cur = mmData.program;
+  return '<div class="mm-head"><span>Million Miler</span>' + (cur ? '<button class="mm-link" onclick="mmCancelPick()">Cancel</button>' : '') + '</div>' +
+    '<div class="card"><div class="mm-sm" style="margin-bottom:10px">Which program are you tracking toward lifetime status?' +
+    (cur ? ' Each program keeps its own total and flights, so you can switch back any time.' : '') + '</div>' +
+    Object.keys(MM_PROGRAMS).map(function(k) {
+      var p = MM_PROGRAMS[k], d = mmData.data[k], n = d && d.flights ? d.flights.length : 0;
+      return '<button class="mm-prog' + (k === cur ? ' on' : '') + '" onclick="mmPickProgram(\'' + k + '\')"><b>' + p.name + '</b><span>' +
+        p.levels.map(function(v){ return mmShort(v.m); }).join(" · ") + (n ? ' · ' + n + ' flight' + (n === 1 ? '' : 's') + ' logged' : '') + '</span></button>';
+    }).join("") + '</div>';
+}
+
+// ── Sums ──
+function mmCounts(f) {
+  var r = mmProg().rules;
+  return (f.op || r.partner) && (!f.award || r.award) && (!f.basic || r.basic);
+}
+function mmWhyNot(f) {
+  var r = mmProg().rules;
+  return !f.op && !r.partner ? "Partner · doesn't count" : f.award && !r.award ? "Award · doesn't count" : f.basic && !r.basic ? "Basic Economy · doesn't count" : "";
+}
+function mmTotals() {
+  var cur = mmCur(), today = todayISO(), since = cur.base ? cur.base.date : "";
+  var d = new Date(); d.setFullYear(d.getFullYear() - 1);
+  var yearAgo = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  var t = { flown:0, booked:0, year:0, yearFlights:0, fullYear:false };
+  cur.flights.forEach(function(f) {
+    if (!mmCounts(f)) return;
+    if (f.date >= today) { t.booked += f.mi; return; }
+    if (!since || f.date > since) t.flown += f.mi;
+    if (f.date >= yearAgo) { t.year += f.mi; t.yearFlights++; }
+    else t.fullYear = true;          // the log reaches back a year, so the pace is a real one
+  });
+  t.lifetime = (cur.base ? cur.base.miles : 0) + t.flown;
+  return t;
+}
+
+// ── Distances and the schedule ──
+function mmMiles(a, b) {
+  var A = routeMapData && routeMapData.airports[a], B = routeMapData && routeMapData.airports[b];
+  if (!A || !B) return null;
+  var R = Math.PI/180;
+  var h = Math.pow(Math.sin((B[0]-A[0])*R/2),2) + Math.cos(A[0]*R)*Math.cos(B[0]*R)*Math.pow(Math.sin((B[1]-A[1])*R/2),2);
+  return Math.round(2 * 3958.8 * Math.asin(Math.sqrt(h)));
+}
+
+// "UA 152", "dl41" or "152" -> { al, num }; a bare number is the program's airline.
+function mmParseFlight(s) {
+  var m = String(s || "").toUpperCase().replace(/\s+/g, "").match(/^([A-Z0-9]{2}(?=\d))?(\d{1,4})$/);
+  return m ? { al:m[1] || mmData.program, num:String(+m[2]) } : null;
+}
+
+// The legs a United flight number flies, in order, from ua_schedule.json. A
+// through flight is listed both by leg and end to end (LAX-HKG, HKG-SGN and
+// LAX-SGN for UA152); the end-to-end entry is dropped, since miles are
+// credited by leg. The schedule is United's only.
+function mmLegs(num) {
+  var pre = "UA" + num + " ", pairs = [];
+  Object.keys(UA_SCHEDULE).forEach(function(k) {
+    if (k.indexOf(pre) === 0) { var p = k.slice(pre.length).split("-"); if (p.length === 2) pairs.push(p); }
+  });
+  var has = function(a, b) { return pairs.some(function(p){ return p[0] === a && p[1] === b; }); };
+  pairs = pairs.filter(function(p) {
+    return !pairs.some(function(q){ return q[0] === p[0] && q[1] !== p[1] && has(q[1], p[1]); });
+  });
+  // First legs first: a leg whose origin is another leg's destination follows it.
+  pairs.sort(function(a, b){ return a[1] === b[0] ? -1 : b[1] === a[0] ? 1 : 0; });
+  return pairs;
+}
+
+// ── Formatting ──
+function mmCity(c) { var a = routeMapData && routeMapData.airports[c]; return a ? (a[2] || a[4] || c) : c; }
+function mmNum(n) { return Math.round(n).toLocaleString("en-US"); }
+function mmShort(n) { return n >= 1e6 ? (Math.round(n / 1e4) / 100) + "M" : mmNum(n); }
+function mmDate(iso, withYear) {
+  var d = new Date(+iso.slice(0,4), +iso.slice(5,7) - 1, +iso.slice(8,10));
+  return d.toLocaleDateString("en-US", withYear === false ? { weekday:"short", month:"short", day:"numeric" }
+                                                          : { weekday:"short", month:"short", day:"numeric", year:"numeric" });
+}
+function mmDay(iso) { return mmDate(iso, false).replace(/^\w+, /, ""); }
+
+// ── Page ──
+function renderMillionMiler() {
+  var el = document.getElementById("mode-miles"); if (!el) return;
+  if (!mmScope) { el.innerHTML = '<div class="card"><div class="mm-empty">Sign in to track your Million Miler progress.</div></div>'; return; }
+  if (!mmProg() || mmPicking) { el.innerHTML = mmPickerHtml(); return; }
+  if (mmAdd) { el.innerHTML = mmAddHtml(); mmAddLookup(); return; }
+  var cur = mmCur(), t = mmTotals(), P = mmProg();
+  var html = '<div class="mm-head"><span>Million Miler</span><button class="mm-link" onclick="mmOpenAdd()">+ Add flight</button></div>' +
+    '<div class="mm-progline">' + P.name + ' · <button class="mm-link" onclick="mmChangeProgram()">Change</button></div>';
+  if (!cur.base) html += mmBaseHtml(true);
+  else html += mmProgressHtml(t) + mmLadderHtml(t.lifetime) + mmPaceHtml(t);
+  html += mmLogHtml(t);
+  el.innerHTML = html;
+}
+
+function mmProgressHtml(t) {
+  var cur = mmCur(), levels = mmProg().levels, L = t.lifetime, next = null, prev = 0;
+  for (var i = 0; i < levels.length; i++) { if (L < levels[i].m) { next = levels[i]; break; } prev = levels[i].m; }
+  var color = next ? next.color : levels[levels.length - 1].color;
+  var frac = next ? (L - prev) / (next.m - prev) : 1, fracB = next ? Math.min(t.booked / (next.m - prev), 1 - frac) : 0;
+  var C = 314.16, a = (frac * C).toFixed(1), b = (fracB * C).toFixed(1);
+  var ring = '<div class="mm-ring"><svg width="118" height="118" viewBox="0 0 118 118">' +
+    '<circle cx="59" cy="59" r="50" fill="none" stroke="var(--surface2)" stroke-width="11"/>' +
+    '<circle cx="59" cy="59" r="50" fill="none" stroke="' + color + '" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + a + ' ' + C + '"/>' +
+    (fracB > 0 ? '<circle cx="59" cy="59" r="50" fill="none" stroke="' + color + '" stroke-opacity=".35" stroke-width="11" stroke-dasharray="' + b + ' ' + C + '" stroke-dashoffset="-' + a + '"/>' : '') +
+    '</svg><div class="mm-ring-c"><b>' + (frac * 100).toFixed(1) + '%</b><span>' +
+    (next ? (prev ? mmShort(prev) + ' → ' : 'to ') + mmShort(next.m) : 'all levels earned') + '</span></div></div>';
+  var right = '<div><div class="mm-lbl">Lifetime miles</div><div class="mm-big">' + mmNum(L) + '</div>' +
+    (next ? '<div class="mm-sm"><b>' + mmNum(next.m - L) + '</b> to ' + mmShort(next.m) + '</div>' : '<div class="mm-sm">' + levels[levels.length - 1].name + '</div>') +
+    (next && t.year > 0 && t.fullYear ? '<div class="mm-sm" style="margin-top:4px">At your pace: <b>~' + mmEta(next.m - L, t.year) + '</b></div>' : '') + '</div>';
+  var span = next ? next.m - prev : 1, pct = function(n){ return Math.max(0, Math.min(100, n / span * 100)).toFixed(2) + "%"; };
+  var bar = next ? '<div class="mm-bar"><i style="width:' + pct(cur.base.miles - prev) + ';background:' + color + '"></i>' +
+    '<i style="width:' + pct(t.flown) + ';background:var(--green)"></i><i style="width:' + pct(Math.min(t.booked, next.m - L)) + ';background:' + color + ';opacity:.35"></i></div>' : '';
+  return '<div class="card"><div class="mm-top">' + ring + right + '</div>' + bar +
+    '<div class="mm-legend"><span><i style="background:' + color + '"></i>' + mmProg().airline + ' says ' + mmNum(cur.base.miles) + ' (' + mmDay(cur.base.date) + ')</span>' +
+    '<span><i style="background:var(--green)"></i>+' + mmNum(t.flown) + ' flown since</span>' +
+    '<span><i style="background:' + color + ';opacity:.35"></i>+' + mmNum(t.booked) + ' booked</span></div></div>';
+}
+
+function mmEta(left, perYear) {
+  if (left / perYear > 25) return "25+ years";
+  var d = new Date(Date.now() + left / perYear * 365.25 * 864e5);
+  return left / perYear > 3 ? String(d.getFullYear()) : d.toLocaleDateString("en-US", { month:"short", year:"numeric" });
+}
+
+function mmLadderHtml(L) {
+  var levels = mmProg().levels, nextSet = false;
+  return '<div class="card"><div class="mm-lbl" style="margin-bottom:8px">Lifetime status</div>' + levels.map(function(v, i) {
+    var earned = L >= v.m, isNext = !earned && !nextSet;
+    if (isNext) nextSet = true;
+    var isNow = earned && (i === levels.length - 1 || L < levels[i+1].m);
+    return '<div class="mm-step' + (earned ? ' done' : '') + '"><div class="mm-dot" style="background:' + v.color + (v.ink ? ';color:' + v.ink : '') + '">' + mmShort(v.m) + '</div>' +
+      '<div class="mm-step-t"><b' + (isNext ? ' style="color:' + v.color + '"' : '') + '>' + v.name + '</b>' +
+      (isNow ? '<span>Your lifetime status now</span>' : isNext ? '<span>Next</span>' : '') + '</div>' +
+      (earned ? '<div class="mm-earned">✓ Earned</div>' : '<div class="mm-togo">' + mmShort(v.m - L) + '</div>') + '</div>';
+  }).join("") + '</div>';
+}
+
+function mmPaceHtml(t) {
+  if (!t.yearFlights) return '';
+  return '<div class="card"><div class="mm-lbl">Last 12 months</div>' +
+    '<div class="mm-pace"><span class="mm-big" style="font-size:17px">' + mmNum(t.year) + ' mi</span><span class="mm-sm">' + t.yearFlights + ' flight' + (t.yearFlights === 1 ? '' : 's') + ' logged</span></div>' +
+    '<div class="mm-sm">' + (t.fullYear ? 'From the counted flights in your log. The finish date above uses this pace.'
+      : 'From the counted flights in your log. Once it goes back a full year, you\'ll also see when you\'d reach the next level at this pace.') + '</div></div>';
+}
+
+function mmBaseHtml(first) {
+  var b = mmCur().base || {}, P = mmProg();
+  return '<div class="card" id="mmBaseCard">' +
+    (first ? '<div class="mm-sm" style="margin-bottom:10px">Start with the <b>lifetime miles</b> shown in your ' + P.account + ' on ' + P.site + ' or the ' + P.airline + ' app. Flights you add after that date are counted on top.</div>' : '') +
+    '<div class="controls-row"><div class="control-wrap"><label>Lifetime miles</label>' +
+    '<input type="text" inputmode="numeric" class="filter-input" id="mmBaseMiles" placeholder="1,250,000" value="' + (b.miles ? mmNum(b.miles) : '') + '"></div>' +
+    '<div class="control-wrap"><label>As of</label><input type="date" class="filter-input" id="mmBaseDate" value="' + todayISO() + '"></div></div>' +
+    '<div class="mm-msg" id="mmBaseMsg"></div>' +
+    '<div class="mm-btns">' + (first ? '' : '<button class="reset-btn" onclick="mmCancelBase()">Cancel</button>') +
+    '<button class="mm-btn" onclick="mmSaveBase()">Save</button></div></div>';
+}
+
+function mmEditBase() {
+  var slot = document.getElementById("mmBaseSlot"); if (!slot) return;
+  slot.innerHTML = mmBaseHtml(false);
+  document.getElementById("mmBaseMiles").focus();
+}
+function mmCancelBase() { renderMillionMiler(); }
+function mmSaveBase() {
+  var miles = parseInt(String(document.getElementById("mmBaseMiles").value).replace(/[^\d]/g, ""), 10);
+  var date = document.getElementById("mmBaseDate").value;
+  var msg = document.getElementById("mmBaseMsg");
+  if (!miles || miles < 1) { msg.textContent = "Enter your lifetime miles."; return; }
+  if (!date || date > todayISO()) { msg.textContent = "Pick the date you read it, today or earlier."; return; }
+  mmCur().base = { miles:miles, date:date };
+  mmSave();
+  renderMillionMiler();
+}
+
+function mmLogHtml(t) {
+  var cur = mmCur(), P = mmProg(), today = todayISO(), since = cur.base ? cur.base.date : "";
+  var booked = [], flown = [], earlier = [];
+  cur.flights.slice().sort(function(a, b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).forEach(function(f) {
+    (f.date >= today ? booked : (!since || f.date > since) ? flown : earlier).push(f);
+  });
+  booked.reverse();                                    // soonest first
+  var html = '';
+  if (cur.base) html += '<div id="mmBaseSlot"><div class="card mm-base"><div><div class="mm-lbl">' + P.airline + ' says</div>' +
+    '<div class="mm-big" style="font-size:16px">' + mmNum(cur.base.miles) + '</div><div class="mm-sm">as of ' + mmDate(cur.base.date) + '</div></div>' +
+    '<button class="mm-btn ghost" onclick="mmEditBase()">Update from ' + P.site + '</button></div></div>';
+  var sec = function(title, list, total) {
+    if (!list.length) return '';
+    return '<div class="mm-sec"><span>' + title + '</span>' + (total != null ? '<span>+' + mmNum(total) + '</span>' : '') + '</div>' +
+      '<div class="card mm-list">' + list.map(mmRowHtml).join("") + '</div>';
+  };
+  html += sec("Booked", booked, t.booked);
+  html += sec(since ? "Flown since " + mmDay(since) : "Flown", flown, t.flown);
+  html += sec(since ? "On or before " + mmDay(since) + " (already in " + P.airline + "'s number)" : "", earlier, null);
+  if (!cur.flights.length) html += '<div class="mm-sm mm-none">No flights logged yet. Tap <b>+ Add flight</b> to add one.</div>';
+  return html;
+}
+
+function mmRowHtml(f) {
+  var why = mmWhyNot(f);
+  return '<div class="mm-row' + (why ? ' no' : '') + '"><div><div class="mm-r">' + escapeHTMLText(f.fn + ' ' + f.from + '→' + f.to) + '</div>' +
+    '<div class="mm-d">' + mmDate(f.date) + (why ? ' <span class="mm-pill">' + why + '</span>' : '') + '</div></div>' +
+    '<div class="mm-mi">' + mmNum(f.mi) + '</div>' +
+    '<button class="mm-del" onclick="mmDelete(\'' + f.id + '\')" aria-label="Remove">✕</button></div>';
+}
+
+function mmDelete(id) {
+  var cur = mmCur(), f = cur.flights.filter(function(x){ return x.id === id; })[0]; if (!f) return;
+  if (!confirm("Remove " + f.fn + " " + f.from + "→" + f.to + " on " + mmDate(f.date) + "?")) return;
+  cur.flights = cur.flights.filter(function(x){ return x.id !== id; });
+  mmSave();
+  renderMillionMiler();
+}
+
+// ── Add a flight ──
+function mmOpenAdd() { mmAdd = { legs:[], chain:null, mi:null }; renderMillionMiler(); setTimeout(function(){ var i = document.getElementById("mmFlight"); if (i) i.focus(); }, 0); }
+function mmCloseAdd() { mmAdd = null; renderMillionMiler(); }
+
+// Only the boxes that change whether a flight counts in this program.
+function mmAddHtml() {
+  var P = mmProg(), r = P.rules, code = mmData.program, box = function(id, label) {
+    return '<label class="mm-chk"><span>' + label + '</span><input type="checkbox" id="' + id + '" onchange="mmAddDistance()"></label>';
+  };
+  var boxes = (r.partner ? '' : box("mmPartner", P.partnerLabel)) + (r.award ? '' : box("mmAward", "Award ticket")) + (r.basic ? '' : box("mmBasic", "Basic Economy"));
+  return '<div class="mm-head"><span>Add flight</span><button class="mm-link" onclick="mmCloseAdd()">Cancel</button></div>' +
+    '<div class="card"><div class="controls-row">' +
+    '<div class="control-wrap"><label>Flight</label><input type="text" class="filter-input" id="mmFlight" placeholder="' + code + ' 152" autocapitalize="characters" oninput="mmAddLookup()"></div>' +
+    '<div class="control-wrap"><label>Date</label><input type="date" class="filter-input" id="mmDate" value="' + todayISO() + '" oninput="mmAddLookup()"></div></div>' +
+    '<div id="mmLegs"></div>' +
+    '<div class="controls-row"><div class="control-wrap"><label>From</label><input type="text" class="filter-input" id="mmFrom" maxlength="3" placeholder="LAX" autocapitalize="characters" oninput="mmAddDistance()"></div>' +
+    '<div class="control-wrap"><label>To</label><input type="text" class="filter-input" id="mmTo" maxlength="3" placeholder="HKG" autocapitalize="characters" oninput="mmAddDistance()"></div></div>' +
+    '<div id="mmFound"></div></div>' +
+    (boxes ? '<div class="card"><div class="mm-lbl" style="margin-bottom:2px">Does it count?</div>' + boxes + '</div>' : '') +
+    '<div class="mm-sm" id="mmVerdict" style="margin:0 2px 10px"></div>' +
+    '<div id="mmChain"></div>' +
+    '<button class="mm-btn wide" id="mmAddBtn" onclick="mmAddFlight()">Add flight</button>';
+}
+
+function mmChecked(id) { var e = document.getElementById(id); return !!(e && e.checked); }
+function mmFlags() { return { op:!mmChecked("mmPartner"), award:mmChecked("mmAward"), basic:mmChecked("mmBasic") }; }
+
+// Typing a flight number of another airline ticks "partner"; on United, the
+// number fills the route from the schedule, offering each leg of a flight
+// that makes stops, and the leg after the picked one.
+function mmAddLookup() {
+  var fl = mmParseFlight((document.getElementById("mmFlight") || {}).value);
+  var box = document.getElementById("mmLegs"); if (!box) return;
+  var partner = document.getElementById("mmPartner");
+  if (partner) partner.checked = !!fl && fl.al !== mmData.program;
+  var legs = fl && fl.al === "UA" && mmData.program === "UA" ? mmLegs(fl.num) : [];
+  mmAdd.legs = legs;
+  if (!legs.length) {
+    box.innerHTML = fl && fl.al === "UA" && mmData.program === "UA" && Object.keys(UA_SCHEDULE).length
+      ? '<div class="mm-sm mm-hint">Not in the app\'s United schedule. Type the airports below.</div>' : '';
+    mmAddDistance();
+    return;
+  }
+  box.innerHTML = legs.length > 1 ? '<div class="mm-sm mm-hint">' + escapeHTMLText("UA" + fl.num) + ' flies ' + legs.length + ' legs. Pick yours:</div><div class="toggle-row mm-legs">' +
+    legs.map(function(p, i){ return '<button type="button" class="toggle-btn" id="mmLeg' + i + '" onclick="mmPickLeg(' + i + ')">' + p[0] + '→' + p[1] + '</button>'; }).join("") + '</div>' : '';
+  if (legs.length === 1) mmPickLeg(0);
+  else { document.getElementById("mmFrom").value = ""; document.getElementById("mmTo").value = ""; mmAddDistance(); }
+}
+
+function mmPickLeg(i) {
+  var p = mmAdd.legs[i]; if (!p) return;
+  document.querySelectorAll(".mm-legs .toggle-btn").forEach(function(b, j){ b.classList.toggle("active", j === i); });
+  document.getElementById("mmFrom").value = p[0];
+  document.getElementById("mmTo").value = p[1];
+  mmAddDistance();
+}
+
+function mmAddDistance() {
+  var from = String(document.getElementById("mmFrom").value).toUpperCase().trim();
+  var to = String(document.getElementById("mmTo").value).toUpperCase().trim();
+  var found = document.getElementById("mmFound"), verdict = document.getElementById("mmVerdict"), chainEl = document.getElementById("mmChain");
+  var mi = from.length === 3 && to.length === 3 && from !== to ? mmMiles(from, to) : null;
+  var date = document.getElementById("mmDate").value;
+  var fl = mmParseFlight(document.getElementById("mmFlight").value);
+  var times = fl && fl.al === "UA" && mi ? getFlightTimes("UA" + fl.num, from, to, date) : null;
+  mmAdd.mi = mi;
+  found.innerHTML = mi ? '<div class="mm-found"><div><div class="mm-r">' + from + ' → ' + to + '</div><div class="mm-sm">' + escapeHTMLText(mmCity(from) + ' → ' + mmCity(to)) +
+    (times ? ' · ' + times.dep + ' → ' + times.arr : '') + '</div></div><div class="mm-big" style="font-size:18px">' + mmNum(mi) + ' mi</div></div>'
+    : (from.length === 3 && to.length === 3 ? '<div class="mm-sm mm-hint">' + (routeMapData ? "Unknown airport code." : "Loading airports…") + '</div>' : '');
+  var why = mmWhyNot(mmFlags());
+  verdict.innerHTML = !mi ? '' : why ? '✕ ' + why.replace(" · ", ": it ") + ' toward ' + mmProg().airline + ' Million Miler. It\'s kept in your log, crossed out.'
+    : '✓ Counts toward ' + mmProg().airline + ' Million Miler.' + (date >= todayISO() ? ' It moves to <b>Flown</b> by itself the day after it departs.' : '');
+  // The next leg under the same flight number, offered as one tick.
+  var next = null;
+  (mmAdd.legs || []).forEach(function(p){ if (p[0] === to && p[1] !== from) next = p; });
+  mmAdd.chain = next;
+  chainEl.innerHTML = next && mmMiles(next[0], next[1]) ? '<label class="mm-chk card" style="padding:10px 12px"><span>Also add ' + escapeHTMLText("UA" + fl.num) + ' ' + next[0] + '→' + next[1] +
+    ' (' + mmNum(mmMiles(next[0], next[1])) + ' mi), same day</span><input type="checkbox" id="mmChainChk"></label>' : '';
+  var btn = document.getElementById("mmAddBtn");
+  btn.disabled = !mi || !fl || !date;
+  btn.textContent = mi ? (why ? "Add flight (won't count)" : "Add " + mmNum(mi) + " miles") : "Add flight";
+}
+
+function mmAddFlight() {
+  var fl = mmParseFlight(document.getElementById("mmFlight").value);
+  var date = document.getElementById("mmDate").value;
+  var from = String(document.getElementById("mmFrom").value).toUpperCase().trim();
+  var to = String(document.getElementById("mmTo").value).toUpperCase().trim();
+  if (!fl || !date || !mmAdd.mi) return;
+  var cur = mmCur(), flags = mmFlags();
+  var add = function(a, b, mi) {
+    cur.flights.push(Object.assign({ id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), fn:fl.al + fl.num, date:date, from:a, to:b, mi:mi }, flags));
+  };
+  add(from, to, mmAdd.mi);
+  if (mmChecked("mmChainChk") && mmAdd.chain) add(mmAdd.chain[0], mmAdd.chain[1], mmMiles(mmAdd.chain[0], mmAdd.chain[1]));
+  mmSave();
+  mmAdd = null;
+  renderMillionMiler();
 }
 
 try { loadFlightSchedule(); init(); } catch(e) { console.error('Init error:', e.message, e.stack); alert('Init error: ' + e.message); }

@@ -1,0 +1,155 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Million Miler tracker, email forwarding (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#1b1b1d;--surface:#262628;--surface2:#303033;--border:#414145;--text:#ededed;--grey:#b4b4b8;--grey-l:#8c8c92;--blue-pale:#22324a;--blue-dark:#8bb8f0;--blue:#4f8fdc;--green-pale:#1c3328;--green:#5cc98a;--amber:#e0a245;--amber-pale:#3a2e18;--red:#e57373;--gold:#d9b65c;--plat:#c9ccd6;--k:#8bb8f0;--gs:#b07ce8}
+*{box-sizing:border-box}body{margin:0;background:#111113;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;margin:0 auto 22px;color:var(--grey);font-size:14px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:26px;justify-content:center}.opt{width:310px}.opt h2{font-size:15px;margin:0 0 4px}.opt p{font-size:12.5px;color:var(--grey);line-height:1.5;margin:0 0 12px;min-height:76px}
+.phone{position:relative;background:var(--bg);border:9px solid #000;border-radius:34px;padding:16px 12px 20px;height:700px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.top{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 12px}.top h3{margin:0;font-size:17px}.lnk{color:var(--blue-dark);font-size:12px;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+.ringwrap{display:flex;align-items:center;gap:14px}
+.ring{position:relative;width:118px;height:118px;flex:none}.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .p{font-size:24px;font-weight:700}.ring .s{font-size:10px;color:var(--grey-l)}
+.big{font-family:'DM Mono',monospace;font-size:21px;font-weight:600}.lbl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-l)}
+.sm{font-size:11.5px;color:var(--grey);line-height:1.45}.sm b{color:var(--text)}
+.mono{font-family:'DM Mono',monospace}
+.bar{height:8px;border-radius:5px;background:var(--surface2);overflow:hidden;display:flex;margin:8px 0 6px}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:10px;font-size:10.5px;color:var(--grey);flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.ladder{display:flex;flex-direction:column;gap:6px}
+.step{display:flex;align-items:center;gap:9px;font-size:12px}
+.dot{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10.5px;color:#111;flex:none}
+.step .t{flex:1}.step .t b{display:block;font-size:12.5px}.step .t span{font-size:10.5px;color:var(--grey-l)}
+.step .m{font-family:'DM Mono',monospace;font-size:11px;color:var(--grey)}
+.step.next .t b{color:var(--gold)}
+.pill{display:inline-block;font-size:10px;font-weight:700;border-radius:10px;padding:2px 8px}
+.pill.g{background:var(--green-pale);color:var(--green)}.pill.a{background:var(--amber-pale);color:var(--amber)}.pill.b{background:var(--blue-pale);color:var(--blue-dark)}.pill.r{background:#3a1f1f;color:var(--red)}
+.btn{display:block;text-align:center;background:var(--blue);color:#fff;font-weight:700;font-size:13px;border-radius:10px;padding:10px;margin-top:8px}
+.btn.ghost{background:var(--blue-pale);color:var(--blue-dark)}
+.field{margin-bottom:10px}.field label{display:block;font-size:10.5px;font-weight:700;color:var(--grey-l);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.input{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:9px 10px;font-family:'DM Mono',monospace;font-size:14px}
+.input.on{border-color:var(--blue)}
+.seg{display:flex;background:var(--surface2);border-radius:10px;padding:3px;gap:3px}.seg span{flex:1;text-align:center;font-size:11.5px;font-weight:600;color:var(--grey);padding:6px 0;border-radius:8px}.seg span.on{background:var(--blue-pale);color:var(--blue-dark)}
+.found{background:var(--green-pale);border:1px solid #2f6b4a;border-radius:12px;padding:10px;margin-bottom:10px}
+.found .r{font-family:'DM Mono',monospace;font-size:15px;font-weight:600}
+.chk{display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px solid var(--border)}.chk:last-child{border:none}
+.tog{width:34px;height:20px;border-radius:10px;background:var(--surface2);position:relative;flex:none}.tog::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--grey-l);top:2px;left:2px}
+.tog.on{background:var(--green)}.tog.on::after{left:16px;background:#fff}
+.flt{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.flt:last-child{border:none}
+.flt .r{font-family:'DM Mono',monospace;font-size:13px;font-weight:600}.flt .d{font-size:10.5px;color:var(--grey-l);margin-top:1px}
+.flt .mi{font-family:'DM Mono',monospace;font-size:12.5px;font-weight:600;text-align:right}
+.flt.no .r,.flt.no .mi{color:var(--grey-l);text-decoration:line-through}
+.sec{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--grey-l);margin:12px 2px 4px;text-transform:uppercase;display:flex;justify-content:space-between}
+.new{outline:2px dashed var(--amber);outline-offset:2px}
+.notes{max-width:1100px;margin:26px auto 0;color:var(--grey);font-size:13px;line-height:1.55}.notes h2{color:var(--text);font-size:15px;margin:0 0 6px}.notes ul{margin:4px 0 14px;padding-left:18px}.notes b{color:var(--text)}
+</style></head><body>
+<style>
+.addr{font-family:'DM Mono',monospace;font-size:12.5px;background:var(--surface2);border:1.5px dashed var(--blue);border-radius:10px;padding:9px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px;word-break:break-all}
+.addr span.cp{flex:none;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;color:var(--blue-dark)}
+.stepn{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;line-height:1.45}.stepn:last-child{border:none}
+.stepn .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--blue-pale);color:var(--blue-dark);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.stepn code{font-family:'DM Mono',monospace;font-size:10.5px;background:var(--surface2);border-radius:4px;padding:1px 4px;color:var(--text)}
+.status{display:flex;align-items:center;gap:8px;background:var(--green-pale);border:1px solid #2f6b4a;border-radius:12px;padding:9px 10px;font-size:12px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+.src{display:inline-block;font-size:9.5px;font-weight:700;border-radius:8px;padding:1px 6px;background:var(--blue-pale);color:var(--blue-dark);margin-left:4px;vertical-align:1px}
+.chg{font-size:10.5px;color:var(--amber);margin-top:2px}
+.earned{color:var(--green);font-size:10.5px;font-weight:700}
+.step.done .t b{color:var(--grey)}
+.toast{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:9px 10px;font-size:11.5px;line-height:1.45;margin-bottom:10px;display:flex;gap:8px}
+</style>
+</head><body>
+<h1>Million Miler tracker with email forwarding — mockup</h1>
+<div class="intro">Your view past 2 million miles, with flights added automatically from forwarded United emails. Your lifetime total here is a made-up example (2,184,520); distances are real, from the app's airport data. Nothing in the app has changed.</div>
+<div class="row">
+
+<!-- 1. Progress, 2M+ -->
+<div class="opt"><h2>1 · Your progress past 2M</h2><p>1M and 2M are ticked off as earned. The ring now tracks the step from 2M to 3M (Premier 1K for life), and the projection is for 3M.</p>
+<div class="phone">
+  <div class="top"><h3>Million Miler</h3><span class="lnk">Settings</span></div>
+  <div class="toast new"><span>✉️</span><span><b>Added from email:</b> UA152 LAX→HKG and UA153 HKG→LAX, booked for Feb 25. <span class="lnk">Review</span></span></div>
+  <div class="card">
+    <div class="ringwrap">
+      <div class="ring"><svg width="118" height="118"><circle cx="59" cy="59" r="50" fill="none" stroke="#303033" stroke-width="11"/><circle cx="59" cy="59" r="50" fill="none" stroke="#8bb8f0" stroke-width="11" stroke-linecap="round" stroke-dasharray="58 314.2"/><circle cx="59" cy="59" r="50" fill="none" stroke="#8bb8f0" stroke-opacity=".35" stroke-width="11" stroke-dasharray="4.6 314.2" stroke-dashoffset="-58"/></svg>
+        <div class="c"><div class="p">18.5%</div><div class="s">2M → 3M</div></div></div>
+      <div><div class="lbl">Lifetime miles</div><div class="big">2,184,520</div><div class="sm"><b>815,480</b> to 3M</div><div class="sm" style="margin-top:4px">At your pace: <b>~2034</b></div></div>
+    </div>
+    <div class="bar"><i style="width:18%;background:var(--k)"></i><i style="width:.5%;background:var(--green)"></i><i style="width:1.45%;background:var(--k);opacity:.35"></i></div>
+    <div class="legend"><span><i style="background:var(--k)"></i>United says 2,179,402</span><span><i style="background:var(--green)"></i>+5,118 flown</span><span><i style="background:var(--k);opacity:.35"></i>+14,494 booked</span></div>
+  </div>
+  <div class="card">
+    <div class="lbl" style="margin-bottom:8px">Lifetime status</div>
+    <div class="ladder">
+      <div class="step done"><div class="dot" style="background:var(--gold)">1M</div><div class="t"><b>Premier Gold for life</b></div><div class="earned">✓ Earned</div></div>
+      <div class="step done"><div class="dot" style="background:var(--plat)">2M</div><div class="t"><b>Premier Platinum for life</b><span>Your lifetime status now</span></div><div class="earned">✓ Earned</div></div>
+      <div class="step next"><div class="dot" style="background:var(--k)">3M</div><div class="t"><b style="color:var(--k)">Premier 1K for life</b><span>Next</span></div><div class="m">815,480</div></div>
+      <div class="step"><div class="dot" style="background:var(--gs)">4M</div><div class="t"><b>Global Services for life</b></div><div class="m">1.82M</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="lbl">Last 12 months</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><span class="big" style="font-size:17px">104,300 mi</span><span class="sm">31 flights</span></div>
+    <div class="sm" style="margin-top:4px">At this pace you reach <b>3M in about 8 years</b>. Each LAX–HKG round trip is <b>14,494 mi</b>.</div>
+  </div>
+</div></div>
+
+<!-- 2. Email setup -->
+<div class="opt"><h2>2 · Set up email forwarding (once)</h2><p>Each person gets their own private forwarding address. One email filter sends United's booking emails there, and the app does the rest.</p>
+<div class="phone">
+  <div class="top"><h3>Automatic flights</h3><span class="lnk">Done</span></div>
+  <div class="field"><label>Your forwarding address</label>
+    <div class="addr">miles-k7f2q9@ech-technicalsolutions.com<span class="cp">Copy</span></div></div>
+  <div class="sm" style="margin:-4px 2px 10px">Private to you. Only emails from United are read; anything else is ignored.</div>
+  <div class="card" style="padding:4px 12px">
+    <div class="stepn"><span class="n">1</span><span>In Gmail, open <b>Settings → Forwarding</b> and add the address above. The app confirms it for you.</span></div>
+    <div class="stepn"><span class="n">2</span><span>Create a filter: from <code>united.com</code>, subject has <code>Confirmation</code>.</span></div>
+    <div class="stepn"><span class="n">3</span><span>Choose <b>Forward to</b> the address. For trips already booked, forward those confirmation emails once by hand.</span></div>
+  </div>
+  <div class="sm" style="padding:0 2px 8px"><span class="lnk">Using Outlook or iCloud Mail?</span> Same idea, with a rule.</div>
+  <div class="status"><i></i><div><b>Connected</b> · last email Dec 18, 2026<br><span style="color:var(--grey)">23 United emails read · 31 flights added</span></div></div>
+  <div class="card" style="margin-top:10px">
+    <div class="lbl" style="margin-bottom:4px">What it picks up</div>
+    <div class="chk"><span>New bookings</span><span class="pill g">Added as Booked</span></div>
+    <div class="chk"><span>Schedule &amp; seat changes</span><span class="pill b">Updated</span></div>
+    <div class="chk"><span>Cancellations &amp; refunds</span><span class="pill r">Removed</span></div>
+    <div class="chk"><span>Award &amp; Basic Economy</span><span class="pill a">Added, won't count</span></div>
+  </div>
+</div></div>
+
+<!-- 3. Flight log -->
+<div class="opt"><h2>3 · Flight log, filled in for you</h2><p>Flights from email are tagged. Anything the app couldn't read clearly asks you to check it. Your lifetime total still comes from United.</p>
+<div class="phone">
+  <div class="top"><h3>Flight log</h3><span class="lnk">+ Add by hand</span></div>
+  <div class="card" style="padding:10px 12px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="lbl">United says</div><div class="mono" style="font-size:16px;font-weight:600">2,179,402</div><div class="sm">as of Dec 1, 2026</div></div><span class="pill a">18 days old</span></div>
+    <div class="btn ghost" style="margin-top:8px;padding:8px">Update from united.com</div>
+  </div>
+  <div class="sec"><span>Check this</span><span>1</span></div>
+  <div class="card new" style="padding:8px 12px">
+    <div class="flt" style="padding:2px 0"><div><div class="r">UA1230 SFO→DEN</div><div class="d">Jan 9, 2027 · fare type unclear</div></div><div class="mi">966</div></div>
+    <div style="display:flex;gap:6px;margin-top:6px"><span class="pill g" style="padding:4px 10px">Counts</span><span class="pill r" style="padding:4px 10px">Basic Economy</span><span class="pill b" style="padding:4px 10px">Award</span></div>
+  </div>
+  <div class="sec"><span>Booked</span><span>+14,494</span></div>
+  <div class="card" style="padding:2px 12px">
+    <div class="flt"><div><div class="r">UA152 LAX→HKG<span class="src">✉ email</span></div><div class="d">Thu Feb 25, 2027 · Polaris</div><div class="chg">Time changed 11:10 → 11:25 (Dec 18)</div></div><div class="mi">7,247</div></div>
+    <div class="flt"><div><div class="r">UA153 HKG→LAX<span class="src">✉ email</span></div><div class="d">Fri Mar 5, 2027 · Polaris</div></div><div class="mi">7,247</div></div>
+  </div>
+  <div class="sec"><span>Flown since Dec 1</span><span>+5,118</span></div>
+  <div class="card" style="padding:2px 12px">
+    <div class="flt"><div><div class="r">UA1180 EWR→SFO<span class="src">✉ email</span></div><div class="d">Sun Dec 14 · Economy</div></div><div class="mi">2,559</div></div>
+    <div class="flt"><div><div class="r">UA1141 SFO→EWR<span class="src">✉ email</span></div><div class="d">Wed Dec 10 · Economy</div></div><div class="mi">2,559</div></div>
+  </div>
+</div></div>
+</div>
+
+<div class="notes">
+  <h2>How it would work behind the scenes</h2>
+  <ul>
+    <li><b>Receiving:</b> your Cloudflare Worker receives mail sent to the forwarding addresses (Cloudflare Email Routing). Needs the domain's email set up in Cloudflare; to check before building.</li>
+    <li><b>Reading:</b> the Worker pulls out flight numbers, dates, cabin, fare type and confirmation number, using Claude as it already does for layover lookups. Only emails from United are read.</li>
+    <li><b>Matching:</b> flights are matched by confirmation number and flight, so a change updates the same flight and a cancellation removes it. Nothing is added twice.</li>
+    <li><b>Lifetime total:</b> United's emails don't reliably show it, so you still update it from united.com now and then. Flights before that date stop counting as "since", so nothing is double-counted.</li>
+    <li><b>Friends:</b> each person has their own address, their own log and their own level, from 1M through 4M.</li>
+  </ul>
+</div>
+</body></html>

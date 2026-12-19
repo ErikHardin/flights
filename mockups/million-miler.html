@@ -1,0 +1,138 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Million Miler tracker (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#1b1b1d;--surface:#262628;--surface2:#303033;--border:#414145;--text:#ededed;--grey:#b4b4b8;--grey-l:#8c8c92;--blue-pale:#22324a;--blue-dark:#8bb8f0;--blue:#4f8fdc;--green-pale:#1c3328;--green:#5cc98a;--amber:#e0a245;--amber-pale:#3a2e18;--red:#e57373;--gold:#d9b65c;--plat:#c9ccd6;--k:#8bb8f0;--gs:#b07ce8}
+*{box-sizing:border-box}body{margin:0;background:#111113;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;margin:0 auto 22px;color:var(--grey);font-size:14px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:26px;justify-content:center}.opt{width:310px}.opt h2{font-size:15px;margin:0 0 4px}.opt p{font-size:12.5px;color:var(--grey);line-height:1.5;margin:0 0 12px;min-height:76px}
+.phone{position:relative;background:var(--bg);border:9px solid #000;border-radius:34px;padding:16px 12px 20px;height:700px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.top{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 12px}.top h3{margin:0;font-size:17px}.lnk{color:var(--blue-dark);font-size:12px;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+.ringwrap{display:flex;align-items:center;gap:14px}
+.ring{position:relative;width:118px;height:118px;flex:none}.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .p{font-size:24px;font-weight:700}.ring .s{font-size:10px;color:var(--grey-l)}
+.big{font-family:'DM Mono',monospace;font-size:21px;font-weight:600}.lbl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-l)}
+.sm{font-size:11.5px;color:var(--grey);line-height:1.45}.sm b{color:var(--text)}
+.mono{font-family:'DM Mono',monospace}
+.bar{height:8px;border-radius:5px;background:var(--surface2);overflow:hidden;display:flex;margin:8px 0 6px}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:10px;font-size:10.5px;color:var(--grey);flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.ladder{display:flex;flex-direction:column;gap:6px}
+.step{display:flex;align-items:center;gap:9px;font-size:12px}
+.dot{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10.5px;color:#111;flex:none}
+.step .t{flex:1}.step .t b{display:block;font-size:12.5px}.step .t span{font-size:10.5px;color:var(--grey-l)}
+.step .m{font-family:'DM Mono',monospace;font-size:11px;color:var(--grey)}
+.step.next .t b{color:var(--gold)}
+.pill{display:inline-block;font-size:10px;font-weight:700;border-radius:10px;padding:2px 8px}
+.pill.g{background:var(--green-pale);color:var(--green)}.pill.a{background:var(--amber-pale);color:var(--amber)}.pill.b{background:var(--blue-pale);color:var(--blue-dark)}.pill.r{background:#3a1f1f;color:var(--red)}
+.btn{display:block;text-align:center;background:var(--blue);color:#fff;font-weight:700;font-size:13px;border-radius:10px;padding:10px;margin-top:8px}
+.btn.ghost{background:var(--blue-pale);color:var(--blue-dark)}
+.field{margin-bottom:10px}.field label{display:block;font-size:10.5px;font-weight:700;color:var(--grey-l);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.input{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:9px 10px;font-family:'DM Mono',monospace;font-size:14px}
+.input.on{border-color:var(--blue)}
+.seg{display:flex;background:var(--surface2);border-radius:10px;padding:3px;gap:3px}.seg span{flex:1;text-align:center;font-size:11.5px;font-weight:600;color:var(--grey);padding:6px 0;border-radius:8px}.seg span.on{background:var(--blue-pale);color:var(--blue-dark)}
+.found{background:var(--green-pale);border:1px solid #2f6b4a;border-radius:12px;padding:10px;margin-bottom:10px}
+.found .r{font-family:'DM Mono',monospace;font-size:15px;font-weight:600}
+.chk{display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px solid var(--border)}.chk:last-child{border:none}
+.tog{width:34px;height:20px;border-radius:10px;background:var(--surface2);position:relative;flex:none}.tog::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--grey-l);top:2px;left:2px}
+.tog.on{background:var(--green)}.tog.on::after{left:16px;background:#fff}
+.flt{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.flt:last-child{border:none}
+.flt .r{font-family:'DM Mono',monospace;font-size:13px;font-weight:600}.flt .d{font-size:10.5px;color:var(--grey-l);margin-top:1px}
+.flt .mi{font-family:'DM Mono',monospace;font-size:12.5px;font-weight:600;text-align:right}
+.flt.no .r,.flt.no .mi{color:var(--grey-l);text-decoration:line-through}
+.sec{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--grey-l);margin:12px 2px 4px;text-transform:uppercase;display:flex;justify-content:space-between}
+.new{outline:2px dashed var(--amber);outline-offset:2px}
+.notes{max-width:1100px;margin:26px auto 0;color:var(--grey);font-size:13px;line-height:1.55}.notes h2{color:var(--text);font-size:15px;margin:0 0 6px}.notes ul{margin:4px 0 14px;padding-left:18px}.notes b{color:var(--text)}
+</style></head><body>
+<h1>Million Miler tracker — mockup</h1>
+<div class="intro">A new <b>Million Miler</b> page under the More menu. Numbers are made up for the picture. Distances are real (from the app's airport data). Nothing in the app has changed.</div>
+<div class="row">
+
+<!-- 1. Tracker -->
+<div class="opt"><h2>1 · Your progress</h2><p>Start from the lifetime flight miles United shows in your MileagePlus account, then add flights as you fly. The ring and the projection update on their own.</p>
+<div class="phone">
+  <div class="top"><h3>Million Miler</h3><span class="lnk">+ Add flight</span></div>
+  <div class="card">
+    <div class="ringwrap">
+      <div class="ring"><svg width="118" height="118"><circle cx="59" cy="59" r="50" fill="none" stroke="#303033" stroke-width="11"/><circle cx="59" cy="59" r="50" fill="none" stroke="#d9b65c" stroke-width="11" stroke-linecap="round" stroke-dasharray="266.4 314.2"/><circle cx="59" cy="59" r="50" fill="none" stroke="#d9b65c" stroke-opacity=".35" stroke-width="11" stroke-dasharray="4.6 314.2" stroke-dashoffset="-266.4"/></svg>
+        <div class="c"><div class="p">84.7%</div><div class="s">to 1 million</div></div></div>
+      <div><div class="lbl">Lifetime miles</div><div class="big">847,434</div><div class="sm"><b>152,566</b> to go</div><div class="sm" style="margin-top:4px">At your pace: <b>~Apr 2029</b></div></div>
+    </div>
+    <div class="bar"><i style="width:84.2%;background:var(--gold)"></i><i style="width:.5%;background:var(--green)"></i><i style="width:1.4%;background:var(--gold);opacity:.35"></i></div>
+    <div class="legend"><span><i style="background:var(--gold)"></i>United says 842,316 (Dec 1)</span><span><i style="background:var(--green)"></i>+5,118 flown since</span><span><i style="background:var(--gold);opacity:.35"></i>+14,494 booked</span></div>
+  </div>
+  <div class="card">
+    <div class="lbl" style="margin-bottom:8px">Lifetime status</div>
+    <div class="ladder">
+      <div class="step next"><div class="dot" style="background:var(--gold)">1M</div><div class="t"><b>Premier Gold for life</b><span>Next · Star Alliance Gold</span></div><div class="m">152,566</div></div>
+      <div class="step"><div class="dot" style="background:var(--plat)">2M</div><div class="t"><b>Premier Platinum for life</b></div><div class="m">1.15M</div></div>
+      <div class="step"><div class="dot" style="background:var(--k)">3M</div><div class="t"><b>Premier 1K for life</b></div><div class="m">2.15M</div></div>
+      <div class="step"><div class="dot" style="background:var(--gs)">4M</div><div class="t"><b>Global Services for life</b></div><div class="m">3.15M</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="lbl">Last 12 months</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><span class="big" style="font-size:17px">64,880 mi</span><span class="sm">23 flights</span></div>
+    <div class="sm" style="margin-top:4px">About <b>6 extra LAX–HKG round trips</b> on top of your usual flying would get you there by the end of 2027.</div>
+  </div>
+</div></div>
+
+<!-- 2. Add a flight -->
+<div class="opt"><h2>2 · Add a flight</h2><p>Type the flight number and date. The app finds the route in its United schedule and fills in the distance. It warns you about flights that won't count.</p>
+<div class="phone">
+  <div class="top"><h3>Add flight</h3><span class="lnk">Cancel</span></div>
+  <div class="field"><label>Flight</label><div class="input on">UA 152</div></div>
+  <div class="field"><label>Date</label><div class="input">Thu Feb 25, 2027</div></div>
+  <div class="found">
+    <div class="r">LAX → HKG</div>
+    <div class="sm">Los Angeles → Hong Kong · 11:10 → 19:15 +1</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px"><span class="sm">Distance</span><span class="mono" style="font-size:18px;font-weight:600">7,247 mi</span></div>
+    <div class="sm" style="margin-top:2px;color:var(--grey-l)">UA152 continues HKG → SGN. Add that leg too?</div>
+  </div>
+  <div class="card">
+    <div class="lbl" style="margin-bottom:2px">Does it count?</div>
+    <div class="chk"><span>Operated by United</span><span class="pill g">Yes</span></div>
+    <div class="chk"><span>Paid ticket (not an award)</span><div class="tog on"></div></div>
+    <div class="chk"><span>Basic Economy</span><div class="tog"></div></div>
+    <div class="chk"><span>Status</span><div class="seg" style="width:150px"><span class="on">Booked</span><span>Flown</span></div></div>
+  </div>
+  <div class="sm" style="padding:0 2px">✓ Counts toward Million Miler. It moves to <b>Flown</b> by itself the day after it departs.</div>
+  <div class="btn">Add 7,247 miles</div>
+  <div class="sec" style="margin-top:14px"><span>Or add from</span></div>
+  <div class="btn ghost new">Saved comparisons &amp; upgrade searches</div>
+</div></div>
+
+<!-- 3. Flight log -->
+<div class="opt"><h2>3 · Flight log &amp; keeping in step</h2><p>Every flight you added, booked and flown. Flights that won't count stay in the list but are crossed out. Once in a while, update the number from united.com so the tracker matches United exactly.</p>
+<div class="phone">
+  <div class="top"><h3>Flight log</h3><span class="lnk">Edit</span></div>
+  <div class="card" style="padding:10px 12px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="lbl">United says</div><div class="mono" style="font-size:16px;font-weight:600">842,316</div><div class="sm">as of Dec 1, 2026</div></div><span class="pill a">18 days old</span></div>
+    <div class="btn ghost" style="margin-top:8px;padding:8px">Update from united.com</div>
+  </div>
+  <div class="sec"><span>Booked</span><span>+14,494</span></div>
+  <div class="card" style="padding:2px 12px">
+    <div class="flt"><div><div class="r">UA152 LAX→HKG</div><div class="d">Thu Feb 25, 2027 · Polaris</div></div><div class="mi">7,247</div></div>
+    <div class="flt"><div><div class="r">UA153 HKG→LAX</div><div class="d">Fri Mar 5, 2027 · Polaris</div></div><div class="mi">7,247</div></div>
+  </div>
+  <div class="sec"><span>Flown since Dec 1</span><span>+5,118</span></div>
+  <div class="card" style="padding:2px 12px">
+    <div class="flt"><div><div class="r">UA1180 EWR→SFO</div><div class="d">Sun Dec 14 · Economy</div></div><div class="mi">2,559</div></div>
+    <div class="flt"><div><div class="r">UA1141 SFO→EWR</div><div class="d">Wed Dec 10 · Economy</div></div><div class="mi">2,559</div></div>
+    <div class="flt no"><div><div class="r">NH7 SFO→NRT</div><div class="d">Thu Dec 4 · ANA <span class="pill r" style="text-decoration:none">Partner · doesn't count</span></div></div><div class="mi">5,112</div></div>
+  </div>
+  <div class="sm" style="padding:0 2px">When you update the number from united.com, flights dated before that day drop out of "since", so nothing is counted twice.</div>
+</div></div>
+</div>
+
+<div class="notes">
+  <h2>How it would work</h2>
+  <ul>
+    <li><b>Where it lives:</b> a <b>Million Miler</b> item in the More menu. It's saved to your account like your saved searches, so it's the same on phone and computer, and each friend has their own.</li>
+    <li><b>Starting point:</b> you type your lifetime flight miles from your MileagePlus account (and the date). The app can't read your United account, so this number is the source of truth.</li>
+    <li><b>Distances:</b> worked out from the app's airport data, so you never type miles. United credits the scheduled distance, so a few miles' difference on some routes is possible. Updating from united.com corrects it.</li>
+    <li><b>What counts (to confirm against United's terms):</b> paid tickets on United and United Express flights. Partner airlines, award tickets and Basic Economy don't.</li>
+    <li><b>Projection:</b> based on miles flown in the last 12 months.</li>
+  </ul>
+</div>
+</body></html>
