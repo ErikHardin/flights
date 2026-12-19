@@ -1,0 +1,73 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live seat map — UA152 LAX→HKG (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#1b1b1d;--surface:#262628;--surface2:#303033;--border:#414145;--text:#ededed;--grey:#b4b4b8;--grey-l:#8c8c92;--blue-pale:#22324a;--blue-dark:#8bb8f0;--blue:#4f8fdc;--green-pale:#1c3328;--green:#5cc98a;--green-b:#2f6b4a;--taken:#4a4a4f;--blocked:#e0a245}
+*{box-sizing:border-box}body{margin:0;background:#111113;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+h1{font-size:20px;margin:0 auto 4px;max-width:760px}.intro{max-width:760px;margin:0 auto 22px;color:var(--grey);font-size:14px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:30px;justify-content:center;align-items:flex-start}
+.phone{position:relative;width:340px;background:var(--bg);border:9px solid #000;border-radius:34px;padding:18px 0 0;height:720px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:46px;background:var(--surface);border-radius:18px 18px 0 0;padding:14px 14px 20px;overflow-y:auto}
+.head{display:flex;justify-content:space-between;gap:10px}
+.title{font-size:16px;font-weight:700}.sub{font-family:'DM Mono',monospace;font-size:11.5px;color:var(--grey);margin-top:2px}
+.x{flex:none;width:28px;height:28px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--grey);font-size:13px}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:var(--green);background:var(--green-pale);border-radius:10px;padding:2px 8px;margin:8px 0 10px}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.live span{color:var(--grey-l);font-weight:500}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tab{flex:1;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:6px 4px;text-align:center;font-size:11.5px;font-weight:600;color:var(--grey)}
+.tab b{display:block;font-family:'DM Mono',monospace;font-size:12px;color:var(--text);margin-top:1px}
+.tab.on{background:var(--blue-pale);border-color:var(--blue);color:var(--blue-dark)}
+.legend{display:flex;gap:10px;font-size:10.5px;color:var(--grey);margin-bottom:10px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:4px}.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.plane{background:var(--surface2);border:2px solid var(--border);border-radius:120px 120px 24px 24px;padding:52px 8px 18px}
+.cab{font-size:11px;font-weight:700;color:var(--grey);text-align:center;margin:0 0 8px}
+.letters,.srow{display:flex;justify-content:center;align-items:center;gap:5px;margin:4px 0}
+.letters span{width:26px;text-align:center;font-family:'DM Mono',monospace;font-size:9.5px;color:var(--grey-l)}
+.n{width:18px!important;font-family:'DM Mono',monospace;font-size:9.5px;color:var(--grey-l);text-align:center}
+.gap{width:16px!important}
+.s{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:8.5px;font-weight:600}
+.s.o{background:var(--green);color:#0d2a1a}.s.t{background:var(--taken);color:#8c8c92}.s.b{background:var(--blocked);color:#2a1d07}
+.s.pick{outline:2.5px solid #fff;outline-offset:1px}
+.foot{font-size:10.5px;color:var(--grey-l);line-height:1.45;margin-top:10px}
+.notes{width:330px;font-size:13px;color:var(--grey);line-height:1.55}
+.notes h2{font-size:15px;color:var(--text);margin:0 0 6px}.notes ul{padding-left:18px;margin:6px 0 16px}.notes b{color:var(--text)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.btn{display:inline-block;margin-top:6px;background:var(--blue-pale);color:var(--blue-dark);font-size:11.5px;font-weight:700;border-radius:8px;padding:5px 10px}
+</style></head><body>
+<h1>Live seat map — mockup</h1>
+<div class="intro">Real data from seats.aero for <b>UA152 LAX → HKG on Thu Feb 25, 2027</b> (Polaris cabin), loaded just now. This is a picture of how it could look in the app; nothing in the app has changed.</div>
+<div class="row">
+  <div class="phone"><div class="dim"></div>
+    <div class="sheet">
+      <div class="head"><div><div class="title">UA152 · LAX → HKG</div><div class="sub">Thu Feb 25 · 11:10 → 19:15 · Boeing 787-9</div></div><div class="x">✕</div></div>
+      <div class="live"><i></i>Live seats<span>· updated just now</span></div>
+      <div class="tabs">
+        <div class="tab on">Polaris<b>35 / 48</b></div>
+        <div class="tab">Prem Plus<b>16 / 21</b></div>
+        <div class="tab">Economy<b>169 / 195</b></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--green)"></i>Open</span><span><i style="background:var(--taken)"></i>Taken</span><span><i style="background:var(--blocked)"></i>Blocked</span></div>
+      <div class="plane" id="plane"></div>
+      <div class="foot">Open = selectable right now. Taken seats aren't a count of tickets sold, and an open Polaris seat doesn't mean award or upgrade space. Tap another cabin to load its seats.</div>
+    </div>
+  </div>
+  <div class="notes">
+    <h2>What the data shows for this flight</h2>
+    <div class="card"><b>Polaris: 35 of 48 open</b><br>Taken: 1D 1F 2D 2F 3D 3F 5D 5F (middle pairs) and 2A 3A 3L 4A 5A (windows).<br>Every window from 6A/6L back to row 12 is open.</div>
+    <div class="card"><b>Premium Plus:</b> 16 of 21 open<br><b>Economy:</b> 169 of 195 open, 15 blocked</div>
+    <h2>Compared with the guessed map</h2>
+    <ul><li>Same plane type the app would guess (787-9), but now it's the <b>actual</b> aircraft for that date, so swaps show up.</li><li>Shows which seats are open, not just the layout.</li></ul>
+    <h2>Things to know</h2>
+    <ul><li>Each new lookup uses one of your seats.aero daily seat map lookups (repeat looks at the same flight are cached).</li><li>One lookup gives the open/taken counts for <b>every</b> cabin, so the tab counts come free; drawing another cabin's seats is another lookup.</li><li>It's an unofficial route to the data, so it could stop working if seats.aero changes it.</li></ul>
+  </div>
+</div>
+<script>
+var taken="1D 1F 2D 2F 3D 3F 5D 5F 2A 3A 3L 4A 5A".split(" ");
+var h='<div class="cab">United Polaris · 1-2-1</div><div class="letters"><span class="n"></span><span>A</span><span class="gap"></span><span>D</span><span>F</span><span class="gap"></span><span>L</span><span class="n"></span></div>';
+for(var r=1;r<=12;r++){h+='<div class="srow"><span class="n">'+r+'</span>';
+ ["A","-","D","F","-","L"].forEach(function(c){if(c==="-"){h+='<span class="gap"></span>';return}
+  var id=r+c;h+='<span class="s '+(taken.indexOf(id)>=0?'t':'o')+'">'+id+'</span>';});
+ h+='<span class="n">'+r+'</span></div>';}
+document.getElementById("plane").innerHTML=h;
+</script>
+</body></html>
