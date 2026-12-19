@@ -406,6 +406,20 @@
     .region-select-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
     .region-select-wrap label{display:block;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--grey-light);margin-bottom:4px}
     .region-select{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text);outline:none;-webkit-appearance:none;cursor:pointer}
+    /* Search tab round trip: the both-ways banner, the two leg tiles and each leg's heading */
+    .trip-banner{border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
+    .trip-banner.ok{background:var(--green-pale);color:var(--green);border:1px solid var(--green-border)}
+    .trip-banner.wait{background:#fffbeb;color:#b45309;border:1px solid #fde68a}
+    .trip-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+    .trip-side{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 10px}
+    .trip-side.ok{background:var(--green-pale);border-color:var(--green-border)}
+    .trip-side.no{background:#fffbeb;border-color:#fde68a}
+    .trip-side-h{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--grey-light)}
+    .trip-side-n{font-family:'DM Mono',monospace;font-size:18px;font-weight:600;margin-top:2px;color:var(--text)}
+    .trip-side.ok .trip-side-n{color:var(--green)}
+    .trip-side.no .trip-side-n{color:#b45309}
+    .trip-side-d{font-size:11.5px;color:var(--grey-text);margin-top:2px}
+    .trip-leg-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light);margin:14px 2px 8px}
     .upgrade-card{background:var(--surface);border:1px solid var(--green-border);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(5,150,105,.08);animation:fadeUp .18s ease both}
     .upgrade-route{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
     .upgrade-airports{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--text)}
@@ -5021,7 +5035,17 @@ var AlertMatch = (function(){
   }
 
   // The Search view: filterCSVRows, with the saved controls in place of the DOM.
+  // A round trip is both legs: the return swaps the ends and uses the Back dates.
   function searchHits(p, data, today) {
+    if (p.trip === "rt") {
+      var back = Object.assign({}, p, { trip:"one", origin:p.dest, dest:p.origin,
+                                        originRegion:p.destRegion, destRegion:p.originRegion,
+                                        dateFrom:p.backFrom, dateTo:p.backTo });
+      return legHits(Object.assign({}, p, { trip:"one" }), data, today).concat(legHits(back, data, today));
+    }
+    return legHits(p, data, today);
+  }
+  function legHits(p, data, today) {
     var out = [], o0 = (p.origin || "").toUpperCase(), d0 = (p.dest || "").toUpperCase();
     var flight = (p.flight || "").toLowerCase(), aircraft = (p.aircraft || "").toLowerCase();
     var min = parseInt(p.inv || "0", 10) || 0;
@@ -5548,7 +5572,8 @@ function captureSearch(view) {
            flight:val("csvFilterFlight"), aircraft:val("csvFilterAircraft"),
            inv:val("csvFilterInv"), sort:val("csvSortBy"),
            timeFrom:val("csvTimeFrom"), timeTo:val("csvTimeTo"), timeMode:csvTimeMode,
-           classes:csvSearchClasses.slice() };
+           classes:csvSearchClasses.slice(),
+           trip:csvTrip, backFrom:val("csvFilterBackFrom"), backTo:val("csvFilterBackTo") };
 }
 
 // A range that starts today is a watchlist, not a trip: store its length and
@@ -5565,7 +5590,8 @@ function autoSearchName(view, p) {
   if (view === "odds") return p.from+" → "+p.to+" · "+p.cls+(+p.min > 1 ? " · "+p.min+"+" : "")+(+p.flex ? " · ±"+p.flex+"d" : "");
   if (view === "hub")  return (p.dir === "ret" ? (p.dest||p.region)+" → hubs" : "hubs → "+(p.dest||p.region))+
                               (+p.min > 1 ? " · "+p.min+"+" : "");
-  var ends = (p.origin||"any")+" → "+(p.dest||"any");
+  var ends = p.trip === "rt" ? (p.origin||p.originRegion||"any")+" ⇄ "+(p.dest||p.destRegion||"any")
+                             : (p.origin||"any")+" → "+(p.dest||"any");
   var cls = (p.classes && p.classes.join("+") !== "PZ") ? " · "+p.classes.join("+") : "";
   return ends + cls + (p.inv && p.inv !== "0" ? " · "+p.inv+"+" : "");
 }
@@ -5579,6 +5605,8 @@ function savedSubtitle(r) {
                             : "next "+r.rolling+" day"+(r.rolling === 1 ? "" : "s");
   if (r.view === "hub") return p.date ? formatDate(p.date)+" ± "+(p.window||0) : "any date";
   if (p.start && p.end) return formatDate(p.start)+" – "+formatDate(p.end);
+  if (p.trip === "rt") return "out "+(p.dateFrom && p.dateTo ? formatDate(p.dateFrom)+" – "+formatDate(p.dateTo) : "any date")+
+                              " · back "+(p.backFrom && p.backTo ? formatDate(p.backFrom)+" – "+formatDate(p.backTo) : "any date");
   if (p.dateFrom && p.dateTo) return formatDate(p.dateFrom)+" – "+formatDate(p.dateTo);
   return "any date";
 }
@@ -5725,6 +5753,8 @@ function recallSearch(id) {
   setVal("csvFilterInv", p.inv);                   setVal("csvSortBy", p.sort);
   setCsvTimeFilter(p.timeFrom, p.timeTo, p.timeMode);   // saves from before this: full day
   setCsvClasses(p.classes || ["PZ"]);             // saves from before chips were PZ-only
+  setVal("csvFilterBackFrom", p.backFrom);         setVal("csvFilterBackTo", p.backTo);
+  setCsvTrip(p.trip);                              // saves from before round trip: one way
   runCSVSearch();
 }
 
@@ -7181,6 +7211,10 @@ function buildCSVPanel() {
     }).join('');
   return '<div id="savedDrawer-search"></div>'+
     '<div class="controls-bar" style="margin-bottom:10px;">'+
+    '<div class="dir-toggle" style="margin:0 0 10px">'+
+      '<button type="button" class="dir-btn'+(csvTrip === "rt" ? "" : " on")+'" id="csvTripOne" onclick="setCsvTrip(\'one\')">One way</button>'+
+      '<button type="button" class="dir-btn'+(csvTrip === "rt" ? " on" : "")+'" id="csvTripRt" onclick="setCsvTrip(\'rt\')">Round trip</button>'+
+    '</div>'+
     '<div class="control-wrap" style="margin-bottom:8px;"><label>Upgrade Class</label>'+
       '<div class="hub-chips" id="csvClassChips">'+csvClassChipsHTML()+'</div>'+
     '</div>'+
@@ -7195,8 +7229,12 @@ function buildCSVPanel() {
       '<div class="control-wrap"><label>Dest Region</label><select class="control-select" id="csvFilterDestRegion" onchange="">'+regionOpts+'</select></div>'+
     '</div>'+
     '<div class="controls-row">'+
-      '<div class="input-wrap"><label>Date From</label><input type="date" id="csvFilterDateFrom" onchange="syncCsvDateTo()" /></div>'+
-      '<div class="input-wrap"><label>Date To</label><input type="date" id="csvFilterDateTo" onchange="" /></div>'+
+      '<div class="input-wrap"><label id="csvDateFromLabel">'+(csvTrip === "rt" ? "Out From" : "Date From")+'</label><input type="date" id="csvFilterDateFrom" onchange="syncCsvDateTo()" /></div>'+
+      '<div class="input-wrap"><label id="csvDateToLabel">'+(csvTrip === "rt" ? "Out To" : "Date To")+'</label><input type="date" id="csvFilterDateTo" onchange="" /></div>'+
+    '</div>'+
+    '<div class="controls-row" id="csvBackRow"'+(csvTrip === "rt" ? '' : ' style="display:none"')+'>'+
+      '<div class="input-wrap"><label>Back From</label><input type="date" id="csvFilterBackFrom" onchange="syncCsvBackTo()" /></div>'+
+      '<div class="input-wrap"><label>Back To</label><input type="date" id="csvFilterBackTo" onchange="" /></div>'+
     '</div>'+
     csvTimeFilterHTML()+
     '<div class="controls-row">'+
@@ -7240,11 +7278,35 @@ function buildCSVPanel() {
 }
 
 var csvSearchShown = false;   // set once results are on screen, so a swap can refresh them
+
+// One way, or round trip: the return leg is the same search with origin and
+// destination (airports and regions) swapped, over its own Back dates.
+var csvTrip = "one";
+function setCsvTrip(trip) {
+  csvTrip = trip === "rt" ? "rt" : "one";
+  var one = document.getElementById("csvTripOne"), rt = document.getElementById("csvTripRt");
+  if (one) one.classList.toggle("on", csvTrip === "one");
+  if (rt)  rt.classList.toggle("on", csvTrip === "rt");
+  var row = document.getElementById("csvBackRow");
+  if (row) row.style.display = csvTrip === "rt" ? "" : "none";
+  var a = document.getElementById("csvDateFromLabel"), b = document.getElementById("csvDateToLabel");
+  if (a) a.textContent = csvTrip === "rt" ? "Out From" : "Date From";
+  if (b) b.textContent = csvTrip === "rt" ? "Out To" : "Date To";
+  if (csvSearchShown) renderCSVResults();
+}
+
+function syncCsvBackTo() {
+  var from = document.getElementById("csvFilterBackFrom"), to = document.getElementById("csvFilterBackTo");
+  if (!from || !to) return;
+  to.min = from.value;
+  if (from.value && (!to.value || to.value < from.value)) to.value = from.value;
+}
+
 function runCSVSearch() {
   var p = captureSearch("csv");
   var cls = p.classes && p.classes.length ? " · "+p.classes.join("+") : "";
-  logSearch("csv", (p.origin||p.originRegion||"anywhere")+" → "+(p.dest||p.destRegion||"anywhere")+cls,
-            dateSpan(p.dateFrom, p.dateTo)+(p.flight ? " · flight "+p.flight : "")+(p.aircraft ? " · "+p.aircraft : "")+csvTimeSummary(p));
+  logSearch("csv", (p.origin||p.originRegion||"anywhere")+(p.trip === "rt" ? " ⇄ " : " → ")+(p.dest||p.destRegion||"anywhere")+cls,
+            dateSpan(p.dateFrom, p.dateTo)+(p.trip === "rt" ? " · back "+dateSpan(p.backFrom, p.backTo) : "")+(p.flight ? " · flight "+p.flight : "")+(p.aircraft ? " · "+p.aircraft : "")+csvTimeSummary(p));
   renderCSVResults();
 }
 
@@ -7409,12 +7471,18 @@ function noTimeNoteHTML(result) {
 // One filter for the Search results and their CSV export. A flight that passes
 // everything else but touches an airport no region can be found for is not
 // silently dropped: it is counted in `unplaced`, and the results say so.
-function filterCSVRows() {
+// back: the return leg of a round trip, with the ends swapped and the Back dates.
+function filterCSVRows(back) {
   var v = function(id){ return (document.getElementById(id)||{}).value||""; };
   var origin = v("csvFilterOrigin").toUpperCase(), dest = v("csvFilterDest").toUpperCase();
   var originRegion = v("csvFilterOriginRegion"), destRegion = v("csvFilterDestRegion");
   var flight = v("csvFilterFlight").toLowerCase(), aircraft = v("csvFilterAircraft").toLowerCase();
   var dateFrom = v("csvFilterDateFrom"), dateTo = v("csvFilterDateTo");
+  if (back) {
+    var t = origin; origin = dest; dest = t;
+    t = originRegion; originRegion = destRegion; destRegion = t;
+    dateFrom = v("csvFilterBackFrom"); dateTo = v("csvFilterBackTo");
+  }
   var minInv = parseInt(v("csvFilterInv")||"0");
   var unplaced = {}, unplacedCount = 0, noTimeCount = 0;
   var tf = csvTimeRange();
@@ -7467,19 +7535,22 @@ function unplacedNoteHTML(result) {
          (n === 1 ? 'it isn\'t' : 'they aren\'t')+' shown. Search by airport code to see '+(n === 1 ? 'it' : 'them')+'.</div>';
 }
 
-function renderCSVResults() {
-  csvSearchShown = true;
-  var sortBy  = (document.getElementById("csvSortBy")||{}).value||"date";
-  var result  = filterCSVRows();
-  var filtered = result.rows;
-
-  // Sort
-  filtered.sort(function(a,b){
+function sortCSVRows(rows) {
+  var sortBy = (document.getElementById("csvSortBy")||{}).value||"date";
+  rows.sort(function(a,b){
     if(sortBy==="inv_desc"){ return (parseInt(b.inventory.replace(/[^0-9]/g,""))||0)-(parseInt(a.inventory.replace(/[^0-9]/g,""))||0); }
     if(sortBy==="origin"){ return a.origin_airport.localeCompare(b.origin_airport); }
     if(sortBy==="dest"){ return a.destination_airport.localeCompare(b.destination_airport); }
     return a.departure_date < b.departure_date ? -1 : 1;
   });
+  return rows;
+}
+
+function renderCSVResults() {
+  csvSearchShown = true;
+  if (csvTrip === "rt") return renderCSVRoundTrip();
+  var result  = filterCSVRows();
+  var filtered = sortCSVRows(result.rows);
 
   var countEl = document.getElementById("csvResultCount");
   var pool = csvSearchRows().length;
@@ -7494,7 +7565,10 @@ function renderCSVResults() {
     return;
   }
 
-  list.innerHTML = note + filtered.slice(0, 200).map(function(row, i) {
+  list.innerHTML = note + filtered.slice(0, 200).map(upgradeCardHTML).join("")+(filtered.length>200?'<div class="empty-state" style="font-size:12px;">Showing first 200 of '+filtered.length+' — use filters to narrow down.</div>':"");
+}
+
+function upgradeCardHTML(row, i) {
     var inv = parseInt((row.inventory||"").replace(/[^0-9]/g,""))||0;
     var invColor = inv >= 6 ? "var(--green)" : inv >= 3 ? "#b45309" : "var(--grey-text)";
     var originCity = AIRPORT_CITIES[row.origin_airport]||"";
@@ -7523,11 +7597,64 @@ function renderCSVResults() {
       '<a href="'+bookUrl+'" target="_blank" class="upgrade-book">Book on United →</a>'+
       '<button class="upgrade-share-btn" data-o="'+row.origin_airport+'" data-d="'+row.destination_airport+'" data-date="'+row.departure_date+'" data-flight="'+row.flight_number+'" data-aircraft="'+row.aircraft+'" data-inv="'+row.inventory+'" onclick="shareUpgradeBtn(this)" style="width:100%;margin-top:6px;padding:8px;background:none;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-weight:600;color:var(--grey-text);cursor:pointer;">📤 Share</button>'+
     '</div>';
-  }).join("")+(filtered.length>200?'<div class="empty-state" style="font-size:12px;">Showing first 200 of '+filtered.length+' — use filters to narrow down.</div>':"");
+}
+
+// Round trip: a banner saying whether both legs have space, a tile per leg,
+// then each leg's flights under its own heading.
+function renderCSVRoundTrip() {
+  var out = filterCSVRows(false), back = filterCSVRows(true);
+  var outRows = sortCSVRows(out.rows), backRows = sortCSVRows(back.rows);
+  var countEl = document.getElementById("csvResultCount");
+  if (countEl) countEl.textContent = outRows.length + backRows.length;
+  var list = document.getElementById("csvResultsList");
+  if (!list) return;
+
+  var v = function(id){ return (document.getElementById(id)||{}).value||""; };
+  var a = v("csvFilterOrigin").toUpperCase() || v("csvFilterOriginRegion") || "Anywhere";
+  var b = v("csvFilterDest").toUpperCase()   || v("csvFilterDestRegion")   || "Anywhere";
+  var no = outRows.length, nb = backRows.length;
+  var banner = no && nb ? ['ok', '✓ Both ways open — '+no+' out, '+nb+' back']
+             : no       ? ['wait', 'Out open ('+no+'), back still waiting']
+             : nb       ? ['wait', 'Back open ('+nb+'), out still waiting']
+             :            ['wait', 'No upgrade space either way yet'];
+  // The first few dates with space on a leg, for its tile.
+  var dates = function(rows){
+    var seen = {}, ds = [];
+    rows.slice().sort(function(x,y){ return x.departure_date < y.departure_date ? -1 : 1; })
+      .forEach(function(r){ if (!seen[r.departure_date]) { seen[r.departure_date] = 1; ds.push(r.departure_date); } });
+    if (!ds.length) return "none yet";
+    return ds.slice(0, 3).map(shortTripDate).join(", ") + (ds.length > 3 ? " +" + (ds.length - 3) : "");
+  };
+  var tile = function(label, rows){
+    return '<div class="trip-side '+(rows.length ? 'ok' : 'no')+'">'+
+      '<div class="trip-side-h">'+label+'</div>'+
+      '<div class="trip-side-n">'+rows.length+' flight'+(rows.length === 1 ? '' : 's')+'</div>'+
+      '<div class="trip-side-d">'+dates(rows)+'</div></div>';
+  };
+  var leg = function(title, rows){
+    return '<div class="trip-leg-head"><span>'+title+'</span><span class="results-count">'+rows.length+'</span></div>'+
+      (rows.length ? rows.slice(0, 100).map(upgradeCardHTML).join("") +
+                     (rows.length > 100 ? '<div class="empty-state" style="font-size:12px;">Showing first 100 of '+rows.length+' — use filters to narrow down.</div>' : '')
+                   : '<div class="empty-state" style="padding:16px 0;">No upgrade space on this leg.</div>');
+  };
+  var merged = { unplacedCount: out.unplacedCount + back.unplacedCount,
+                 unplacedAirports: out.unplacedAirports.concat(back.unplacedAirports).filter(function(x, i, arr){ return arr.indexOf(x) === i; }).sort(),
+                 noTimeCount: out.noTimeCount + back.noTimeCount };
+
+  list.innerHTML = unplacedNoteHTML(merged) + noTimeNoteHTML(merged) +
+    '<div class="trip-banner '+banner[0]+'">'+banner[1]+'</div>'+
+    '<div class="trip-sum">'+tile('Out · '+a+' → '+b, outRows)+tile('Back · '+b+' → '+a, backRows)+'</div>'+
+    leg('Outbound · '+a+' → '+b, outRows) + leg('Return · '+b+' → '+a, backRows);
+}
+
+// "Mar 6", read in UTC so the date never slips a day.
+function shortTripDate(iso) {
+  var p = iso.split("-");
+  return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[1] - 1] + " " + (+p[2]);
 }
 
 function clearCSVFilters() {
-  ["csvFilterOrigin","csvFilterDest","csvFilterFlight","csvFilterAircraft","csvFilterDateFrom","csvFilterDateTo"].forEach(function(id){
+  ["csvFilterOrigin","csvFilterDest","csvFilterFlight","csvFilterAircraft","csvFilterDateFrom","csvFilterDateTo","csvFilterBackFrom","csvFilterBackTo"].forEach(function(id){
     var el=document.getElementById(id);if(el)el.value="";
   });
   ["csvFilterInv","csvFilterOriginRegion","csvFilterDestRegion","csvSortBy"].forEach(function(id){
@@ -7540,6 +7667,7 @@ function clearCSVFilters() {
 
 function exportFilteredCSV() {
   var filtered = filterCSVRows().rows;
+  if (csvTrip === "rt") filtered = filtered.concat(filterCSVRows(true).rows);   // both legs; each row says its direction
   var rows=[["departure_date","last_seen","flight_number","aircraft","origin_airport","destination_airport","inventory"]];
   filtered.forEach(function(r){rows.push([r.departure_date,r.last_seen,r.flight_number,r.aircraft,r.origin_airport,r.destination_airport,r.inventory])});
   var csv=rows.map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join(String.fromCharCode(13,10));
