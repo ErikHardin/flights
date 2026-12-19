@@ -14,7 +14,7 @@
 // airport. It checks the PIN the same way the app's lock screen does (the admin
 // passcode, or an approved_users record), then asks Claude Sonnet 5.5, with web
 // search, for each flight's terminal, how to get between terminals and how long
-// that takes, and every lounge at the airport. Returns JSON.
+// that takes, and the lounges usable on each connection. Returns JSON.
 // ─────────────────────────────────────────────────────────────────────────────
 
 
@@ -74,22 +74,24 @@ var LAYOVER_SYSTEM =
   "You research airport connections for a traveller comparing flights. Use web search to find current, " +
   "specific facts: which terminal each flight uses at the connecting airport on that date (from the airline " +
   "or airport's own pages where possible), how a passenger gets from the arriving terminal to the departing " +
-  "terminal, and every passenger lounge at the airport.\n\n" +
+  "terminal, and the passenger lounges the traveller can actually use on each connection.\n\n" +
   "Switch time is the realistic time to get from the arrival gate area to the departure gate area: walking, " +
   "trains or buses between terminals, and going through security again when that is required. Do NOT include " +
   "collecting bags or checking in again; the traveller handles that. If both flights use the same terminal, " +
   "the switch time is the walk (usually 5-15 minutes). Note immigration or preclearance only when the " +
   "connection requires it.\n\n" +
-  "Lounges: list every lounge at the airport, in every terminal, whoever runs it (airline, alliance, card or " +
-  "independent). For each, give the terminal, where it is (near which gates or concourse, airside or " +
-  "landside) and opening hours if published.\n\n" +
+  "Lounges: list only lounges the traveller can reach on these connections: airside lounges in the terminal " +
+  "or concourse the departing flight leaves from, plus any they pass on the way from the arrival gate to the " +
+  "departure gate without leaving security. Skip terminals and concourses they will not go through. Include " +
+  "lounges whoever runs them (airline, alliance, card or independent). For each, give the terminal, where it " +
+  "is (near which gates or concourse), opening hours if published, and the ids of the connections it serves.\n\n" +
   "If you cannot confirm something, give your best estimate and say so in the note; use null only when you " +
   "have nothing. Keep text fields short.\n\n" +
   "Finish with ONLY one JSON object, no prose before or after it, in exactly this shape:\n" +
   "{\"airport\":\"EWR\",\"airportName\":\"Newark Liberty International\",\"connections\":[{\"id\":\"<id given>\"," +
   "\"arriveTerminal\":\"C\",\"departTerminal\":\"B\",\"sameTerminal\":false,\"howToSwitch\":\"AirTrain, then " +
   "security again\",\"switchMinutes\":45,\"note\":\"\"}],\"lounges\":[{\"name\":\"United Polaris Lounge\"," +
-  "\"terminal\":\"C\",\"location\":\"Near gate C120, airside\",\"hours\":\"5:00 AM - 11:00 PM\"}]}";
+  "\"terminal\":\"C\",\"location\":\"Near gate C120\",\"hours\":\"5:00 AM - 11:00 PM\",\"connections\":[\"<id given>\"]}]}";
 
 async function layoverLookup(airport, conns) {
   var lines = conns.map(function(c) {
@@ -102,7 +104,7 @@ async function layoverLookup(airport, conns) {
   var messages = [{ role: "user", content:
     "Connecting airport: " + airport + "\nConnections (times are local):\n" + lines.join("\n") +
     "\n\nFor each connection give the arriving and departing terminals, how to switch and the switch time. " +
-    "Then list every lounge at " + airport + "." }];
+    "Then list the lounges the traveller can use on each connection, and which connection ids each serves." }];
 
   var resp = null, containerId = null;
   for (var turn = 0; turn < 4; turn++) {
