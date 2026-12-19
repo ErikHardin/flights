@@ -695,6 +695,9 @@
     .admin-table .cls small{display:block;font-weight:400;font-size:11px;color:var(--grey-text)}
     .admin-fresh{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 14px 6px;background:var(--surface2)}
     .admin-fresh-legend{display:flex;justify-content:space-between;font-size:11px;color:var(--grey-text);padding:0 14px 12px}
+    .admin-form{padding:14px;display:flex;flex-direction:column;gap:12px}
+    .admin-field{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--grey-text)}
+    .admin-check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text)}
     .admin-search{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;background:var(--surface);color:var(--text);box-sizing:border-box}
     [data-theme="dark"] .admin-tile.warn,[data-theme="dark"] .admin-pending{background:#2a2110;border-color:#6b4f1d}
     [data-theme="dark"] .admin-tile.warn .admin-tile-k,[data-theme="dark"] .admin-tile.warn .admin-tile-v,[data-theme="dark"] .admin-label.warn{color:#f3c77a}
@@ -8689,7 +8692,7 @@ function dateSpan(a, b){
 var ADMIN_VIEW_LABELS = { search:"Search", routemap:"Route Map", csv:"UA Upgrades", hub:"Hub Scan", odds:"Odds", pnpz:"Upgrade finder" };
 
 // ── Admin ──
-var adminView = "home";          // home | users | user | bonuses
+var adminView = "home";          // home | users | user | edit | bonuses
 var adminUserId = "";
 var adminData = null;            // { approved, pending, activity:{id:{…}}, recent }
 var adminError = "";
@@ -8747,7 +8750,8 @@ function closeAdmin(){
   document.body.style.overflow = "";
 }
 function adminGoBack(){
-  if(adminView === "user") adminView = "users";
+  if(adminView === "edit") adminView = adminUserId ? "user" : "users";
+  else if(adminView === "user") adminView = "users";
   else if(adminView === "home") return closeAdmin();
   else adminView = "home";
   renderAdmin();
@@ -8868,7 +8872,7 @@ async function loadAdminData(){
 }
 
 function renderAdmin(){
-  var titles = { home:"Admin", users:"Users", user:"User", bonuses:"Transfer bonuses", data:"Upgrade data" };
+  var titles = { home:"Admin", users:"Users", user:"User", edit:(adminUserId ? "Edit user" : "Add user"), bonuses:"Transfer bonuses", data:"Upgrade data" };
   document.getElementById("adminTitle").textContent = titles[adminView] || "Admin";
   // These two pages are fixed markup, so a file picked or a form half filled survives a redraw.
   document.getElementById("adminBonusWrap").style.display = adminView === "bonuses" ? "flex" : "none";
@@ -8881,6 +8885,7 @@ function renderAdmin(){
   if(!adminData){ body.innerHTML = '<div class="loading"><div class="spinner"></div>Loading…</div>'; return; }
   if(adminView === "users") return renderAdminUsers(body);
   if(adminView === "user")  return renderAdminUser(body);
+  if(adminView === "edit")  return renderAdminEdit(body);
   renderAdminHome(body);
 }
 
@@ -8896,7 +8901,7 @@ function renderAdminHome(body){
       '<div class="admin-tile"><div class="admin-tile-k">seats.aero calls left</div><div class="admin-tile-v">'+(quota?Number(quota).toLocaleString():"—")+'</div></div>'+
     '</div>'+
     '<div class="admin-card">'+
-      '<button class="admin-row" onclick="adminShow(\'users\')"><div class="grow"><div class="admin-row-t">Users</div><div class="admin-row-s">Approve requests, see search history, remove access</div></div><span class="admin-chev">›</span></button>'+
+      '<button class="admin-row" onclick="adminShow(\'users\')"><div class="grow"><div class="admin-row-t">Users</div><div class="admin-row-s">Add, edit and remove users, approve requests, see search history</div></div><span class="admin-chev">›</span></button>'+
       '<button class="admin-row" onclick="adminShow(\'data\')"><div class="grow"><div class="admin-row-t">Upgrade data</div><div class="admin-row-s">Download and save new upgrade files</div></div><span class="admin-chev">›</span></button>'+
       '<button class="admin-row" onclick="adminShow(\'bonuses\')"><div class="grow"><div class="admin-row-t">Transfer bonuses</div><div class="admin-row-s">Post a bonus for everyone (moved here from the Transfers tab)</div></div><span class="admin-chev">›</span></button>'+
     '</div>'+
@@ -8921,7 +8926,8 @@ function adminLogRow(withName, r){
 
 function renderAdminUsers(body){
   var d = adminData;
-  var html = '<input class="admin-search" id="adminFilter" placeholder="Search name or email" oninput="renderAdminUserList()" />';
+  var html = '<div style="display:flex;gap:8px"><input class="admin-search" id="adminFilter" placeholder="Search name or email" oninput="renderAdminUserList()" />'+
+    '<button class="admin-btn primary" style="flex:none;padding:0 16px;white-space:nowrap" onclick="adminEditUser(\'\')">+ Add user</button></div>';
   if(d.pending.length){
     html += '<div><div class="admin-label warn">Waiting for approval · '+d.pending.length+'</div>'+
       d.pending.slice().sort(function(a,b){ return (b.requestedAt||"") < (a.requestedAt||"") ? -1 : 1; }).map(function(p){
@@ -9022,6 +9028,7 @@ function renderAdminUser(body){
 
   var busy = adminBusy[u._id];
   html += '<div style="display:flex;flex-direction:column;gap:8px">'+
+    '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminEditUser(this.dataset.id)"'+(busy?' disabled':'')+'>Edit details</button>'+
     '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminResetPin(this.dataset.id)"'+(busy?' disabled':'')+'>'+(busy==="reset"?"Sending…":"Send PIN reset")+'</button>'+
     '<button class="admin-btn danger" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminRemove(this.dataset.id)"'+(busy?' disabled':'')+'>Remove access</button>'+
   '</div>';
@@ -9075,6 +9082,98 @@ async function adminResetPin(id){
   }
   delete adminBusy[id];
   await loadAdminData();
+}
+
+// ── Add / edit a user ──
+// adminUserId "" adds a new user; otherwise it edits that approved user.
+function adminEditUser(id){
+  adminUserId = id;
+  adminShow("edit");
+}
+
+function renderAdminEdit(body){
+  // A background reload redraws the admin page; keep what's been typed.
+  var open = document.getElementById("adminEditForm");
+  if(open && open.dataset.id === adminUserId) return;
+  var u = adminUserId ? adminData.approved.filter(function(x){ return x._id === adminUserId; })[0] : {};
+  if(!u){ body.innerHTML = '<div class="admin-msg">This user is no longer approved.</div>'; return; }
+  var isNew = !adminUserId;
+  var field = function(id, label, value, extra){
+    return '<label class="admin-field">'+label+'<input class="admin-search" id="'+id+'" value="'+adminEsc(value||"")+'" '+(extra||"")+' /></label>';
+  };
+  body.innerHTML =
+    '<div class="admin-card"><form class="admin-form" id="adminEditForm" data-id="'+adminEsc(adminUserId)+'" onsubmit="adminSaveUser();return false">'+
+      field("adminEditFirst", "First name", u.firstName, 'autocomplete="off"')+
+      field("adminEditLast", "Last name", u.lastName, 'autocomplete="off"')+
+      field("adminEditEmail", "Email", u.email, 'type="email" autocomplete="off" autocapitalize="off"')+
+      field("adminEditPin", "PIN (4 digits)", isNew ? generateTempPin() : u.pin, 'inputmode="numeric" maxlength="4" autocomplete="off"')+
+      (isNew
+        ? '<label class="admin-check"><input type="checkbox" id="adminEditWelcome" checked /> Email them a welcome with their PIN</label>'
+        : '<div class="admin-row-s">Changing the PIN doesn\'t email them. Use Send PIN reset for that.</div>')+
+      '<div class="admin-msg err" id="adminEditErr" style="display:none;padding:0"></div>'+
+      '<div class="admin-btns">'+
+        '<button type="button" class="admin-btn" onclick="adminGoBack()">Cancel</button>'+
+        '<button type="submit" class="admin-btn primary" id="adminEditSave">'+(isNew ? "Add user" : "Save")+'</button>'+
+      '</div>'+
+    '</form></div>';
+}
+
+// A PIN is free if no other approved user, no pending request and not the
+// admin passcode uses it.
+async function adminPinTaken(pin, exceptId){
+  var got = await Promise.all([fbQuery("approved_users", "pin", pin), fbQuery("pending_users", "pin", pin)]);
+  if(got[0].some(function(x){ return x._id !== exceptId; }) || got[1].length) return true;
+  var res = await fetch(WORKER + "/verify", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ passcode:pin }) });
+  return res.ok;
+}
+
+async function adminSaveUser(){
+  var val = function(id){ return document.getElementById(id).value.trim(); };
+  var first = val("adminEditFirst"), last = val("adminEditLast");
+  var email = val("adminEditEmail").toLowerCase(), pin = val("adminEditPin");
+  var err = document.getElementById("adminEditErr"), btn = document.getElementById("adminEditSave");
+  var fail = function(msg){ err.textContent = msg; err.style.display = "block"; btn.disabled = false; btn.textContent = adminUserId ? "Save" : "Add user"; };
+  if(btn.disabled) return;
+  err.style.display = "none";
+  if(!first || !last) return fail("Enter a first and last name.");
+  if(email && email.indexOf("@") === -1) return fail("That email address doesn't look right.");
+  if(!/^\d{4}$/.test(pin)) return fail("The PIN must be exactly 4 digits.");
+  var id = adminUserId;
+  var u = id ? adminData.approved.filter(function(x){ return x._id === id; })[0] : null;
+  if(id && !u) return fail("This user is no longer approved.");
+  var welcome = !u && document.getElementById("adminEditWelcome").checked;
+  if(welcome && !email) return fail("Add an email address to send the welcome, or untick it.");
+  btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    if((!u || u.pin !== pin) && await adminPinTaken(pin, id)) return fail("That PIN is already in use. Pick another.");
+    var r;
+    if(u){
+      var changes = { firstName:first, lastName:last, email:email };
+      if(u.pin !== pin){ changes.pin = pin; changes.tempPin = false; }
+      r = await fbPatch("/approved_users/" + id, changes);
+    } else {
+      id = (email || first + "_" + last).toLowerCase().replace(/[^a-z0-9]/g, "_") + "_" + Date.now();
+      if(welcome){
+        // The Worker's approval is what sends the welcome email, so go through
+        // it as a request would: a pending record it moves into approved_users.
+        r = await fbSet("/pending_users/" + id, { firstName:first, lastName:last, email:email, pin:pin, requestedAt:new Date().toISOString(), status:"pending" });
+        if(!(r && r.error))
+          await fetch(WORKER + "/approve-user?id=" + encodeURIComponent(id) + "&token=" + encodeURIComponent(currentUserPin), { mode:"no-cors" });
+      } else {
+        r = await fbSet("/approved_users/" + id, { firstName:first, lastName:last, email:email, pin:pin, approvedAt:new Date().toISOString(), tempPin:false });
+      }
+    }
+    if(r && r.error) throw new Error(r.error.message);
+  } catch(e) {
+    console.error("Save user failed:", e);
+    return fail("That didn't save. Check the connection and try again.");
+  }
+  await loadAdminData();
+  if(!adminData || !adminData.approved.some(function(x){ return x._id === id; })){
+    if(welcome) fbDelete("/pending_users/" + id).catch(function(){});
+    return fail("That didn't save. Try again.");
+  }
+  adminOpenUser(id);
 }
 
 // Deletes their approved_users record. Their PIN stops working, and an open
