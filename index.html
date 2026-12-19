@@ -777,6 +777,48 @@
     .cmp-kv{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;color:var(--grey-text)}.cmp-kv b{color:var(--text)}
     .cmp-lounge{background:var(--surface2);border-radius:6px;padding:6px 8px;margin-top:5px;font-size:12px;color:var(--text)}
     .cmp-lounge div{font-size:11px;color:var(--grey-light);margin-top:1px}
+
+    /* Home screen redesign: bottom tab bar, Home page, More sheet, shorter Search */
+    .mode-groups{display:none}
+    .main{padding-bottom:calc(84px + var(--safe-bottom))}
+    .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -2px 12px rgba(0,0,0,.06);padding:6px 4px calc(8px + var(--safe-bottom))}
+    .tabbar-in{display:flex;max-width:480px;margin:0 auto}
+    .tabbar button{flex:1;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;color:var(--grey-light);cursor:pointer;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:1px}
+    .tabbar button i{font-style:normal;font-size:19px;line-height:1.1;filter:grayscale(1);opacity:.55}
+    .tabbar button.on{color:var(--blue-primary)}
+    .tabbar button.on i{filter:none;opacity:1}
+    .more-dim{position:fixed;inset:0;background:rgba(15,23,35,.4);z-index:950;display:none}
+    .more-sheet{position:fixed;left:0;right:0;bottom:0;z-index:960;background:var(--surface);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.2);padding:10px 18px calc(18px + var(--safe-bottom));max-width:480px;margin:0 auto;transform:translateY(110%);transition:transform .22s ease}
+    .more-sheet.open{transform:none}
+    .more-grab{width:38px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 10px}
+    .more-item{display:flex;gap:12px;align-items:center;width:100%;background:none;border:none;border-top:1px solid var(--surface2);padding:12px 2px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;color:var(--text)}
+    .more-item:first-of-type{border-top:none}
+    .more-item i{font-style:normal;font-size:20px;width:26px;text-align:center}
+    .more-item span{display:block;font-size:11.5px;font-weight:500;color:var(--grey-light);margin-top:1px}
+    .home-hi{font-size:22px;font-weight:700;color:var(--text);margin:4px 4px 2px}
+    .home-sub{font-size:13px;color:var(--grey-text);margin:0 4px 14px}
+    .home-rec{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:none;border:none;border-top:1px solid var(--surface2);padding:9px 0;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text)}
+    .home-rec:first-of-type{border-top:none;padding-top:2px}
+    .home-rec b{font-family:'DM Mono',monospace;font-size:13px;font-weight:600}
+    .home-rec .what{font-size:12px;color:var(--grey-text)}
+    .home-rec .when{flex:none;font-size:11px;color:var(--grey-light)}
+    .home-pill{flex:none;font-size:10.5px;font-weight:700;border-radius:10px;padding:2px 7px;background:var(--green-pale);color:var(--green)}
+    .home-grp{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-light);margin:16px 4px 7px}
+    .home-tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .home-tiles.three{grid-template-columns:1fr 1fr 1fr}
+    .home-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text)}
+    .home-tile i{font-style:normal;font-size:22px;display:block;margin-bottom:4px}
+    .home-tile b{display:block;font-size:14.5px}
+    .home-tile span{display:block;font-size:11.5px;color:var(--grey-light);margin-top:2px;line-height:1.35}
+    .home-tile:active{transform:scale(.98)}
+    .route-pick{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+    .route-pick .swap-btn{align-self:center}
+    .link-btn{background:none;border:none;padding:8px 0 0;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;color:var(--blue-dark);cursor:pointer;text-align:left}
+    .region-pick-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-light);margin:12px 0 6px}
+    .input-wrap input.has-region::placeholder{color:var(--text);opacity:1}
+    .prog-chips{display:flex;flex-wrap:wrap;gap:6px}
+    .prog-chip{font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:16px;background:var(--surface2);border:1.5px solid var(--border);color:var(--grey-text);cursor:pointer}
+    .prog-chip.on{background:var(--blue-pale);color:var(--blue-dark);border-color:var(--blue-primary)}
   </style>
 </head>
 <body>
@@ -1037,10 +1079,40 @@
   </div>
 
   <!-- REGION -->
-  <div id="mode-region">
+  <div id="mode-region" style="display:none">
     <div class="card">
-      <div class="card-label">Mileage Programs</div>
-      <div class="program-grid" id="programGridRegion"></div>
+      <div class="card-label">Route</div>
+      <div class="route-pick">
+        <div class="input-wrap airport-pick"><input type="text" id="originAirport" placeholder="From, e.g. CLE" autocomplete="off" oninput="pickAirport('origin')" /></div>
+        <button type="button" class="swap-btn" onclick="swapRegions()" title="Swap origin and destination" aria-label="Swap origin and destination">⇄</button>
+        <div class="input-wrap airport-pick"><input type="text" id="destAirport" placeholder="To, e.g. LHR" autocomplete="off" oninput="pickAirport('dest')" /></div>
+      </div>
+      <button type="button" class="link-btn" id="regionPickLink" onclick="toggleRegionPicker()">Pick a region or country ›</button>
+      <div id="regionPicker" style="display:none">
+        <div class="region-pick-label">From region</div>
+        <div class="region-grid" id="originRegionGrid"></div>
+        <div id="originCountrySection" style="display:none">
+          <div class="country-section">
+            <div class="country-section-label">Filter by Country</div>
+            <div class="country-grid" id="originCountryGrid"></div>
+          </div>
+        </div>
+        <div class="region-pick-label">To region</div>
+        <div class="region-grid" id="destRegionGrid"></div>
+        <div id="destCountrySection" style="display:none">
+          <div class="country-section">
+            <div class="country-section-label">Filter by Country</div>
+            <div class="country-grid" id="destCountryGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Date Range</div>
+      <div class="date-row">
+        <div class="input-wrap"><label>Start</label><input type="date" id="startDateRegion" onchange="syncEndDate('startDateRegion','endDateRegion')" /></div>
+        <div class="input-wrap"><label>End</label><input type="date" id="endDateRegion" /></div>
+      </div>
     </div>
     <div class="card">
       <div class="card-label">Cabin</div>
@@ -1053,34 +1125,9 @@
       </div>
     </div>
     <div class="card">
-      <div class="card-label">Origin</div>
-      <div class="input-wrap airport-pick"><input type="text" id="originAirport" placeholder="Airport, e.g. CLE — or pick a region" autocomplete="off" oninput="pickAirport('origin')" /></div>
-      <div class="region-grid" id="originRegionGrid"></div>
-      <div id="originCountrySection" style="display:none">
-        <div class="country-section">
-          <div class="country-section-label">Filter by Country</div>
-          <div class="country-grid" id="originCountryGrid"></div>
-        </div>
-      </div>
-    </div>
-    <div class="swap-divider"><button type="button" class="swap-btn" onclick="swapRegions()" title="Swap origin and destination" aria-label="Swap origin and destination">⇅</button></div>
-    <div class="card">
-      <div class="card-label">Destination</div>
-      <div class="input-wrap airport-pick"><input type="text" id="destAirport" placeholder="Airport, e.g. LHR — or pick a region" autocomplete="off" oninput="pickAirport('dest')" /></div>
-      <div class="region-grid" id="destRegionGrid"></div>
-      <div id="destCountrySection" style="display:none">
-        <div class="country-section">
-          <div class="country-section-label">Filter by Country</div>
-          <div class="country-grid" id="destCountryGrid"></div>
-        </div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-label">Date Range</div>
-      <div class="date-row">
-        <div class="input-wrap"><label>Start</label><input type="date" id="startDateRegion" onchange="syncEndDate('startDateRegion','endDateRegion')" /></div>
-        <div class="input-wrap"><label>End</label><input type="date" id="endDateRegion" /></div>
-      </div>
+      <div class="card-label">Mileage Programs</div>
+      <div class="prog-chips" id="programChips"></div>
+      <div id="programGridWrap" style="display:none;margin-top:10px"><div class="program-grid" id="programGridRegion"></div></div>
     </div>
     <button class="search-btn" onclick="runRegionSearch()" id="searchBtnRegion">Search</button>
   </div>
@@ -1190,8 +1237,30 @@
 
 
 
+  <!-- HOME -->
+  <div id="mode-home"></div>
+
   <!-- COMPARE -->
   <div id="mode-compare" style="display:none"></div>
+
+  <!-- BOTTOM TAB BAR + MORE SHEET -->
+  <nav class="tabbar" id="tabBar" aria-label="Main">
+    <div class="tabbar-in">
+      <button id="bar-home"     onclick="setMode('home')"><i>🏠</i>Home</button>
+      <button id="bar-region"   onclick="setMode('region')"><i>🔎</i>Search</button>
+      <button id="bar-upgrades" onclick="setMode('upgrades')"><i>⬆️</i>Upgrades</button>
+      <button id="bar-compare"  onclick="setMode('compare')"><i>⚖️</i>Compare</button>
+      <button id="bar-more"     onclick="openMoreSheet()"><i>⋯</i>More</button>
+    </div>
+  </nav>
+  <div class="more-dim" id="moreDim" onclick="closeMoreSheet()"></div>
+  <div class="more-sheet" id="moreSheet" role="dialog" aria-label="More tools">
+    <div class="more-grab"></div>
+    <button class="more-item" onclick="closeMoreSheet();setMode('routemap')"><i>🗺️</i><div>Route Map<span>Who flies where</span></div></button>
+    <button class="more-item" onclick="closeMoreSheet();setMode('alliances')"><i>🤝</i><div>Alliances<span>Partners by program</span></div></button>
+    <button class="more-item" onclick="closeMoreSheet();setMode('points')"><i>💰</i><div>Points<span>Value a redemption</span></div></button>
+    <button class="more-item" onclick="closeMoreSheet();setMode('transfers')"><i>🔁</i><div>Transfers<span>Card partners and bonuses</span></div></button>
+  </div>
 
   <!-- RESULTS -->
   <div id="resultsArea" style="display:none">
@@ -1376,7 +1445,7 @@ var selectedOriginCountries = new Set();
 var selectedDestCountries   = new Set();
 var selectedUpgradeFare   = "PZ";
 var quickFare             = "PZ";
-var currentMode           = "region";
+var currentMode           = "home";
 var allResults            = [];
 var allUpgradeResults     = [];
 var accessToken           = localStorage.getItem("afss_access_token")||"";
@@ -2073,7 +2142,7 @@ function checkUnlocked(){
   // Restore admin across a refresh — verifyPin only runs on a fresh unlock.
   isAdmin = sessionStorage.getItem("afss_admin")==="1";
   if(sessionStorage.getItem("afss_unlocked")!=="1") return;
-  document.getElementById("lockScreen").style.display="none";
+  document.getElementById("lockScreen").style.display="none";if(currentMode==="home")renderHome();
   // The account is resolved on unlock and lost on refresh; afss_pin was already
   // being stored here and never read, so re-resolve from it in the background.
   var pin = sessionStorage.getItem("afss_pin")||"";
@@ -2126,7 +2195,7 @@ async function verifyPin(){
       refreshAdminButton();
       sessionStorage.setItem("afss_unlocked","1");
       sessionStorage.setItem("afss_pin",pinEntry);
-      document.getElementById("lockScreen").style.display="none";
+      document.getElementById("lockScreen").style.display="none";if(currentMode==="home")renderHome();
       fetchQuotaOnLogin();
       return;
     }
@@ -2146,7 +2215,7 @@ async function verifyPin(){
       recordSignIn(users[0]._id, currentUserName);
       sessionStorage.setItem("afss_unlocked","1");
       sessionStorage.setItem("afss_pin",pinEntry);
-      document.getElementById("lockScreen").style.display="none";
+      document.getElementById("lockScreen").style.display="none";if(currentMode==="home")renderHome();
       fetchQuotaOnLogin();
       return;
     }
@@ -2337,6 +2406,8 @@ function init(){
   hydrateSavedSearches();     // same idea: the account copy arrives once the PIN resolves
   buildGrid("programGridRegion",selectedProgramsReg,toggleRegionProgram);
   buildRegionGrids();setDefaultDates();updateAuthUI();updateUpgradeDeepLink();
+  renderProgramChips();
+  setMode("home");
   handleOAuthCallback();
   loadThroughRoutes();
   fetchUpgradeCSV();
@@ -2446,10 +2517,16 @@ function syncEndDate(startId,endId){
 function setMode(mode){
   currentMode=mode;
   if (typeof renderTripSelectBar === "function") setTimeout(renderTripSelectBar, 0);   // only on the upgrade Search tab
-  ["region","upgrades","alliances","points","transfers","routemap","compare"].forEach(function(m){
+  ["home","region","upgrades","alliances","points","transfers","routemap","compare"].forEach(function(m){
     document.getElementById("mode-"+m).style.display=m===mode?"block":"none";
-    document.getElementById("tab-"+m).classList.toggle("active",m===mode);
+    var t=document.getElementById("tab-"+m); if(t)t.classList.toggle("active",m===mode);
   });
+  // Bottom bar: the four tools under More light up More.
+  var barKey={home:"home",region:"region",upgrades:"upgrades",compare:"compare"}[mode]||"more";
+  ["home","region","upgrades","compare","more"].forEach(function(k){
+    var b=document.getElementById("bar-"+k); if(b)b.classList.toggle("on",k===barKey);
+  });
+  window.scrollTo(0,0);
   if(mode!=="region")document.getElementById("resultsArea").style.display="none";
   if(mode==="upgrades")fetchUpgradeCSV();
   if(mode==="alliances")renderAllianceList();
@@ -2457,10 +2534,11 @@ function setMode(mode){
   if(mode==="transfers"){renderTransfers();loadTransferBonuses();}
   if(mode==="routemap")openRouteMap();
   if(mode==="compare")openCompare();
+  if(mode==="home")renderHome();
 }
 
 // ── Programs ──
-function toggleRegionProgram(id,btn){if(selectedProgramsReg.has(id)){if(selectedProgramsReg.size===1)return;selectedProgramsReg.delete(id);btn.classList.remove("active")}else{selectedProgramsReg.add(id);btn.classList.add("active")}}
+function toggleRegionProgram(id,btn){if(selectedProgramsReg.has(id)){if(selectedProgramsReg.size===1)return;selectedProgramsReg.delete(id);btn.classList.remove("active")}else{selectedProgramsReg.add(id);btn.classList.add("active")}renderProgramChips()}
 
 // ── Cabin ──
 function setCabinRegion(c){
@@ -2763,6 +2841,7 @@ async function runRouteSearch(origin,dest){
 
 // For the admin's search history: what the Search tab was asked for.
 function logRegionSearch(originAP,destAP,start,end){
+  recordRecentSearch(originAP,destAP,start,end);
   function side(ap,reg,countries){
     if(ap)return ap;
     if(!reg)return "anywhere";
@@ -9314,6 +9393,157 @@ function closeSeatMap() {
   document.body.style.overflow = "";
 }
 
+// ══ Home screen, bottom bar and the shorter Search form ══════════════════════
+function openMoreSheet(){
+  document.getElementById("moreDim").style.display="block";
+  requestAnimationFrame(function(){ document.getElementById("moreSheet").classList.add("open"); });
+}
+function closeMoreSheet(){
+  document.getElementById("moreSheet").classList.remove("open");
+  document.getElementById("moreDim").style.display="none";
+}
+
+// Programs: the picked ones as chips; the full grid opens on demand.
+function programLabel(id){ for(var i=0;i<PROGRAMS.length;i++) if(PROGRAMS[i].id===id) return PROGRAMS[i].label; return id; }
+function renderProgramChips(){
+  var el=document.getElementById("programChips"); if(!el) return;
+  var open=document.getElementById("programGridWrap").style.display!=="none";
+  var picked=PROGRAMS.filter(function(p){ return selectedProgramsReg.has(p.id); });
+  var rest=PROGRAMS.length-picked.length;
+  el.innerHTML=picked.map(function(p){ return '<button type="button" class="prog-chip on" onclick="toggleProgramGrid()">'+escapeHTMLText(p.label)+'</button>'; }).join("")+
+    '<button type="button" class="prog-chip" onclick="toggleProgramGrid()">'+(open?"Done":(rest?"+ "+rest+" more":"Edit"))+'</button>';
+}
+function toggleProgramGrid(){
+  var w=document.getElementById("programGridWrap");
+  w.style.display=w.style.display==="none"?"block":"none";
+  renderProgramChips();
+}
+
+// Regions and countries sit behind one link; the link says what's picked.
+function toggleRegionPicker(){
+  var r=document.getElementById("regionPicker");
+  r.style.display=r.style.display==="none"?"block":"none";
+  updateRouteSummary();
+}
+function updateRouteSummary(){
+  var link=document.getElementById("regionPickLink"); if(!link) return;
+  var open=document.getElementById("regionPicker").style.display!=="none";
+  function side(reg,countries){ return reg+(countries&&countries.size?" ("+Array.from(countries).join(", ")+")":""); }
+  var parts=[];
+  if(selectedOriginRegion) parts.push("From "+side(selectedOriginRegion,selectedOriginCountries));
+  if(selectedDestRegion)   parts.push("To "+side(selectedDestRegion,selectedDestCountries));
+  link.textContent=open?"Done picking regions ‹":(parts.length?parts.join(" · ")+" · change ›":"Pick a region or country ›");
+  var oa=document.getElementById("originAirport"), da=document.getElementById("destAirport");
+  oa.placeholder=selectedOriginRegion?selectedOriginRegion:"From, e.g. CLE";
+  da.placeholder=selectedDestRegion?selectedDestRegion:"To, e.g. LHR";
+  oa.classList.toggle("has-region",!!selectedOriginRegion);
+  da.classList.toggle("has-region",!!selectedDestRegion);
+}
+document.addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest("#mode-region")) setTimeout(updateRouteSummary,0);
+});
+document.addEventListener("input",function(e){
+  if(e.target&&(e.target.id==="originAirport"||e.target.id==="destAirport")) setTimeout(updateRouteSummary,0);
+});
+
+// Recent Search-tab searches, kept on this device per account.
+function recentKey(){ return "afss_recent_"+(savedScope()||"anon"); }
+function loadRecent(){ try{ var r=JSON.parse(localStorage.getItem(recentKey())||"[]"); return Array.isArray(r)?r:[]; }catch(e){ return []; } }
+function recentLabel(r){
+  function side(ap,reg,c){ return ap||(reg?reg+(c&&c.length?" ("+c.join(", ")+")":""):"anywhere"); }
+  return side(r.originAP,r.originRegion,r.originCountries)+" → "+side(r.destAP,r.destRegion,r.destCountries);
+}
+function recordRecentSearch(originAP,destAP,start,end){
+  var r={ originAP:originAP||"", destAP:destAP||"",
+          originRegion:originAP?"":selectedOriginRegion, destRegion:destAP?"":selectedDestRegion,
+          originCountries:originAP?[]:Array.from(selectedOriginCountries), destCountries:destAP?[]:Array.from(selectedDestCountries),
+          cabins:Array.from(selectedCabinsRegion||[]), programs:Array.from(selectedProgramsReg),
+          start:start||"", end:end||"", at:Date.now() };
+  var label=recentLabel(r);
+  var list=loadRecent().filter(function(x){ return recentLabel(x)!==label; });
+  list.unshift(r);
+  try{ localStorage.setItem(recentKey(),JSON.stringify(list.slice(0,6))); }catch(e){}
+}
+// Puts a recent search back in the form. Doesn't run it: a search spends quota.
+function recallRecent(i){
+  var r=loadRecent()[i]; if(!r) return;
+  document.getElementById("originAirport").value=r.originAP||"";
+  document.getElementById("destAirport").value=r.destAP||"";
+  selectedOriginRegion=r.originRegion||""; selectedDestRegion=r.destRegion||"";
+  selectedOriginCountries.clear(); (r.originCountries||[]).forEach(function(c){ selectedOriginCountries.add(c); });
+  selectedDestCountries.clear();   (r.destCountries||[]).forEach(function(c){ selectedDestCountries.add(c); });
+  buildRegionGrids();
+  if(selectedOriginRegion) buildCountryGrid("originCountryGrid","originCountrySection",selectedOriginRegion,selectedOriginCountries,"toggleOriginCountry");
+  else document.getElementById("originCountrySection").style.display="none";
+  if(selectedDestRegion) buildCountryGrid("destCountryGrid","destCountrySection",selectedDestRegion,selectedDestCountries,"toggleDestCountry");
+  else document.getElementById("destCountrySection").style.display="none";
+  if(r.programs&&r.programs.length){ selectedProgramsReg.clear(); r.programs.forEach(function(p){ selectedProgramsReg.add(p); }); buildGrid("programGridRegion",selectedProgramsReg,toggleRegionProgram); }
+  selectedCabinsRegion=new Set(r.cabins||[]);
+  var v=["","economy","premium","business","first"];
+  document.querySelectorAll("#cabinToggleRegion .toggle-btn").forEach(function(b,k){
+    b.classList.toggle("active", v[k]==="" ? selectedCabinsRegion.size===0 : selectedCabinsRegion.has(v[k]));
+  });
+  selectedCabinRegion=selectedCabinsRegion.size===1?Array.from(selectedCabinsRegion)[0]:"";
+  // A past date range is no use: keep today's defaults then.
+  if(r.end&&r.end>=todayISO()){ document.getElementById("startDateRegion").value=r.start<todayISO()?todayISO():r.start; document.getElementById("endDateRegion").value=r.end; }
+  renderProgramChips(); updateRouteSummary();
+  setMode("region");
+}
+function homeWhen(ms){
+  if(!ms) return "";
+  var d=new Date(ms), now=new Date();
+  if(d.toDateString()===now.toDateString()) return "today";
+  var y=new Date(now); y.setDate(now.getDate()-1);
+  if(d.toDateString()===y.toDateString()) return "yesterday";
+  return d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+}
+function openSavedFromHome(id){
+  var r=savedSearches.filter(function(x){ return x.id===id; })[0]; if(!r) return;
+  setMode("upgrades");
+  setUpgradeView(r.view==="hub"||r.view==="odds"?r.view:"search");
+  recallSearch(id);
+}
+
+function renderHome(){
+  var el=document.getElementById("mode-home"); if(!el) return;
+  var h=new Date().getHours();
+  var first=(currentUserName||"").split(" ")[0];
+  var html='<div class="home-hi">'+(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(first?", "+escapeHTMLText(first):"")+'</div>'+
+           '<div class="home-sub">Where are we looking today?</div>';
+  var rows="";
+  if(typeof cmpLoad==="function"&&savedScope()){
+    cmpLoad();
+    var filled=cmpFilled();
+    if(filled.length){
+      var s0=cmpState.slots[filled[0]].legs;
+      rows+='<button class="home-rec" onclick="setMode(\'compare\')"><div><b>'+escapeHTMLText(s0[0].from+" → "+s0[s0.length-1].to)+'</b> <span class="what">· Compare '+filled.map(function(i){ return CMP_LETTERS[i]; }).join("/")+'</span></div><span class="when">'+homeWhen(cmpState.updated)+'</span></button>';
+    }
+  }
+  if(savedScope()) loadRecent().slice(0,4).forEach(function(r,i){
+    var cab=(r.cabins||[]).map(function(c){ return {economy:"Eco",premium:"Prem",business:"Biz",first:"First"}[c]||c; }).join("+")||"Any cabin";
+    rows+='<button class="home-rec" onclick="recallRecent('+i+')"><div><b>'+escapeHTMLText(recentLabel(r))+'</b> <span class="what">· '+cab+'</span></div><span class="when">'+homeWhen(r.at)+'</span></button>';
+  });
+  html+='<div class="card"><div class="card-label">Recent</div>'+(rows||'<div class="home-rec" style="cursor:default"><span class="what">Your recent searches and comparisons will show here.</span></div>')+'</div>';
+  var saved=(savedSearches||[]).slice(0,5);
+  if(saved.length){
+    var counts={};
+    try{ (newAlertHits()||[]).forEach(function(x){ counts[x.search.id]=(counts[x.search.id]||0)+1; }); }catch(e){}
+    html+='<div class="card"><div class="card-label">Saved upgrade searches</div>'+saved.map(function(r){
+      var n=counts[r.id]||0;
+      return '<button class="home-rec" onclick="openSavedFromHome(\''+escapeHTMLText(r.id)+'\')"><div><b>'+escapeHTMLText(r.name||"Search")+'</b> <span class="what">· '+({search:"Upgrades",hub:"Hub Scan",odds:"Odds"}[r.view]||"Upgrades")+'</span></div>'+(n?'<span class="home-pill">'+n+' new</span>':'')+'</button>';
+    }).join("")+'</div>';
+  }
+  function tile(mode,icon,name,desc){ return '<button class="home-tile" onclick="setMode(\''+mode+'\')"><i>'+icon+'</i><b>'+name+'</b>'+(desc?'<span>'+desc+'</span>':'')+'</button>'; }
+  html+='<div class="home-grp">✈ Flights</div><div class="home-tiles">'+
+    tile("region","🔎","Search","Award seats by route or region")+
+    tile("upgrades","⬆️","UA Upgrades","PlusPoints space, Hub Scan, Odds")+
+    tile("compare","⚖️","Compare","Build and compare up to 3 flights")+
+    tile("routemap","🗺️","Route Map","Who flies where")+'</div>'+
+    '<div class="home-grp">◆ Points &amp; Programs</div><div class="home-tiles three">'+
+    tile("alliances","🤝","Alliances","")+tile("points","💰","Points","")+tile("transfers","🔁","Transfers","")+'</div>';
+  el.innerHTML=html;
+}
+
 try { loadFlightSchedule(); init(); } catch(e) { console.error('Init error:', e.message, e.stack); alert('Init error: ' + e.message); }
 </script>
 <script>
@@ -9334,7 +9564,7 @@ var cmpDraft = null;           // { slot, legs, form, results, loading, error, a
 var cmpLoadedScope = null;
 
 function cmpKey() { return "afss_compare_" + (savedScope() || "anon"); }
-function cmpSave() { try { localStorage.setItem(cmpKey(), JSON.stringify(cmpState)); } catch (e) {} }
+function cmpSave() { cmpState.updated = Date.now(); try { localStorage.setItem(cmpKey(), JSON.stringify(cmpState)); } catch (e) {} }
 function cmpLoad() {
   var scope = savedScope() || "anon";
   if (cmpLoadedScope === scope) return;
@@ -9345,11 +9575,14 @@ function cmpLoad() {
     if (raw && Array.isArray(raw.slots)) {
       cmpState.slots = [raw.slots[0] || null, raw.slots[1] || null, raw.slots[2] || null];
       cmpState.lookups = raw.lookups || {};
+      cmpState.updated = raw.updated || 0;
     }
   } catch (e) {}
 }
 function openCompare() { cmpLoad(); if (cmpView === "build" && !cmpDraft) cmpView = "list"; cmpRender(); }
 function cmpEsc(t) { return escapeHTMLText(t == null ? "" : t); }
+// Home draws before this script loads; draw it again so it can list the comparison.
+setTimeout(function () { if (currentMode === "home") renderHome(); }, 0);
 
 // ── Times ──
 // seats.aero gives departure and arrival as the airport's local clock time
