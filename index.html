@@ -412,16 +412,38 @@
     .trip-banner{border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
     .trip-banner.ok{background:var(--green-pale);color:var(--green);border:1px solid var(--green-border)}
     .trip-banner.wait{background:#fffbeb;color:#b45309;border:1px solid #fde68a}
-    .trip-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-    .trip-side{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 10px}
-    .trip-side.ok{background:var(--green-pale);border-color:var(--green-border)}
-    .trip-side.no{background:#fffbeb;border-color:#fde68a}
-    .trip-side-h{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--grey-light)}
-    .trip-side-n{font-family:'DM Mono',monospace;font-size:18px;font-weight:600;margin-top:2px;color:var(--text)}
-    .trip-side.ok .trip-side-n{color:var(--green)}
-    .trip-side.no .trip-side-n{color:#b45309}
-    .trip-side-d{font-size:11.5px;color:var(--grey-text);margin-top:2px}
-    .trip-leg-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light);margin:14px 2px 8px}
+    .trip-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+    .trip-col{background:var(--surface2);border-radius:12px;padding:0 5px 5px;min-width:0}
+    .trip-col-h{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--grey-text);padding:9px 4px 7px}
+    .trip-col-h span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .trip-col-h b{flex:none;background:var(--blue-primary);color:#fff;border-radius:20px;padding:1px 7px;font-size:10px;letter-spacing:0}
+    .trip-scroll{height:calc(100vh - 230px);height:calc(100dvh - 230px);min-height:320px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:4px}
+    .trip-tile{background:var(--surface);border:1px solid var(--green-border);border-radius:10px;padding:8px 8px 7px;margin-bottom:6px;cursor:pointer}
+    .trip-tile.sel{border:2px solid var(--blue-primary);box-shadow:0 0 0 3px var(--blue-pale)}
+    .trip-tile-rt{font-family:'DM Mono',monospace;font-size:13.5px;font-weight:500;color:var(--text)}
+    .trip-tile-rt span{color:var(--blue-primary);margin:0 1px}
+    .trip-tile-d{font-size:12px;font-weight:600;margin-top:2px;color:var(--text)}
+    .trip-tile-f{font-size:11px;color:var(--grey-light);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .trip-chips{display:grid;gap:3px;margin-top:6px}
+    .trip-chip{display:flex;justify-content:space-between;align-items:baseline;font-family:'DM Mono',monospace;font-size:12px;font-weight:700;border-radius:5px;padding:2px 4px}
+    .trip-chip em{font-style:normal;font-family:'DM Sans',sans-serif;font-size:9px;font-weight:700;opacity:.75}
+    .trip-more{font-size:11.5px;color:var(--grey-text);text-align:center;padding:14px 4px}
+    .trip-sheet-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:1000;align-items:flex-end;justify-content:center}
+    .trip-sheet{width:100%;max-width:560px;max-height:85vh;overflow-y:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:10px 12px calc(16px + var(--safe-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+    .trip-sheet-grab{width:38px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 10px;cursor:pointer}
+    .trip-sheet .upgrade-card{margin-bottom:0;animation:none}
+    /* Search cards: a box per selected class. Tones: hi 6+, mid 3-5, lo 1-2, none 0 */
+    .cls-boxes{display:grid;gap:6px;margin-top:10px}
+    .cls-box{border-radius:10px;padding:7px 4px;text-align:center}
+    .cls-box-n{font-family:'DM Mono',monospace;font-size:20px;font-weight:700;line-height:1.1}
+    .cls-box-c{font-size:11px;font-weight:700;margin-top:1px}
+    .cls-box-l{font-size:10px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cls-box.hi,.trip-chip.hi{background:var(--green-pale);color:var(--green)}
+    .cls-box.mid,.trip-chip.mid{background:#fef3c7;color:#b45309}
+    .cls-box.lo,.trip-chip.lo{background:var(--surface2);color:var(--grey-text)}
+    .cls-box.none,.trip-chip.none{background:none;color:var(--grey-light);outline:1px dashed var(--border);outline-offset:-1px;opacity:.7}
+    [data-theme="dark"] .cls-box.mid,[data-theme="dark"] .trip-chip.mid{background:#3a2f17;color:#f0b44c}
+    [data-theme="dark"] .trip-banner.wait{background:#3a2f17;color:#f0b44c;border-color:#5c4a22}
     .upgrade-card{background:var(--surface);border:1px solid var(--green-border);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(5,150,105,.08);animation:fadeUp .18s ease both}
     .upgrade-route{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
     .upgrade-airports{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--text)}
@@ -7537,107 +7559,151 @@ function unplacedNoteHTML(result) {
          (n === 1 ? 'it isn\'t' : 'they aren\'t')+' shown. Search by airport code to see '+(n === 1 ? 'it' : 'them')+'.</div>';
 }
 
-function sortCSVRows(rows) {
-  var sortBy = (document.getElementById("csvSortBy")||{}).value||"date";
-  rows.sort(function(a,b){
-    if(sortBy==="inv_desc"){ return (parseInt(b.inventory.replace(/[^0-9]/g,""))||0)-(parseInt(a.inventory.replace(/[^0-9]/g,""))||0); }
-    if(sortBy==="origin"){ return a.origin_airport.localeCompare(b.origin_airport); }
-    if(sortBy==="dest"){ return a.destination_airport.localeCompare(b.destination_airport); }
-    return a.departure_date < b.departure_date ? -1 : 1;
+// ── Search results: one card per flight, every selected class on it ──
+// filterCSVRows gives a row per class; these are folded into one flight each,
+// keyed by date, flight and route, with the classes in the chips' order.
+function groupCSVFlights(rows) {
+  var byKey = {}, out = [];
+  rows.forEach(function(r){
+    var k = r.departure_date+"|"+r.flight_number+"|"+r.origin_airport+"|"+r.destination_airport;
+    var f = byKey[k];
+    if (!f) {
+      f = byKey[k] = { o:r.origin_airport, d:r.destination_airport, date:r.departure_date,
+                       flight:r.flight_number, aircraft:r.aircraft, via:r.via, deeplink:r.deeplink,
+                       seen:r.last_seen, cls:{} };
+      out.push(f);
+    }
+    var fc = (r.fare_class || "PZ").toUpperCase();
+    f.cls[fc] = parseInt((r.inventory||"").replace(/[^0-9]/g,""), 10) || 0;
+    if (seenAgeMinutes(r.last_seen) < seenAgeMinutes(f.seen)) f.seen = r.last_seen;   // the freshest sighting
+    if (!f.deeplink && r.deeplink) f.deeplink = r.deeplink;
   });
-  return rows;
+  return out;
 }
+
+// "5 hours ago" → minutes, for picking a flight's freshest sighting.
+function seenAgeMinutes(s) {
+  var m = String(s || "").match(/(\d+|an?)\s*(min|hour|day|week|month)/i);
+  if (!m) return Infinity;
+  var n = /^\d/.test(m[1]) ? parseInt(m[1], 10) : 1;
+  return n * ({ min:1, hour:60, day:1440, week:10080, month:43200 })[m[2].toLowerCase()];
+}
+
+function flightMaxSeats(f) {
+  return Object.keys(f.cls).reduce(function(m, fc){ return Math.max(m, f.cls[fc]); }, 0);
+}
+
+function sortCSVFlights(list) {
+  var sortBy = (document.getElementById("csvSortBy")||{}).value||"date";
+  list.sort(function(a,b){
+    if (sortBy==="inv_desc") return flightMaxSeats(b) - flightMaxSeats(a);   // the best class on each
+    if (sortBy==="origin") return a.o.localeCompare(b.o);
+    if (sortBy==="dest") return a.d.localeCompare(b.d);
+    return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+  });
+  return list;
+}
+
+// The classes a card shows: every selected one, in chip order, so cards line up.
+function csvCardClasses() {
+  return UPGRADE_CLASSES.filter(function(fc){ return csvSearchClasses.indexOf(fc) !== -1; });
+}
+
+function seatTone(n) { return !n ? "none" : n >= 6 ? "hi" : n >= 3 ? "mid" : "lo"; }
 
 function renderCSVResults() {
   csvSearchShown = true;
   if (csvTrip === "rt") return renderCSVRoundTrip();
   var result  = filterCSVRows();
-  var filtered = sortCSVRows(result.rows);
+  var flights = sortCSVFlights(groupCSVFlights(result.rows));
+  csvShownFlights = flights;
 
   var countEl = document.getElementById("csvResultCount");
-  var pool = csvSearchRows().length;
-  if (countEl) countEl.textContent = filtered.length + (filtered.length < pool ? " of "+pool : "");
+  if (countEl) countEl.textContent = flights.length;
 
   var list = document.getElementById("csvResultsList");
   if (!list) return;
 
   var note = unplacedNoteHTML(result) + noTimeNoteHTML(result);
-  if (!filtered.length) {
+  if (!flights.length) {
     list.innerHTML = note + '<div class="empty-state"><div class="empty-icon">⬆️</div>No upgrades match your filters.</div>';
     return;
   }
-
-  list.innerHTML = note + filtered.slice(0, 200).map(upgradeCardHTML).join("")+(filtered.length>200?'<div class="empty-state" style="font-size:12px;">Showing first 200 of '+filtered.length+' — use filters to narrow down.</div>':"");
+  list.innerHTML = note + flights.slice(0, 200).map(function(f, i){ return upgradeCardHTML(f, i, true); }).join("")+
+    (flights.length>200?'<div class="empty-state" style="font-size:12px;">Showing first 200 of '+flights.length+' — use filters to narrow down.</div>':"");
 }
 
-function upgradeCardHTML(row, i) {
-    var inv = parseInt((row.inventory||"").replace(/[^0-9]/g,""))||0;
-    var invColor = inv >= 6 ? "var(--green)" : inv >= 3 ? "#b45309" : "var(--grey-text)";
-    var originCity = AIRPORT_CITIES[row.origin_airport]||"";
-    var destCity   = AIRPORT_CITIES[row.destination_airport]||"";
-    var bookUrl    = row.deeplink || ("https://www.united.com/en/us/fsr/choose-flights?f="+row.origin_airport+"&t="+row.destination_airport+"&d="+row.departure_date+"&tt=1&at=1&sc=7&px=1&taxng=1&newHP=True");
-    // A leg row copied from a whole trip: the flight's listed times are for the trip.
-    var times = row.via ? null : getFlightTimes(row.flight_number, row.origin_airport, row.destination_airport, row.departure_date);
-    return '<div class="upgrade-card" style="animation-delay:'+(i*.01)+'s">'+
-      '<div class="upgrade-route">'+
-        '<div>'+
-          '<div class="upgrade-airports">'+
-            '<span>'+row.origin_airport+'</span><span class="result-arrow">→</span><span>'+row.destination_airport+'</span>'+
-          '</div>'+
-          (originCity||destCity ? '<div style="font-size:11px;color:var(--grey-light);margin-top:1px;">'+(originCity||row.origin_airport)+' → '+(destCity||row.destination_airport)+'</div>' : '')+
-          '<div class="upgrade-date">'+formatDate(row.departure_date)+' · '+row.flight_number+'</div>'+
-          (row.via ? '<div style="font-size:11px;color:var(--blue-dark);margin-top:2px;">Listed as the whole trip, '+row.via+'</div>' : '')+
-          (times ? '<div style="font-size:12px;font-weight:600;color:var(--text);margin-top:2px;">'+fmt12(times.dep)+' → '+fmt12(times.arr)+'</div>' : '')+
-          '<div style="font-size:11px;color:var(--grey-light);margin-top:2px;">'+craftHtml(row.aircraft)+'</div>'+
+// The full card: the flight, a box per selected class, then Book and Share.
+// The round trip's sheet shows the same card (animate false, no list delay).
+function upgradeCardHTML(f, i, animate) {
+  var originCity = AIRPORT_CITIES[f.o]||"", destCity = AIRPORT_CITIES[f.d]||"";
+  var bookUrl = f.deeplink || ("https://www.united.com/en/us/fsr/choose-flights?f="+f.o+"&t="+f.d+"&d="+f.date+"&tt=1&at=1&sc=7&px=1&taxng=1&newHP=True");
+  // A leg row copied from a whole trip: the flight's listed times are for the trip.
+  var times = f.via ? null : getFlightTimes(f.flight, f.o, f.d, f.date);
+  var classes = csvCardClasses();
+  var inv = classes.filter(function(fc){ return f.cls[fc]; }).map(function(fc){ return fc+f.cls[fc]; }).join(", ");
+  return '<div class="upgrade-card"'+(animate ? ' style="animation-delay:'+(i*.01)+'s"' : '')+'>'+
+    '<div class="upgrade-route">'+
+      '<div>'+
+        '<div class="upgrade-airports">'+
+          '<span>'+f.o+'</span><span class="result-arrow">→</span><span>'+f.d+'</span>'+
         '</div>'+
-        '<div style="text-align:right;">'+
-          '<div style="font-family:DM Mono,monospace;font-size:18px;font-weight:700;color:'+invColor+'">'+row.inventory+'</div>'+
-          '<div style="font-size:10px;font-weight:600;color:var(--grey-light);margin-top:2px;">'+(row.fare_class||"PZ")+'</div>'+
-          '<div style="font-size:10px;color:var(--grey-light);">seen '+row.last_seen+'</div>'+
-        '</div>'+
+        (originCity||destCity ? '<div style="font-size:11px;color:var(--grey-light);margin-top:1px;">'+(originCity||f.o)+' → '+(destCity||f.d)+'</div>' : '')+
+        '<div class="upgrade-date">'+formatDate(f.date)+' · '+f.flight+'</div>'+
+        (f.via ? '<div style="font-size:11px;color:var(--blue-dark);margin-top:2px;">Listed as the whole trip, '+f.via+'</div>' : '')+
+        (times ? '<div style="font-size:12px;font-weight:600;color:var(--text);margin-top:2px;">'+fmt12(times.dep)+' → '+fmt12(times.arr)+'</div>' : '')+
+        '<div style="font-size:11px;color:var(--grey-light);margin-top:2px;">'+craftHtml(f.aircraft)+'</div>'+
       '</div>'+
-      '<a href="'+bookUrl+'" target="_blank" class="upgrade-book">Book on United →</a>'+
-      '<button class="upgrade-share-btn" data-o="'+row.origin_airport+'" data-d="'+row.destination_airport+'" data-date="'+row.departure_date+'" data-flight="'+row.flight_number+'" data-aircraft="'+row.aircraft+'" data-inv="'+row.inventory+'" onclick="shareUpgradeBtn(this)" style="width:100%;margin-top:6px;padding:8px;background:none;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-weight:600;color:var(--grey-text);cursor:pointer;">📤 Share</button>'+
-    '</div>';
+      '<div style="font-size:10px;color:var(--grey-light);text-align:right;white-space:nowrap;">seen '+f.seen+'</div>'+
+    '</div>'+
+    '<div class="cls-boxes" style="grid-template-columns:repeat('+classes.length+',1fr)">'+classes.map(function(fc){
+      var n = f.cls[fc] || 0;
+      return '<div class="cls-box '+seatTone(n)+'"><div class="cls-box-n">'+(n || '–')+'</div>'+
+             '<div class="cls-box-c">'+fc+'</div><div class="cls-box-l">'+(UPGRADE_CLASS_LABELS[fc]||'')+'</div></div>';
+    }).join("")+'</div>'+
+    '<a href="'+bookUrl+'" target="_blank" class="upgrade-book">Book on United →</a>'+
+    '<button class="upgrade-share-btn" data-o="'+f.o+'" data-d="'+f.d+'" data-date="'+f.date+'" data-flight="'+f.flight+'" data-aircraft="'+f.aircraft+'" data-inv="'+inv+'" onclick="shareUpgradeBtn(this)" style="width:100%;margin-top:6px;padding:8px;background:none;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-weight:600;color:var(--grey-text);cursor:pointer;">📤 Share</button>'+
+  '</div>';
 }
 
-// Round trip: a banner saying whether both legs have space, a tile per leg,
-// then each leg's flights under its own heading.
+// Round trip: a banner saying whether both legs have space, then two columns,
+// out and back, each scrolling on its own. A compact tile per flight carries
+// every selected class; tapping one opens the full card in a sheet.
+var csvShownFlights = [];     // flights on screen, by the index their tiles carry
 function renderCSVRoundTrip() {
   var out = filterCSVRows(false), back = filterCSVRows(true);
-  var outRows = sortCSVRows(out.rows), backRows = sortCSVRows(back.rows);
+  var outF = sortCSVFlights(groupCSVFlights(out.rows)), backF = sortCSVFlights(groupCSVFlights(back.rows));
+  csvShownFlights = outF.concat(backF);
   var countEl = document.getElementById("csvResultCount");
-  if (countEl) countEl.textContent = outRows.length + backRows.length;
+  if (countEl) countEl.textContent = outF.length + backF.length;
   var list = document.getElementById("csvResultsList");
   if (!list) return;
 
   var v = function(id){ return (document.getElementById(id)||{}).value||""; };
   var a = v("csvFilterOrigin").toUpperCase() || v("csvFilterOriginRegion") || "Anywhere";
   var b = v("csvFilterDest").toUpperCase()   || v("csvFilterDestRegion")   || "Anywhere";
-  var no = outRows.length, nb = backRows.length;
+  var no = outF.length, nb = backF.length;
   var banner = no && nb ? ['ok', '✓ Both ways open — '+no+' out, '+nb+' back']
              : no       ? ['wait', 'Out open ('+no+'), back still waiting']
              : nb       ? ['wait', 'Back open ('+nb+'), out still waiting']
              :            ['wait', 'No upgrade space either way yet'];
-  // The first few dates with space on a leg, for its tile.
-  var dates = function(rows){
-    var seen = {}, ds = [];
-    rows.slice().sort(function(x,y){ return x.departure_date < y.departure_date ? -1 : 1; })
-      .forEach(function(r){ if (!seen[r.departure_date]) { seen[r.departure_date] = 1; ds.push(r.departure_date); } });
-    if (!ds.length) return "none yet";
-    return ds.slice(0, 3).map(shortTripDate).join(", ") + (ds.length > 3 ? " +" + (ds.length - 3) : "");
+  var classes = csvCardClasses();
+  var tile = function(f, idx){
+    return '<div class="trip-tile" data-i="'+idx+'" onclick="openTripSheet('+idx+')">'+
+      '<div class="trip-tile-rt">'+f.o+'<span>→</span>'+f.d+'</div>'+
+      '<div class="trip-tile-d">'+shortTripDate(f.date)+'</div>'+
+      '<div class="trip-tile-f">'+f.flight+' · '+String(f.aircraft||"").replace(/^Boeing |^Airbus /,"")+'</div>'+
+      '<div class="trip-chips" style="grid-template-columns:repeat('+classes.length+',1fr)">'+classes.map(function(fc){
+        var n = f.cls[fc] || 0;
+        return '<span class="trip-chip '+seatTone(n)+'"><em>'+fc+'</em>'+(n || '–')+'</span>';
+      }).join("")+'</div></div>';
   };
-  var tile = function(label, rows){
-    return '<div class="trip-side '+(rows.length ? 'ok' : 'no')+'">'+
-      '<div class="trip-side-h">'+label+'</div>'+
-      '<div class="trip-side-n">'+rows.length+' flight'+(rows.length === 1 ? '' : 's')+'</div>'+
-      '<div class="trip-side-d">'+dates(rows)+'</div></div>';
-  };
-  var leg = function(title, rows){
-    return '<div class="trip-leg-head"><span>'+title+'</span><span class="results-count">'+rows.length+'</span></div>'+
-      (rows.length ? rows.slice(0, 100).map(upgradeCardHTML).join("") +
-                     (rows.length > 100 ? '<div class="empty-state" style="font-size:12px;">Showing first 100 of '+rows.length+' — use filters to narrow down.</div>' : '')
-                   : '<div class="empty-state" style="padding:16px 0;">No upgrade space on this leg.</div>');
+  var column = function(title, flights, start){
+    return '<div class="trip-col"><div class="trip-col-h"><span>'+title+'</span><b>'+flights.length+'</b></div>'+
+      '<div class="trip-scroll">'+(flights.length
+        ? flights.slice(0, 200).map(function(f, i){ return tile(f, start + i); }).join("") +
+          (flights.length > 200 ? '<div class="trip-more">First 200 of '+flights.length+'</div>' : '')
+        : '<div class="trip-more">No upgrade space on this leg.</div>')+'</div></div>';
   };
   var merged = { unplacedCount: out.unplacedCount + back.unplacedCount,
                  unplacedAirports: out.unplacedAirports.concat(back.unplacedAirports).filter(function(x, i, arr){ return arr.indexOf(x) === i; }).sort(),
@@ -7645,14 +7711,39 @@ function renderCSVRoundTrip() {
 
   list.innerHTML = unplacedNoteHTML(merged) + noTimeNoteHTML(merged) +
     '<div class="trip-banner '+banner[0]+'">'+banner[1]+'</div>'+
-    '<div class="trip-sum">'+tile('Out · '+a+' → '+b, outRows)+tile('Back · '+b+' → '+a, backRows)+'</div>'+
-    leg('Outbound · '+a+' → '+b, outRows) + leg('Return · '+b+' → '+a, backRows);
+    '<div class="trip-cols">'+column('Out · '+a+' → '+b, outF, 0)+column('Back · '+b+' → '+a, backF, outF.length)+'</div>';
+}
+
+function openTripSheet(idx) {
+  var f = csvShownFlights[idx];
+  if (!f) return;
+  document.querySelectorAll(".trip-tile.sel").forEach(function(t){ t.classList.remove("sel"); });
+  var t = document.querySelector('.trip-tile[data-i="'+idx+'"]');
+  if (t) t.classList.add("sel");
+  var sheet = document.getElementById("tripSheet");
+  if (!sheet) {
+    sheet = document.createElement("div");
+    sheet.id = "tripSheet";
+    sheet.className = "trip-sheet-bg";
+    sheet.onclick = function(e){ if (e.target === sheet) closeTripSheet(); };
+    document.body.appendChild(sheet);
+  }
+  sheet.innerHTML = '<div class="trip-sheet"><div class="trip-sheet-grab" onclick="closeTripSheet()"></div>'+upgradeCardHTML(f, 0, false)+'</div>';
+  sheet.style.display = "flex";
+}
+
+function closeTripSheet() {
+  var sheet = document.getElementById("tripSheet");
+  if (sheet) sheet.style.display = "none";
+  document.querySelectorAll(".trip-tile.sel").forEach(function(t){ t.classList.remove("sel"); });
 }
 
 // "Mar 6", read in UTC so the date never slips a day.
 function shortTripDate(iso) {
   var p = iso.split("-");
-  return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[1] - 1] + " " + (+p[2]);
+  var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+  return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getUTCDay()] + " " +
+         ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[1] - 1] + " " + (+p[2]);
 }
 
 function clearCSVFilters() {
