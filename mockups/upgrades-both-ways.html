@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>UA Upgrades — both ways (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f0f4f8; --surface:#fff; --surface2:#e8eef5; --border:#d1dce8;
+    --blue-primary:#3b82c4; --blue-pale:#dbeafe; --blue-dark:#1e5a9c;
+    --grey-text:#4a5568; --grey-light:#8899aa; --text:#1a2533;
+    --green:#059669; --green-pale:#d1fae5; --green-border:#6ee7b7;
+    --amber:#b45309; --amber-pale:#fef3c7; --amber-border:#fcd34d;
+    --shadow:0 2px 12px rgba(59,130,196,.10); --radius:14px; --radius-sm:8px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#dfe6ee;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+  h1{font-size:20px;margin:0 auto 4px;max-width:1180px}
+  .intro{max-width:1180px;margin:0 auto 22px;color:var(--grey-text);font-size:14px;line-height:1.5}
+  .row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;max-width:1180px;margin:0 auto}
+  .opt{width:360px}
+  .opt-tag{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue-dark)}
+  .opt h2{font-size:17px;margin:4px 0 6px}
+  .opt p.what{font-size:13px;color:var(--grey-text);line-height:1.5;margin:0 0 12px;min-height:78px}
+  .rec{display:inline-block;background:var(--green-pale);color:var(--green);border:1px solid var(--green-border);font-size:10px;font-weight:700;border-radius:20px;padding:2px 8px;margin-left:6px;vertical-align:middle;letter-spacing:.04em}
+  .phone{background:var(--bg);border:10px solid #1a2533;border-radius:38px;padding:14px 12px 18px;height:760px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+  .card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:12px;margin-bottom:10px}
+  .sub-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px;margin-bottom:10px}
+  .sub-tab{padding:8px 4px;font-size:12px;font-weight:500;color:var(--grey-text);text-align:center;border-radius:6px}
+  .sub-tab.active{background:var(--surface);color:var(--blue-primary);font-weight:600;box-shadow:var(--shadow)}
+  label{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-light);margin-bottom:4px}
+  .in{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;font-family:'DM Mono',monospace;font-size:14px;background:var(--surface)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+  .grid3{display:grid;grid-template-columns:1fr 30px 1fr;gap:6px;align-items:end;margin-bottom:8px}
+  .swap{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface2);color:var(--blue-primary);display:flex;align-items:center;justify-content:center;font-weight:700;margin-bottom:3px}
+  .seg{display:grid;gap:3px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px}
+  .seg span{padding:7px 4px;font-size:12px;font-weight:500;color:var(--grey-text);text-align:center;border-radius:6px}
+  .seg span.on{background:var(--surface);color:var(--blue-primary);font-weight:600;box-shadow:var(--shadow)}
+  .new{outline:2px dashed #f59e0b;outline-offset:3px;border-radius:8px;position:relative}
+  .new-tag{position:absolute;top:-10px;right:-4px;background:#f59e0b;color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;letter-spacing:.04em}
+  .btn{width:100%;padding:11px;background:var(--blue-dark);color:#fff;border-radius:var(--radius);font-size:14px;font-weight:700;text-align:center;margin-bottom:10px}
+  .sec{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light);margin:4px 2px 6px}
+  .count{background:var(--blue-primary);color:#fff;border-radius:20px;padding:1px 7px;font-size:10px;letter-spacing:0}
+  .count.zero{background:var(--surface2);color:var(--grey-light)}
+  .fl{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--surface2)}
+  .fl:first-child{border-top:none}
+  .route{font-family:'DM Mono',monospace;font-size:13.5px;font-weight:500}
+  .sub{font-size:11.5px;color:var(--grey-text);margin-top:2px}
+  .seats{font-family:'DM Mono',monospace;font-size:12px;font-weight:600;background:var(--green-pale);color:var(--green);border:1px solid var(--green-border);border-radius:8px;padding:2px 7px}
+  .empty{font-size:12px;color:var(--grey-text);padding:6px 0}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .side{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px}
+  .side .h{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--grey-light)}
+  .side .big{font-family:'DM Mono',monospace;font-size:20px;font-weight:600;margin-top:2px}
+  .side.ok{border-color:var(--green-border);background:var(--green-pale)}
+  .side.ok .big{color:var(--green)}
+  .side.no{border-color:var(--amber-border);background:var(--amber-pale)}
+  .side.no .big{color:var(--amber)}
+  .banner{border-radius:var(--radius-sm);padding:9px 10px;font-size:12.5px;font-weight:600;margin-bottom:10px}
+  .banner.ok{background:var(--green-pale);color:var(--green);border:1px solid var(--green-border)}
+  .banner.wait{background:var(--amber-pale);color:var(--amber);border:1px solid var(--amber-border)}
+  .saved{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--surface2);font-size:13px}
+  .saved:first-of-type{border-top:none}
+  .saved .nm{flex:1}
+  .saved .nm small{display:block;color:var(--grey-text);font-size:11.5px}
+  .bell{font-size:16px}
+  .link{font-size:11px;color:var(--blue-primary);font-weight:600}
+  .chip{display:inline-block;font-size:10px;font-weight:700;border-radius:20px;padding:1px 7px;margin-left:4px;vertical-align:middle}
+  .chip.out{background:var(--blue-pale);color:var(--blue-dark)}
+  .chip.ret{background:#ede9fe;color:#6d28d9}
+  .sheet{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:0 -6px 30px rgba(0,0,0,.12);padding:12px;margin-top:10px}
+  .sheet .t{font-size:13px;font-weight:700;margin-bottom:8px}
+  .radio{display:flex;gap:8px;align-items:flex-start;padding:7px 0;font-size:12.5px}
+  .radio i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--border);margin-top:1px}
+  .radio i.on{border:5px solid var(--blue-primary)}
+  .radio small{display:block;color:var(--grey-text);font-size:11.5px}
+  .text{background:#e9e9eb;border-radius:16px;padding:9px 11px;font-size:12px;line-height:1.45;margin-top:8px;font-family:-apple-system,system-ui,sans-serif}
+  .compare{max-width:1180px;margin:34px auto 0;background:#fff;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden}
+  .compare table{width:100%;border-collapse:collapse;font-size:13px}
+  .compare th,.compare td{padding:10px 12px;text-align:left;border-top:1px solid var(--surface2);vertical-align:top}
+  .compare th{background:var(--surface2);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--grey-text)}
+</style>
+</head>
+<body>
+<h1>UA Upgrades — seeing space both ways</h1>
+<div class="intro">Example trip: <b>SFO ⇄ NRT</b>, out Mar 6–9, back Mar 20–23, Polaris (PZ). Dashed orange boxes mark what's new; everything else is the app as it is today.</div>
+
+<div class="row">
+
+  <!-- OPTION A -->
+  <div class="opt">
+    <div class="opt-tag">Option A</div>
+    <h2>"Both ways" switch</h2>
+    <p class="what">One switch on Search and a third <b>Both</b> choice on Hub Scan's direction toggle. Results come back in two sections, Outbound and Return, over the <b>same</b> date range. Simplest; good for "what's open on this route at all".</p>
+    <div class="phone">
+      <div class="sub-tabs"><div class="sub-tab active">Search</div><div class="sub-tab">Hub Scan</div><div class="sub-tab">Odds</div></div>
+      <div class="card">
+        <div class="grid3">
+          <div><label>Origin</label><div class="in">SFO</div></div>
+          <div class="swap">⇄</div>
+          <div><label>Destination</label><div class="in">NRT</div></div>
+        </div>
+        <div class="grid2">
+          <div><label>From</label><div class="in">Mar 6</div></div>
+          <div><label>To</label><div class="in">Mar 23</div></div>
+        </div>
+        <div class="new"><span class="new-tag">NEW</span>
+          <label>Direction</label>
+          <div class="seg" style="grid-template-columns:1fr 1fr"><span>One way</span><span class="on">Both ways</span></div>
+        </div>
+      </div>
+      <div class="btn">Search</div>
+      <div class="sec new" style="outline-offset:2px"><span>Outbound · SFO → NRT</span><span class="count">2</span></div>
+      <div class="card">
+        <div class="fl"><div><div class="route">SFO → NRT</div><div class="sub">UA837 · Fri Mar 6 · 787-9</div></div><span class="seats">PZ 2</span></div>
+        <div class="fl"><div><div class="route">SFO → NRT</div><div class="sub">UA837 · Sun Mar 8 · 787-9</div></div><span class="seats">PZ 1</span></div>
+      </div>
+      <div class="sec new" style="outline-offset:2px"><span>Return · NRT → SFO</span><span class="count">3</span></div>
+      <div class="card">
+        <div class="fl"><div><div class="route">NRT → SFO</div><div class="sub">UA838 · Sat Mar 7 · 787-9</div></div><span class="seats">PZ 4</span></div>
+        <div class="fl"><div><div class="route">NRT → SFO</div><div class="sub">UA838 · Fri Mar 20 · 787-9</div></div><span class="seats">PZ 1</span></div>
+        <div class="fl"><div><div class="route">NRT → SFO</div><div class="sub">UA838 · Sun Mar 22 · 787-9</div></div><span class="seats">PZ 2</span></div>
+      </div>
+      <div class="sub" style="padding:0 4px">Note the Mar 7 return shows too — one date range covers both directions.</div>
+    </div>
+  </div>
+
+  <!-- OPTION B -->
+  <div class="opt">
+    <div class="opt-tag">Option B <span class="rec">RECOMMENDED</span></div>
+    <h2>Round trip</h2>
+    <p class="what">Separate outbound and return date windows. A summary at the top says whether <b>both</b> legs have space, then each leg's flights. The saved search's alert can fire on <b>either</b> leg or only once <b>both</b> are open.</p>
+    <div class="phone">
+      <div class="sub-tabs"><div class="sub-tab active">Search</div><div class="sub-tab">Hub Scan</div><div class="sub-tab">Odds</div></div>
+      <div class="card">
+        <div class="new" style="margin-bottom:10px"><span class="new-tag">NEW</span>
+          <div class="seg" style="grid-template-columns:1fr 1fr"><span>One way</span><span class="on">Round trip</span></div>
+        </div>
+        <div class="grid3">
+          <div><label>Origin</label><div class="in">SFO</div></div>
+          <div class="swap">⇄</div>
+          <div><label>Destination</label><div class="in">NRT</div></div>
+        </div>
+        <div class="grid2">
+          <div><label>Out from</label><div class="in">Mar 6</div></div>
+          <div><label>Out to</label><div class="in">Mar 9</div></div>
+        </div>
+        <div class="grid2 new" style="margin-bottom:0"><span class="new-tag">NEW</span>
+          <div><label>Back from</label><div class="in">Mar 20</div></div>
+          <div><label>Back to</label><div class="in">Mar 23</div></div>
+        </div>
+      </div>
+      <div class="btn">Search</div>
+      <div class="banner ok new">✓ Both ways open — 2 out, 2 back</div>
+      <div class="pair">
+        <div class="side ok"><div class="h">Out · SFO→NRT</div><div class="big">2 flights</div><div class="sub">Mar 6, Mar 8</div></div>
+        <div class="side ok"><div class="h">Back · NRT→SFO</div><div class="big">2 flights</div><div class="sub">Mar 20, Mar 22</div></div>
+      </div>
+      <div class="sec"><span>Outbound</span><span class="count">2</span></div>
+      <div class="card">
+        <div class="fl"><div><div class="route">SFO → NRT</div><div class="sub">UA837 · Fri Mar 6</div></div><span class="seats">PZ 2</span></div>
+        <div class="fl"><div><div class="route">SFO → NRT</div><div class="sub">UA837 · Sun Mar 8</div></div><span class="seats">PZ 1</span></div>
+      </div>
+      <div class="sec"><span>Return</span><span class="count">2</span></div>
+      <div class="card">
+        <div class="fl"><div><div class="route">NRT → SFO</div><div class="sub">UA838 · Fri Mar 20</div></div><span class="seats">PZ 1</span></div>
+        <div class="fl"><div><div class="route">NRT → SFO</div><div class="sub">UA838 · Sun Mar 22</div></div><span class="seats">PZ 2</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTION C / alerts -->
+  <div class="opt">
+    <div class="opt-tag">Alerts (goes with A or B)</div>
+    <h2>Bell that watches both legs</h2>
+    <p class="what">A saved round trip is <b>one</b> saved search with one bell. Tapping the bell asks when to tell you. The "New since your last visit" card and the text tag each flight Out or Back, and say when the trip has become complete.</p>
+    <div class="phone">
+      <div class="card">
+        <div class="sec" style="margin-top:0"><span>Saved upgrade searches</span></div>
+        <div class="saved"><span class="nm">Tokyo spring<small>SFO ⇄ NRT · out Mar 6–9 · back Mar 20–23 · PZ</small></span><span class="bell">🔔</span></div>
+        <div class="saved"><span class="nm">EWR hub scan<small>hubs → Europe · Apr 10 ±3</small></span><span class="bell" style="opacity:.35">🔔</span></div>
+      </div>
+      <div class="sheet new"><span class="new-tag">NEW</span>
+        <div class="t">Alert me for “Tokyo spring” when…</div>
+        <div class="radio"><i class="on"></i><div>Either way opens<small>Any new outbound or return flight</small></div></div>
+        <div class="radio"><i></i><div>Both ways are open<small>Only once there's space out <b>and</b> back</small></div></div>
+        <div class="radio"><i></i><div>Only the return<small>You already have the outbound</small></div></div>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <div class="sec" style="margin-top:0"><span>New since your last visit</span><span class="count">2</span></div>
+        <div class="banner wait new" style="margin-bottom:6px">Tokyo spring: back open, out still waiting</div>
+        <div class="fl"><div><div class="route">NRT → SFO <span class="chip ret">BACK</span></div><div class="sub">UA838 · Fri Mar 20</div></div><span class="seats">PZ 1</span></div>
+        <div class="fl"><div><div class="route">NRT → SFO <span class="chip ret">BACK</span></div><div class="sub">UA838 · Sun Mar 22</div></div><span class="seats">PZ 2</span></div>
+      </div>
+      <div class="sub" style="padding:0 4px">Text message:</div>
+      <div class="text new">Upgrade space opened:<br>BACK PZ 1: UA838 NRT-SFO Fri Mar 20 ("Tokyo spring")<br>BACK PZ 2: UA838 NRT-SFO Sun Mar 22<br>Out: none yet<br>ech-technicalsolutions.com/flights/</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="compare">
+  <table>
+    <tr><th></th><th>A · Both-ways switch</th><th>B · Round trip</th><th>Alerts</th></tr>
+    <tr><td><b>Dates</b></td><td>One range for both directions</td><td>Own window for each leg</td><td>Uses whatever the search has</td></tr>
+    <tr><td><b>Where</b></td><td>Search, Hub Scan (Both), Odds</td><td>Search and Odds (Hub Scan could take a return window too)</td><td>Bell on the saved search, card, text</td></tr>
+    <tr><td><b>Answers</b></td><td>"What's open on this route?"</td><td>"Can I upgrade this whole trip?"</td><td>"Tell me when it changes"</td></tr>
+    <tr><td><b>Work</b></td><td>Small: run the search twice, flip the ends</td><td>Medium: second date window, summary, saved format</td><td>Small–medium: the shared alert-match code learns the return leg; "both open" rule</td></tr>
+  </table>
+</div>
+</body>
+</html>
