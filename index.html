@@ -468,6 +468,19 @@
     .rp-grid span.s.e{border-radius:50%}
     .rp-done{margin-top:10px;width:100%;min-height:44px;border:none;border-radius:10px;background:var(--blue-dark);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer}
     [data-theme="dark"] .rp-done{background:var(--blue-primary)}
+    .select-btn{font-size:11px;font-weight:600;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:3px 10px;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .trip-tile{position:relative}
+    .trip-tile.selecting{padding-right:30px}
+    .trip-check{position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--grey-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+    .trip-tile.picked{border:2px solid var(--blue-primary);background:var(--blue-pale)}
+    .trip-tile.picked .trip-check{background:var(--blue-primary);border-color:var(--blue-primary)}
+    .trip-tile.picked .trip-check::after{content:"✓"}
+    body.has-select-bar{padding-bottom:84px}
+    .trip-select-bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:900;align-items:center;gap:10px;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:10px 16px calc(12px + var(--safe-bottom))}
+    .tsb-n{flex:1;font-size:12.5px;color:var(--grey-text)}
+    .tsb-n b{display:block;font-size:14px;color:var(--text)}
+    .tsb-share{min-height:44px;padding:0 20px;border:none;border-radius:10px;background:var(--blue-primary);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+    .tsb-share:disabled{opacity:.4;cursor:default}
     .trip-sheet-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:1000;align-items:flex-end;justify-content:center}
     .trip-sheet{width:100%;max-width:560px;max-height:85vh;overflow-y:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:10px 12px calc(16px + var(--safe-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.2)}
     .trip-sheet-grab{width:38px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 10px;cursor:pointer}
@@ -2376,6 +2389,7 @@ function syncEndDate(startId,endId){
 // ── Mode ──
 function setMode(mode){
   currentMode=mode;
+  if (typeof renderTripSelectBar === "function") setTimeout(renderTripSelectBar, 0);   // only on the upgrade Search tab
   ["region","upgrades","alliances","points","transfers","routemap"].forEach(function(m){
     document.getElementById("mode-"+m).style.display=m===mode?"block":"none";
     document.getElementById("tab-"+m).classList.toggle("active",m===mode);
@@ -3973,6 +3987,7 @@ var UPGRADE_VIEWS = {
 function setUpgradeView(view) {
   if (!UPGRADE_VIEWS[view]) view = "search";
   upgradeView = view;
+  setTimeout(renderTripSelectBar, 0);   // the select bar belongs to Search
   var els = {};
   var missing = Object.keys(UPGRADE_VIEWS).some(function(v){
     var cfg = UPGRADE_VIEWS[v];
@@ -7383,8 +7398,8 @@ function buildCSVPanel() {
   '<button onclick="requestDataUpdate(this)" id="requestDataBtn" style="width:100%;margin-bottom:12px;padding:12px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius);font-size:13px;font-weight:600;color:var(--grey-text);cursor:pointer;">📡 Request Updated Data</button>'+
   '<div class="results-header"><span>Upgrade Availability</span>'+
     '<div style="display:flex;align-items:center;gap:8px;">'+
+      '<button type="button" id="csvSelectBtn" class="select-btn" onclick="toggleTripSelect()"'+(csvTrip === "rt" ? '' : ' style="display:none"')+'>'+(tripSelecting ? 'Cancel' : '☑ Select')+'</button>'+
       '<button onclick="saveCurrentSearch(\'search\')" style="font-size:11px;font-weight:600;background:var(--blue-pale);color:var(--blue-dark);border:1px solid var(--blue-primary);border-radius:20px;padding:3px 10px;cursor:pointer;">☆ Save</button>'+
-      '<button onclick="exportFilteredCSV()" style="font-size:11px;font-weight:600;background:var(--green-pale);color:var(--green);border:1px solid var(--green-border);border-radius:20px;padding:3px 10px;cursor:pointer;">⬇ CSV</button>'+
       '<span class="results-count" id="csvResultCount">0</span>'+
     '</div>'+
   '</div>'+
@@ -7406,6 +7421,9 @@ function setCsvTrip(trip) {
   if (row) row.style.display = csvTrip === "rt" ? "" : "none";
   var label = document.getElementById("csvDateLabel");
   if (label) label.textContent = csvTrip === "rt" ? "Outbound Dates" : "Dates";
+  var sel = document.getElementById("csvSelectBtn");
+  if (sel) sel.style.display = csvTrip === "rt" ? "" : "none";
+  if (csvTrip !== "rt" && tripSelecting) { tripSelecting = false; tripPicked = {}; if (sel) sel.textContent = "☑ Select"; renderTripSelectBar(); }
   if (csvSearchShown) renderCSVResults();
 }
 
@@ -7752,11 +7770,14 @@ function upgradeCardHTML(f, i, animate) {
 // Round trip: a banner saying whether both legs have space, then two columns,
 // out and back, each scrolling on its own. A compact tile per flight carries
 // every selected class; tapping one opens the full card in a sheet.
-var csvShownFlights = [];     // flights on screen, by the index their tiles carry
+var csvShownFlights = [];
+var csvShownOutCount = 0;     // the first this many of csvShownFlights are outbound     // flights on screen, by the index their tiles carry
 function renderCSVRoundTrip() {
+  setTimeout(renderTripSelectBar, 0);   // the bar counts what this render shows
   var out = filterCSVRows(false), back = filterCSVRows(true);
   var outF = sortCSVFlights(groupCSVFlights(out.rows)), backF = sortCSVFlights(groupCSVFlights(back.rows));
   csvShownFlights = outF.concat(backF);
+  csvShownOutCount = outF.length;
   var countEl = document.getElementById("csvResultCount");
   if (countEl) countEl.textContent = outF.length + backF.length;
   var list = document.getElementById("csvResultsList");
@@ -7774,7 +7795,9 @@ function renderCSVRoundTrip() {
   var tile = function(f, idx){
     // A leg row copied from a whole trip: the flight's listed times are for the trip.
     var times = f.via ? null : getFlightTimes(f.flight, f.o, f.d, f.date);
-    return '<div class="trip-tile" data-i="'+idx+'" onclick="openTripSheet('+idx+')">'+
+    var picked = tripSelecting && tripPicked[tripFlightKey(f)];
+    return '<div class="trip-tile'+(tripSelecting ? ' selecting' : '')+(picked ? ' picked' : '')+'" data-i="'+idx+'" onclick="openTripSheet('+idx+')">'+
+      (tripSelecting ? '<span class="trip-check"></span>' : '')+
       '<div class="trip-tile-rt">'+f.o+'<span>→</span>'+f.d+'</div>'+
       '<div class="trip-tile-d">'+shortTripDate(f.date)+'</div>'+
       '<div class="trip-tile-f">'+f.flight+' · '+tileCraftHtml(f.aircraft)+'</div>'+
@@ -8045,9 +8068,84 @@ function tileCraftHtml(aircraft) {
   return '<span class="craft-link" role="button" onclick="event.stopPropagation();openSeatMap(\''+key+'\')">'+short+'</span>';
 }
 
+// ── Round trip: select several flights and share them in one message ──
+// Select turns a tile tap into a tick. Picks are kept by flight key, so they
+// survive opening and closing cities and switching By city / All flights.
+var tripSelecting = false;
+var tripPicked = {};          // flight key -> true
+function tripFlightKey(f) { return f.date + "|" + f.flight + "|" + f.o + "|" + f.d; }
+
+function toggleTripSelect(on) {
+  tripSelecting = on === undefined ? !tripSelecting : !!on;
+  if (!tripSelecting) tripPicked = {};
+  var btn = document.getElementById("csvSelectBtn");
+  if (btn) btn.textContent = tripSelecting ? "Cancel" : "☑ Select";
+  if (csvSearchShown && csvTrip === "rt") renderCSVResults();
+  renderTripSelectBar();
+}
+
+// The picked flights still on screen, outbound first, each in screen order.
+function tripPickedFlights() {
+  var out = [], back = [];
+  csvShownFlights.forEach(function(f, i){
+    if (!tripPicked[tripFlightKey(f)]) return;
+    (i < csvShownOutCount ? out : back).push(f);
+  });
+  return { out:out, back:back };
+}
+
+function renderTripSelectBar() {
+  var bar = document.getElementById("tripSelectBar");
+  if (!tripSelecting || csvTrip !== "rt" || currentMode !== "upgrades" || upgradeView !== "search") {
+    if (bar) bar.style.display = "none";
+    document.body.classList.remove("has-select-bar");
+    return;
+  }
+  document.body.classList.add("has-select-bar");   // room under the list for the bar
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "tripSelectBar";
+    bar.className = "trip-select-bar";
+    document.body.appendChild(bar);
+  }
+  var p = tripPickedFlights(), n = p.out.length + p.back.length;
+  bar.innerHTML = '<div class="tsb-n"><b>'+(n ? n+' flight'+(n === 1 ? '' : 's')+' selected' : 'Tap flights to select them')+'</b>'+
+      (n ? p.out.length+' outbound · '+p.back.length+' return' : 'Outbound and return, any city')+'</div>'+
+    '<button type="button" class="tsb-share"'+(n ? '' : ' disabled')+' onclick="shareTripPicked()">Share</button>';
+  bar.style.display = "flex";
+}
+
+function shareTripPicked() {
+  var p = tripPickedFlights();
+  if (!p.out.length && !p.back.length) return;
+  var v = function(id){ return (document.getElementById(id)||{}).value||""; };
+  var a = v("csvFilterOrigin").toUpperCase() || v("csvFilterOriginRegion") || "Anywhere";
+  var b = v("csvFilterDest").toUpperCase()   || v("csvFilterDestRegion")   || "Anywhere";
+  var classes = csvCardClasses();
+  var line = function(f){
+    var t = f.via ? null : getFlightTimes(f.flight, f.o, f.d, f.date);
+    var seats = classes.filter(function(fc){ return f.cls[fc]; }).map(function(fc){ return fc+' '+f.cls[fc]; }).join(', ');
+    return usDate(f.date)+' · '+f.flight+' '+f.o+'→'+f.d+(t ? ' · '+fmt12(t.dep)+'–'+fmt12(t.arr) : '')+
+           ' · '+String(f.aircraft||"").replace(/^Boeing |^Airbus /,"")+(seats ? ' · '+seats : '');
+  };
+  var text = '⬆ United upgrade space\n'+a+' ⇄ '+b+
+    (p.out.length  ? '\n\nOUTBOUND\n'+p.out.map(line).join('\n')  : '')+
+    (p.back.length ? '\n\nRETURN\n'+p.back.map(line).join('\n') : '')+
+    '\n\n'+seatCountsAsOf();
+  shareText(text);
+}
+
 function openTripSheet(idx) {
   var f = csvShownFlights[idx];
   if (!f) return;
+  if (tripSelecting) {
+    var k = tripFlightKey(f);
+    if (tripPicked[k]) delete tripPicked[k]; else tripPicked[k] = true;
+    var tile = document.querySelector('.trip-tile[data-i="'+idx+'"]');
+    if (tile) tile.classList.toggle("picked", !!tripPicked[k]);
+    renderTripSelectBar();
+    return;
+  }
   document.querySelectorAll(".trip-tile.sel").forEach(function(t){ t.classList.remove("sel"); });
   var t = document.querySelector('.trip-tile[data-i="'+idx+'"]');
   if (t) t.classList.add("sel");
@@ -8088,19 +8186,6 @@ function clearCSVFilters() {
   setCsvTimeFilter(0, 48, "dep");
   refreshDateBoxes();
   // Results shown after Search button tapped
-}
-
-function exportFilteredCSV() {
-  var filtered = filterCSVRows().rows;
-  if (csvTrip === "rt") filtered = filtered.concat(filterCSVRows(true).rows);   // both legs; each row says its direction
-  var rows=[["departure_date","last_seen","flight_number","aircraft","origin_airport","destination_airport","inventory"]];
-  filtered.forEach(function(r){rows.push([r.departure_date,r.last_seen,r.flight_number,r.aircraft,r.origin_airport,r.destination_airport,r.inventory])});
-  var csv=rows.map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join(String.fromCharCode(13,10));
-  var blob=new Blob([csv],{type:"text/csv"});
-  var url=URL.createObjectURL(blob);
-  var a=document.createElement("a");
-  a.href=url;a.download="upgrades-filtered-"+new Date().toISOString().split("T")[0]+".csv";
-  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
 }
 
 // ── CSV Export ──
@@ -8251,11 +8336,26 @@ function shareUpgradeBtn(btn) {
 function shareUpgrade(origin, dest, date, flight, aircraft, inventory) {
   var text = '⬆ United Upgrade Available\n' +
     origin + ' → ' + dest + '\n' +
-    date + ' · ' + flight + '\n' +
+    usDate(date) + ' · ' + flight + '\n' +
     aircraft + '\n' +
     inventory + ' upgrade seat(s) available\n\n' +
-    'Book: https://www.united.com/en/us/fsr/choose-flights?f=' + origin + '&t=' + dest + '&d=' + date + '&tt=1&at=1&sc=7&px=1&taxng=1&newHP=True';
+    seatCountsAsOf();
+  shareText(text);
+}
 
+// "2027-01-14" → "01/14/2027", for shared messages.
+function usDate(iso) {
+  var p = String(iso || "").split("-");
+  return p.length === 3 ? p[1] + "/" + p[2] + "/" + p[0] : String(iso || "");
+}
+
+// The closing line of a shared message: when the counts were read, "7:17 pm".
+function seatCountsAsOf() {
+  var d = new Date(), h = d.getHours(), m = d.getMinutes();
+  return 'Seat counts as of today at ' + (h % 12 || 12) + ':' + String(m).padStart(2, "0") + ' ' + (h < 12 ? 'am' : 'pm') + '.';
+}
+
+function shareText(text) {
   if (navigator.share) {
     navigator.share({ text: text }).catch(function(){});
   } else {
