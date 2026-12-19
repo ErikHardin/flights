@@ -28,6 +28,8 @@ h1{font-size:20px;margin:0 auto 4px;max-width:1300px}.intro{max-width:1300px;mar
 .back{font-size:11px;color:var(--blue-dark);font-weight:600;padding:0 12px 8px}
 .new{outline:2px dashed var(--new);outline-offset:2px}
 .cur{font-size:10px;color:var(--grey-l);text-align:center;margin-top:6px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:18px 18px 0 0;border-top:1px solid var(--border);padding:10px 12px 70px;box-shadow:0 -8px 30px rgba(0,0,0,.15)}.grab{width:36px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 10px}.mi{display:flex;gap:10px;align-items:center;padding:9px 2px;border-top:1px solid var(--surface2);font-size:12.5px;font-weight:600}.mi:first-of-type{border-top:none}.mi i{font-style:normal;font-size:17px}.mi span{display:block;font-size:9.5px;color:var(--grey-l);font-weight:500}.dim{position:absolute;inset:0;background:rgba(20,30,45,.35)}
+.combo{max-width:1000px;margin:40px auto 0;border-top:2px solid #c9d3de;padding-top:26px}
 </style></head><body>
 <h1>Home screen — three ways to tidy it up</h1>
 <div class="intro">Today the PIN screen opens straight onto the full Search form: two rows of tabs (7 tools), then 16 program buttons, the cabin, two region grids and the dates — about one and a half phone screens before the Search button. Options 2 and 3 share a shorter Search form (dashed orange): route, dates and cabin first; programs and regions fold into one line each. Nothing below changes what any tool does.</div>
@@ -89,4 +91,60 @@ h1{font-size:20px;margin:0 auto 4px;max-width:1300px}.intro{max-width:1300px;mar
    </div>
   </div></div>
 
-</div></body></html>
+</div><div class="combo"><h1>4 · Options 1 + 2 together</h1>
+<div class="intro">The bottom tab bar from option 2, with <b>Home</b> as its first tab: the home page from option 1. After the PIN you land on Home. The four tools you use most each get a tab; the rest sit under <b>More</b>. Search uses the shorter form. Every tool is reachable in one tap from Home, or from the bar wherever you are.</div>
+<div class="row">
+ <div class="opt"><h2>Home (after the PIN)</h2><p style="min-height:76px">Recent searches and comparisons up top; tap one to reopen it as you left it. Then a tile for every tool. Home is the first tab in the bar.</p><div class="phone"><div class="top">✈ FLIGHT SEAT SEARCH <span>🌙 ⓘ Change PIN</span></div><div class="pad">
+    <div class="hi">Good evening</div><div class="hi2">Where are we looking today?</div>
+    <div class="card"><div class="lbl">Recent</div>
+     <div class="rec"><div><b>CLE → LHR</b> · Compare A/B/C</div><span>yesterday</span></div>
+     <div class="rec"><div><b>EWR ⇄ AMS</b> · Upgrades</div><span class="pill">3 new</span></div>
+     <div class="rec"><div><b>North America → Europe</b> · Biz</div><span>Dec 14</span></div>
+    </div>
+    <div class="grp">✈ FLIGHTS</div>
+    <div class="tiles">
+     <div class="tile"><i>🔎</i><b>Search</b><span>Award seats by route or region</span></div>
+     <div class="tile"><i>⬆</i><b>UA Upgrades</b><span>PlusPoints space, Hub Scan, Odds</span></div>
+     <div class="tile"><i>⚖</i><b>Compare</b><span>Build and compare up to 3 flights</span></div>
+     <div class="tile"><i>🗺</i><b>Route Map</b><span>Who flies where</span></div>
+    </div>
+    <div class="grp">◆ POINTS &amp; PROGRAMS</div>
+    <div class="tiles" style="grid-template-columns:1fr 1fr 1fr">
+     <div class="tile"><i>🤝</i><b>Alliances</b></div><div class="tile"><i>💰</i><b>Points</b></div><div class="tile"><i>🔁</i><b>Transfers</b></div>
+    </div>
+   </div><div class="tabbar new"><div class="on"><i>🏠</i>Home</div><div><i>🔎</i>Search</div><div><i>⬆</i>Upgrades</div><div><i>⚖</i>Compare</div><div><i>⋯</i>More</div></div></div></div>
+ <div class="opt"><h2>Search</h2><p style="min-height:76px">The shorter Search form from option 2. It fits on one screen, with the bar still at the bottom.</p><div class="phone"><div class="top">✈ FLIGHT SEAT SEARCH <span>🌙 ⓘ Change PIN</span></div><div class="pad" style="padding-top:4px">
+    <div class="card"><div class="lbl">Route</div>
+     <div class="two"><div class="inp"><b>CLE</b><span>FROM</span></div><div class="swap">⇄</div><div class="inp"><b>Europe</b><span>TO</span></div></div>
+     <div class="link">Pick a region or country ›</div></div>
+    <div class="card"><div class="lbl">Dates</div><div class="inp">Mar 1 – Mar 31, 2027 <span>31 DAYS</span></div></div>
+    <div class="card"><div class="lbl">Cabin</div><div class="tg"><div>Any</div><div>Eco</div><div>Prem</div><div class="on">Biz</div><div>First</div></div></div>
+    <div class="card"><div class="lbl">Programs</div><div class="chips"><span class="chip on">United</span><span class="chip on">Aeroplan</span><span class="chip">+ 14 more</span></div></div>
+    <div class="btn">Search</div>
+   </div><div class="tabbar new"><div><i>🏠</i>Home</div><div class="on"><i>🔎</i>Search</div><div><i>⬆</i>Upgrades</div><div><i>⚖</i>Compare</div><div><i>⋯</i>More</div></div></div></div>
+ <div class="opt"><h2>More</h2><p style="min-height:76px">More slides up a short list of the other tools: Route Map, Alliances, Points and Transfers.</p><div class="phone"><div class="top">✈ FLIGHT SEAT SEARCH <span>🌙 ⓘ Change PIN</span></div><div class="pad">
+    <div class="hi">Good evening</div><div class="hi2">Where are we looking today?</div>
+    <div class="card"><div class="lbl">Recent</div>
+     <div class="rec"><div><b>CLE → LHR</b> · Compare A/B/C</div><span>yesterday</span></div>
+     <div class="rec"><div><b>EWR ⇄ AMS</b> · Upgrades</div><span class="pill">3 new</span></div>
+     <div class="rec"><div><b>North America → Europe</b> · Biz</div><span>Dec 14</span></div>
+    </div>
+    <div class="grp">✈ FLIGHTS</div>
+    <div class="tiles">
+     <div class="tile"><i>🔎</i><b>Search</b><span>Award seats by route or region</span></div>
+     <div class="tile"><i>⬆</i><b>UA Upgrades</b><span>PlusPoints space, Hub Scan, Odds</span></div>
+     <div class="tile"><i>⚖</i><b>Compare</b><span>Build and compare up to 3 flights</span></div>
+     <div class="tile"><i>🗺</i><b>Route Map</b><span>Who flies where</span></div>
+    </div>
+    <div class="grp">◆ POINTS &amp; PROGRAMS</div>
+    <div class="tiles" style="grid-template-columns:1fr 1fr 1fr">
+     <div class="tile"><i>🤝</i><b>Alliances</b></div><div class="tile"><i>💰</i><b>Points</b></div><div class="tile"><i>🔁</i><b>Transfers</b></div>
+    </div>
+   </div><div class="dim"></div><div class="sheet"><div class="grab"></div>
+    <div class="mi"><i>🗺</i><div>Route Map<span>Who flies where</span></div></div>
+    <div class="mi"><i>🤝</i><div>Alliances<span>Partners by program</span></div></div>
+    <div class="mi"><i>💰</i><div>Points<span>Value a redemption</span></div></div>
+    <div class="mi"><i>🔁</i><div>Transfers<span>Card partners and bonuses</span></div></div>
+   </div><div class="tabbar new"><div><i>🏠</i>Home</div><div><i>🔎</i>Search</div><div><i>⬆</i>Upgrades</div><div><i>⚖</i>Compare</div><div class="on"><i>⋯</i>More</div></div></div></div>
+</div></div>
+</body></html>
