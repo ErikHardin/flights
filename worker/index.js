@@ -13,7 +13,7 @@
 //   RESEND_API_KEY       sends the emails and texts
 //   NOTIFY_PHONE         number for the email-to-text gateway
 //   ADMIN_EMAIL          where access requests and update requests go
-//   ANTHROPIC_KEY        Claude API key (Compare tab layover lookups)
+//   ANTHROPIC_KEY        Claude API key (Compare tab lookups, Million Miler photos)
 
 var CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -374,6 +374,29 @@ async function handleRequest(request, ctx) {
     return streamJson(ctx, flightsLookup(fFrom, fTo, fDate));
   }
 
+  // -- POST /read-flights - Million Miler "Add from photo": flights read from screenshots --
+  if (path === "read-flights" && request.method === "POST") {
+    var rb;
+    try { rb = await request.json(); } catch(e) {
+      return new Response(JSON.stringify({ error: "Invalid JSON" }), { status: 400, headers: CORS_HEADERS });
+    }
+    var rPinOk = false;
+    try { rPinOk = await layoverPinOk(rb.pin); } catch(e) {}
+    if (!rPinOk) {
+      return new Response(JSON.stringify({ error: "Not signed in" }), { status: 401, headers: CORS_HEADERS });
+    }
+    if (typeof ANTHROPIC_KEY === "undefined" || !ANTHROPIC_KEY) {
+      return new Response(JSON.stringify({ error: "ANTHROPIC_KEY secret is not set on the worker" }), { status: 500, headers: CORS_HEADERS });
+    }
+    var imgs = (Array.isArray(rb.images) ? rb.images : []).filter(function(im){
+      return im && READ_TYPES.indexOf(im.media_type) >= 0 && typeof im.data === "string" && im.data.length > 100 && im.data.length <= 6e6;
+    }).slice(0, 6);
+    if (!imgs.length) {
+      return new Response(JSON.stringify({ error: "No readable images (JPEG, PNG, WebP or GIF, up to 6)" }), { status: 400, headers: CORS_HEADERS });
+    }
+    return streamJson(ctx, readFlights(imgs));
+  }
+
   // GET only below this point
   if (request.method !== "GET") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: CORS_HEADERS });
@@ -590,4 +613,92 @@ async function flightsLookup(from, to, date) {
     };
   });
   return { flights: flights, note: String(parsed && parsed.note || "").slice(0, 300), lookedUpAt: new Date().toISOString() };
+}
+
+// -- Million Miler: flights read from screenshots of bookings --
+//
+// The app scales each photo down to a JPEG before sending it. Claude reads the
+// flights with structured output, so the answer is always this JSON shape.
+// Passenger names, seats and confirmation codes are in the pictures but are
+// neither asked for nor returned, and nothing is stored here.
+
+var READ_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+var READ_SYSTEM =
+  "You read airline booking screenshots: reservation details, trip lists, boarding passes, itinerary and " +
+  "receipt emails. List every flight segment shown, once each, in the order shown.\n\n" +
+  "For each segment give the marketing airline's two-letter IATA code and flight number as printed (UA 1541 " +
+  "is UA and 1541), and the departure and arrival airports' three-letter codes; when only city names are " +
+  "shown, use the main airport's code. The date is the local departure date; give the year only if the " +
+  "picture shows it, otherwise 0. operated_by is the two-letter code of the airline that flies it, from " +
+  "lines like \"Operated by ...\": regional brands count as their brand airline (United Express or SkyWest " +
+  "dba United Express is UA, Delta Connection is DL, American Eagle is AA). Use an empty string when nothing " +
+  "says who operates it. basic_economy and award are true only when the picture says so (Basic Economy, " +
+  "Main Basic, an award or miles booking). cabin is the cabin or fare name as printed, or an empty string.\n\n" +
+  "Do not guess a segment that is not shown. If no flight is shown, return an empty list and say what the " +
+  "pictures show in note. Never include passenger names, seats or confirmation codes.";
+
+var READ_SCHEMA = {
+  type: "object",
+  properties: {
+    flights: { type: "array", items: {
+      type: "object",
+      properties: {
+        airline: { type: "string" }, number: { type: "string" },
+        from: { type: "string" }, to: { type: "string" },
+        year: { type: "integer" }, month: { type: "integer" }, day: { type: "integer" },
+        operated_by: { type: "string" }, cabin: { type: "string" },
+        basic_economy: { type: "boolean" }, award: { type: "boolean" }
+      },
+      required: ["airline", "number", "from", "to", "year", "month", "day", "operated_by", "cabin", "basic_economy", "award"],
+      additionalProperties: false
+    }},
+    note: { type: "string" }
+  },
+  required: ["flights", "note"],
+  additionalProperties: false
+};
+
+async function readFlights(images) {
+  var content = images.map(function(im){
+    return { type: "image", source: { type: "base64", media_type: im.media_type, data: im.data } };
+  });
+  content.push({ type: "text", text: "List the flights in " + (images.length === 1 ? "this picture." : "these " + images.length + " pictures.") });
+  var r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": ANTHROPIC_KEY,
+      "anthropic-version": "2026-10-21",
+      "anthropic-beta": "server-side-fallback-2026-07-01"
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-5-5",
+      max_tokens: 8000,
+      output_config: { effort: "low", format: { type: "json_schema", schema: READ_SCHEMA } },
+      fallbacks: "default",
+      system: READ_SYSTEM,
+      messages: [{ role: "user", content: content }]
+    })
+  });
+  if (!r.ok) throw new Error("Claude API " + r.status + ": " + (await r.text()).slice(0, 300));
+  var resp = await r.json();
+  if (resp.stop_reason === "refusal") throw new Error("Claude declined to read these pictures");
+  if (resp.stop_reason === "max_tokens") throw new Error("Too many flights in one go; try fewer pictures");
+  var text = (resp.content || []).filter(function(b){ return b.type === "text"; }).map(function(b){ return b.text; }).join("");
+  var parsed = JSON.parse(text);
+  var code = function(v, n){ return String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, n); };
+  var flights = (Array.isArray(parsed.flights) ? parsed.flights : []).map(function(f){
+    return {
+      airline: code(f.airline, 2), number: String(f.number || "").replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 4),
+      from: code(f.from, 3), to: code(f.to, 3),
+      year: f.year >= 2000 && f.year <= 2100 ? f.year : 0, month: +f.month, day: +f.day,
+      operatedBy: code(f.operated_by, 2), cabin: String(f.cabin || "").slice(0, 40),
+      basic: !!f.basic_economy, award: !!f.award
+    };
+  }).filter(function(f){
+    return f.airline.length === 2 && f.number && f.from.length === 3 && f.to.length === 3 && f.from !== f.to &&
+      f.month >= 1 && f.month <= 12 && f.day >= 1 && f.day <= 31;
+  }).slice(0, 40);
+  return { flights: flights, note: String(parsed.note || "").slice(0, 300) };
 }
