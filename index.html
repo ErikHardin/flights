@@ -734,7 +734,7 @@
     <ul style="font-size:13px;color:var(--grey-text);line-height:1.7;margin-bottom:16px;padding-left:18px;">
       <li><strong>Search</strong> — one route at a time. Search by origin, destination, date range, and aircraft type, with departure and arrival times for each flight.</li>
       <li><strong>Hub Scan</strong> — one destination from every United hub at once. Pick a destination city or a whole region, a date (with an optional window of up to &plusmn;30 days) and a minimum number of seats, tap the hub chips to narrow the list, then Scan Hubs. Results come back as a table per hub, one column per upgrade class.</li>
-      <li><strong>Odds</strong> &mdash; how often a city pair shows space, rather than whether it does today. Enter two airport codes and the dates you could travel, choose how many nearby dates to include (&plusmn;3 days unless you change it; the result lists every date that had space), pick a class, and you get the odds of that upgrade showing up on the route for those dates, with a per-flight and per-weekday breakdown and all four classes side by side. When a pair shows nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region. United loads inventory close in, so a 0% a year out means &ldquo;not published yet&rdquo;, not &ldquo;never&rdquo;. Space that opened and has since gone still counts, and past dates can be rated too.</li>
+      <li><strong>Odds</strong> &mdash; a forecast of whether upgrade space will open, for any dates, whether they are next week or two years out. Enter two airport codes and the dates you could travel, choose how many nearby dates to include (&plusmn;3 days unless you change it), pick a class, and you get the chance that class opens on at least one of those dates, plus the chance for any one date, per flight and per weekday, and all four classes side by side. The number comes from how often space opened on that route in past periods of the same length, at the same time of year when there is enough history; a past departure only counts once a download was saved in the two weeks before it, since United loads most space close in. Any space already seen for your dates is listed under the number. When a pair forecasts nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region.</li>
     </ul>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Route Map</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
@@ -5696,23 +5696,12 @@ function deleteSavedSearch(ev, id) {
 // ── Recall ──
 function setVal(id, v) { var el = document.getElementById(id); if (el) el.value = v == null ? "" : v; }
 
-// Rolling entries re-anchor to today. Odds' date inputs carry min/max pinned to
-// the loaded export, and a value outside them is silently refused by the
-// control, so clamp and report rather than restoring something that won't stick.
+// Rolling entries re-anchor to today.
 function recallDates(r) {
-  var p = r.params, out = { start:p.start, end:p.end, date:p.date, trimmed:false };
+  var p = r.params, out = { start:p.start, end:p.end, date:p.date };
   if (r.rolling !== null && r.rolling !== undefined) {
     if (r.view === "hub") out.date = todayISO();
     else { out.start = todayISO(); out.end = shiftISODate(out.start, Math.max(r.rolling - 1, 0)); }
-  }
-  if (r.view === "odds") {
-    var b = upgradeDateBounds();
-    if (b.first) {
-      var s = out.start < b.first ? b.first : out.start;
-      var e = out.end   > b.last  ? b.last  : out.end;
-      if (s !== out.start || e !== out.end) out.trimmed = true;
-      out.start = s; out.end = e;
-    }
   }
   return out;
 }
@@ -5740,11 +5729,6 @@ function recallSearch(id) {
     setVal("oddsMin", r.params.min || "1");
     setVal("oddsFlex", r.params.flex || "0");   // older saves searched the exact dates
     runOdds();
-    if (d.trimmed) {
-      var out = document.getElementById("oddsResults");
-      if (out) out.insertAdjacentHTML("afterbegin",
-        '<div class="scan-note" style="margin:0 2px 8px">Dates trimmed to the range the export covers.</div>');
-    }
     return;
   }
 
@@ -5916,41 +5900,9 @@ async function loadUpgradeHistory() {
   }
 }
 
-// Space is loaded close in, so a past date only counts properly if a download
-// holding that class was saved in the two weeks before it. Returns how many of
-// the range's past dates there are and how many had no such download, or null
-// when the range is all ahead of today or the history hasn't loaded.
-function oddsCoverage(a, fc) {
-  var today = todayISO();
-  if (a.start >= today || !upgradeHistory) return null;
-  var pastEnd = a.end < today ? a.end : shiftISODate(today, -1);
-  var dl = upgradeHistoryDaysByClass[fc] || [], past = 0, bare = 0, j = 0;
-  for (var d = a.start; d <= pastEnd; d = shiftISODate(d, 1)) {
-    past++;
-    var from = shiftISODate(d, -14);
-    while (j < dl.length && dl[j] < from) j++;      // dates rise, so the window only moves on
-    if (!(j < dl.length && dl[j] <= d)) bare++;
-  }
-  return { past:past, bare:bare, none: bare === past && a.end < today };
-}
-
-function oddsHistoryNote(a) {
-  if (a.start >= todayISO()) return "";
-  var c = oddsCoverage(a, oddsClass);
-  if (!c) return " Past dates are still loading.";
-  if (!c.bare) return "";
-  return " "+c.bare+" of the "+c.past+" past date"+(c.past === 1 ? "" : "s")+" here "+(c.bare === 1 ? "has" : "have")+
-         " little "+oddsClass+" data, so the odds may read low.";
-}
-
 // ── Odds ──
-// "How often does this pair show PZ?", rather than "is there space today".
-//
-// The rate is per download: of the saved downloads holding this class that
-// were taken by the last date searched (so could have shown it), how many
-// showed space on this pair on any of those dates. Space seen once in 70
-// downloads reads as 1 in 70, however short the range. Without the saved
-// history it falls back to today's file alone, which can only say yes or no.
+// "What are the chances PZ opens on these dates?", for any dates, near or
+// years out. See the Forecast section below for how the number is made.
 var oddsClass  = "PZ";     // single-select chip
 var lastOdds   = null;     // args on screen, for redraws
 var oddsBounds = null;     // memoized {first,last} of the loaded rows
@@ -6022,32 +5974,23 @@ function buildOddsPanel() {
   loadUpgradeHistory();
 }
 
-// Default range: today through the last date the export carries. Today is
-// clamped up to the first date in the file, so an export that starts in the
-// future still yields a valid range rather than one full of empty days.
+// Default range: today and the month after it. The pickers are left
+// unbounded, because Odds forecasts any dates, not just the ones in the file.
 function seedOddsDates() {
-  var b = upgradeDateBounds();
   var s = document.getElementById("oddsStart"), e = document.getElementById("oddsEnd");
-  if (!s || !e || !b.first) return;
-  if (!s.value) { var t = todayISO(); s.value = t < b.first ? b.first : t; }
+  if (!s || !e) return;
+  if (!s.value) s.value = todayISO();
   // A month out: both pickers open near today rather than nine months apart,
   // and the first result is still a rate rather than a one-day coin flip.
-  if (!e.value) {
-    var end = shiftISODate(s.value, 30);
-    e.value = end > b.last ? b.last : end;
-  }
-  s.min = e.min = b.first;
-  s.max = e.max = b.last;
+  if (!e.value) e.value = shiftISODate(s.value, 30);
 }
 
-// Picking a Travel From date moves Travel To a week past it (held to the
-// last date the export carries), so the usual "this week" window is one tap.
+// Picking a Travel From date moves Travel To a week past it, so the usual
+// "this week" window is one tap.
 function syncOddsEnd() {
   var s = document.getElementById("oddsStart"), e = document.getElementById("oddsEnd");
   if (!s || !e || !s.value) return;
-  var end = shiftISODate(s.value, 7);
-  if (e.max && end > e.max) end = e.max;
-  e.value = end;
+  e.value = shiftISODate(s.value, 7);
 }
 
 function oddsControlsHTML() {
@@ -6167,18 +6110,6 @@ function scopeSize(code) { return nearbyScope(code).__count; }
 // alone puts Atlanta above LGA, and Atlanta is not a New York substitute.
 function nearbyTierRank(tier) {
   return tier === "same city" ? 0 : tier === "same time zone" ? 1 : 2;
-}
-
-// The saved downloads holding class fc that were taken on or before end, so
-// could have shown a date in the range. With no history loaded, today's file
-// is the one download, as long as it holds the class.
-function oddsDownloads(fc, end) {
-  if (!upgradeHistory) return (csvUpgradeByClass[fc] || []).length ? 1 : 0;
-  var n = 0;
-  upgradeHistorySnaps.forEach(function(x){
-    if (x.day && x.day <= end && x.classes.indexOf(fc) !== -1) n++;
-  });
-  return n;
 }
 
 // One pass over every loaded class, collecting everything the panel needs:
@@ -6301,11 +6232,8 @@ function runOdds() {
   if (s > e) return bail("The travel range ends before it starts.");
 
   var flex = parseInt((document.getElementById("oddsFlex")||{}).value||"0", 10) || 0;
-  // Widened, but not past the dates the data covers: days it can't hold would
-  // count as days without space and drag the rate down.
-  var ws = shiftISODate(s, -flex), we = shiftISODate(e, flex), bd = upgradeDateBounds();
-  if (bd.first && ws < bd.first) ws = s < bd.first ? s : bd.first;
-  if (bd.last  && we > bd.last)  we = e > bd.last  ? e : bd.last;
+  // A forecast, so any dates will do: nothing is clamped to what the file holds.
+  var ws = shiftISODate(s, -flex), we = shiftISODate(e, flex);
   // start/end are what gets searched; picked is what was asked for, for the labels.
   if (!lastOdds || lastOdds.origin !== a || lastOdds.dest !== b) oddsTimelineFlight = null;
   lastOdds = { origin:a, dest:b, start:ws, end:we, min:min, picked:{ start:s, end:e, flex:flex } };
@@ -6339,36 +6267,158 @@ function oddsDatesHTML(days, picked) {
     var mine = picked && d >= picked.start && d <= picked.end;
     return mine ? '<b style="color:var(--text)">'+label+'</b>' : label;
   });
-  return '<div class="odds-frac" style="margin-top:6px;line-height:1.5">Space on '+shown.join(", ")+
+  return '<div class="odds-frac" style="margin-top:6px;line-height:1.5">Already seen on '+shown.join(", ")+
          (list.length > 16 ? ' and '+(list.length - 16)+' more' : '')+'</div>';
 }
+
+// ── Forecast ──
+// Odds is a forecast: the chance upgrade space opens on at least one of your
+// dates, whenever they are, from how often it opened on this route in past
+// periods of the same length. Dates still in the file and dates years out are
+// judged the same way; what has already shown for your dates is listed under
+// the number, not folded into it.
+//
+// A past departure only counts once a download holding the class was saved in
+// the two weeks before it, because space is loaded close in and a date nobody
+// looked at near departure would read as "never opened". Periods nearest in
+// season are preferred when there are enough of them.
+var FORECAST_SETTLE_DAYS = 14;   // a download this close before departure settles it
+var FORECAST_SEASON_DAYS = 45;   // "same season": within this many calendar days
+var FORECAST_MIN_PERIODS = 10;   // fewer than this and the estimate widens
+
+// Every date a pair showed space on, by class (with the flights) and in any
+// class, for the pairs keep(o, d) asks for. One pass over the history.
+function forecastPass(keep, min) {
+  var pairs = {};
+  (upgradeHistory || []).forEach(function(h){
+    if (!keep(h.o, h.d)) return;
+    var k = h.o + "|" + h.d;
+    var p = pairs[k] || (pairs[k] = { o:h.o, d:h.d, any:{}, open:{} });
+    var open = p.open[h.fc] || (p.open[h.fc] = {});
+    for (var i = 0; i < h.dates.length; i++) {
+      var n = isoDayNumber(h.dates[i]);
+      p.any[n] = 1;
+      if (h.seats[i] < min) continue;
+      var hit = false;
+      eachHistorySnap(h.runs[i], min, function(){ hit = true; });
+      if (hit) (open[n] = open[n] || {})[h.f] = 1;
+    }
+  });
+  return pairs;
+}
+
+// Download days per class as day numbers, for the settle test.
+function forecastDownloadDays(fc) {
+  return (upgradeHistoryDaysByClass[fc] || []).map(isoDayNumber);
+}
+
+// Calendar distance in days between two day numbers, ignoring the year.
+function seasonGap(a, b) {
+  function doy(n) {
+    var d = new Date(n * 864e5), y = Date.UTC(d.getUTCFullYear(), 0, 1) / 864e5;
+    return n - y;
+  }
+  var g = Math.abs(doy(a) - doy(b)) % 365;
+  return Math.min(g, 365 - g);
+}
+
+// The forecast for one pair and class over a period of len days starting on
+// startN (a day number). Null when no past date of this class has settled.
+function forecastPair(pair, fc, len, startN) {
+  if (!pair) return null;
+  var anyDays = Object.keys(pair.any).map(Number);
+  if (!anyDays.length) return null;
+  var lo = Math.min.apply(null, anyDays), hi = Math.max.apply(null, anyDays);
+  var today = isoDayNumber(todayISO()), dl = forecastDownloadDays(fc);
+  var open = pair.open[fc] || {}, settled = [], isSettled = {};
+  // Settled: departed, within the span the pair shows up in at all (so a route
+  // that wasn't flying doesn't count as dry), and seen close in.
+  var j = 0;
+  for (var n = lo; n <= Math.min(hi, today - 1); n++) {
+    while (j < dl.length && dl[j] < n - FORECAST_SETTLE_DAYS) j++;
+    if (j < dl.length && dl[j] <= n) { settled.push(n); isSettled[n] = 1; }
+  }
+  if (!settled.length) return null;
+
+  // How many settled days run on unbroken from each one.
+  var run = {};
+  for (var i = settled.length - 1; i >= 0; i--) run[settled[i]] = 1 + (run[settled[i] + 1] || 0);
+
+  function periods(L, seasonal) {
+    return settled.filter(function(s){
+      return run[s] >= L && (!seasonal || seasonGap(s, startN) <= FORECAST_SEASON_DAYS);
+    });
+  }
+  // The longest period up to len that the history has enough of; a longer
+  // range is then scaled up from it.
+  var L = len;
+  while (L > 1 && periods(L, false).length < FORECAST_MIN_PERIODS) L--;
+  var seasonal = periods(L, true).length >= FORECAST_MIN_PERIODS;
+  var starts = periods(L, seasonal);
+  var hits = starts.filter(function(s){
+    for (var k = 0; k < L; k++) if (open[s + k]) return true;
+    return false;
+  }).length;
+  var pL = starts.length ? hits / starts.length : 0;
+  var p = L === len ? pL : 1 - Math.pow(1 - pL, len / L);
+
+  // Single days from the same stretch of history, for the per-date rate and
+  // the weekday and flight breakdowns.
+  var days = seasonal
+    ? settled.filter(function(n){ return seasonGap(n, startN) <= FORECAST_SEASON_DAYS + len; })
+    : settled;
+  var openDays = 0, flights = {}, wk = [], k;
+  for (k = 0; k < 7; k++) wk.push({ n:0, open:0 });
+  days.forEach(function(n){
+    var w = wk[new Date(n * 864e5).getUTCDay()];
+    w.n++;
+    if (open[n]) {
+      openDays++; w.open++;
+      Object.keys(open[n]).forEach(function(f){ flights[f] = (flights[f] || 0) + 1; });
+    }
+  });
+  return {
+    pct: 100 * p, dayPct: days.length ? 100 * openDays / days.length : 0,
+    periods: starts.length, periodLen: L, scaled: L !== len, seasonal: seasonal,
+    days: days.length, first: days[0], last: days[days.length - 1],
+    flights: flights, weekdays: wk
+  };
+}
+
+function dayNumberISO(n) { return new Date(n * 864e5).toISOString().slice(0, 10); }
 
 function renderOdds(a) {
   var out = document.getElementById("oddsResults");
   var cnt = document.getElementById("oddsCount");
   if (!out) return;
-  var b = upgradeDateBounds();
 
-  // A range that misses the export entirely is a date problem, not a route
-  // result, so say what the file actually holds rather than reporting 0%.
-  if (!b.first || a.end < b.first || a.start > b.last) {
-    out.innerHTML = '<div class="empty-state"><div class="empty-icon">📅</div>'+
-      (b.first ? 'No data for those dates. The export covers '+formatDate(b.first)+' to '+formatDate(b.last)+'.'
-               : 'No upgrade data loaded yet.')+'</div>';
+  // The forecast is built from the saved downloads, so there is nothing to
+  // say until they arrive.
+  if (!upgradeHistory) {
+    out.innerHTML = '<div class="empty-state"><div class="empty-icon">⏳</div>'+
+      (upgradeHistoryLoading ? 'Loading past upgrade data. The forecast is built from it.'
+                             : 'Past upgrade data hasn\u2019t loaded, so there\u2019s nothing to forecast from yet.')+'</div>';
     if (cnt) cnt.textContent = "—";
     return;
   }
 
-  var st       = oddsStats(a.origin, a.dest, a.start, a.end, a.min);
+  var st       = oddsStats(a.origin, a.dest, a.start, a.end, a.min);   // what has already shown for these dates
   var classes  = activeUpgradeClasses();
-  var mine     = st.byClass[oddsClass] || { snaps:{}, days:{} };
-  var dl       = oddsDownloads(oddsClass, a.end);       // the denominator
-  var hits     = countKeys(mine.snaps);
-  var pct      = oddsPct(hits, dl);
-  var roster   = Object.keys(st.roster);
+  var len      = daysInclusive(a.start, a.end), startN = isoDayNumber(a.start);
+  var scopeO   = nearbyScope(a.origin), scopeD = nearbyScope(a.dest);
+  var pairs    = forecastPass(function(o, d){
+    return (o === a.origin && (d === a.dest || scopeD[d])) || (d === a.dest && scopeO[o]) ||
+           (o === a.dest && d === a.origin);
+  }, a.min);
+  var fwd      = pairs[a.origin+"|"+a.dest], rev = pairs[a.dest+"|"+a.origin];
+  var fcast    = {};
+  classes.forEach(function(fc){ fcast[fc] = forecastPair(fwd, fc, len, startN); });
+  var mine     = fcast[oddsClass];
+  var pct      = mine ? mine.pct : 0;
+  var seenDays = (st.byClass[oddsClass] || { days:{} }).days;
   var pairCity = function(c){ return AIRPORT_CITIES[c] ? ' <span style="color:var(--grey-light);font-weight:500">'+AIRPORT_CITIES[c]+'</span>' : ''; };
 
-  if (cnt) cnt.textContent = fmtPct(pct);
+  if (cnt) cnt.textContent = mine ? fmtPct(pct) : "—";
 
   // ── Unknown airport ────────────────────────────────────────────────────────
   var unknown = [a.origin, a.dest].filter(function(c){ return !st.seen[c]; });
@@ -6389,73 +6439,73 @@ function renderOdds(a) {
           ? 'United publishes no upgrade space there. Same city, though: '+swaps.join('; ')+'.'
           : 'United only publishes upgrade space on its own flights, so a non-UA airport won\'t be here — check the code'+(unknown.length > 1 ? 's' : '')+'.')+
       '</div></div>';
+    if (cnt) cnt.textContent = "—";
     return;
   }
 
   // ── Headline ───────────────────────────────────────────────────────────────
-  var never = hits === 0;
-  var noData = never && (!dl || !!(oddsCoverage(a, oddsClass) || {}).none);
+  var never = !!mine && pct === 0;
   var hero = '<div class="odds-hero">'+
     '<div class="odds-pair">'+a.origin+pairCity(a.origin)+' → '+a.dest+pairCity(a.dest)+' · '+oddsClass+
       (a.min > 1 ? ' · '+a.min+'+ seats' : '')+'</div>'+
-    '<div class="odds-pct" style="color:'+oddsColor(pct)+'">'+(never ? (noData ? "No data" : "Never") : fmtPct(pct))+'</div>'+
+    '<div class="odds-pct" style="color:'+oddsColor(pct)+'">'+(mine ? fmtPct(pct) : "No data")+'</div>'+
+    '<div class="odds-frac">'+(mine
+      ? 'Chance '+oddsClass+' opens on at least one of these '+len+' day'+(len === 1 ? '' : 's')
+      : 'No past '+oddsClass+' data on this route to forecast from')+'</div>'+
     '<div class="odds-frac">'+formatDate(a.start)+' – '+formatDate(a.end)+'</div>'+
     (a.picked && a.picked.flex ? '<div class="odds-frac">Your dates '+dateSpan(a.picked.start, a.picked.end)+' ± '+a.picked.flex+' days</div>' : '')+
-    oddsDatesHTML(mine.days, a.picked)+
+    (mine && len > 1 ? '<div class="odds-frac">Any one date: '+fmtPct(mine.dayPct)+'</div>' : '')+
+    oddsDatesHTML(seenDays, a.picked)+
   '</div>';
 
-  // ── Never seen ─────────────────────────────────────────────────────────────
+  // ── Never opened ───────────────────────────────────────────────────────────
   var notes = "";
   if (never) {
-    var others = classes.filter(function(fc){ return fc !== oddsClass && countKeys(st.byClass[fc].snaps); })
-      .map(function(fc){ return fc+' '+fmtPct(oddsPct(countKeys(st.byClass[fc].snaps), oddsDownloads(fc, a.end))); });
-    var revN = countKeys((st.revByClass[oddsClass]||{snaps:{}}).snaps);
-    notes = '<div class="odds-card"><h4>No '+oddsClass+' in this range</h4>'+
+    var others = classes.filter(function(fc){ return fc !== oddsClass && fcast[fc] && fcast[fc].pct > 0; })
+      .map(function(fc){ return fc+' '+fmtPct(fcast[fc].pct); });
+    var revF = forecastPair(rev, oddsClass, len, startN);
+    notes = '<div class="odds-card"><h4>'+oddsClass+' hasn\u2019t opened here</h4>'+
       '<div style="font-size:12.5px;color:var(--grey-text);line-height:1.6">'+
-        (countKeys(st.pairAnyDays)
-          ? a.origin+'→'+a.dest+' flies here — it shows up on '+countKeys(st.pairAnyDays)+' day'+(countKeys(st.pairAnyDays) === 1 ? '' : 's')+' — but never with '+oddsClass+
-            (a.min > 1 ? ' at '+a.min+'+ seats' : '')+'.'
-          : a.origin+'→'+a.dest+' has no upgrade space of any class in this range.')+
+        a.origin+'→'+a.dest+' showed no '+oddsClass+(a.min > 1 ? ' at '+a.min+'+ seats' : '')+
+        ' on any of the '+mine.days+' past departures this forecast is based on.'+
         (others.length ? '<br>Other classes on this pair: '+others.join(', ')+'.' : '')+
-        (revN ? '<br>The other direction does better: '+a.dest+'→'+a.origin+' shows '+oddsClass+' '+fmtPct(oddsPct(revN, dl))+'. Tap ⇄ to see it.' : '')+
+        (revF && revF.pct > 0 ? '<br>The other direction does better: '+a.dest+'→'+a.origin+' forecasts '+oddsClass+' '+fmtPct(revF.pct)+'. Tap ⇄ to see it.' : '')+
       '</div></div>';
   }
 
   // ── Nearby alternatives ────────────────────────────────────────────────────
   // Shown when this pair has nothing, or when a neighbour clearly beats it —
-  // twice the downloads and at least five points, so a route that is merely
+  // twice the chance and at least five points, so a route that is merely
   // pipped stays quiet.
-  var altRows = Object.keys(st.alts).map(function(k){
-    var x = st.alts[k];
-    return { o:x.o, t:x.t, tier:x.tier, n:countKeys(x.snaps) };
-  });
-  var bestAlt = altRows.reduce(function(b, x){ return !b || x.n > b.n ? x : b; }, null);
-  var beaten  = bestAlt && bestAlt.n >= 2 * hits &&
-                oddsPct(bestAlt.n, dl) - pct >= 5;
+  var altRows = Object.keys(pairs).map(function(k){ return pairs[k]; }).filter(function(p){
+    return p !== fwd && p !== rev && ((p.o === a.origin && scopeD[p.d]) || (p.d === a.dest && scopeO[p.o]));
+  }).map(function(p){
+    var f = forecastPair(p, oddsClass, len, startN);
+    return f ? { o:p.o, t:p.d, tier:(p.o === a.origin ? scopeD[p.d] : scopeO[p.o]), p:f.pct } : null;
+  }).filter(Boolean);
+  var bestAlt = altRows.reduce(function(b, x){ return !b || x.p > b.p ? x : b; }, null);
+  var beaten  = bestAlt && bestAlt.p >= 2 * pct && bestAlt.p - pct >= 5;
   var nearbyCard = "";
-  if (never || beaten) {
-    var better = altRows.filter(function(x){ return x.n > hits; })
-      .sort(function(x, y){ return nearbyTierRank(x.tier) - nearbyTierRank(y.tier) || y.n - x.n; })
+  if (!mine || never || beaten) {
+    var better = altRows.filter(function(x){ return x.p > pct; })
+      .sort(function(x, y){ return nearbyTierRank(x.tier) - nearbyTierRank(y.tier) || y.p - x.p; })
       .slice(0, 5);
-    var bestShown = better.reduce(function(b, x){ return !b || x.n > b.n ? x : b; }, null);
-    var bestPct   = bestShown ? oddsPct(bestShown.n, dl) : 0;
+    var bestPct = better.reduce(function(m, x){ return Math.max(m, x.p); }, 0);
     nearbyCard = '<div class="odds-card"><h4>Nearby instead</h4>'+
       (better.length
         ? '<table class="odds-table">'+better.map(function(x){
-            var p = oddsPct(x.n, dl);
             return '<tr>'+
               '<td class="k">'+x.o+' → '+x.t+'<div class="odds-tier">'+x.tier+'</div></td>'+
-              '<td>'+oddsBar(p, bestPct)+'</td>'+
-              '<td class="v" style="color:'+oddsColor(p)+'">'+fmtPct(p)+'</td>'+
-              
+              '<td>'+oddsBar(x.p, bestPct)+'</td>'+
+              '<td class="v" style="color:'+oddsColor(x.p)+'">'+fmtPct(x.p)+'</td>'+
             '</tr>';
           }).join("")+'</table>'
         // No neighbour beating a zero is itself the answer: the whole area is
         // dry, not just this pair.
         : '<div style="font-size:12.5px;color:var(--grey-text);line-height:1.6">'+
             (scopeSize(a.origin) + scopeSize(a.dest)
-              ? 'No airport near '+a.origin+' or '+a.dest+' shows '+oddsClass+
-                ' in this range either — the whole area is dry, not just this route.'
+              ? 'No airport near '+a.origin+' or '+a.dest+' does better for '+oddsClass+
+                ' at this time of year either — the whole area is dry, not just this route.'
               : 'No nearby airports to compare: the data carries no timezone for '+
                 (scopeSize(a.origin) ? a.dest : a.origin)+'.')+
           '</div>')+
@@ -6463,64 +6513,58 @@ function renderOdds(a) {
   }
 
   // ── All four classes ───────────────────────────────────────────────────────
-  // Each class against its own downloads: the early ones were PZ only.
-  var classDl   = classes.map(function(fc){ return oddsDownloads(fc, a.end); });
-  var classPcts = classes.map(function(fc, ci){ return oddsPct(countKeys(st.byClass[fc].snaps), classDl[ci]); });
-  var classMax  = Math.max.apply(null, classPcts.concat([0]));
-  var classRows = classes.map(function(fc, ci){
-    var n = countKeys(st.byClass[fc].snaps), p = classPcts[ci];
-    // A past range no download of this class covered is a gap, not a 0%.
-    var cov = n ? null : oddsCoverage(a, fc);
-    if (!classDl[ci] || (cov && cov.none)) return '<tr class="'+(fc === oddsClass ? 'odds-row-on' : '')+'">'+
-      '<td class="k">'+fc+'</td><td></td><td class="v" style="color:var(--grey-light)">No data</td></tr>';
-    return '<tr class="'+(fc === oddsClass ? 'odds-row-on' : '')+'">'+
+  var classMax  = classes.reduce(function(m, fc){ return Math.max(m, fcast[fc] ? fcast[fc].pct : 0); }, 0);
+  var classRows = classes.map(function(fc){
+    var f = fcast[fc], on = fc === oddsClass ? 'odds-row-on' : '';
+    if (!f) return '<tr class="'+on+'"><td class="k">'+fc+'</td><td></td><td class="v" style="color:var(--grey-light)">No data</td></tr>';
+    return '<tr class="'+on+'">'+
       '<td class="k">'+fc+'</td>'+
-      '<td>'+oddsBar(p, classMax)+'</td>'+
-      '<td class="v" style="color:'+(fc === oddsClass ? 'var(--blue-dark)' : oddsColor(p))+'">'+fmtPct(p)+'</td>'+
-      
+      '<td>'+oddsBar(f.pct, classMax)+'</td>'+
+      '<td class="v" style="color:'+(fc === oddsClass ? 'var(--blue-dark)' : oddsColor(f.pct))+'">'+fmtPct(f.pct)+'</td>'+
     '</tr>';
   }).join("");
-  var classCard = '<div class="odds-card"><h4>Every class, same range</h4>'+
+  var classCard = '<div class="odds-card"><h4>Every class, same dates</h4>'+
     '<table class="odds-table">'+classRows+'</table></div>';
 
   // ── Day of week ────────────────────────────────────────────────────────────
-  // Downloads that showed space on that weekday, out of the same downloads.
-  var days = daysInclusive(a.start, a.end);
-  var dowInRange = [0,0,0,0,0,0,0];
-  for (var i = 0; i < days; i++) dowInRange[isoWeekday(shiftISODate(a.start, i))]++;
+  // The chance a single departure on that weekday opens.
   var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   var dowCard = "";
-  if (!never) {
-    var dowPcts = DOW.map(function(_, i){ return oddsPct(countKeys(st.perWeekday[i]), dl); });
+  if (mine && !never) {
+    var dowPcts = mine.weekdays.map(function(w){ return oddsPct(w.open, w.n); });
     var dowMax  = Math.max.apply(null, dowPcts.concat([0]));
-    dowCard = '<div class="odds-card"><h4>By day of week</h4><table class="odds-table">'+
+    dowCard = '<div class="odds-card"><h4>Any one date, by day of week</h4><table class="odds-table">'+
       DOW.map(function(name, i){
-        var n = countKeys(st.perWeekday[i]), p = dowPcts[i];
+        var p = dowPcts[i];
         return '<tr><td class="k">'+name+'</td><td>'+oddsBar(p, dowMax)+'</td>'+
-          '<td class="v" style="color:'+oddsColor(p)+'">'+(dowInRange[i] ? fmtPct(p) : '—')+'</td>'+
+          '<td class="v" style="color:'+oddsColor(p)+'">'+(mine.weekdays[i].n ? fmtPct(p) : '—')+'</td>'+
           '</tr>';
       }).join("")+'</table></div>';
   }
 
   // ── Per flight ─────────────────────────────────────────────────────────────
+  // Of the past departures the forecast uses, how many had space on each flight.
+  var roster = {};
+  Object.keys(st.roster).forEach(function(f){ roster[f] = 1; });
+  if (mine) Object.keys(mine.flights).forEach(function(f){ roster[f] = 1; });
   var flightCard = "";
-  if (roster.length) {
-    var rows = roster.map(function(f){
-      return { flight:f, n:countKeys(st.perFlight[f] || {}) };
+  if (countKeys(roster)) {
+    var rows = Object.keys(roster).map(function(f){
+      return { flight:f, p: mine && mine.days ? oddsPct(mine.flights[f] || 0, mine.days) : 0 };
     }).sort(function(x, y){
-      if (y.n !== x.n) return y.n - x.n;
+      if (y.p !== x.p) return y.p - x.p;
       return x.flight < y.flight ? -1 : 1;
     });
-    var flightMax = oddsPct(rows.length ? rows[0].n : 0, dl);   // rows are sorted desc
+    var flightMax = rows.length ? rows[0].p : 0;   // rows are sorted desc
     flightCard = '<div class="odds-card"><h4>'+
-      (never ? 'Flights seen on this pair' : 'Which flights carry it')+
+      (never || !mine ? 'Flights seen on this pair' : 'Which flights carry it (any one date)')+
       '</h4><table class="odds-table">'+
       rows.map(function(r){
-        var p = oddsPct(r.n, dl), open = oddsTimelineFlight === r.flight;
+        var open = oddsTimelineFlight === r.flight;
         return '<tr><td class="k"><button type="button" class="odds-flight-btn" aria-expanded="'+open+'"'+
             ' onclick="toggleOddsTimeline(\''+r.flight+'\')">'+r.flight+(open ? ' ▴' : ' ▾')+'</button></td>'+
-          '<td>'+oddsBar(p, flightMax)+'</td>'+
-          '<td class="v" style="color:'+oddsColor(p)+'">'+fmtPct(p)+'</td>'+
+          '<td>'+oddsBar(r.p, flightMax)+'</td>'+
+          '<td class="v" style="color:'+oddsColor(r.p)+'">'+fmtPct(r.p)+'</td>'+
           '</tr>'+
           (open ? '<tr><td colspan="3">'+spaceTimelineHTML(a.origin, a.dest, r.flight)+'</td></tr>' : '');
       }).join("")+'</table>'+
@@ -6531,10 +6575,9 @@ function renderOdds(a) {
   var legend  = classes.filter(function(fc){ return UPGRADE_CLASS_LABELS[fc]; })
     .map(function(fc){ return fc+" = "+UPGRADE_CLASS_LABELS[fc]; }).join(", ");
   var missing = UPGRADE_CLASSES.filter(function(fc){ return classes.indexOf(fc) === -1; });
-  // Just the cabin key and any class with no export — the codes are the one
-  // thing the tables above can't explain themselves.
-  var source = upgradeHistory ? '' : 'Past data hasn\u2019t loaded yet, so this uses today\u2019s file only.';
-  var note = '<div class="scan-note">'+source+oddsHistoryNote(a)+
+  var note = '<div class="scan-note">The forecast is how often space opened on this route in past periods like yours. '+
+    'A past departure counts once a download was saved in the two weeks before it, since United loads most space close in.'+
+    (upgradeHistoryDays.length ? ' Saved history starts '+formatDate(upgradeHistoryDays[0])+'.' : '')+
     (legend ? ' '+legend+'.' : '')+
     (missing.length ? ' No export published yet for '+missing.join(", ")+'.' : '')+
   '</div>';
