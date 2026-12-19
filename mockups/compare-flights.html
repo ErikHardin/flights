@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compare flights (mockup)</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compare flights — build and compare (mockup)</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
 :root{--bg:#1b1b1d;--surface:#262628;--surface2:#303033;--border:#414145;--text:#ededed;--grey:#b4b4b8;--grey-l:#8c8c92;--blue-pale:#22324a;--blue-dark:#8bb8f0;--blue:#4f8fdc;--green-pale:#1c3328;--green:#5cc98a;--green-b:#2f6b4a;--new:#f0a04b;
 --a:#4f8fdc;--b:#e0a245;--c:#b07ce8}
@@ -44,76 +44,120 @@ td.best{color:var(--green);font-weight:700}.mono{font-family:'DM Mono',monospace
 .j{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 9px;margin-bottom:7px}
 .jh{display:flex;align-items:center;gap:6px;font-weight:700;font-size:11.5px;margin-bottom:5px}.jh .badge{width:18px;height:18px;font-size:10px;border-radius:5px}.jh .t{margin-left:auto;font-family:'DM Mono',monospace}
 .jl{font-size:10.5px;line-height:1.5;color:var(--grey)}.jl b{color:var(--text);font-family:'DM Mono',monospace;font-weight:600}.jl .lay{color:var(--grey-l);padding-left:10px;border-left:2px dotted var(--grey-l);margin:2px 0 2px 3px}
+.leg{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 9px;margin-bottom:6px}
+.legh{display:flex;justify-content:space-between;font-size:9.5px;font-weight:700;letter-spacing:.07em;color:var(--grey-l);margin-bottom:3px}.legh span{color:var(--blue-dark);letter-spacing:0;font-size:10.5px}
+.conn{margin:-2px 0 4px 14px;padding:4px 0 6px 10px;border-left:2px dotted var(--grey-l);font-size:10.5px;color:var(--grey)}.conn b{color:var(--text)}
+.mini{font-size:10.5px;padding:6px 8px;margin-bottom:5px}.mini .tm{font-size:11px}
+.ok{color:var(--green);font-weight:600}.warn{color:var(--new);font-weight:600}
+.addleg{border:1.5px dashed var(--border);border-radius:10px;text-align:center;font-size:11.5px;font-weight:600;color:var(--grey);padding:7px;margin-bottom:6px}
+.seg3 div{font-size:10.5px}
+.lo{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:8px 9px;margin-bottom:8px}
+.loh{display:flex;align-items:center;gap:6px;font-weight:700;font-size:12px}.loh .badge{width:18px;height:18px;font-size:10px;border-radius:5px}.loh .t{margin-left:auto;font-family:'DM Mono',monospace;font-size:11.5px}
+.term{display:flex;align-items:center;gap:6px;margin:6px 0 4px;font-size:10.5px}.tbox{font-family:'DM Mono',monospace;font-weight:700;font-size:11px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:2px 6px}.tarr{color:var(--grey-l);font-size:10px;flex:1;text-align:center;border-bottom:1px dashed var(--grey-l);line-height:12px;padding-bottom:1px}
+.kv{display:flex;justify-content:space-between;font-size:10.5px;padding:2px 0;color:var(--grey)}.kv b{color:var(--text)}
+.lounge{display:flex;justify-content:space-between;font-size:10.5px;background:var(--surface2);border-radius:6px;padding:4px 7px;margin-top:4px}.lounge span{color:var(--grey-l);font-size:9.5px}
+.sw{position:absolute;top:7px;height:8px;background:var(--new);border-radius:2px}
 </style></head><body>
-<h1>Compare — line up to 3 flights side by side</h1>
-<div class="intro">Dashed orange marks what's new. Sample trip: Cleveland → London, business class, three one-stop options (United via Newark, American via Chicago, Air Canada via Toronto). Times and aircraft are illustrative. Each flight is labelled <b style="color:var(--a)">A</b>, <b style="color:var(--b)">B</b> or <b style="color:var(--c)">C</b> and keeps that colour on every screen.</div>
+<h1>Compare — build up to 3 flights leg by leg and compare them</h1>
+<div class="intro">Dashed orange marks what changed from the first version. You build each flight one leg at a time, so the legs can be on any airline and don't have to be sold together. Sample trip: Cleveland → London, business class. <b style="color:var(--a)">A</b> United + United via Newark · <b style="color:var(--b)">B</b> United + British Airways via Newark (you change terminals) · <b style="color:var(--c)">C</b> Air Canada + Air Canada via Toronto. Times, terminals, connection times and lounges are illustrative.</div>
 <div class="row">
 
  <!-- 1 -->
- <div class="opt"><h2>1 · The Compare tab</h2><p>A new <b>Compare</b> tab sits in the Flights group. It has three slots. Fill one by tapping <b>+ Add flight</b>; remove one with ✕. Compare is available once two slots are filled.</p>
+ <div class="opt"><h2>1 · The Compare tab</h2><p>Three slots: A, B and C. Each slot shows every leg of that flight and the layover between legs. Tap <b>+ Build flight</b> to fill a slot; tap a filled slot to edit its legs.</p>
   <div class="phone">
    <div class="grpl">✈ FLIGHTS</div>
-   <div class="tabs"><div class="tab">Search</div><div class="tab">Route Map</div><div class="tab">UA Upgrades</div><div class="tab on new">Compare</div></div>
-   <div class="slot"><div class="badge ba">A</div><div><div class="rt">CLE<i>→</i>EWR<i>→</i>LHR</div><div class="sm">Fri Mar 12 · UA4501 + UA940<span class="cls">Biz</span></div><div class="sm"><b>3:10 PM → 7:00 AM+1</b> · 10h 50m</div></div><div class="x">✕</div></div>
-   <div class="slot"><div class="badge bb">B</div><div><div class="rt">CLE<i>→</i>ORD<i>→</i>LHR</div><div class="sm">Fri Mar 12 · AA3442 + AA98<span class="cls">Biz</span></div><div class="sm"><b>1:15 PM → 6:05 AM+1</b> · 11h 50m</div></div><div class="x">✕</div></div>
-   <div class="slot empty">+ Add flight <span style="color:var(--grey-l);font-weight:500;margin-left:5px">(1 of 3 left)</span></div>
+   <div class="tabs"><div class="tab">Search</div><div class="tab">Route Map</div><div class="tab">UA Upgrades</div><div class="tab on">Compare</div></div>
+   <div class="slot"><div class="badge ba">A</div><div style="flex:1"><div class="rt">CLE<i>→</i>EWR<i>→</i>LHR</div><div class="sm new" style="outline-offset:1px">UA4501 <span style="color:var(--grey-l)">First</span> · UA940 <span style="color:var(--grey-l)">Biz</span></div><div class="sm">Fri Mar 12 · <b>3:10 PM → 7:00 AM+1</b></div><div class="sm">10h 50m · 1h 55m in Newark</div></div><div class="x">✕</div></div>
+   <div class="slot"><div class="badge bb">B</div><div style="flex:1"><div class="rt">CLE<i>→</i>EWR<i>→</i>LHR</div><div class="sm new" style="outline-offset:1px">UA4501 <span style="color:var(--grey-l)">First</span> · BA184 <span style="color:var(--grey-l)">Biz</span></div><div class="sm">Fri Mar 12 · <b>3:10 PM → 8:00 AM+1</b></div><div class="sm">11h 50m · 3h 10m in Newark · <span class="warn">Terminal C → B</span></div></div><div class="x">✕</div></div>
+   <div class="slot empty new">+ Build flight <span style="color:var(--grey-l);font-weight:500;margin-left:5px">(1 of 3 left)</span></div>
    <div class="btn">Compare 2 flights</div>
   </div></div>
 
  <!-- 2 -->
- <div class="opt"><h2>2 · Add a flight</h2><p>Enter the cities, the date and the travel class; the flights for that day are listed with times, stops and total time. Tap one to choose it. Each slot has its own date and class, so you can compare across days or cabins.</p>
+ <div class="opt"><h2>2 · Build a flight, leg by leg</h2><p>For each leg, enter the From and To cities, the date and the class, then pick the flight. The next leg starts where the last one landed. The app works out the layover and, once a flight is picked, the terminal change and time to spare. <b>+ Add leg</b> adds another connection.</p>
   <div class="phone">
    <div class="grpl">✈ FLIGHTS</div>
    <div class="tabs"><div class="tab">Search</div><div class="tab">Route Map</div><div class="tab">UA Upgrades</div><div class="tab on">Compare</div></div>
    <div class="sheet new"><div class="grab"></div>
-    <div class="sh">Add flight C <span>Cancel</span></div>
-    <div class="card" style="padding:8px">
-     <div class="inp">Cleveland <span>FROM · CLE</span></div>
-     <div class="inp">London <span>TO · LHR · LGW</span></div>
-     <div class="inp">Fri, Mar 12, 2027 <span>DATE</span></div>
-     <div class="tg"><div>Eco</div><div>Prem</div><div class="on">Biz</div><div>First</div></div>
+    <div class="sh">Build flight B <span>Cancel</span></div>
+    <div class="leg"><div class="legh">LEG 1 <span>Edit</span></div><div class="rt">CLE<i>→</i>EWR <span class="cls">First</span></div><div class="sm">Fri Mar 12 · UA4501 · <b>3:10 PM → 4:55 PM</b> · E175</div><div class="sm">Lands Terminal C</div></div>
+    <div class="conn">Layover in <b>Newark</b> — depends on the leg 2 flight</div>
+    <div class="leg"><div class="legh">LEG 2</div>
+     <div class="inp" style="margin-bottom:4px">Newark <span>FROM · EWR</span></div>
+     <div class="inp" style="margin-bottom:4px">London <span>TO · LHR · LGW</span></div>
+     <div class="inp" style="margin-bottom:5px">Fri, Mar 12, 2027 <span>DATE</span></div>
+     <div class="tg" style="margin-bottom:6px"><div>Eco</div><div>Prem</div><div class="on">Biz</div><div>First</div></div>
+     <div class="res mini"><div class="dur">7h 10m</div><div class="rt" style="font-size:11.5px">UA940 · 777-200</div><div class="tm">6:50 PM → 7:00 AM <em>+1</em></div><div class="sm">Terminal C · 1h 55m layover · <span class="ok">1h 45m to spare</span></div></div>
+     <div class="res mini sel" style="border-color:var(--b);background:#332b20"><div class="dur">6h 55m</div><div class="rt" style="font-size:11.5px">BA184 · 777-200</div><div class="tm">8:05 PM → 8:00 AM <em>+1</em></div><div class="sm">Terminal B · 3h 10m layover · <span class="ok">2h 25m to spare</span></div></div>
+     <div class="res mini"><div class="dur">6h 50m</div><div class="rt" style="font-size:11.5px">UA110 · 767-400</div><div class="tm">5:20 PM → 5:10 AM <em>+1</em></div><div class="sm">Terminal C · 25m layover · <span class="warn">⚠ Too tight</span></div></div>
     </div>
-    <div class="lbl" style="margin:2px 2px 6px">9 flights · fastest first</div>
-    <div class="res sel"><div class="dur">10h 30m</div><div class="rt">CLE<i>→</i>YYZ<i>→</i>LHR</div><div class="tm">4:00 PM → 7:30 AM <em>+1</em></div><div class="sm">AC8885 + AC856 · 1 stop YYZ 2h 30m</div></div>
-    <div class="res"><div class="dur">10h 50m</div><div class="rt">CLE<i>→</i>EWR<i>→</i>LHR</div><div class="tm">3:10 PM → 7:00 AM <em>+1</em></div><div class="sm">UA4501 + UA940 · 1 stop EWR 1h 55m</div></div>
-    <div class="res"><div class="dur">11h 05m</div><div class="rt">CLE<i>→</i>IAD<i>→</i>LHR</div><div class="tm">2:30 PM → 6:35 AM <em>+1</em></div><div class="sm">UA3712 + UA918 · 1 stop IAD 2h 10m</div></div>
-    <div class="res"><div class="dur">11h 50m</div><div class="rt">CLE<i>→</i>ORD<i>→</i>LHR</div><div class="tm">1:15 PM → 6:05 AM <em>+1</em></div><div class="sm">AA3442 + AA98 · 1 stop ORD 2h 35m</div></div>
-    <div class="addbar">Add as flight C</div>
+    <div class="addleg">+ Add leg</div>
+    <div class="addbar" style="background:var(--b)">Save flight B</div>
    </div>
   </div></div>
 
  <!-- 3 -->
- <div class="opt"><h2>3 · Side by side</h2><p>One column per flight. The best value in each row is green. Rows: total travel time, departure and arrival, layover airport and length, time in the air, and each leg's airline, aircraft and cabin.</p>
+ <div class="opt"><h2>3 · Side by side</h2><p>Same table as before. The layover rows now also cover terminal change, time to switch, time to spare and the lounges you can use. Best value in each row is green. A third tab, <b>Layovers</b>, has the details.</p>
   <div class="phone">
    <div class="grpl">COMPARE · CLE → LONDON</div>
-   <div class="seg new"><div class="on">Side by side</div><div>Timeline</div></div>
+   <div class="seg seg3"><div class="on">Side by side</div><div class="new">Layovers</div><div>Timeline</div></div>
    <div class="win">★ C is fastest — 20m ahead of A, 1h 20m ahead of B</div>
    <table>
     <tr><th></th><th><div class="badge ba" style="margin:auto">A</div></th><th><div class="badge bb" style="margin:auto">B</div></th><th><div class="badge bc" style="margin:auto">C</div></th></tr>
     <tr><td class="k">Total time</td><td><span class="big">10h 50m</span></td><td><span class="big">11h 50m</span></td><td class="best"><span class="big">10h 30m</span></td></tr>
-    <tr><td class="k">Departs</td><td>Fri<br><b>3:10 PM</b></td><td>Fri<br><b>1:15 PM</b></td><td>Fri<br><b>4:00 PM</b></td></tr>
-    <tr><td class="k">Arrives</td><td>Sat<br><b>7:00 AM</b></td><td class="best">Sat<br>6:05 AM</td><td>Sat<br><b>7:30 AM</b></td></tr>
-    <tr><td class="k">Layover</td><td><span class="mono">EWR</span><br><span class="sub">Newark</span><br><b>1h 55m</b></td><td><span class="mono">ORD</span><br><span class="sub">Chicago</span><br><b>2h 35m</b></td><td><span class="mono">YYZ</span><br><span class="sub">Toronto</span><br><b>2h 30m</b></td></tr>
-    <tr><td class="k">In the air</td><td>8h 55m</td><td>9h 15m</td><td class="best">8h 00m</td></tr>
-    <tr><td class="k">Leg 1</td><td>United<br><span class="sub">E175 · First</span><br>1h 45m</td><td>American<br><span class="sub">E175 · First</span><br>1h 25m</td><td>Air Canada<br><span class="sub">CRJ-900 · Biz</span><br>1h 15m</td></tr>
-    <tr><td class="k">Leg 2</td><td>United<br><span class="sub">777-200 · Biz</span><br>7h 10m</td><td>American<br><span class="sub">787-8 · Biz</span><br>7h 50m</td><td>Air Canada<br><span class="sub">787-9 · Biz</span><br>6h 45m</td></tr>
+    <tr><td class="k">Departs</td><td>3:10 PM</td><td>3:10 PM</td><td>4:00 PM</td></tr>
+    <tr><td class="k">Arrives</td><td class="best">7:00 AM</td><td>8:00 AM</td><td>7:30 AM</td></tr>
+    <tr><td class="k">Layover</td><td><span class="mono">EWR</span><br>1h 55m</td><td><span class="mono">EWR</span><br>3h 10m</td><td><span class="mono">YYZ</span><br>2h 30m</td></tr>
+    <tbody class="new">
+    <tr><td class="k">Terminals</td><td class="best">C → C</td><td>C → B</td><td class="best">1 → 1</td></tr>
+    <tr><td class="k">Switch time</td><td class="best">~10m</td><td>~45m<br><span class="sub">AirTrain + security</span></td><td>~20m<br><span class="sub">Connections area</span></td></tr>
+    <tr><td class="k">Time to spare</td><td>1h 45m</td><td class="best">2h 25m</td><td>2h 10m</td></tr>
+    <tr><td class="k">Lounges</td><td class="best">3</td><td>1</td><td>2</td></tr>
+    </tbody>
+    <tr><td class="k">In the air</td><td>8h 55m</td><td>8h 40m</td><td class="best">8h 00m</td></tr>
+    <tr><td class="k">Leg 1</td><td>United<br><span class="sub">E175 · First</span></td><td>United<br><span class="sub">E175 · First</span></td><td>Air Canada<br><span class="sub">CRJ-900 · Biz</span></td></tr>
+    <tr><td class="k">Leg 2</td><td>United<br><span class="sub">777-200 · Biz</span></td><td>British Airways<br><span class="sub">777-200 · Biz</span></td><td>Air Canada<br><span class="sub">787-9 · Biz</span></td></tr>
    </table>
   </div></div>
 
  <!-- 4 -->
- <div class="opt"><h2>4 · Timeline</h2><p>The same three trips on one clock (Cleveland time), so you can see when each leaves, how long it sits on the ground and when it lands. Below, the full journey leg by leg, with local times.</p>
+ <div class="opt"><h2>4 · Layovers</h2><p>One card per flight: the terminal you land in and the one you leave from, how you get between them and how long it takes, time to spare, and the lounges in the terminal you leave from, with where they are.</p>
   <div class="phone">
    <div class="grpl">COMPARE · CLE → LONDON</div>
-   <div class="seg"><div>Side by side</div><div class="on">Timeline</div></div>
-   <div class="tl new" style="outline-offset:4px">
-    <div class="tlr"><div class="badge ba">A</div><div class="track"><div class="fl" style="left:15.5%;width:12.5%;background:var(--a)"></div><div class="ly" style="left:28%;width:13.7%"></div><span class="ap" style="left:28%;color:var(--grey);top:21px;line-height:12px">EWR</span><div class="fl" style="left:41.7%;width:51.2%;background:var(--a)"></div><span class="ap" style="left:42%">10h 50m</span></div></div>
-    <div class="tlr"><div class="badge bb">B</div><div class="track"><div class="fl" style="left:1.8%;width:10.1%;background:var(--b)"></div><div class="ly" style="left:11.9%;width:18.5%"></div><span class="ap" style="left:13%;color:var(--grey);top:21px;line-height:12px">ORD</span><div class="fl" style="left:30.4%;width:55.9%;background:var(--b)"></div><span class="ap" style="left:31%">11h 50m</span></div></div>
-    <div class="tlr"><div class="badge bc">C</div><div class="track"><div class="fl" style="left:21.4%;width:8.9%;background:var(--c)"></div><div class="ly" style="left:30.3%;width:17.9%"></div><span class="ap" style="left:31%;color:var(--grey);top:21px;line-height:12px">YYZ</span><div class="fl" style="left:48.2%;width:48.2%;background:var(--c)"></div><span class="ap" style="left:49%">10h 30m ★</span></div></div>
-    <div class="axis"><span>1 PM</span><span>5 PM</span><span>9 PM</span><span>1 AM</span><span>3 AM</span></div>
-    <div class="lg"><span><i style="background:var(--grey)"></i>Flying</span><span><i style="background:repeating-linear-gradient(90deg,var(--grey-l) 0 3px,transparent 3px 6px)"></i>Layover</span></div>
+   <div class="seg seg3"><div>Side by side</div><div class="on">Layovers</div><div>Timeline</div></div>
+   <div class="new" style="outline-offset:3px">
+   <div class="lo"><div class="loh"><div class="badge ba">A</div>Newark (EWR)<span class="t">1h 55m</span></div>
+    <div class="term"><span class="tbox">C</span><span class="tarr">same terminal · walk</span><span class="tbox">C</span></div>
+    <div class="kv">Time to switch <b>~10m</b></div><div class="kv">Time to spare <b class="ok">1h 45m</b></div>
+    <div class="lounge"><b>United Polaris Lounge</b><span>Terminal C · near C120</span></div>
+    <div class="lounge"><b>United Club</b><span>Terminal C · near C74</span></div>
+    <div class="lounge"><b>United Club</b><span>Terminal C · near C123</span></div></div>
+   <div class="lo"><div class="loh"><div class="badge bb">B</div>Newark (EWR)<span class="t">3h 10m</span></div>
+    <div class="term"><span class="tbox">C</span><span class="tarr">AirTrain · security again</span><span class="tbox">B</span></div>
+    <div class="kv">Time to switch <b class="warn">~45m</b></div><div class="kv">Time to spare <b class="ok">2h 25m</b></div>
+    <div class="lounge"><b>British Airways Lounge</b><span>Terminal B · after security</span></div></div>
+   <div class="lo"><div class="loh"><div class="badge bc">C</div>Toronto (YYZ)<span class="t">2h 30m</span></div>
+    <div class="term"><span class="tbox">1</span><span class="tarr">US → intl connection</span><span class="tbox">1</span></div>
+    <div class="kv">Time to switch <b>~20m</b></div><div class="kv">Time to spare <b class="ok">2h 10m</b></div>
+    <div class="lounge"><b>Maple Leaf Lounge (Intl)</b><span>Terminal 1 · near E73</span></div>
+    <div class="lounge"><b>Air Canada Signature Suite</b><span>Terminal 1 · near E73</span></div></div>
    </div>
-   <div class="j"><div class="jh"><div class="badge ba">A</div>United via Newark<span class="t">10h 50m</span></div><div class="jl"><b>3:10 PM CLE → 4:55 PM EWR</b> · UA4501 · E175 · First<div class="lay">1h 55m in Newark</div><b>6:50 PM EWR → 7:00 AM LHR</b> · UA940 · 777-200 · Biz</div></div>
-   <div class="j"><div class="jh"><div class="badge bb">B</div>American via Chicago<span class="t">11h 50m</span></div><div class="jl"><b>1:15 PM CLE → 1:40 PM ORD</b> · AA3442 · E175 · First<div class="lay">2h 35m in Chicago</div><b>4:15 PM ORD → 6:05 AM LHR</b> · AA98 · 787-8 · Biz</div></div>
-   <div class="j"><div class="jh"><div class="badge bc">C</div>Air Canada via Toronto<span class="t">10h 30m</span></div><div class="jl"><b>4:00 PM CLE → 5:15 PM YYZ</b> · AC8885 · CRJ-900 · Biz<div class="lay">2h 30m in Toronto</div><b>7:45 PM YYZ → 7:30 AM LHR</b> · AC856 · 787-9 · Biz</div></div>
+  </div></div>
+
+ <!-- 5 -->
+ <div class="opt"><h2>5 · Timeline</h2><p>Same timeline as before, plus each layover now splits into time spent changing terminals (orange) and free time (dotted), so you can see how much of the layover is actually free.</p>
+  <div class="phone">
+   <div class="grpl">COMPARE · CLE → LONDON</div>
+   <div class="seg seg3"><div>Side by side</div><div>Layovers</div><div class="on">Timeline</div></div>
+   <div class="tl" style="margin-top:6px">
+    <div class="tlr"><div class="badge ba">A</div><div class="track"><div class="fl" style="left:15.5%;width:12.5%;background:var(--a)"></div><div class="sw" style="left:28%;width:1.2%"></div><div class="ly" style="left:29.2%;width:12.5%"></div><span class="ap" style="left:28%;color:var(--grey);top:21px;line-height:12px">EWR</span><div class="fl" style="left:41.7%;width:51.2%;background:var(--a)"></div><span class="ap" style="left:42%">10h 50m</span></div></div>
+    <div class="tlr"><div class="badge bb">B</div><div class="track"><div class="fl" style="left:15.5%;width:12.5%;background:var(--b)"></div><div class="sw" style="left:28%;width:5.4%"></div><div class="ly" style="left:33.4%;width:17.2%"></div><span class="ap" style="left:28%;color:var(--grey);top:21px;line-height:12px">EWR C→B</span><div class="fl" style="left:50.6%;width:49.4%;background:var(--b)"></div><span class="ap" style="left:51%">11h 50m</span></div></div>
+    <div class="tlr"><div class="badge bc">C</div><div class="track"><div class="fl" style="left:21.4%;width:8.9%;background:var(--c)"></div><div class="sw" style="left:30.3%;width:2.4%"></div><div class="ly" style="left:32.7%;width:15.5%"></div><span class="ap" style="left:31%;color:var(--grey);top:21px;line-height:12px">YYZ</span><div class="fl" style="left:48.2%;width:48.2%;background:var(--c)"></div><span class="ap" style="left:49%">10h 30m ★</span></div></div>
+    <div class="axis"><span>1 PM</span><span>5 PM</span><span>9 PM</span><span>1 AM</span><span>3 AM</span></div>
+    <div class="lg"><span><i style="background:var(--grey)"></i>Flying</span><span><i style="background:var(--new)"></i>Changing terminal</span><span><i style="background:repeating-linear-gradient(90deg,var(--grey-l) 0 3px,transparent 3px 6px)"></i>Free time</span></div>
+   </div>
+   <div class="j"><div class="jh"><div class="badge ba">A</div>United + United<span class="t">10h 50m</span></div><div class="jl"><b>3:10 PM CLE → 4:55 PM EWR</b> · UA4501 · E175 · First<div class="lay">1h 55m in Newark · Terminal C</div><b>6:50 PM EWR → 7:00 AM LHR</b> · UA940 · 777-200 · Biz</div></div>
+   <div class="j"><div class="jh"><div class="badge bb">B</div>United + British Airways<span class="t">11h 50m</span></div><div class="jl"><b>3:10 PM CLE → 4:55 PM EWR</b> · UA4501 · E175 · First<div class="lay">3h 10m in Newark · Terminal C → B</div><b>8:05 PM EWR → 8:00 AM LHR</b> · BA184 · 777-200 · Biz</div></div>
+   <div class="j"><div class="jh"><div class="badge bc">C</div>Air Canada + Air Canada<span class="t">10h 30m</span></div><div class="jl"><b>4:00 PM CLE → 5:15 PM YYZ</b> · AC8885 · CRJ-900 · Biz<div class="lay">2h 30m in Toronto · Terminal 1</div><b>7:45 PM YYZ → 7:30 AM LHR</b> · AC856 · 787-9 · Biz</div></div>
   </div></div>
 </div></body></html>
