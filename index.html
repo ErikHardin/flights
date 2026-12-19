@@ -413,10 +413,7 @@
     .trip-banner.ok{background:var(--green-pale);color:var(--green);border:1px solid var(--green-border)}
     .trip-banner.wait{background:#fffbeb;color:#b45309;border:1px solid #fde68a}
     .trip-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-    .trip-col{background:var(--surface2);border-radius:12px;padding:0 5px 5px;min-width:0}
-    .trip-col-h{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--grey-text);padding:9px 4px 7px}
-    .trip-col-h span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .trip-col-h b{flex:none;background:var(--blue-primary);color:#fff;border-radius:20px;padding:1px 7px;font-size:10px;letter-spacing:0}
+    .trip-col{background:var(--surface2);border-radius:12px;padding:5px;min-width:0}
     .trip-scroll{height:calc(100vh - 230px);height:calc(100dvh - 230px);min-height:320px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:4px}
     .trip-tile{background:var(--surface);border:1px solid var(--green-border);border-radius:10px;padding:8px 8px 7px;margin-bottom:6px;cursor:pointer}
     .trip-tile.sel{border:2px solid var(--blue-primary);box-shadow:0 0 0 3px var(--blue-pale)}
@@ -440,8 +437,37 @@
     [data-theme="dark"] .trip-city-one{color:#f0b44c}
     .trip-city-chev{color:var(--grey-light);font-size:14px}
     .trip-city-cols{margin:0;padding:0 6px 6px;border-radius:0}
-    .trip-city-cols .trip-col{padding:0}
+    .trip-city-cols .trip-col{padding:6px 0 0}
     .trip-city-cols .trip-scroll{height:auto;max-height:60vh;min-height:0}
+    .date-box{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--text);text-align:left;cursor:pointer}
+    .date-box-ic{font-size:14px}
+    .date-box-ph{color:var(--grey-light);font-weight:500}
+    .trip-sheet.rp{display:flex;flex-direction:column;background:var(--surface);padding-left:14px;padding-right:14px}
+    .rp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .rp-head b{font-size:15px}
+    .rp-clear{border:none;background:none;color:var(--blue-primary);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+    .rp-legs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+    .rp-leg{border:1.5px solid var(--border);border-radius:8px;padding:6px 9px;background:var(--surface2);font-family:'DM Sans',sans-serif;font-size:11px;color:var(--grey-text);text-align:left;cursor:pointer}
+    .rp-leg b{display:block;font-size:13px;color:var(--text)}
+    .rp-leg.o.on{border-color:var(--blue-primary);box-shadow:0 0 0 3px var(--blue-pale)}
+    .rp-leg.r.on{border-color:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+    .rp-hint{font-size:12px;color:var(--grey-text);margin-bottom:4px}
+    .rp-dow,.rp-grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+    .rp-dow span{font-size:10px;font-weight:700;color:var(--grey-light);padding:4px 0}
+    .rp-months{overflow-y:auto;max-height:46vh;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+    .rp-mon{font-size:13px;font-weight:700;margin:10px 2px 4px}
+    .rp-grid span{font-size:13px;padding:8px 0;margin:1px 0;cursor:pointer;color:var(--text)}
+    .rp-grid span.past{color:var(--grey-light);opacity:.4;cursor:default}
+    .rp-grid span.o{background:var(--blue-pale);color:var(--blue-dark)}
+    .rp-grid span.r{background:rgba(139,92,246,.16);color:#7c3aed}
+    [data-theme="dark"] .rp-grid span.r{color:#b9a4fb}
+    .rp-grid span.o.s,.rp-grid span.o.e{background:var(--blue-primary);color:#fff;font-weight:700}
+    .rp-grid span.r.s,.rp-grid span.r.e{background:#8b5cf6;color:#fff;font-weight:700}
+    .rp-grid span.s{border-radius:50% 0 0 50%}
+    .rp-grid span.e{border-radius:0 50% 50% 0}
+    .rp-grid span.s.e{border-radius:50%}
+    .rp-done{margin-top:10px;width:100%;min-height:44px;border:none;border-radius:10px;background:var(--blue-dark);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+    [data-theme="dark"] .rp-done{background:var(--blue-primary)}
     .trip-sheet-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:1000;align-items:flex-end;justify-content:center}
     .trip-sheet{width:100%;max-width:560px;max-height:85vh;overflow-y:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:10px 12px calc(16px + var(--safe-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.2)}
     .trip-sheet-grab{width:38px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 10px;cursor:pointer}
@@ -3715,24 +3741,6 @@ function toggleDarkMode() {
   }
 })();
 
-function syncCsvDateTo() {
-  var from = document.getElementById("csvFilterDateFrom");
-  var to = document.getElementById("csvFilterDateTo");
-  if (from && to) {
-    // Set to's min to from's value
-    to.min = from.value;
-    // If to is before from, set to same month
-    if (!to.value || to.value < from.value) {
-      // Set to end of same month as from
-      if (from.value) {
-        var d = new Date(from.value);
-        var lastDay = new Date(d.getFullYear(), d.getMonth()+1, 0);
-        to.value = lastDay.toISOString().split("T")[0];
-      }
-    }
-  }
-  // renderCSVResults called manually via Search button
-}
 
 // Seat Aero has no multi-class export and iOS hands one download per trip to
 // Safari, so each class is its own tap. They can all be re-imported together
@@ -5739,6 +5747,7 @@ function recallSearch(id) {
     setVal("oddsFrom", ret ? r.params.to : r.params.from);
     setVal("oddsTo",   ret ? r.params.from : r.params.to);
     setVal("oddsStart", d.start);      setVal("oddsEnd", d.end);
+    refreshDateBoxes();
     setVal("oddsMin", r.params.min || "1");
     setVal("oddsFlex", r.params.flex || "0");   // older saves searched the exact dates
     runOdds();
@@ -5777,6 +5786,7 @@ function recallSearch(id) {
   setCsvClasses(p.classes || ["PZ"]);             // saves from before chips were PZ-only
   setVal("csvFilterBackFrom", p.backFrom);         setVal("csvFilterBackTo", p.backTo);
   setCsvTrip(p.trip);                              // saves from before round trip: one way
+  refreshDateBoxes();
   runCSVSearch();
 }
 
@@ -5996,14 +6006,7 @@ function seedOddsDates() {
   // A month out: both pickers open near today rather than nine months apart,
   // and the first result is still a rate rather than a one-day coin flip.
   if (!e.value) e.value = shiftISODate(s.value, 30);
-}
-
-// Picking a Travel From date moves Travel To a week past it, so the usual
-// "this week" window is one tap.
-function syncOddsEnd() {
-  var s = document.getElementById("oddsStart"), e = document.getElementById("oddsEnd");
-  if (!s || !e || !s.value) return;
-  e.value = shiftISODate(s.value, 7);
+  refreshDateBoxes();
 }
 
 function oddsControlsHTML() {
@@ -6015,9 +6018,9 @@ function oddsControlsHTML() {
       '<button type="button" class="swap-btn" onclick="swapOddsRoute()" title="Swap From and To" aria-label="Swap From and To">⇄</button>'+
       '<div class="control-wrap"><label id="oddsToLabel">To</label><input type="text" class="filter-input" id="oddsTo" placeholder="e.g. LHR" autocomplete="off" /></div>'+
     '</div>'+
-    '<div class="controls-row">'+
-      '<div class="input-wrap"><label>Travel From</label><input type="date" id="oddsStart" onchange="syncOddsEnd()" /></div>'+
-      '<div class="input-wrap"><label>Travel To</label><input type="date" id="oddsEnd" /></div>'+
+    '<div class="controls-row" style="grid-template-columns:1fr">'+
+      '<div class="control-wrap"><label>Travel Dates</label>'+dateBoxHTML("oddsDateBox", "odds", 0)+
+        '<input type="hidden" id="oddsStart" /><input type="hidden" id="oddsEnd" /></div>'+
     '</div>'+
     '<div class="controls-row">'+
       // Space comes and goes day to day, so a date on its own says little:
@@ -7309,13 +7312,15 @@ function buildCSVPanel() {
       '<button type="button" class="swap-btn" onclick="swapCSVPair(\'csvFilterOriginRegion\',\'csvFilterDestRegion\')" title="Swap origin and destination regions" aria-label="Swap origin and destination regions">⇄</button>'+
       '<div class="control-wrap"><label>Dest Region</label><select class="control-select" id="csvFilterDestRegion" onchange="">'+regionOpts+'</select></div>'+
     '</div>'+
-    '<div class="controls-row">'+
-      '<div class="input-wrap"><label id="csvDateFromLabel">'+(csvTrip === "rt" ? "Out From" : "Date From")+'</label><input type="date" id="csvFilterDateFrom" onchange="syncCsvDateTo()" /></div>'+
-      '<div class="input-wrap"><label id="csvDateToLabel">'+(csvTrip === "rt" ? "Out To" : "Date To")+'</label><input type="date" id="csvFilterDateTo" onchange="" /></div>'+
+    '<div class="controls-row" style="grid-template-columns:1fr">'+
+      '<div class="control-wrap"><label id="csvDateLabel">'+(csvTrip === "rt" ? "Outbound Dates" : "Dates")+'</label>'+
+        dateBoxHTML("csvDateBox", "csv", 0)+
+        '<input type="hidden" id="csvFilterDateFrom" /><input type="hidden" id="csvFilterDateTo" /></div>'+
     '</div>'+
-    '<div class="controls-row" id="csvBackRow"'+(csvTrip === "rt" ? '' : ' style="display:none"')+'>'+
-      '<div class="input-wrap"><label>Back From</label><input type="date" id="csvFilterBackFrom" onchange="syncCsvBackTo()" /></div>'+
-      '<div class="input-wrap"><label>Back To</label><input type="date" id="csvFilterBackTo" onchange="" /></div>'+
+    '<div class="controls-row" id="csvBackRow" style="grid-template-columns:1fr'+(csvTrip === "rt" ? '' : ';display:none')+'">'+
+      '<div class="control-wrap"><label>Return Dates</label>'+
+        dateBoxHTML("csvBackBox", "csv", 1)+
+        '<input type="hidden" id="csvFilterBackFrom" /><input type="hidden" id="csvFilterBackTo" /></div>'+
     '</div>'+
     csvTimeFilterHTML()+
     '<div class="controls-row">'+
@@ -7370,17 +7375,9 @@ function setCsvTrip(trip) {
   if (rt)  rt.classList.toggle("on", csvTrip === "rt");
   var row = document.getElementById("csvBackRow");
   if (row) row.style.display = csvTrip === "rt" ? "" : "none";
-  var a = document.getElementById("csvDateFromLabel"), b = document.getElementById("csvDateToLabel");
-  if (a) a.textContent = csvTrip === "rt" ? "Out From" : "Date From";
-  if (b) b.textContent = csvTrip === "rt" ? "Out To" : "Date To";
+  var label = document.getElementById("csvDateLabel");
+  if (label) label.textContent = csvTrip === "rt" ? "Outbound Dates" : "Dates";
   if (csvSearchShown) renderCSVResults();
-}
-
-function syncCsvBackTo() {
-  var from = document.getElementById("csvFilterBackFrom"), to = document.getElementById("csvFilterBackTo");
-  if (!from || !to) return;
-  to.min = from.value;
-  if (from.value && (!to.value || to.value < from.value)) to.value = from.value;
 }
 
 function runCSVSearch() {
@@ -7760,7 +7757,8 @@ function renderCSVRoundTrip() {
   };
   // at(f, i): the tile's index in csvShownFlights, which the sheet opens by.
   var column = function(title, flights, at){
-    return '<div class="trip-col"><div class="trip-col-h"><span>'+title+'</span><b>'+flights.length+'</b></div>'+
+    // No heading: the tiles name their route, and the counts are in the banner or city row.
+    return '<div class="trip-col">'+
       '<div class="trip-scroll">'+(flights.length
         ? flights.slice(0, 200).map(function(f, i){ return tile(f, at(f, i)); }).join("") +
           (flights.length > 200 ? '<div class="trip-more">First 200 of '+flights.length+'</div>' : '')
@@ -7792,6 +7790,143 @@ function renderCSVRoundTrip() {
   list.innerHTML = notes +
     '<div class="trip-cols">'+column('Out · '+a+' → '+b, outF, function(f, i){ return i; })+
                               column('Back · '+b+' → '+a, backF, function(f, i){ return outF.length + i; })+'</div>';
+}
+
+// ── Date range boxes ──
+// Each From/To pair is one box showing the range; the dates themselves stay in
+// hidden inputs under their old ids, so saving, recall and filtering read them
+// as before. Tapping a box opens a calendar sheet: tap the first day, then the
+// last. On a round trip the sheet holds both legs, outbound in blue and return
+// in purple, with a switch between them.
+var DATE_LEGS = {
+  csv:  [{ label:"Outbound", from:"csvFilterDateFrom", to:"csvFilterDateTo",   box:"csvDateBox",  tone:"o" },
+         { label:"Return",   from:"csvFilterBackFrom", to:"csvFilterBackTo",   box:"csvBackBox",  tone:"r" }],
+  odds: [{ label:"Travel dates", from:"oddsStart",     to:"oddsEnd",           box:"oddsDateBox", tone:"o" }]
+};
+
+function dateBoxHTML(id, set, leg) {
+  return '<button type="button" class="date-box" id="'+id+'" onclick="openRangePicker(\''+set+'\','+leg+')">'+
+    '<span class="date-box-ic">📅</span><span class="date-box-v">'+dateRangeText("", "")+'</span></button>';
+}
+
+function dateRangeText(from, to) {
+  if (!from) return '<span class="date-box-ph">Any dates</span>';
+  return shortTripDate(from) + (to && to !== from ? ' – ' + shortTripDate(to) : '');
+}
+
+function refreshDateBoxes() {
+  Object.keys(DATE_LEGS).forEach(function(set){
+    DATE_LEGS[set].forEach(function(l){
+      var box = document.getElementById(l.box);
+      if (box) box.querySelector(".date-box-v").innerHTML = dateRangeText(val(l.from), val(l.to));
+    });
+  });
+}
+
+var rangePick = null;   // { set, legs:[{label,tone,s,e}], active }
+function openRangePicker(set, leg) {
+  var legs = DATE_LEGS[set].slice(0, set === "csv" && csvTrip !== "rt" ? 1 : undefined);
+  rangePick = { set:set, active:leg, legs:legs.map(function(l){ return { label:l.label, tone:l.tone, s:val(l.from), e:val(l.to) }; }) };
+  if (legs.length === 1 && set === "csv") rangePick.legs[0].label = "Dates";
+  var sheet = document.getElementById("rangeSheet");
+  if (!sheet) {
+    sheet = document.createElement("div");
+    sheet.id = "rangeSheet";
+    sheet.className = "trip-sheet-bg";
+    sheet.onclick = function(e){ if (e.target === sheet) closeRangePicker(); };
+    document.body.appendChild(sheet);
+  }
+  sheet.style.display = "flex";
+  renderRangePicker(true);
+}
+
+function closeRangePicker() {
+  var sheet = document.getElementById("rangeSheet");
+  if (sheet) sheet.style.display = "none";
+  rangePick = null;
+}
+
+function renderRangePicker(scroll) {
+  var r = rangePick, sheet = document.getElementById("rangeSheet");
+  if (!r || !sheet) return;
+  var today = todayISO();
+  var first = today.slice(0, 7) + "-01";
+  var legsHTML = r.legs.length > 1 ? '<div class="rp-legs">'+r.legs.map(function(l, i){
+    return '<button type="button" class="rp-leg '+l.tone+(i === r.active ? ' on' : '')+'" onclick="rangePick.active='+i+';renderRangePicker()">'+
+      l.label+'<b>'+(l.s ? shortTripDate(l.s).slice(4) + (l.e && l.e !== l.s ? ' – ' + shortTripDate(l.e).slice(4) : '') : 'Any')+'</b></button>';
+  }).join("")+'</div>' : '';
+  // Twelve months from this one: as far ahead as United sells.
+  var months = "";
+  for (var m = 0; m < 12; m++) {
+    var y = +first.slice(0, 4), mo = +first.slice(5, 7) - 1 + m;
+    var d0 = new Date(Date.UTC(y, mo, 1)), yy = d0.getUTCFullYear(), mm = d0.getUTCMonth();
+    var days = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate(), lead = d0.getUTCDay();
+    var cells = "";
+    for (var k = 0; k < lead; k++) cells += '<span></span>';
+    for (var dd = 1; dd <= days; dd++) {
+      var iso = yy + "-" + String(mm + 1).padStart(2, "0") + "-" + String(dd).padStart(2, "0");
+      var cls = [];
+      if (iso < today) cls.push("past");
+      r.legs.forEach(function(l){
+        if (!l.s) return;
+        var e = l.e || l.s;
+        if (iso >= l.s && iso <= e) {
+          cls.push(l.tone);
+          if (iso === l.s) cls.push("s");
+          if (iso === e) cls.push("e");
+        }
+      });
+      cells += '<span class="'+cls.join(" ")+'"'+(iso < today ? '' : ' onclick="pickRangeDay(\''+iso+'\')"')+' data-d="'+iso+'">'+dd+'</span>';
+    }
+    months += '<div class="rp-mon" data-m="'+iso.slice(0, 7)+'">'+
+      ["January","February","March","April","May","June","July","August","September","October","November","December"][mm]+' '+yy+'</div>'+
+      '<div class="rp-grid">'+cells+'</div>';
+  }
+  var a = r.legs[r.active];
+  var hint = !a.s || a.e ? 'Tap the first day' : 'Now tap the last day';
+  var prevTop = scroll ? null : (sheet.querySelector(".rp-months") || {}).scrollTop;
+  sheet.innerHTML = '<div class="trip-sheet rp">'+
+    '<div class="trip-sheet-grab" onclick="closeRangePicker()"></div>'+
+    '<div class="rp-head"><b>'+(r.set === "odds" ? 'Travel dates' : r.legs.length > 1 ? 'Travel dates' : 'Dates')+'</b>'+
+      '<button type="button" class="rp-clear" onclick="clearRangeLeg()">Clear</button></div>'+
+    legsHTML+
+    '<div class="rp-hint">'+hint+(r.legs.length > 1 ? ' · '+a.label.toLowerCase() : '')+'</div>'+
+    '<div class="rp-dow">'+"SMTWTFS".split("").map(function(c){ return '<span>'+c+'</span>'; }).join("")+'</div>'+
+    '<div class="rp-months">'+months+'</div>'+
+    '<button type="button" class="rp-done" onclick="finishRangePicker()">Done</button></div>';
+  var list = sheet.querySelector(".rp-months");
+  if (scroll) {
+    // Open at the month the active leg starts in, or this month.
+    var target = list.querySelector('.rp-mon[data-m="'+(a.s || today).slice(0, 7)+'"]');
+    if (target) list.scrollTop = target.offsetTop - list.offsetTop;
+  } else if (prevTop != null) list.scrollTop = prevTop;
+}
+
+// First tap starts a range, the second ends it (an earlier day restarts it).
+function pickRangeDay(iso) {
+  var l = rangePick && rangePick.legs[rangePick.active];
+  if (!l) return;
+  if (!l.s || l.e || iso < l.s) { l.s = iso; l.e = ""; }
+  else l.e = iso;
+  renderRangePicker();
+}
+
+function clearRangeLeg() {
+  var l = rangePick && rangePick.legs[rangePick.active];
+  if (l) { l.s = ""; l.e = ""; }
+  renderRangePicker();
+}
+
+function finishRangePicker() {
+  var r = rangePick;
+  if (!r) return;
+  r.legs.forEach(function(l, i){
+    var ids = DATE_LEGS[r.set][i];
+    setVal(ids.from, l.s);
+    setVal(ids.to, l.s ? (l.e || l.s) : "");   // one tap: a single day
+  });
+  refreshDateBoxes();
+  closeRangePicker();
 }
 
 // ── Round trip by city ──
@@ -7922,6 +8057,7 @@ function clearCSVFilters() {
   });
   setCsvClasses(["PZ"]);
   setCsvTimeFilter(0, 48, "dep");
+  refreshDateBoxes();
   // Results shown after Search button tapped
 }
 
