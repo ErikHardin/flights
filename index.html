@@ -4209,6 +4209,7 @@ function showCSVUpgradeResults() {
   csvSearchShown = false;        // fresh panel, no results on it yet
   panel.innerHTML = buildCSVPanel();
   setUpgradeView(upgradeView);   // a reload shouldn't bounce you back to Search
+  if (pendingRecallId) { var rid = pendingRecallId; pendingRecallId = null; recallSearch(rid); }
   renderAlertsCard();
   // Results shown after Search button tapped
 
@@ -5958,7 +5959,7 @@ function autoSearchName(view, p) {
   if (view === "hub")  return (p.dir === "ret" ? (p.dest||p.region)+" → hubs" : "hubs → "+(p.dest||p.region))+
                               (+p.min > 1 ? " · "+p.min+"+" : "");
   var ends = p.trip === "rt" ? (p.origin||p.originRegion||"any")+" ⇄ "+(p.dest||p.destRegion||"any")
-                             : (p.origin||"any")+" → "+(p.dest||"any");
+                             : (p.origin||p.originRegion||"any")+" → "+(p.dest||p.destRegion||"any");
   var cls = (p.classes && p.classes.join("+") !== "PZ") ? " · "+p.classes.join("+") : "";
   return ends + cls + (p.inv && p.inv !== "0" ? " · "+p.inv+"+" : "");
 }
@@ -7684,6 +7685,7 @@ function buildCSVPanel() {
   '<div style="text-align:center;font-size:11px;color:var(--grey-light);margin-top:12px;" id="csvGitHubDate"></div>';
 }
 
+var pendingRecallId = null;   // a saved search opened from Home, filled in once the panel is built
 var csvSearchShown = false;   // set once results are on screen, so a swap can refresh them
 
 // One way, or round trip: the return leg is the same search with origin and
@@ -9762,9 +9764,11 @@ function homeWhen(ms){
 }
 function openSavedFromHome(id){
   var r=savedSearches.filter(function(x){ return x.id===id; })[0]; if(!r) return;
+  // Opening the tab re-downloads the export and rebuilds the Search panel, which
+  // would wipe fields filled in now: recall once the fresh panel is up.
+  pendingRecallId=id;
+  upgradeView=r.view==="hub"||r.view==="odds"?r.view:"search";
   setMode("upgrades");
-  setUpgradeView(r.view==="hub"||r.view==="odds"?r.view:"search");
-  recallSearch(id);
 }
 
 function renderHome(){
