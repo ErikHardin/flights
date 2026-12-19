@@ -83,9 +83,11 @@ function loadData(AM) {
   const regions = {}, names = { NA:"North America", SA:"South America", EU:"Europe", AF:"Africa", AS:"Asia", OC:"Oceania" };
   const ar = readJSON("airport_regions.json") || {};
   Object.keys(ar).forEach(k => { if (names[k]) ar[k].split(" ").forEach(c => { regions[c] = names[k]; }); });
+  const us = new Set((ar.USA || "").split(" "));
   return {
     byClass: AM.withThroughLegs(byClass, readJSON("through_routes.json")),
     regionOf: code => regions[String(code || "").toUpperCase()] || null,
+    isUS: code => us.has(String(code || "").toUpperCase()),
     schedule: readJSON("ua_schedule.json") || {}
   };
 }

@@ -1500,7 +1500,7 @@ var PROGRAMS = [
   {id:"qatar",label:"Qatar"},{id:"jetblue",label:"JetBlue"},{id:"finnair",label:"Finnair"},{id:"sas",label:"SAS"},
 ];
 var REGIONS = [
-  {id:"North America",icon:"🌎"},{id:"South America",icon:"🌎"},
+  {id:"North America",icon:"🌎"},{id:"USA",icon:"🇺🇸"},{id:"South America",icon:"🌎"},
   {id:"Europe",icon:"🌍"},{id:"Africa",icon:"🌍"},
   {id:"Asia",icon:"🌏"},{id:"Oceania",icon:"🌏"},
 ];
@@ -2812,6 +2812,7 @@ async function loadAirportRegions() {
       });
       if (Object.keys(m).length < 1000) continue;   // a broken file: keep looking
       AIRPORT_REGION = m;
+      if (d.USA) US_AIRPORTS = new Set(d.USA.split(" "));
       // Anything already on screen was placed with the stand-ins.
       if (typeof csvSearchShown !== "undefined" && csvSearchShown) renderCSVResults();
       if (typeof rerunHubScanIfShown === "function") rerunHubScanIfShown();
@@ -2819,6 +2820,24 @@ async function loadAirportRegions() {
     } catch(e) { /* try the next source */ }
   }
 }
+
+// "USA" sits beside the regions in every region picker: just the United
+// States' airports, so a search can leave out Canada and Mexico. The list is
+// airport_regions.json's USA key; until it loads, the country list stands in.
+var US_AIRPORTS = new Set(COUNTRY_AIRPORTS["United States"].concat(COUNTRY_AIRPORTS["Hawaii"]));
+function isUSAirport(code) { return US_AIRPORTS.has((code || "").toUpperCase()); }
+// Whether an airport is in a picked region (a region name or "USA"): true,
+// false, or null when its region is unknown.
+function inSearchRegion(code, region) {
+  if (region === "USA") return isUSAirport(code);
+  var r = searchRegionOf(code);
+  return r ? r === region : null;
+}
+// seats.aero searches by continent, so "USA" asks for North America and the
+// results are cut down to US airports afterwards.
+// How a region reads in a picker: USA carries its flag, as on the Search button.
+function regionLabel(region) { return region === "USA" ? "🇺🇸 USA" : region; }
+function apiRegion(region) { return region === "USA" ? "North America" : region; }
 
 function searchRegionOf(code) {
   code = (code || "").toUpperCase();
@@ -3032,7 +3051,7 @@ async function runRegionSearch(){
             p.set("origin_airport",originAP);
           } else if(originAirports&&originAirports.size>0){
             // Use first origin airport if countries selected (too many calls otherwise)
-            p.set("origin_region",selectedOriginRegion||"North America");
+            p.set("origin_region",apiRegion(selectedOriginRegion)||"North America");
           } else if(selectedOriginRegion){
             p.set("origin_region",selectedOriginRegion);
           }
@@ -3044,14 +3063,14 @@ async function runRegionSearch(){
         originAirports.forEach(function(ap){
           var p=new URLSearchParams(baseParams);
           p.set("origin_airport",ap);
-          if(selectedDestRegion)p.set("destination_region",selectedDestRegion);
+          if(selectedDestRegion)p.set("destination_region",apiRegion(selectedDestRegion));
           searchTargets.push(p);
         });
       } else {
         // Region-only call
         var p=new URLSearchParams(baseParams);
-        if(selectedOriginRegion)p.set("origin_region",selectedOriginRegion);
-        if(selectedDestRegion)p.set("destination_region",selectedDestRegion);
+        if(selectedOriginRegion)p.set("origin_region",apiRegion(selectedOriginRegion));
+        if(selectedDestRegion)p.set("destination_region",apiRegion(selectedDestRegion));
         searchTargets.push(p);
       }
 
@@ -3076,6 +3095,13 @@ async function runRegionSearch(){
             var ro=(r.Route&&r.Route.OriginAirport)||r.OriginAirport||"";
             return originAirports.has(ro);
           });
+        }
+        // USA was searched as North America: keep only US airports on that side.
+        if(!originAP&&selectedOriginRegion==="USA"){
+          rows=rows.filter(function(r){ return isUSAirport((r.Route&&r.Route.OriginAirport)||r.OriginAirport); });
+        }
+        if(!destAP&&selectedDestRegion==="USA"){
+          rows=rows.filter(function(r){ return isUSAirport((r.Route&&r.Route.DestinationAirport)||r.DestinationAirport); });
         }
         allResults=allResults.concat(rows);
         document.getElementById("resultsCount").textContent="Loading... "+allResults.length;
@@ -4312,7 +4338,7 @@ function shiftISODate(iso, days) {
 
 // The scan's far end is either one city or a whole region. Typing a city
 // clears the region and picking a region clears the city, so only one is set.
-var HUB_SCAN_REGIONS = ['North America','South America','Europe','Africa','Asia','Oceania'];
+var HUB_SCAN_REGIONS = ['North America','USA','South America','Europe','Africa','Asia','Oceania'];
 function hubScanPickCity() {
   var c = document.getElementById("hubScanDest"), r = document.getElementById("hubScanRegion");
   if (c && r && c.value.trim()) r.value = "";
@@ -4329,7 +4355,7 @@ function hubScanControlsHTML() {
       '<div class="control-wrap"><label id="hubScanCityLabel">'+(hubScanDir === "out" ? "To" : "From")+' City</label><input type="text" class="filter-input" id="hubScanDest" placeholder="e.g. NRT" autocomplete="off" oninput="hubScanPickCity()" /></div>'+
       '<div class="control-wrap"><label>or Region</label><select class="control-select" id="hubScanRegion" onchange="hubScanPickRegion()">'+
         '<option value="">—</option>'+
-        HUB_SCAN_REGIONS.map(function(r){ return '<option value="'+r+'">'+r+'</option>'; }).join("")+
+        HUB_SCAN_REGIONS.map(function(r){ return '<option value="'+r+'">'+regionLabel(r)+'</option>'; }).join("")+
       '</select></div>'+
     '</div>'+
     '<div class="controls-row">'+
@@ -4432,7 +4458,7 @@ function hubScanRows(dest, from, to, min, classes, dir, region) {
       var city = dir === "ret" ? origin : target;
       if (!hubScanSelected.has(o)) return;
       if (region) {
-        if (!(city in inRegion)) inRegion[city] = searchRegionOf(city) === region;
+        if (!(city in inRegion)) inRegion[city] = inSearchRegion(city, region) === true;
         if (!inRegion[city]) return;
       } else if (city !== dest) return;
       if (r.departure_date < from || r.departure_date > to) return;
@@ -4641,7 +4667,10 @@ var rmState = { mode:"explore", code:"", to:"", from:"", dir:"out", region:"", a
 // read (North America, Europe and Asia within themselves run 12k–16k).
 var RM_REGION_LIMIT = 2500;
 var RM_ALLIANCE_COLORS = { star:"#b7791f", oneworld:"#c53030", skyteam:"#2b6cb0", none:"#718096" };
-var RM_CONTINENTS = { NA:"North America", SA:"South America", EU:"Europe", AF:"Africa", AS:"Asia", OC:"Oceania" };
+var RM_CONTINENTS = { NA:"North America", US:"USA", SA:"South America", EU:"Europe", AF:"Africa", AS:"Asia", OC:"Oceania" };
+// Whether an airport ([lat, lon, city, country, name, continent]) is in a
+// picked region; "US" is the USA choice, matched by country, not continent.
+function rmIn(a, reg) { return reg === "US" ? a[3] === "US" : a[5] === reg; }
 
 function loadRouteMapData() {
   if (routeMapData) return Promise.resolve(routeMapData);
@@ -4778,7 +4807,7 @@ function rmSwapEnds() {
 }
 function rmRegionOptions() {
   return '<option value="">or region…</option>' + Object.keys(RM_CONTINENTS).map(function(k){
-    return '<option value="'+k+'">'+RM_CONTINENTS[k]+'</option>';
+    return '<option value="'+k+'">'+regionLabel(RM_CONTINENTS[k])+'</option>';
   }).join("");
 }
 
@@ -4909,7 +4938,7 @@ function rmRoutes(ignoreAirline) {
   }).filter(function(r){
     var a = routeMapData.airports[r.dest];
     if (!a) return false;
-    if (rmState.region && a[5] !== rmState.region) return false;
+    if (rmState.region && !rmIn(a, rmState.region)) return false;
     if (rmState.alliance && !r.carriers.some(function(c){ return rmAllianceOf(c) === rmState.alliance; })) return false;
     if (!ignoreAirline && rmState.airline && r.carriers.indexOf(rmState.airline) === -1) return false;
     return true;
@@ -5137,8 +5166,8 @@ function rmRegionCount(from, to) {
   var d = routeMapData, n = 0;
   Object.keys(d.routes).forEach(function(o){
     var ao = d.airports[o];
-    if (!ao || ao[5] !== from) return;
-    d.routes[o].forEach(function(r){ var a = d.airports[r[0]]; if (a && a[5] === to) n++; });
+    if (!ao || !rmIn(ao, from)) return;
+    d.routes[o].forEach(function(r){ var a = d.airports[r[0]]; if (a && rmIn(a, to)) n++; });
   });
   return n;
 }
@@ -5146,10 +5175,10 @@ function rmRegionRoutes(ignoreAirline) {
   var d = routeMapData, out = [];
   Object.keys(d.routes).forEach(function(o){
     var ao = d.airports[o];
-    if (!ao || ao[5] !== rmState.from) return;
+    if (!ao || !rmIn(ao, rmState.from)) return;
     d.routes[o].forEach(function(r){
       var a = d.airports[r[0]];
-      if (!a || a[5] !== rmState.region) return;
+      if (!a || !rmIn(a, rmState.region)) return;
       var cs = r[3].split(" ");
       if (rmState.alliance && !cs.some(function(c){ return rmAllianceOf(c) === rmState.alliance; })) return;
       if (!ignoreAirline && rmState.airline && cs.indexOf(rmState.airline) === -1) return;
@@ -5351,9 +5380,14 @@ function rmSearchAwards(from, to) {
 //   byClass  { PZ:[rows], PN:[...], ... } rows as parseUpgradeCSV makes them,
 //            through-route legs already added (withThroughLegs, for Node)
 //   regionOf code -> "Europe" etc., or null when unknown
+//   isUS     code -> true for a United States airport, for the "USA" choice
 //   schedule ua_schedule.json, for the Search view's time filter
 var AlertMatch = (function(){
   var CLASSES = ["PZ","PN","RN","IN"];
+  // A picked region is a continent name or "USA".
+  function within(data, code, region) {
+    return region === "USA" ? !!(data.isUS && data.isUS(code)) : data.regionOf(code) === region;
+  }
   var HUBS = ["EWR","ORD","IAD","DEN","IAH","LAX","SFO","GUM"];
   // Email-to-text addresses, as getCarrierEmail has them.
   var GATEWAYS = {
@@ -5434,8 +5468,8 @@ var AlertMatch = (function(){
         if (p.dateTo && r.departure_date > p.dateTo) return;
         if (aircraft && String(r.aircraft || "").toLowerCase().indexOf(aircraft) === -1) return;
         if (seats(r.inventory) < min) return;
-        if (p.originRegion && data.regionOf(o) !== p.originRegion) return;
-        if (p.destRegion && data.regionOf(d) !== p.destRegion) return;
+        if (p.originRegion && !within(data, o, p.originRegion)) return;
+        if (p.destRegion && !within(data, d, p.destRegion)) return;
         if (timed) {
           var t = r.via ? null : times(data.schedule, r.flight_number, o, d, r.departure_date);
           var hm = t ? (p.timeMode === "arr" ? t.arr : t.dep) : "";
@@ -5463,7 +5497,7 @@ var AlertMatch = (function(){
         var o = (r.origin_airport || "").toUpperCase(), d = (r.destination_airport || "").toUpperCase();
         var hub = p.dir === "ret" ? d : o, city = p.dir === "ret" ? o : d;
         if (hubs.indexOf(hub) === -1) return;
-        if (region ? data.regionOf(city) !== region : city !== dest) return;
+        if (region ? !within(data, city, region) : city !== dest) return;
         if (r.departure_date < from || r.departure_date > to) return;
         if (seats(r.inventory) < min) return;
         out.push(hit(fc, r));
@@ -5630,7 +5664,7 @@ function alertData() {
   UPGRADE_CLASSES.forEach(function(fc){
     byClass[fc] = csvUpgradeByClass[fc] || (fc === "PZ" ? csvUpgradeData : []) || [];
   });
-  return { byClass:byClass, regionOf:searchRegionOf, schedule:UA_SCHEDULE };
+  return { byClass:byClass, regionOf:searchRegionOf, isUS:isUSAirport, schedule:UA_SCHEDULE };
 }
 
 function alertingSearches() {
@@ -7616,8 +7650,8 @@ async function deleteTransferBonus(card, code){
 
 function buildCSVPanel() {
   var regionOpts='<option value="">Any Region</option>'+
-    ['North America','South America','Europe','Africa','Asia','Oceania'].map(function(r){
-      return '<option value="'+r+'">'+r+'</option>';
+    ['North America','USA','South America','Europe','Africa','Asia','Oceania'].map(function(r){
+      return '<option value="'+r+'">'+regionLabel(r)+'</option>';
     }).join('');
   return '<div id="savedDrawer-search"></div>'+
     '<div class="controls-bar" style="margin-bottom:10px;">'+
@@ -7907,12 +7941,12 @@ function filterCSVRows(back) {
 
     var missing = [];
     if (originRegion) {
-      var ro = searchRegionOf(o);
-      if (!ro) missing.push(o); else if (ro !== originRegion) return false;
+      var ro = inSearchRegion(o, originRegion);
+      if (ro === null) missing.push(o); else if (!ro) return false;
     }
     if (destRegion) {
-      var rd = searchRegionOf(d);
-      if (!rd) missing.push(d); else if (rd !== destRegion) return false;
+      var rd = inSearchRegion(d, destRegion);
+      if (rd === null) missing.push(d); else if (!rd) return false;
     }
     if (missing.length) {
       unplacedCount++;
