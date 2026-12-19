@@ -2156,7 +2156,13 @@ function checkUnlocked(){
   var pin = sessionStorage.getItem("afss_pin")||"";
   currentUserPin = pin;
   refreshAdminButton();
-  if (isAdmin) { hydrateSavedSearches(); renderSavedDrawers(); return; }
+  if (isAdmin) {
+    currentUserName = sessionStorage.getItem("afss_uname")||"";
+    currentUserId = sessionStorage.getItem("afss_uid")||"";
+    hydrateSavedSearches(); renderSavedDrawers();
+    linkAdminAccount();
+    return;
+  }
   currentUserName = sessionStorage.getItem("afss_uname")||"";
   // The account id was stored alongside the PIN on unlock, so a refresh — or a
   // refresh with no network — restores the right person's saves immediately.
@@ -2185,6 +2191,66 @@ function relock(){
   pinEntry = ""; updatePinDots(false);
   document.getElementById("lockScreen").style.display = "";
 }
+// The admin passcode signs in as the user record marked adminLink "1" (set with
+// "This is me" on a user's page in the Users console), so the admin has a name,
+// saves sync, and other users can share with them. With no record marked, the
+// admin keeps the local-only "admin" saves as before.
+function linkAdminAccount(){
+  if (!isAdmin) return;
+  fbQuery("approved_users","adminLink","1").then(function(users){
+    if (!isAdmin || !Array.isArray(users)) return;
+    if (!users.length) {
+      // Unmarked since this session started: back to the passcode's own saves.
+      if (currentUserId) { currentUserId = ""; currentUserName = ""; sessionStorage.removeItem("afss_uid"); sessionStorage.removeItem("afss_uname"); hydrateSavedSearches(); renderSavedDrawers(); }
+      return;
+    }
+    var u = users[0];
+    currentUserName = adminUserName(u);
+    sessionStorage.setItem("afss_uname", currentUserName);
+    if (u._id !== currentUserId) { currentUserId = ""; setCurrentUser(u._id); }
+    else loadSavedSearches();
+    migrateAdminSaves(u._id);
+  }).catch(function(){ /* offline: whatever this session already had stays */ });
+}
+// Once linked, the saves the admin passcode kept on its own move to the account:
+// saved searches from this device, and the comparison from the "_admin" record
+// (only when the account has none, so nothing is overwritten).
+function migrateAdminSaves(id){
+  // Recent searches live on this device only: hand them over if the account has none here.
+  try {
+    var rec = localStorage.getItem("afss_recent_admin");
+    if (rec && !localStorage.getItem("afss_recent_" + id)) localStorage.setItem("afss_recent_" + id, rec);
+    if (rec) localStorage.removeItem("afss_recent_admin");
+  } catch(e) {}
+  var local = [];
+  try { local = JSON.parse(localStorage.getItem(savedKey("admin"))||"[]"); } catch(e) {}
+  if (!Array.isArray(local)) local = [];
+  Promise.all([fbGet("/saved_searches/" + id).catch(function(){ return null; }),
+               fbGet("/saved_searches/_admin").catch(function(){ return null; })]).then(function(got){
+    if (currentUserId !== id) return;
+    var mine = got[0] && got[0].fields || null, adm = got[1] && got[1].fields || null;
+    var patch = {};
+    if (local.length) {
+      var list = [];
+      try { list = JSON.parse((mine && mine.searches || {}).stringValue || "[]"); } catch(e) {}
+      if (!Array.isArray(list)) list = [];
+      var have = {}; list.forEach(function(r){ have[r.id] = 1; });
+      local.forEach(function(r){ if (r && !have[r.id]) list.push(r); });
+      patch.searches = JSON.stringify(list);
+    }
+    var admCmp = adm && adm.compare && adm.compare.stringValue;
+    if (admCmp && !(mine && mine.compare && mine.compare.stringValue)) patch.compare = admCmp;
+    if (!Object.keys(patch).length) return;
+    return fbPatch("/saved_searches/" + id, patch).then(function(r){
+      if (!r || r.error || currentUserId !== id) return;
+      if (local.length) { try { localStorage.removeItem(savedKey("admin")); } catch(e) {} }
+      if (patch.compare) fbPatch("/saved_searches/_admin", { compare: "" }).catch(function(){});
+      savedLoaded = false; loadSavedSearches();
+      if (patch.compare && typeof cmpPull === "function") { cmpLoadedScope = null; cmpLoad(); if (currentMode === "compare" && typeof cmpRender === "function") cmpRender(); }
+      if (currentMode === "home") renderHome();
+    });
+  }).catch(function(){});
+}
 function pinPress(digit){if(pinEntry.length>=4)return;pinEntry+=digit;updatePinDots(false);if(pinEntry.length===4)verifyPin()}
 function pinDelete(){pinEntry=pinEntry.slice(0,-1);updatePinDots(false);document.getElementById("lockError").textContent=""}
 function updatePinDots(error){for(var i=0;i<4;i++){var d=document.getElementById("dot"+i);d.className="pin-dot";if(error)d.classList.add("error");else if(i<pinEntry.length)d.classList.add("filled")}}
@@ -2198,9 +2264,10 @@ async function verifyPin(){
       isAdmin=true;
       sessionStorage.setItem("afss_admin","1");
       currentUserPin=pinEntry;
-      currentUserId="";                    // no approved_users record; saves stay local
+      currentUserId="";                    // set by linkAdminAccount once the linked record is found
       hydrateSavedSearches(); renderSavedDrawers();
       refreshAdminButton();
+      linkAdminAccount();
       sessionStorage.setItem("afss_unlocked","1");
       sessionStorage.setItem("afss_pin",pinEntry);
       document.getElementById("lockScreen").style.display="none";if(currentMode==="home")renderHome();
@@ -5703,8 +5770,10 @@ var savedOpen     = {};   // which view's drawer is expanded
 // person's searches to the next person who unlocks on the same device, and then
 // writes them into that second account when they save.
 function savedScope() {
-  if (isAdmin) return "admin";      // the admin passcode has no approved_users record
-  return currentUserId || "";       // "" = nobody resolved yet; show nothing
+  // The admin passcode signs in as the user record marked as the admin's own
+  // (adminLink); until one is marked it has no account and saves stay local.
+  if (currentUserId) return currentUserId;
+  return isAdmin ? "admin" : "";    // "" = nobody resolved yet; show nothing
 }
 function savedKey(scope) { return "afss_searches_" + scope; }
 
@@ -9028,11 +9097,32 @@ function renderAdminUser(body){
 
   var busy = adminBusy[u._id];
   html += '<div style="display:flex;flex-direction:column;gap:8px">'+
+    (u.adminLink === "1"
+      ? '<div class="admin-msg">This is you: the admin passcode signs in as '+adminEsc(name)+'.</div>'
+      : '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminLinkSelf(this.dataset.id)"'+(busy?' disabled':'')+'>'+(busy==="link"?"Saving…":"This is me (admin passcode signs in as this user)")+'</button>')+
     '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminEditUser(this.dataset.id)"'+(busy?' disabled':'')+'>Edit details</button>'+
     '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminResetPin(this.dataset.id)"'+(busy?' disabled':'')+'>'+(busy==="reset"?"Sending…":"Send PIN reset")+'</button>'+
     '<button class="admin-btn danger" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminRemove(this.dataset.id)"'+(busy?' disabled':'')+'>Remove access</button>'+
   '</div>';
   body.innerHTML = html;
+}
+
+// Marks this record as the admin's own (adminLink "1") and unmarks any other, so
+// the admin passcode signs in as this user from now on.
+async function adminLinkSelf(id){
+  var u = adminData.approved.filter(function(x){ return x._id === id; })[0];
+  if(!u || adminBusy[id]) return;
+  if(!confirm("Sign in as " + adminUserName(u) + " whenever the admin passcode is used? Your admin saved searches and comparison move to this account.")) return;
+  adminBusy[id] = "link"; renderAdmin();
+  try {
+    var others = adminData.approved.filter(function(x){ return x._id !== id && x.adminLink === "1"; });
+    for (var i = 0; i < others.length; i++) await fbPatch("/approved_users/" + others[i]._id, { adminLink:"" });
+    var r = await fbPatch("/approved_users/" + id, { adminLink:"1" });
+    if(!r || r.error) throw new Error((r && r.error && r.error.message) || "refused");
+  } catch(e) { console.error("Link failed:", e); alert("That didn't save. Check the connection and try again."); }
+  delete adminBusy[id];
+  await loadAdminData();
+  linkAdminAccount();
 }
 
 // Approval goes through the Worker's /approve-user, the same link the request
