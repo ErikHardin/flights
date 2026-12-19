@@ -1,0 +1,119 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compare flights (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#1b1b1d;--surface:#262628;--surface2:#303033;--border:#414145;--text:#ededed;--grey:#b4b4b8;--grey-l:#8c8c92;--blue-pale:#22324a;--blue-dark:#8bb8f0;--blue:#4f8fdc;--green-pale:#1c3328;--green:#5cc98a;--green-b:#2f6b4a;--new:#f0a04b;
+--a:#4f8fdc;--b:#e0a245;--c:#b07ce8}
+*{box-sizing:border-box}body{margin:0;background:#111113;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+h1{font-size:20px;margin:0 auto 4px;max-width:1300px}.intro{max-width:1300px;margin:0 auto 22px;color:var(--grey);font-size:14px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:26px;justify-content:center}.opt{width:300px}.opt h2{font-size:15px;margin:0 0 4px}.opt p{font-size:12.5px;color:var(--grey);line-height:1.5;margin:0 0 12px;min-height:94px}
+.phone{position:relative;background:var(--bg);border:9px solid #000;border-radius:34px;padding:14px 10px;height:680px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.grpl{font-size:9px;font-weight:700;letter-spacing:.08em;color:var(--grey-l);margin:0 2px 4px}
+.tabs{display:flex;gap:4px;margin-bottom:10px}.tab{flex:1;text-align:center;font-size:11px;font-weight:600;padding:6px 0;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--grey)}
+.tab.on{background:var(--blue-pale);color:var(--blue-dark);border-color:var(--blue)}.new{outline:2px dashed var(--new);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 10px;margin-bottom:8px}
+.lbl{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--grey-l);margin-bottom:5px;text-transform:uppercase}
+.slot{display:flex;gap:9px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 10px;margin-bottom:8px}
+.badge{flex:none;width:22px;height:22px;border-radius:7px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#111}
+.ba{background:var(--a)}.bb{background:var(--b)}.bc{background:var(--c)}
+.rt{font-family:'DM Mono',monospace;font-size:12.5px;font-weight:600}.rt i{font-style:normal;color:var(--grey-l)}
+.sm{font-size:11px;color:var(--grey);margin-top:2px;line-height:1.4}.sm b{color:var(--text)}
+.cls{display:inline-block;font-size:9.5px;font-weight:700;border-radius:10px;padding:1px 6px;background:var(--blue-pale);color:var(--blue-dark);border:1px solid var(--blue);margin-left:4px;vertical-align:1px}
+.x{margin-left:auto;color:var(--grey-l);font-size:13px}
+.empty{border:1.5px dashed var(--border);background:transparent;color:var(--grey);justify-content:center;font-size:12.5px;font-weight:600;padding:16px}
+.btn{background:var(--blue);color:#fff;text-align:center;font-weight:700;font-size:13.5px;border-radius:10px;padding:11px;margin-top:4px}.btn.dim{opacity:.45}
+.inp{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:12px;margin-bottom:6px;display:flex;justify-content:space-between}.inp span{color:var(--grey-l);font-size:10px}
+.tg{display:flex;gap:4px}.tg div{flex:1;text-align:center;font-size:11px;font-weight:600;padding:5px 0;border-radius:7px;background:var(--surface2);border:1px solid var(--border);color:var(--grey)}.tg .on{background:var(--blue-pale);color:var(--blue-dark);border-color:var(--blue)}
+.sheet{position:absolute;inset:40px 0 0 0;background:var(--bg);border-radius:18px 18px 0 0;border-top:1px solid var(--border);padding:10px 10px}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 8px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;font-size:14px}.sh span{font-size:11.5px;color:var(--blue-dark);font-weight:600}
+.res{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 9px;margin-bottom:6px;position:relative}.res.sel{border:2px solid var(--c);background:#2a2433}
+.res .tm{font-size:12px;font-weight:700;margin-top:2px}.res .tm em{font-style:normal;color:var(--grey-l);font-weight:500;font-size:10.5px}
+.res .dur{position:absolute;top:8px;right:9px;font-family:'DM Mono',monospace;font-size:11.5px;font-weight:600}
+.addbar{position:absolute;left:10px;right:10px;bottom:10px;background:var(--c);color:#111;font-weight:700;font-size:13px;text-align:center;border-radius:10px;padding:11px}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:2px;margin-bottom:9px;width:100%}.seg div{flex:1;text-align:center;font-size:11px;font-weight:600;padding:5px 0;border-radius:7px;color:var(--grey)}.seg .on{background:var(--surface2);color:var(--text)}
+table{width:100%;border-collapse:collapse;font-size:10.5px}th{padding:4px 2px 6px;text-align:center}td{padding:5px 3px;text-align:center;border-top:1px solid var(--border);vertical-align:top;line-height:1.35}
+td.k{text-align:left;color:var(--grey-l);font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;width:58px;padding-left:0}
+td.best{color:var(--green);font-weight:700}.mono{font-family:'DM Mono',monospace;font-weight:600}
+.big{font-family:'DM Mono',monospace;font-size:12.5px;font-weight:700}.sub{color:var(--grey-l);font-size:9.5px}
+.win{background:var(--green-pale);border:1px solid var(--green-b);color:var(--green);border-radius:9px;padding:7px 9px;font-size:11.5px;font-weight:600;margin-bottom:9px}
+.tl{position:relative;margin:0 0 12px}.tlr{display:flex;align-items:center;gap:6px;margin-bottom:17px}.tlr .badge{width:18px;height:18px;font-size:10px;border-radius:5px}
+.track{position:relative;flex:1;height:22px;background:var(--surface);border-radius:5px}
+.fl{position:absolute;top:3px;height:16px;border-radius:4px}.ly{position:absolute;top:8px;height:6px;background:repeating-linear-gradient(90deg,var(--grey-l) 0 3px,transparent 3px 6px);opacity:.8}
+.ap{position:absolute;top:-1px;font-family:'DM Mono',monospace;font-size:8.5px;font-weight:600;color:#111;padding-left:3px;line-height:24px}
+.axis{display:flex;justify-content:space-between;margin-left:24px;font-size:8.5px;color:var(--grey-l);font-family:'DM Mono',monospace}
+.lg{display:flex;gap:12px;font-size:9.5px;color:var(--grey);margin:4px 0 10px 24px}.lg i{display:inline-block;width:14px;height:6px;border-radius:2px;margin-right:4px;vertical-align:1px}
+.j{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 9px;margin-bottom:7px}
+.jh{display:flex;align-items:center;gap:6px;font-weight:700;font-size:11.5px;margin-bottom:5px}.jh .badge{width:18px;height:18px;font-size:10px;border-radius:5px}.jh .t{margin-left:auto;font-family:'DM Mono',monospace}
+.jl{font-size:10.5px;line-height:1.5;color:var(--grey)}.jl b{color:var(--text);font-family:'DM Mono',monospace;font-weight:600}.jl .lay{color:var(--grey-l);padding-left:10px;border-left:2px dotted var(--grey-l);margin:2px 0 2px 3px}
+</style></head><body>
+<h1>Compare — line up to 3 flights side by side</h1>
+<div class="intro">Dashed orange marks what's new. Sample trip: Cleveland → London, business class, three one-stop options (United via Newark, American via Chicago, Air Canada via Toronto). Times and aircraft are illustrative. Each flight is labelled <b style="color:var(--a)">A</b>, <b style="color:var(--b)">B</b> or <b style="color:var(--c)">C</b> and keeps that colour on every screen.</div>
+<div class="row">
+
+ <!-- 1 -->
+ <div class="opt"><h2>1 · The Compare tab</h2><p>A new <b>Compare</b> tab sits in the Flights group. It has three slots. Fill one by tapping <b>+ Add flight</b>; remove one with ✕. Compare is available once two slots are filled.</p>
+  <div class="phone">
+   <div class="grpl">✈ FLIGHTS</div>
+   <div class="tabs"><div class="tab">Search</div><div class="tab">Route Map</div><div class="tab">UA Upgrades</div><div class="tab on new">Compare</div></div>
+   <div class="slot"><div class="badge ba">A</div><div><div class="rt">CLE<i>→</i>EWR<i>→</i>LHR</div><div class="sm">Fri Mar 12 · UA4501 + UA940<span class="cls">Biz</span></div><div class="sm"><b>3:10 PM → 7:00 AM+1</b> · 10h 50m</div></div><div class="x">✕</div></div>
+   <div class="slot"><div class="badge bb">B</div><div><div class="rt">CLE<i>→</i>ORD<i>→</i>LHR</div><div class="sm">Fri Mar 12 · AA3442 + AA98<span class="cls">Biz</span></div><div class="sm"><b>1:15 PM → 6:05 AM+1</b> · 11h 50m</div></div><div class="x">✕</div></div>
+   <div class="slot empty">+ Add flight <span style="color:var(--grey-l);font-weight:500;margin-left:5px">(1 of 3 left)</span></div>
+   <div class="btn">Compare 2 flights</div>
+  </div></div>
+
+ <!-- 2 -->
+ <div class="opt"><h2>2 · Add a flight</h2><p>Enter the cities, the date and the travel class; the flights for that day are listed with times, stops and total time. Tap one to choose it. Each slot has its own date and class, so you can compare across days or cabins.</p>
+  <div class="phone">
+   <div class="grpl">✈ FLIGHTS</div>
+   <div class="tabs"><div class="tab">Search</div><div class="tab">Route Map</div><div class="tab">UA Upgrades</div><div class="tab on">Compare</div></div>
+   <div class="sheet new"><div class="grab"></div>
+    <div class="sh">Add flight C <span>Cancel</span></div>
+    <div class="card" style="padding:8px">
+     <div class="inp">Cleveland <span>FROM · CLE</span></div>
+     <div class="inp">London <span>TO · LHR · LGW</span></div>
+     <div class="inp">Fri, Mar 12, 2027 <span>DATE</span></div>
+     <div class="tg"><div>Eco</div><div>Prem</div><div class="on">Biz</div><div>First</div></div>
+    </div>
+    <div class="lbl" style="margin:2px 2px 6px">9 flights · fastest first</div>
+    <div class="res sel"><div class="dur">10h 30m</div><div class="rt">CLE<i>→</i>YYZ<i>→</i>LHR</div><div class="tm">4:00 PM → 7:30 AM <em>+1</em></div><div class="sm">AC8885 + AC856 · 1 stop YYZ 2h 30m</div></div>
+    <div class="res"><div class="dur">10h 50m</div><div class="rt">CLE<i>→</i>EWR<i>→</i>LHR</div><div class="tm">3:10 PM → 7:00 AM <em>+1</em></div><div class="sm">UA4501 + UA940 · 1 stop EWR 1h 55m</div></div>
+    <div class="res"><div class="dur">11h 05m</div><div class="rt">CLE<i>→</i>IAD<i>→</i>LHR</div><div class="tm">2:30 PM → 6:35 AM <em>+1</em></div><div class="sm">UA3712 + UA918 · 1 stop IAD 2h 10m</div></div>
+    <div class="res"><div class="dur">11h 50m</div><div class="rt">CLE<i>→</i>ORD<i>→</i>LHR</div><div class="tm">1:15 PM → 6:05 AM <em>+1</em></div><div class="sm">AA3442 + AA98 · 1 stop ORD 2h 35m</div></div>
+    <div class="addbar">Add as flight C</div>
+   </div>
+  </div></div>
+
+ <!-- 3 -->
+ <div class="opt"><h2>3 · Side by side</h2><p>One column per flight. The best value in each row is green. Rows: total travel time, departure and arrival, layover airport and length, time in the air, and each leg's airline, aircraft and cabin.</p>
+  <div class="phone">
+   <div class="grpl">COMPARE · CLE → LONDON</div>
+   <div class="seg new"><div class="on">Side by side</div><div>Timeline</div></div>
+   <div class="win">★ C is fastest — 20m ahead of A, 1h 20m ahead of B</div>
+   <table>
+    <tr><th></th><th><div class="badge ba" style="margin:auto">A</div></th><th><div class="badge bb" style="margin:auto">B</div></th><th><div class="badge bc" style="margin:auto">C</div></th></tr>
+    <tr><td class="k">Total time</td><td><span class="big">10h 50m</span></td><td><span class="big">11h 50m</span></td><td class="best"><span class="big">10h 30m</span></td></tr>
+    <tr><td class="k">Departs</td><td>Fri<br><b>3:10 PM</b></td><td>Fri<br><b>1:15 PM</b></td><td>Fri<br><b>4:00 PM</b></td></tr>
+    <tr><td class="k">Arrives</td><td>Sat<br><b>7:00 AM</b></td><td class="best">Sat<br>6:05 AM</td><td>Sat<br><b>7:30 AM</b></td></tr>
+    <tr><td class="k">Layover</td><td><span class="mono">EWR</span><br><span class="sub">Newark</span><br><b>1h 55m</b></td><td><span class="mono">ORD</span><br><span class="sub">Chicago</span><br><b>2h 35m</b></td><td><span class="mono">YYZ</span><br><span class="sub">Toronto</span><br><b>2h 30m</b></td></tr>
+    <tr><td class="k">In the air</td><td>8h 55m</td><td>9h 15m</td><td class="best">8h 00m</td></tr>
+    <tr><td class="k">Leg 1</td><td>United<br><span class="sub">E175 · First</span><br>1h 45m</td><td>American<br><span class="sub">E175 · First</span><br>1h 25m</td><td>Air Canada<br><span class="sub">CRJ-900 · Biz</span><br>1h 15m</td></tr>
+    <tr><td class="k">Leg 2</td><td>United<br><span class="sub">777-200 · Biz</span><br>7h 10m</td><td>American<br><span class="sub">787-8 · Biz</span><br>7h 50m</td><td>Air Canada<br><span class="sub">787-9 · Biz</span><br>6h 45m</td></tr>
+   </table>
+  </div></div>
+
+ <!-- 4 -->
+ <div class="opt"><h2>4 · Timeline</h2><p>The same three trips on one clock (Cleveland time), so you can see when each leaves, how long it sits on the ground and when it lands. Below, the full journey leg by leg, with local times.</p>
+  <div class="phone">
+   <div class="grpl">COMPARE · CLE → LONDON</div>
+   <div class="seg"><div>Side by side</div><div class="on">Timeline</div></div>
+   <div class="tl new" style="outline-offset:4px">
+    <div class="tlr"><div class="badge ba">A</div><div class="track"><div class="fl" style="left:15.5%;width:12.5%;background:var(--a)"></div><div class="ly" style="left:28%;width:13.7%"></div><span class="ap" style="left:28%;color:var(--grey);top:21px;line-height:12px">EWR</span><div class="fl" style="left:41.7%;width:51.2%;background:var(--a)"></div><span class="ap" style="left:42%">10h 50m</span></div></div>
+    <div class="tlr"><div class="badge bb">B</div><div class="track"><div class="fl" style="left:1.8%;width:10.1%;background:var(--b)"></div><div class="ly" style="left:11.9%;width:18.5%"></div><span class="ap" style="left:13%;color:var(--grey);top:21px;line-height:12px">ORD</span><div class="fl" style="left:30.4%;width:55.9%;background:var(--b)"></div><span class="ap" style="left:31%">11h 50m</span></div></div>
+    <div class="tlr"><div class="badge bc">C</div><div class="track"><div class="fl" style="left:21.4%;width:8.9%;background:var(--c)"></div><div class="ly" style="left:30.3%;width:17.9%"></div><span class="ap" style="left:31%;color:var(--grey);top:21px;line-height:12px">YYZ</span><div class="fl" style="left:48.2%;width:48.2%;background:var(--c)"></div><span class="ap" style="left:49%">10h 30m ★</span></div></div>
+    <div class="axis"><span>1 PM</span><span>5 PM</span><span>9 PM</span><span>1 AM</span><span>3 AM</span></div>
+    <div class="lg"><span><i style="background:var(--grey)"></i>Flying</span><span><i style="background:repeating-linear-gradient(90deg,var(--grey-l) 0 3px,transparent 3px 6px)"></i>Layover</span></div>
+   </div>
+   <div class="j"><div class="jh"><div class="badge ba">A</div>United via Newark<span class="t">10h 50m</span></div><div class="jl"><b>3:10 PM CLE → 4:55 PM EWR</b> · UA4501 · E175 · First<div class="lay">1h 55m in Newark</div><b>6:50 PM EWR → 7:00 AM LHR</b> · UA940 · 777-200 · Biz</div></div>
+   <div class="j"><div class="jh"><div class="badge bb">B</div>American via Chicago<span class="t">11h 50m</span></div><div class="jl"><b>1:15 PM CLE → 1:40 PM ORD</b> · AA3442 · E175 · First<div class="lay">2h 35m in Chicago</div><b>4:15 PM ORD → 6:05 AM LHR</b> · AA98 · 787-8 · Biz</div></div>
+   <div class="j"><div class="jh"><div class="badge bc">C</div>Air Canada via Toronto<span class="t">10h 30m</span></div><div class="jl"><b>4:00 PM CLE → 5:15 PM YYZ</b> · AC8885 · CRJ-900 · Biz<div class="lay">2h 30m in Toronto</div><b>7:45 PM YYZ → 7:30 AM LHR</b> · AC856 · 787-9 · Biz</div></div>
+  </div></div>
+</div></body></html>
