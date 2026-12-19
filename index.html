@@ -7795,8 +7795,9 @@ function renderCSVRoundTrip() {
 }
 
 // ── Round trip by city ──
-// A group per city at the region end(s): out flights to it and back flights
-// from it. With regions at both ends a group is a city pair, "FRA ⇄ NRT".
+// A group per city at the region end: out flights to it and back flights from
+// it. With regions at both ends it groups by the destination city alone, so
+// EWR→AMS and AMS→IAH are both Amsterdam, whichever home airport each uses.
 // Cities open both ways come first, then the most flights. A row opens into
 // the same two columns, holding only that city's flights.
 // Airports grouped as one city. Only Tokyo: out to NRT and back from HND is
@@ -7814,6 +7815,7 @@ function toggleTripCity(key) {
 }
 
 function tripCityGroupsHTML(outF, backF, a, b, aRegion, bRegion, column, toggle) {
+  if (bRegion) aRegion = false;   // group by one end only: the destination when it is a region
   var groups = {}, order = [];
   // A flight's airport at each end of the trip: out flies A→B, back flies B→A.
   var place = function(code){ return TRIP_CITY_AIRPORTS[code] || code; };
@@ -7836,10 +7838,9 @@ function tripCityGroupsHTML(outF, backF, a, b, aRegion, bRegion, column, toggle)
   });
 
   var both = order.filter(function(g){ return g.out.length && g.back.length; }).length;
-  var unit = aRegion && bRegion ? "city pair" : "city";
   var counts = outF.length+' out, '+backF.length+' back';
-  var banner = both ? '<div class="trip-banner ok">✓ '+both+' '+(both === 1 ? unit : unit === "city" ? "cities" : "city pairs")+' open both ways — '+counts+'</div>'
-             : order.length ? '<div class="trip-banner wait">No '+unit+' open both ways yet — '+counts+'</div>'
+  var banner = both ? '<div class="trip-banner ok">✓ '+both+' '+(both === 1 ? 'city' : 'cities')+' open both ways — '+counts+'</div>'
+             : order.length ? '<div class="trip-banner wait">No city open both ways yet — '+counts+'</div>'
              : '<div class="trip-banner wait">No upgrade space either way yet</div>';
   var idx = new Map();   // flight -> its index in csvShownFlights (every out, then every back)
   outF.concat(backF).forEach(function(f, i){ idx.set(f, i); });
@@ -7853,9 +7854,9 @@ function tripCityGroupsHTML(outF, backF, a, b, aRegion, bRegion, column, toggle)
       var c = side === "a" ? g.a : g.b, ap = Object.keys(side === "a" ? g.aAirports : g.bAirports).sort();
       return TRIP_CITY_AIRPORTS[ap[0]] ? c + ' <span>' + ap.join(' · ') + '</span>' : c;
     };
-    var code = aRegion && bRegion ? label("a")+' ⇄ '+label("b") : aRegion ? label("a") : label("b");
-    var single = aRegion && bRegion ? "" : aRegion ? g.a : g.b;
-    var name = single && !/ /.test(code) ? city(single) : "";
+    var code = aRegion ? label("a") : label("b");
+    var single = aRegion ? g.a : g.b;
+    var name = !/ /.test(code) ? city(single) : "";
     var status = ok ? '<b class="trip-city-ok">✓ Both ways</b>'
                : g.out.length ? '<b class="trip-city-one">Out only</b>' : '<b class="trip-city-one">Back only</b>';
     var body = '';
