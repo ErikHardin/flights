@@ -9166,8 +9166,12 @@ function renderAdminUser(body){
 
   var busy = adminBusy[u._id];
   html += '<div style="display:flex;flex-direction:column;gap:8px">'+
+    // Once a record is marked as the admin's, only that record offers a choice
+    // ("Not me"); the others offer "This is me" again once it's unmarked.
     (u.adminLink === "1"
-      ? '<div class="admin-msg">This is you: the admin passcode signs in as '+adminEsc(name)+'.</div>'
+      ? '<div class="admin-msg">This is you: the admin passcode signs in as '+adminEsc(name)+'.</div>'+
+        '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminUnlinkSelf(this.dataset.id)"'+(busy?' disabled':'')+'>'+(busy==="unlink"?"Saving…":"Not me")+'</button>'
+      : adminData.approved.some(function(x){ return x.adminLink === "1"; }) ? ''
       : '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminLinkSelf(this.dataset.id)"'+(busy?' disabled':'')+'>'+(busy==="link"?"Saving…":"This is me (admin passcode signs in as this user)")+'</button>')+
     '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminEditUser(this.dataset.id)"'+(busy?' disabled':'')+'>Edit details</button>'+
     '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminResetPin(this.dataset.id)"'+(busy?' disabled':'')+'>'+(busy==="reset"?"Sending…":"Send PIN reset")+'</button>'+
@@ -9189,6 +9193,22 @@ async function adminLinkSelf(id){
     var r = await fbPatch("/approved_users/" + id, { adminLink:"1" });
     if(!r || r.error) throw new Error((r && r.error && r.error.message) || "refused");
   } catch(e) { console.error("Link failed:", e); alert("That didn't save. Check the connection and try again."); }
+  delete adminBusy[id];
+  await loadAdminData();
+  linkAdminAccount();
+}
+
+// Unmarks the admin's own record, so "This is me" shows on every user again.
+// Saves already moved to this account stay with it.
+async function adminUnlinkSelf(id){
+  var u = adminData.approved.filter(function(x){ return x._id === id; })[0];
+  if(!u || adminBusy[id]) return;
+  if(!confirm("Stop signing in as " + adminUserName(u) + " with the admin passcode? Saved searches stay with this account.")) return;
+  adminBusy[id] = "unlink"; renderAdmin();
+  try {
+    var r = await fbPatch("/approved_users/" + id, { adminLink:"" });
+    if(!r || r.error) throw new Error((r && r.error && r.error.message) || "refused");
+  } catch(e) { console.error("Unlink failed:", e); alert("That didn't save. Check the connection and try again."); }
   delete adminBusy[id];
   await loadAdminData();
   linkAdminAccount();
