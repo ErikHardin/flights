@@ -102,6 +102,26 @@ of URL**, which doesn't share Safari's cookies, and whether Cloudflare lets that
 request through from a phone has not been tested. The share-sheet version
 works for the same reason the manual downloads work: it's real Safari.
 
+## Refreshing from the iPhone app
+
+The AFSS iPhone app (`ios/`, see [`ios/README.md`](../ios/README.md)) does what
+the Shortcut does, from its own hidden browser view: it opens seats.aero, pulls
+all four classes with the app's seats.aero login, and posts the combined export
+to `/update-csv`. Cloudflare lets it through for the same reason it lets Safari
+through. It is the Shortcut's script, all-or-nothing included
+(`ios/AFSS/ExportScript.swift`).
+
+- **Admin → Upgrade data → In the app → Refresh now** runs it. The first time,
+  it asks you to sign in to seats.aero with the emailed code.
+- After one successful refresh, the app also refreshes **on its own whenever
+  it's opened and the data is over two hours old**, and asks iOS for
+  background refreshes. iOS decides when those run (often a few times a day,
+  never after the app is swiped away), so they're a bonus, not a schedule.
+- Signed out, or stopped by a Cloudflare check it can't pass on its own, it
+  says so in the card (and once with an alert when you open the app), and
+  **Refresh now** shows the seats.aero page so you can sign in or pass the
+  check.
+
 ## How the phone import persists
 
 `POST /update-csv` on the Worker commits whatever it is given to one fixed
@@ -191,10 +211,9 @@ cookie you can paste that fixes an IP-level block.
 - **Keep the manual flow.** Four downloads and one import, as above. It works
   because your phone is a real browser on a residential IP.
 - **Pull from the Worker.** Cloudflare Workers egress from Cloudflare's own
-  network rather than a datacenter range, so a `/refresh-all` endpoint that
-  fetches all four with the cookie may be scored differently. Untested, and it
-  could equally be refused, but it is cheap to try and the Worker already holds
-  credentials.
+  network rather than a datacenter range, so it seemed worth a try. **Tested
+  2026-12-12: blocked.** A throwaway Worker asking for the export got
+  Cloudflare's block page too.
 - **Pull from a machine you own.** Anything on a residential connection — a
   cron on a home machine, or an iOS Shortcut — can fetch the four exports and
   POST them to the Worker's `/update-csv`, which is the same path the manual
