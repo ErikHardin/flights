@@ -755,6 +755,8 @@
     .cmp-table td{padding:6px 3px;text-align:center;border-top:1px solid var(--border);vertical-align:top;line-height:1.35;word-wrap:break-word}
     .cmp-table td.k{text-align:left;color:var(--grey-light);font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;width:64px;padding-left:0}
     .cmp-table td.best{color:var(--green);font-weight:700}
+    .cmp-stoph td{background:var(--surface2);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-text);padding:6px 8px !important;text-align:left !important}
+    .cmp-apt{display:inline-block;font-family:'DM Mono',monospace;font-weight:700;font-size:12px;background:var(--blue-pale);color:var(--blue-dark);border-radius:5px;padding:1px 6px}
     .cmp-big{font-family:'DM Mono',monospace;font-size:13px;font-weight:700}
     .cmp-sub{color:var(--grey-light);font-size:10.5px}
     .cmp-mono{font-family:'DM Mono',monospace;font-weight:600}
@@ -9679,7 +9681,10 @@ function cmpRunLookups() {
       .then(function (data) {
         list.forEach(function (x) {
           var mine = (data.connections || []).filter(function (c) { return String(c.id) === x.id; })[0] || (data.connections || [])[0] || null;
-          cmpState.lookups[x.conn.key] = { status: "ok", conn: mine, lounges: data.lounges || [], airportName: data.airportName || "", at: data.lookedUpAt || new Date().toISOString() };
+          // Lounges come tagged with the connections they serve; keep this one's.
+          var all = data.lounges || [], scoped = all.some(function (l) { return Array.isArray(l.connections); });
+          var lounges = scoped ? all.filter(function (l) { return Array.isArray(l.connections) && l.connections.map(String).indexOf(x.id) >= 0; }) : all;
+          cmpState.lookups[x.conn.key] = { status: "ok", conn: mine, lounges: lounges, scoped: scoped, airportName: data.airportName || "", at: data.lookedUpAt || new Date().toISOString() };
         });
       })
       .catch(function (e) {
@@ -9691,14 +9696,16 @@ function cmpRunLookups() {
 }
 function cmpRetry() { cmpRunLookups(); cmpRender(); }
 function cmpSwitchMin(conn) { var lk = cmpLookupFor(conn); return lk && lk.status === "ok" && lk.conn && lk.conn.switchMinutes != null ? +lk.conn.switchMinutes : null; }
+function cmpTermNorm(t) { return String(t || "").toLowerCase().replace(/terminal|\s/g, ""); }
 function cmpDepartLounges(conn) {
   var lk = cmpLookupFor(conn);
   if (!lk || lk.status !== "ok") return null;
-  var t = lk.conn && lk.conn.departTerminal ? String(lk.conn.departTerminal).trim().toLowerCase() : "";
   var all = lk.lounges || [];
+  if (lk.scoped) return all;   // already only the lounges for this connection
+  // Older lookups listed every lounge at the airport: keep the departure terminal's.
+  var t = cmpTermNorm(lk.conn && lk.conn.departTerminal);
   if (!t) return all;
-  var mine = all.filter(function (l) { return String(l.terminal || "").trim().toLowerCase() === t; });
-  return mine.length ? mine : all;
+  return all.filter(function (l) { return cmpTermNorm(l.terminal) === t; });
 }
 
 // ── Rendering ──
@@ -9904,7 +9911,7 @@ function cmpOpenCompare() { cmpView = "compare"; cmpTab = "side"; cmpRunLookups(
 function cmpSetTab(t) { cmpTab = t; cmpRender(); }
 function cmpCompareHTML() {
   var idx = cmpFilled();
-  var h = '<div class="cmp-head"><h3>Compare</h3><button class="cmp-link" onclick="cmpView=\'list\';cmpRender()">‹ Flights</button></div>';
+  var h = '<div class="cmp-head"><h3>Compare</h3><span><button class="cmp-link" id="cmpShareBtn" onclick="cmpSharePDF()">Share PDF</button><button class="cmp-link" onclick="cmpView=\'list\';cmpRender()">‹ Flights</button></span></div>';
   h += '<div class="toggle-row" style="margin-bottom:12px">' + [["side", "Side by side"], ["layovers", "Layovers"], ["timeline", "Timeline"]].map(function (t) {
     return '<button class="toggle-btn' + (cmpTab === t[0] ? " active" : "") + '" onclick="cmpSetTab(\'' + t[0] + '\')">' + t[1] + '</button>';
   }).join("") + '</div>';
@@ -9935,6 +9942,7 @@ function cmpLookupCell(c, fn) {
   return fn(lk);
 }
 function cmpSideHTML(idx, sums) {
+  var cols = idx.length + 1;
   var row = function (label, cells, best) {
     return '<tr><td class="k">' + label + '</td>' + idx.map(function (i) { return '<td' + (best && best[i] ? ' class="best"' : "") + '>' + cells[i] + '</td>'; }).join("") + '</tr>';
   };
@@ -9946,61 +9954,73 @@ function cmpSideHTML(idx, sums) {
   h += row("Departs", cells);
   idx.forEach(function (i) { cells[i] = cmpDay(sums[i].last.arr) + '<br><b>' + cmpTime(sums[i].last.arr) + '</b>'; v[i] = sums[i].endMs; });
   h += row("Arrives", cells, cmpBestCells(idx, v, "min"));
+  idx.forEach(function (i) { cells[i] = cmpDur(sums[i].air); v[i] = sums[i].air; });
+  h += row("In the air", cells, cmpBestCells(idx, v, "min"));
   idx.forEach(function (i) {
-    cells[i] = sums[i].conns.length ? sums[i].conns.map(function (c) { return '<span class="cmp-mono">' + cmpEsc(c.airport) + '</span><br>' + cmpDur(c.minutes); }).join("<br>") : "Nonstop";
+    var cs = sums[i].conns;
+    cells[i] = cs.length ? cs.length + (cs.length === 1 ? " stop" : " stops") + '<br><span class="cmp-sub">' + cs.map(function (c) { return cmpEsc(c.airport); }).join(", ") + '</span>' : "Nonstop";
+    v[i] = cs.length;
   });
-  h += row("Layover", cells);
-  // Terminals / switch / spare / lounges come from the lookup.
-  var anyConn = idx.some(function (i) { return sums[i].conns.length; });
-  if (anyConn) {
-    var same = {}, sw = {}, spare = {}, lounges = {};
+  h += row("Stops", cells, cmpBestCells(idx, v, "min"));
+
+  // One block per stop, so each value sits under the airport it belongs to.
+  var maxStops = Math.max.apply(null, idx.map(function (i) { return sums[i].conns.length; }));
+  for (var n = 0; n < maxStops; n++) {
+    h += '<tr class="cmp-stoph"><td colspan="' + cols + '">' + (maxStops > 1 ? "Stop " + (n + 1) : "Layover") + '</td></tr>';
+    var conn = {};
+    idx.forEach(function (i) { conn[i] = sums[i].conns[n] || null; });
+    var dash = function () { return "—"; };
+    idx.forEach(function (i) { var c = conn[i]; cells[i] = c ? '<span class="cmp-apt">' + cmpEsc(c.airport) + '</span><br>' + cmpDur(c.minutes) + ' layover' : dash(i); });
+    h += row("Airport", cells);
+    var same = {}, sw = {}, spare = {}, lc = {};
     idx.forEach(function (i) {
-      var cs = sums[i].conns;
-      if (!cs.length) { cells[i] = "—"; same[i] = null; return; }
-      var allSame = true;
-      cells[i] = cs.map(function (c) { return cmpLookupCell(c, function (lk) {
-        var k = lk.conn || {}; if (!k.sameTerminal) allSame = false;
-        return cmpEsc(k.arriveTerminal || "?") + " → " + cmpEsc(k.departTerminal || "?");
-      }); }).join("<br>");
-      same[i] = cs.every(function (c) { var lk = cmpLookupFor(c); return lk && lk.status === "ok"; }) ? (allSame ? 1 : 0) : null;
+      var c = conn[i]; same[i] = sw[i] = spare[i] = lc[i] = null;
+      if (!c) { cells[i] = dash(i); return; }
+      cells[i] = cmpLookupCell(c, function (lk) {
+        var k = lk.conn || {};
+        same[i] = k.sameTerminal ? 1 : 0;
+        return cmpEsc(k.arriveTerminal || "?") + " → " + cmpEsc(k.departTerminal || "?") + (k.sameTerminal ? '<br><span class="cmp-sub">Same terminal</span>' : "");
+      });
     });
     h += row("Terminals", cells, cmpBestCells(idx, same, "max"));
     idx.forEach(function (i) {
-      var cs = sums[i].conns; if (!cs.length) { cells[i] = "—"; sw[i] = null; spare[i] = null; lounges[i] = null; return; }
-      var tot = 0, ok = true, minSpare = null, lc = 0;
-      cells[i] = cs.map(function (c) { return cmpLookupCell(c, function (lk) {
+      var c = conn[i]; if (!c) { cells[i] = dash(i); return; }
+      cells[i] = cmpLookupCell(c, function (lk) {
         var k = lk.conn || {}, m = cmpSwitchMin(c);
-        if (m == null) { ok = false; return "?"; }
-        tot += m; var sp = c.minutes - m; minSpare = minSpare == null ? sp : Math.min(minSpare, sp);
+        if (m == null) return "?";
+        sw[i] = m;
         return "~" + cmpDur(m) + (k.howToSwitch ? '<br><span class="cmp-sub">' + cmpEsc(k.howToSwitch) + '</span>' : "");
-      }); }).join("<br>");
-      cs.forEach(function (c) { var l = cmpDepartLounges(c); if (l) lc += l.length; else ok = false; });
-      sw[i] = ok ? tot : null; spare[i] = ok ? minSpare : null; lounges[i] = ok ? lc : null;
+      });
     });
     h += row("Switch time", cells, cmpBestCells(idx, sw, "min"));
     idx.forEach(function (i) {
-      var cs = sums[i].conns; if (!cs.length) { cells[i] = "—"; return; }
-      cells[i] = cs.map(function (c) { return cmpLookupCell(c, function () {
+      var c = conn[i]; if (!c) { cells[i] = dash(i); return; }
+      cells[i] = cmpLookupCell(c, function () {
         var m = cmpSwitchMin(c); if (m == null) return "?";
-        var sp = c.minutes - m; return '<span class="' + (sp < 0 ? "cmp-bad" : sp < 30 ? "cmp-warn" : "") + '">' + (sp < 0 ? "⚠ " : "") + cmpDur(sp) + '</span>';
-      }); }).join("<br>");
+        var sp = c.minutes - m; spare[i] = sp;
+        return '<span class="' + (sp < 0 ? "cmp-bad" : sp < 30 ? "cmp-warn" : "") + '">' + (sp < 0 ? "⚠ " : "") + cmpDur(sp) + '</span>';
+      });
     });
     h += row("Time to spare", cells, cmpBestCells(idx, spare, "max"));
     idx.forEach(function (i) {
-      var cs = sums[i].conns; if (!cs.length) { cells[i] = "—"; return; }
-      cells[i] = cs.map(function (c) { return cmpLookupCell(c, function () { var l = cmpDepartLounges(c); return l ? String(l.length) : "?"; }); }).join("<br>");
+      var c = conn[i]; if (!c) { cells[i] = dash(i); return; }
+      cells[i] = cmpLookupCell(c, function () {
+        var l = cmpDepartLounges(c); if (!l) return "?";
+        lc[i] = l.length;
+        return l.length ? l.length + '<br><span class="cmp-sub">' + l.map(function (x) { return cmpEsc(x.name); }).join(", ") + '</span>' : "None";
+      });
     });
-    h += row("Lounges", cells, cmpBestCells(idx, lounges, "max"));
+    h += row("Lounges", cells, cmpBestCells(idx, lc, "max"));
   }
-  idx.forEach(function (i) { cells[i] = cmpDur(sums[i].air); v[i] = sums[i].air; });
-  h += row("In the air", cells, cmpBestCells(idx, v, "min"));
+
   var maxLegs = Math.max.apply(null, idx.map(function (i) { return cmpState.slots[i].legs.length; }));
-  for (var n = 0; n < maxLegs; n++) {
+  h += '<tr class="cmp-stoph"><td colspan="' + cols + '">Flights</td></tr>';
+  for (var m = 0; m < maxLegs; m++) {
     idx.forEach(function (i) {
-      var l = cmpState.slots[i].legs[n];
-      cells[i] = l ? cmpEsc(expandAirlines(l.carriers) || l.flight) + '<br><span class="cmp-sub">' + cmpEsc(l.flight) + (l.aircraft ? " · " + cmpEsc(l.aircraft) : "") + " · " + cmpCabinLabel(l.cabin) + '</span><br>' + cmpDur(cmpLegDur(l)) : "—";
+      var l = cmpState.slots[i].legs[m];
+      cells[i] = l ? '<span class="cmp-mono">' + cmpEsc(l.from) + '→' + cmpEsc(l.to) + '</span><br>' + cmpEsc(expandAirlines(l.carriers) || l.flight) + '<br><span class="cmp-sub">' + cmpEsc(l.flight) + (l.aircraft ? " · " + cmpEsc(l.aircraft) : "") + " · " + cmpCabinLabel(l.cabin) + '</span><br>' + cmpDur(cmpLegDur(l)) : "—";
     });
-    h += row("Leg " + (n + 1), cells);
+    h += row("Leg " + (m + 1), cells);
   }
   var failed = idx.some(function (i) { return sums[i].conns.some(function (c) { var lk = cmpLookupFor(c); return lk && lk.status === "error"; }); });
   h += '</table>';
@@ -10026,12 +10046,12 @@ function cmpLayoversHTML(idx, sums) {
       if (m != null) { var sp = c.minutes - m; h += '<div class="cmp-kv">Time to spare <b class="' + (sp < 0 ? "cmp-bad" : sp < 30 ? "cmp-warn" : "cmp-ok") + '">' + (sp < 0 ? "⚠ Too tight " : "") + cmpDur(sp) + '</b></div>'; }
       if (k.note) h += '<div class="cmp-sm" style="margin-top:4px">' + cmpEsc(k.note) + '</div>';
       var lounges = cmpDepartLounges(c) || [];
-      h += '<div class="card-label" style="margin:10px 0 2px">Lounges' + (k.departTerminal ? " · Terminal " + cmpEsc(k.departTerminal) : "") + '</div>';
+      h += '<div class="card-label" style="margin:10px 0 2px">Lounges you can use</div>';
       if (!lounges.length) h += '<div class="cmp-sm">None found.</div>';
       lounges.forEach(function (l) {
         h += '<div class="cmp-lounge"><b>' + cmpEsc(l.name) + '</b><div>' + [l.terminal ? "Terminal " + l.terminal : "", l.location, l.hours].filter(Boolean).map(cmpEsc).join(" · ") + '</div></div>';
       });
-      h += '<div class="cmp-sub" style="margin-top:8px">Looked up ' + new Date(lk.at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + ' by Claude from the web — check before you rely on it.</div></div>';
+      h += '<div class="cmp-sub" style="margin-top:8px">Looked up ' + new Date(lk.at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + ' — check before you rely on it.</div></div>';
     });
   });
   if (!any) h += '<div class="cmp-sm" style="margin:0 4px">These flights are all nonstop, so there are no layovers.</div>';
@@ -10092,6 +10112,161 @@ function cmpTimelineHTML(idx, sums) {
     h += '</div></div>';
   });
   return h;
+}
+
+// ── Share: a PDF of the comparison ──
+// jsPDF loads only when Share is tapped. In the iPhone app the PDF goes out as
+// a download, which the app hands to the share sheet; in a browser it uses the
+// system share sheet where it can, or downloads.
+var CMP_JSPDF = { src: "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js",
+  sri: "sha512-B/+2C2xTio+mD98bsO0SAh007OKBp96sQyJECBAFzA0pwWQhyC/yxgMU6aWjldvtZkALDUeOl+7eiLZL7P7+FA==" };
+function cmpLoadJsPDF() {
+  if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  return new Promise(function (ok, fail) {
+    var sc = document.createElement("script");
+    sc.src = CMP_JSPDF.src; sc.integrity = CMP_JSPDF.sri; sc.crossOrigin = "anonymous";
+    sc.onload = function () { window.jspdf && window.jspdf.jsPDF ? ok(window.jspdf.jsPDF) : fail(new Error("PDF library didn't load")); };
+    sc.onerror = function () { fail(new Error("Couldn't load the PDF library. Check your connection.")); };
+    document.head.appendChild(sc);
+  });
+}
+// The PDF's built-in fonts cover Western characters only.
+function cmpPdfText(t) {
+  return String(t == null ? "" : t).replace(/[→➔⟶]/g, "-").replace(/[★⚠]/g, "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+    .replace(/[^\x00-\xFF–—•…€]/g, "").replace(/\s+/g, " ").trim();
+}
+function cmpSharePDF() {
+  var idx = cmpFilled();
+  if (idx.length < 1) return;
+  var pending = idx.some(function (i) { return cmpSummary(cmpState.slots[i]).conns.some(function (c) { var lk = cmpLookupFor(c); return lk && lk.status === "loading"; }); });
+  if (pending && !confirm("Layover details are still loading. Share without them?")) return;
+  var btn = document.getElementById("cmpShareBtn");
+  if (btn) { btn.disabled = true; btn.textContent = "Making PDF…"; }
+  var done = function () { var b = document.getElementById("cmpShareBtn"); if (b) { b.disabled = false; b.textContent = "Share PDF"; } };
+  cmpLoadJsPDF().then(function (JsPDF) {
+    var doc = cmpBuildPDF(JsPDF, idx);
+    var sums0 = cmpSummary(cmpState.slots[idx[0]]);
+    var name = "Flight comparison " + sums0.first.from + "-" + sums0.last.to + " " + sums0.first.dep.substring(0, 10) + ".pdf";
+    var blob = doc.output("blob");
+    var file = null;
+    try { file = new File([blob], name, { type: "application/pdf" }); } catch (e) {}
+    if (!nativeApp && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], title: "Flight comparison" }).catch(function () {});
+    }
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }).catch(function (e) { alert(e.message || String(e)); }).then(done);
+}
+function cmpBuildPDF(JsPDF, idx) {
+  var doc = new JsPDF({ unit: "pt", format: "letter" });
+  var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 44, y = M;
+  var INK = [26, 26, 46], GREY = [110, 116, 130], LIGHT = [225, 228, 235];
+  var rgb = function (hex) { return [parseInt(hex.substr(1, 2), 16), parseInt(hex.substr(3, 2), 16), parseInt(hex.substr(5, 2), 16)]; };
+  var need = function (h) { if (y + h > H - M) { doc.addPage(); y = M; } };
+  var text = function (t, x, opt) {
+    opt = opt || {};
+    doc.setFont("helvetica", opt.bold ? "bold" : "normal"); doc.setFontSize(opt.size || 10); doc.setTextColor.apply(doc, opt.color || INK);
+    var lines = doc.splitTextToSize(cmpPdfText(t), opt.width || (W - M - x));
+    var lh = (opt.size || 10) * 1.3;
+    lines.forEach(function (ln) { need(lh); doc.text(ln, x, y + (opt.size || 10)); y += lh; });
+  };
+  var badge = function (i, x, yy) {
+    doc.setFillColor.apply(doc, rgb(CMP_COLORS[i])); doc.roundedRect(x, yy, 16, 16, 3, 3, "F");
+    doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(17, 17, 17);
+    doc.text(CMP_LETTERS[i], x + 8, yy + 11.5, { align: "center" });
+  };
+  var when = function (s) { return cmpDay(s) + " " + cmpTime(s); };
+  var sums = {}; idx.forEach(function (i) { sums[i] = cmpSummary(cmpState.slots[i]); });
+
+  // Title
+  text("Flight comparison", M, { size: 20, bold: true });
+  var s0 = sums[idx[0]];
+  text(s0.first.from + " to " + s0.last.to + " · " + cmpDay(s0.first.dep) + " · " + idx.length + (idx.length === 1 ? " option" : " options"), M, { color: GREY });
+  y += 6;
+  if (idx.length > 1) {
+    var fast = idx.slice().sort(function (a, b) { return sums[a].total - sums[b].total; });
+    var w = fast[0];
+    text(sums[w].total === sums[fast[1]].total ? "Tied for fastest" :
+      "Fastest: Flight " + CMP_LETTERS[w] + ", " + fast.slice(1).map(function (j) { return cmpDur(sums[j].total - sums[w].total) + " ahead of " + CMP_LETTERS[j]; }).join(", "),
+      M, { bold: true, color: [22, 128, 72] });
+    y += 6;
+  }
+
+  // Summary table
+  var colW = Math.min(150, (W - 2 * M - 90) / idx.length), x0 = M + 90;
+  var tRow = function (label, vals, bold) {
+    var h = 0;
+    doc.setFontSize(9.5);
+    vals.forEach(function (v) { h = Math.max(h, doc.splitTextToSize(cmpPdfText(v), colW - 8).length); });
+    h = h * 12.5 + 8; need(h);
+    doc.setDrawColor.apply(doc, LIGHT); doc.line(M, y, x0 + colW * idx.length, y);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor.apply(doc, GREY); doc.text(label.toUpperCase(), M, y + 13);
+    vals.forEach(function (v, n) {
+      doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(9.5); doc.setTextColor.apply(doc, INK);
+      doc.text(doc.splitTextToSize(cmpPdfText(v), colW - 8), x0 + colW * n, y + 13);
+    });
+    y += h;
+  };
+  need(30);
+  idx.forEach(function (i, n) { badge(i, x0 + colW * n, y); doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor.apply(doc, INK); doc.text("Flight " + CMP_LETTERS[i], x0 + colW * n + 21, y + 12); });
+  y += 24;
+  tRow("Total time", idx.map(function (i) { return cmpDur(sums[i].total); }), true);
+  tRow("Departs", idx.map(function (i) { return when(sums[i].first.dep) + " " + sums[i].first.from; }));
+  tRow("Arrives", idx.map(function (i) { return when(sums[i].last.arr) + " " + sums[i].last.to; }));
+  tRow("In the air", idx.map(function (i) { return cmpDur(sums[i].air); }));
+  tRow("Stops", idx.map(function (i) { var c = sums[i].conns; return c.length ? c.map(function (x) { return x.airport + " (" + cmpDur(x.minutes) + ")"; }).join(", ") : "Nonstop"; }));
+  tRow("Airlines", idx.map(function (i) { return cmpState.slots[i].legs.map(function (l) { return expandAirlines(l.carriers) || l.flight; }).filter(function (v, k, a) { return a.indexOf(v) === k; }).join(", "); }));
+  y += 14;
+
+  // Each flight in detail
+  var lookedUp = null;
+  idx.forEach(function (i) {
+    var s = sums[i], legs = cmpState.slots[i].legs;
+    need(60);
+    doc.setDrawColor.apply(doc, LIGHT); doc.line(M, y, W - M, y); y += 12;
+    badge(i, M, y);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor.apply(doc, INK);
+    var route = [legs[0].from]; legs.forEach(function (l, n) { if (n > 0 && l.from !== legs[n - 1].to) route.push(l.from); route.push(l.to); });
+    doc.text(cmpPdfText("Flight " + CMP_LETTERS[i] + "   " + route.join(" - ")), M + 24, y + 12.5);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor.apply(doc, GREY);
+    doc.text(cmpDur(s.total) + " total", W - M, y + 12.5, { align: "right" });
+    y += 26;
+    legs.forEach(function (l, n) {
+      if (n > 0) {
+        var c = s.conns[n - 1], lk = cmpLookupFor(c);
+        y += 2;
+        text("Layover in " + (lk && lk.airportName ? lk.airportName + " (" + c.airport + ")" : c.airport) + " · " + cmpDur(c.minutes), M + 14, { bold: true, color: [180, 110, 20] });
+        if (lk && lk.status === "ok") {
+          if (lk.at && (!lookedUp || lk.at > lookedUp)) lookedUp = lk.at;
+          var k = lk.conn || {}, m = cmpSwitchMin(c);
+          var bits = [];
+          if (k.arriveTerminal || k.departTerminal) bits.push(k.sameTerminal ? "Same terminal (" + (k.departTerminal || k.arriveTerminal) + ")" : "Terminal " + (k.arriveTerminal || "?") + " to " + (k.departTerminal || "?"));
+          if (k.howToSwitch) bits.push(k.howToSwitch);
+          if (m != null) { bits.push("about " + cmpDur(m) + " to switch"); var sp = c.minutes - m; bits.push(sp < 0 ? "too tight by " + cmpDur(-sp) : cmpDur(sp) + " to spare"); }
+          if (bits.length) text(bits.join(" · "), M + 14);
+          if (k.note) text(k.note, M + 14, { color: GREY, size: 9 });
+          var lounges = cmpDepartLounges(c) || [];
+          text(lounges.length ? "Lounges you can use:" : "Lounges: none found", M + 14, { size: 9.5, bold: true });
+          lounges.forEach(function (lo) {
+            text("• " + lo.name + [lo.terminal ? "Terminal " + lo.terminal : "", lo.location, lo.hours].filter(Boolean).map(function (z) { return " · " + z; }).join(""), M + 22, { size: 9.5 });
+          });
+        } else {
+          text(lk && lk.status === "error" ? "Layover details couldn't be looked up." : "Layover details not looked up yet.", M + 14, { color: GREY, size: 9 });
+        }
+        y += 4;
+      }
+      text(l.flight + " · " + (expandAirlines(l.carriers) || "") + (l.aircraft ? " · " + l.aircraft : "") + " · " + cmpCabinLabel(l.cabin) + " · " + cmpDur(cmpLegDur(l)), M + 14, { bold: true });
+      text(when(l.dep) + " " + l.from + " - " + when(l.arr) + " " + l.to, M + 14, { color: GREY });
+      y += 4;
+    });
+    y += 8;
+  });
+
+  need(30);
+  text((lookedUp ? "Layover details looked up " + new Date(lookedUp).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + "; check before you rely on them. " : "") +
+       "Times are local to each airport.", M, { size: 8.5, color: GREY });
+  return doc;
 }
 </script>
 </body>
