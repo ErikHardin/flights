@@ -6387,13 +6387,6 @@ function forecastPair(pair, fc, len, startN) {
 
 function dayNumberISO(n) { return new Date(n * 864e5).toISOString().slice(0, 10); }
 
-function forecastBasis(f, len) {
-  return 'Based on '+f.periods+' past '+f.periodLen+'-day period'+(f.periods === 1 ? '' : 's')+
-    (f.seasonal ? ' at the same time of year' : '')+
-    ' (departures '+dateSpan(dayNumberISO(f.first), dayNumberISO(f.last))+')'+
-    (f.scaled ? ', scaled up to '+len+' days' : '')+'.';
-}
-
 function renderOdds(a) {
   var out = document.getElementById("oddsResults");
   var cnt = document.getElementById("oddsCount");
@@ -6463,7 +6456,6 @@ function renderOdds(a) {
     (a.picked && a.picked.flex ? '<div class="odds-frac">Your dates '+dateSpan(a.picked.start, a.picked.end)+' ± '+a.picked.flex+' days</div>' : '')+
     (mine && len > 1 ? '<div class="odds-frac">Any one date: '+fmtPct(mine.dayPct)+'</div>' : '')+
     oddsDatesHTML(seenDays, a.picked)+
-    (mine ? '<div class="odds-frac" style="margin-top:6px;line-height:1.5">'+forecastBasis(mine, len)+'</div>' : '')+
   '</div>';
 
   // ── Never opened ───────────────────────────────────────────────────────────
