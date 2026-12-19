@@ -9727,7 +9727,13 @@ function cmpRunLookups() {
       })
     };
     fetch(WORKER + "/layover", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || ("Error " + r.status)); return j; }); })
+      // The worker streams spaces while it works, then the JSON; an error that
+      // happens after it has started answering arrives as {"error": ...}.
+      .then(function (r) { return r.text().then(function (t) {
+        var j; try { j = JSON.parse(t); } catch (e) { throw new Error(r.ok ? "The lookup was cut off. Try again." : "Error " + r.status); }
+        if (!r.ok || j.error) throw new Error((j.error || "Error " + r.status) + (j.detail ? ": " + j.detail : ""));
+        return j;
+      }); })
       .then(function (data) {
         list.forEach(function (x) {
           var mine = (data.connections || []).filter(function (c) { return String(c.id) === x.id; })[0] || (data.connections || [])[0] || null;
@@ -10086,7 +10092,7 @@ function cmpLayoversHTML(idx, sums) {
       var lk = cmpLookupFor(c);
       h += '<div class="card" style="padding:12px"><div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--text)">' + cmpBadge(i, 20) +
         cmpEsc(lk && lk.airportName ? lk.airportName + " (" + c.airport + ")" : c.airport) + '<span style="margin-left:auto" class="cmp-mono">' + cmpDur(c.minutes) + '</span></div>';
-      if (!lk || lk.status === "loading") { h += '<div class="cmp-sm" style="margin-top:8px">Looking up terminals and lounges…</div></div>'; return; }
+      if (!lk || lk.status === "loading") { h += '<div class="cmp-sm" style="margin-top:8px">Looking up terminals and lounges… this can take a minute or two.</div></div>'; return; }
       if (lk.status === "error") { h += '<div class="cmp-sm cmp-bad" style="margin-top:8px">Couldn\'t look this up: ' + cmpEsc(lk.error) + '</div><button class="cmp-btn2" style="margin:8px 0 0" onclick="cmpRetry()">Retry</button></div>'; return; }
       var k = lk.conn || {}, m = cmpSwitchMin(c);
       h += '<div class="cmp-term"><span class="cmp-tbox">' + cmpEsc(k.arriveTerminal || "?") + '</span><span class="cmp-tarr">' + cmpEsc(k.howToSwitch || (k.sameTerminal ? "same terminal" : "")) + '</span><span class="cmp-tbox">' + cmpEsc(k.departTerminal || "?") + '</span></div>';

@@ -5,6 +5,9 @@
 //   1. Paste the "ROUTE" block below into handleRequest(), just ABOVE the line
 //        // GET only below this point
 //   2. Paste the "HELPERS" block at the very end of the script.
+//   2b. Pass the event to handleRequest so the lookup can finish after the
+//       response starts: handleRequest(event.request, event), and
+//       async function handleRequest(request, ctx) {
 //   3. Settings → Variables and Secrets → add a Secret named ANTHROPIC_KEY
 //      holding a Claude API key (the same one as the Trips worker, or a new
 //      key from platform.claude.com).
@@ -26,7 +29,9 @@
     try { lb = await request.json(); } catch(e) {
       return new Response(JSON.stringify({ error: "Invalid JSON" }), { status: 400, headers: CORS_HEADERS });
     }
-    if (!(await layoverPinOk(lb.pin))) {
+    var pinOk = false;
+    try { pinOk = await layoverPinOk(lb.pin); } catch(e) {}
+    if (!pinOk) {
       return new Response(JSON.stringify({ error: "Not signed in" }), { status: 401, headers: CORS_HEADERS });
     }
     if (typeof ANTHROPIC_KEY === "undefined" || !ANTHROPIC_KEY) {
@@ -37,12 +42,20 @@
     if (airport.length !== 3 || !conns.length) {
       return new Response(JSON.stringify({ error: "airport and connections are required" }), { status: 400, headers: CORS_HEADERS });
     }
-    try {
-      var result = await layoverLookup(airport, conns);
-      return new Response(JSON.stringify(result), { headers: CORS_HEADERS });
-    } catch(err) {
-      return new Response(JSON.stringify({ error: "Lookup failed", detail: String(err && err.message || err) }), { status: 502, headers: CORS_HEADERS });
-    }
+    // A lookup can take a minute or more, and the iPhone gives up on a request
+    // that sends nothing for about 60 seconds. So answer at once and keep the
+    // connection busy with a space every 10 seconds (JSON ignores leading
+    // spaces), then send the result. Errors from here on come as {"error": ...}.
+    var ts = new TransformStream(), w = ts.writable.getWriter(), enc = new TextEncoder();
+    var beat = setInterval(function(){ w.write(enc.encode(" ")).catch(function(){}); }, 10000);
+    w.write(enc.encode(" ")).catch(function(){});
+    var job = layoverLookup(airport, conns)
+      .then(function(result){ return JSON.stringify(result); },
+            function(err){ return JSON.stringify({ error: "Lookup failed", detail: String(err && err.message || err) }); })
+      .then(function(txt){ clearInterval(beat); return w.write(enc.encode(txt)).then(function(){ return w.close(); }); })
+      .catch(function(){ clearInterval(beat); });
+    if (ctx && ctx.waitUntil) ctx.waitUntil(job);
+    return new Response(ts.readable, { headers: Object.assign({}, CORS_HEADERS, { "Cache-Control": "no-store, no-transform" }) });
   }
 
 // ===== END ROUTE =====
