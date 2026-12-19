@@ -1,0 +1,10 @@
+# Cloudflare Workers Builds deploys this folder to the seats-proxy Worker
+# whenever worker/ changes on main.
+name = "seats-proxy"
+main = "index.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+# Keep the plain-text variables set in the dashboard (ADMIN_EMAIL,
+# NOTIFY_PHONE, ...). Secrets are always kept by a deploy.
+keep_vars = true
