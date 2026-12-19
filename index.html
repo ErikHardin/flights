@@ -681,6 +681,19 @@
     #mode-miles .filter-input{box-sizing:border-box;height:38px}
     #mode-miles .filter-input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:normal}
     #mode-miles .filter-input::-webkit-date-and-time-value{text-align:left}
+    .mm-acts{display:flex;gap:14px}
+    .mm-reading{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--grey-text)}
+    .mm-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--surface2);border-top-color:var(--blue-primary);animation:mmspin .8s linear infinite;flex:none}
+    @keyframes mmspin{to{transform:rotate(360deg)}}
+    .mm-prow{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--border)}.mm-prow:first-child{border-top:none}
+    .mm-prow.off .mm-r,.mm-prow.off .mm-mi{color:var(--grey-light)}
+    .mm-ptick input{width:20px;height:20px;accent-color:var(--blue-primary);margin-top:1px}
+    .mm-pmain{flex:1;min-width:0}
+    .mm-prow-top{display:flex;justify-content:space-between;gap:8px}
+    .mm-prow-mid{display:flex;align-items:center;gap:8px;margin-top:6px}
+    #mode-miles .filter-input.mm-pdate{width:150px;flex:none;height:34px;font-size:12px}
+    .mm-flags{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px}
+    .mm-mini{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--grey-text)}.mm-mini input{width:16px;height:16px;accent-color:var(--blue-primary)}
     .mm-progline{font-size:12px;color:var(--grey-text);margin:-6px 2px 10px}.mm-progline .mm-link{font-size:12px;padding:0}
     .mm-prog{display:block;width:100%;text-align:left;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 12px;margin-top:8px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text)}
     .mm-prog b{display:block;font-size:14px}.mm-prog span{font-size:11px;color:var(--grey-light);font-family:'DM Mono',monospace}
@@ -9993,6 +10006,7 @@ var mmData = { program:"", data:{} };     // data: { UA:{ base, flights }, ... }
 var mmScope = "", mmLoadedFor = "";
 var mmAdd = null;                          // the Add flight form while open
 var mmPicking = false;                     // the program picker is open
+var mmPhoto = null;                        // Add from photo: { status:"reading"|"review"|"error", rows, note, error }
 
 function mmKey(scope) { return "afss_mm_" + scope; }
 function mmProg() { return MM_PROGRAMS[mmData.program] || null; }
@@ -10011,7 +10025,7 @@ function mmFrom(s) {
 function mmHydrate() {
   var scope = savedScope();
   if (scope === mmScope) return;
-  mmScope = scope; mmLoadedFor = ""; mmAdd = null; mmPicking = false;
+  mmScope = scope; mmLoadedFor = ""; mmAdd = null; mmPicking = false; mmPhoto = null;
   mmData = { program:"", data:{} };
   if (!scope) return;
   try { var s = mmFrom(JSON.parse(localStorage.getItem(mmKey(scope)) || "null")); if (s) mmData = s; } catch(e) {}
@@ -10028,7 +10042,7 @@ function mmLoad() {
     if (!s) return;
     mmData = s;
     mmCache();
-    if (currentMode === "miles" && !mmAdd) renderMillionMiler();
+    if (currentMode === "miles" && !mmAdd && !mmPhoto) renderMillionMiler();
   }).catch(function(){ mmLoadedFor = ""; });
 }
 
@@ -10048,7 +10062,7 @@ function openMillionMiler() {
   renderMillionMiler();
   mmLoad();
   // Airports for distances: loaded once, shared with the Route Map.
-  if (!routeMapData) loadRouteMapData().then(function(){ if (currentMode === "miles" && !mmAdd) renderMillionMiler(); }).catch(function(){});
+  if (!routeMapData) loadRouteMapData().then(function(){ if (currentMode === "miles" && !mmAdd && !mmPhoto) renderMillionMiler(); }).catch(function(){});
 }
 
 // ── Program ──
@@ -10149,8 +10163,10 @@ function renderMillionMiler() {
   if (!mmScope) { el.innerHTML = '<div class="card"><div class="mm-empty">Sign in to track your Million Miler progress.</div></div>'; return; }
   if (!mmProg() || mmPicking) { el.innerHTML = mmPickerHtml(); return; }
   if (mmAdd) { el.innerHTML = mmAddHtml(); mmAddLookup(); return; }
+  if (mmPhoto) { el.innerHTML = mmPhotoHtml(); return; }
   var cur = mmCur(), t = mmTotals(), P = mmProg();
-  var html = '<div class="mm-head"><span>Million Miler</span><button class="mm-link" onclick="mmOpenAdd()">+ Add flight</button></div>' +
+  var html = '<div class="mm-head"><span>Million Miler</span><span class="mm-acts"><button class="mm-link" onclick="mmPickPhotos()">📷 From photo</button>' +
+    '<button class="mm-link" onclick="mmOpenAdd()">+ Add flight</button></span></div>' +
     '<div class="mm-progline">' + P.name + ' · <button class="mm-link" onclick="mmChangeProgram()">Change</button></div>';
   if (!cur.base) html += mmBaseHtml(true);
   else html += mmProgressHtml(t) + mmLadderHtml(t.lifetime) + mmPaceHtml(t);
@@ -10376,6 +10392,124 @@ function mmAddFlight() {
   mmAdd = null;
   renderMillionMiler();
 }
+
+// ── Add from photo ──
+// Screenshots of bookings (reservation details, trip lists, boarding passes,
+// emails) go to the Worker's /read-flights, which has Claude list the flights
+// in them. Nothing is added until the review list is confirmed. Photos are
+// scaled to at most 1600 px and sent as JPEG; the Worker keeps nothing.
+function mmPickPhotos() {
+  var inp = document.getElementById("mmPhotoInput");
+  if (!inp) {
+    inp = document.createElement("input");
+    inp.type = "file"; inp.accept = "image/*"; inp.multiple = true; inp.id = "mmPhotoInput"; inp.style.display = "none";
+    inp.onchange = function(){ var files = Array.prototype.slice.call(inp.files || [], 0, 6); inp.value = ""; if (files.length) mmReadPhotos(files); };
+    document.body.appendChild(inp);
+  }
+  inp.click();
+}
+
+function mmShrink(file) {
+  return new Promise(function(resolve, reject) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function() {
+      var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve({ media_type:"image/jpeg", data:c.toDataURL("image/jpeg", 0.85).split(",")[1] });
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("Couldn't open " + (file.name || "a photo"))); };
+    img.src = url;
+  });
+}
+
+function mmReadPhotos(files) {
+  mmPhoto = { status:"reading", count:files.length };
+  renderMillionMiler();
+  var scope = mmScope;
+  Promise.all(files.map(mmShrink)).then(function(images) {
+    return cmpPost("/read-flights", { pin:cmpPin(), images:images });
+  }).then(function(res) {
+    if (mmScope !== scope || !mmPhoto) return;
+    return (routeMapData ? Promise.resolve() : loadRouteMapData().catch(function(){})).then(function() {
+      mmPhoto = { status:"review", rows:(res.flights || []).map(mmPhotoRow), note:res.note || "" };
+      renderMillionMiler();
+    });
+  }).catch(function(err) {
+    if (mmScope !== scope || !mmPhoto) return;
+    mmPhoto = { status:"error", error:String(err && err.message || err) };
+    renderMillionMiler();
+  });
+}
+
+// A date with no year is the next time it comes round, allowing for a trip
+// that ended in the last few weeks.
+function mmPhotoYear(m, d) {
+  var now = new Date(), y = now.getFullYear(), soon = new Date(now.getTime() - 21 * 864e5);
+  return new Date(y, m - 1, d) < new Date(soon.getFullYear(), soon.getMonth(), soon.getDate()) ? y + 1 : y;
+}
+
+function mmPhotoRow(f) {
+  var y = f.year || mmPhotoYear(f.month, f.day);
+  var date = y + "-" + String(f.month).padStart(2, "0") + "-" + String(f.day).padStart(2, "0");
+  var prog = mmData.program, mi = mmMiles(f.from, f.to);
+  var op = f.operatedBy ? f.operatedBy === prog : f.airline === prog;
+  var row = { fn:f.airline + f.number, from:f.from, to:f.to, date:date, mi:mi, op:op, award:!!f.award, basic:!!f.basic, yearGuessed:!f.year };
+  row.dupe = mmCur().flights.some(function(x){ return x.fn === row.fn && x.date === row.date && x.from === row.from; });
+  row.on = !!mi && !row.dupe;
+  return row;
+}
+
+function mmPhotoHtml() {
+  var P = mmProg(), r = P.rules, ph = mmPhoto;
+  var head = '<div class="mm-head"><span>Add from photo</span><button class="mm-link" onclick="mmPhotoClose()">Cancel</button></div>';
+  if (ph.status === "reading") return head + '<div class="card mm-reading"><div class="mm-spin"></div>Reading ' + (ph.count === 1 ? 'your photo' : ph.count + ' photos') + '…</div>';
+  if (ph.status === "error") return head + '<div class="card"><div class="mm-msg">' + escapeHTMLText(ph.error) + '</div>' +
+    '<button class="mm-btn wide" onclick="mmPickPhotos()">Try other photos</button></div>';
+  if (!ph.rows.length) return head + '<div class="card"><div class="mm-sm">No flights found in ' + (ph.note ? 'these photos: ' + escapeHTMLText(ph.note) : 'these photos.') + '</div>' +
+    '<button class="mm-btn wide" style="margin-top:10px" onclick="mmPickPhotos()">Try other photos</button></div>';
+  var n = ph.rows.filter(function(x){ return x.on; }).length;
+  var flag = function(i, key, label) {
+    return '<label class="mm-mini"><input type="checkbox"' + (ph.rows[i][key] ? ' checked' : '') + ' onchange="mmPhotoSet(' + i + ',\'' + key + '\',this.checked)">' + label + '</label>';
+  };
+  return head + '<div class="mm-sm" style="margin:-4px 2px 10px">Check the flights and dates, then add them. Untick any you don\'t want.</div>' +
+    '<div class="card mm-list">' + ph.rows.map(function(x, i) {
+      var why = mmWhyNot(x), off = !x.mi || x.dupe;
+      return '<div class="mm-prow' + (x.on ? '' : ' off') + '"><label class="mm-ptick"><input type="checkbox"' + (x.on ? ' checked' : '') + (off ? ' disabled' : '') +
+        ' onchange="mmPhotoSet(' + i + ',\'on\',this.checked)"></label><div class="mm-pmain">' +
+        '<div class="mm-prow-top"><span class="mm-r">' + escapeHTMLText(x.fn + ' ' + x.from + '→' + x.to) + '</span><span class="mm-mi">' + (x.mi ? mmNum(x.mi) + ' mi' : '') + '</span></div>' +
+        '<div class="mm-prow-mid"><input type="date" class="filter-input mm-pdate" value="' + x.date + '" onchange="mmPhotoSet(' + i + ',\'date\',this.value)">' +
+        (x.yearGuessed ? '<span class="mm-d">Year not shown, check it</span>' : '') + '</div>' +
+        (x.dupe ? '<div class="mm-d">Already in your log</div>' : !x.mi ? '<div class="mm-d">Unknown airport, add it by hand</div>' :
+          '<div class="mm-flags">' + (r.partner ? '' : flag(i, "partner", "Partner")) + (r.award ? '' : flag(i, "award", "Award")) + (r.basic ? '' : flag(i, "basic", "Basic Economy")) +
+          (why ? '<span class="mm-pill">' + why + '</span>' : '') + '</div>') +
+        '</div></div>';
+    }).join("") + '</div>' +
+    '<button class="mm-btn wide" ' + (n ? '' : 'disabled ') + 'onclick="mmPhotoAdd()">' + (n ? 'Add ' + n + ' flight' + (n === 1 ? '' : 's') : 'Nothing to add') + '</button>';
+}
+
+function mmPhotoSet(i, key, v) {
+  var x = mmPhoto && mmPhoto.rows[i]; if (!x) return;
+  if (key === "partner") x.op = !v; else x[key] = v;
+  if (key === "date") x.dupe = mmCur().flights.some(function(f){ return f.fn === x.fn && f.date === x.date && f.from === x.from; });
+  if (key === "date" && x.dupe) x.on = false;
+  renderMillionMiler();
+}
+
+function mmPhotoAdd() {
+  var cur = mmCur();
+  mmPhoto.rows.forEach(function(x) {
+    if (!x.on || !x.mi || x.dupe || !/^\d{4}-\d{2}-\d{2}$/.test(x.date)) return;
+    cur.flights.push({ id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), fn:x.fn, date:x.date, from:x.from, to:x.to, mi:x.mi, op:x.op, award:x.award, basic:x.basic });
+  });
+  mmSave();
+  mmPhoto = null;
+  renderMillionMiler();
+}
+
+function mmPhotoClose() { mmPhoto = null; renderMillionMiler(); }
 
 try { loadFlightSchedule(); init(); } catch(e) { console.error('Init error:', e.message, e.stack); alert('Init error: ' + e.message); }
 </script>
