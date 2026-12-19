@@ -9389,7 +9389,7 @@ var AIRPORT_INPUT_IDS = { originAirport:1, destAirport:1, filterAirport:1, hubSc
 // Route Map takes a city name itself (and offers a choice when a city has
 // several airports), so only the other boxes turn leftover text into a code.
 var AIRPORT_KEEP_TEXT = { rmFrom:1, rmTo:1 };
-var apBox = null, apInput = null, apList = [], apOn = -1;
+var apBox = null, apInput = null, apList = [], apOn = -1, apShieldT = 0;
 
 function airportSuggestions(q) {
   q = q.trim().toLowerCase();
@@ -9433,9 +9433,16 @@ function apShow(input) {
       if (!opt) return;
       e.preventDefault();
       apPick(+opt.getAttribute("data-i"));
+      // On a phone the tap's click arrives after this, and with the list gone
+      // it would land on whatever sits under it (on Route Map, a region menu,
+      // which then opens). Leave the list in place, invisible, to catch it.
+      apBox.style.opacity = "0"; apBox.style.display = "block";
+      clearTimeout(apShieldT); apShieldT = setTimeout(apUnshield, 700);
     });
+    apBox.addEventListener("click", apUnshield);
     document.body.appendChild(apBox);
   }
+  clearTimeout(apShieldT); apBox.style.opacity = "";
   apInput = input;
   apBox.innerHTML = apList.map(function(x, i){
     return '<div class="ap-opt" data-i="'+i+'"><span class="ap-code">'+x.code+'</span>'+
@@ -9449,6 +9456,10 @@ function apShow(input) {
   if (r.left + Math.max(r.width, 260) > document.documentElement.clientWidth)
     apBox.style.left = Math.max(4, document.documentElement.clientWidth - Math.max(r.width, 260) - 4 + window.scrollX) + "px";
   apBox.style.display = "block";
+}
+
+function apUnshield() {
+  if (apBox && apBox.style.opacity === "0") { apBox.style.display = "none"; apBox.style.opacity = ""; }
 }
 
 function apHighlight(i) {
