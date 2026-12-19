@@ -6391,8 +6391,7 @@ function forecastBasis(f, len) {
   return 'Based on '+f.periods+' past '+f.periodLen+'-day period'+(f.periods === 1 ? '' : 's')+
     (f.seasonal ? ' at the same time of year' : '')+
     ' (departures '+dateSpan(dayNumberISO(f.first), dayNumberISO(f.last))+')'+
-    (f.scaled ? ', scaled up to '+len+' days' : '')+'.'+
-    (f.periods < FORECAST_MIN_PERIODS ? ' That\u2019s not much history, so treat this loosely.' : '');
+    (f.scaled ? ', scaled up to '+len+' days' : '')+'.';
 }
 
 function renderOdds(a) {
