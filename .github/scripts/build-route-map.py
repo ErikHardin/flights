@@ -13,7 +13,10 @@ The upstream file is ~23 MB of pretty JSON; this packs it to ~1.6 MB
 
 It also writes airport_regions.json beside it: just each airport's region,
 {"NA": "ABE ABQ …", "EU": …}, ~20 KB, so the rest of the app can place an
-airport in a region without loading the route data.
+airport in a region without loading the route data. A "USA" key lists the
+United States' airports (country code US, so Alaska and Hawaii but not
+Puerto Rico or Guam) for the "USA" choice beside the regions; an airport
+there is in NA too, so readers that want one region per airport skip it.
 
 Usage: build-route-map.py [output path]   (default: route_map.json)
 """
@@ -114,10 +117,12 @@ def write_regions(airports, path):
     for code in sorted(airports):
         if airports[code][5]:
             by.setdefault(airports[code][5], []).append(code)
+        if airports[code][3] == "US":
+            by.setdefault("USA", []).append(code)
     with open(path, "w", encoding="utf-8") as f:
         json.dump({r: " ".join(c) for r, c in by.items()}, f, separators=(",", ":"), sort_keys=True)
         f.write("\n")
-    print(f"{path}: {sum(len(c) for c in by.values())} airports")
+    print(f"{path}: {sum(len(c) for k, c in by.items() if k != 'USA')} airports, {len(by.get('USA', []))} in the USA")
 
 
 if __name__ == "__main__":
