@@ -1,0 +1,132 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Million Miler: pace and goal (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#1b1b1d;--surface:#262628;--surface2:#303033;--border:#414145;--text:#ededed;--grey:#b4b4b8;--grey-l:#8c8c92;--blue-pale:#22324a;--blue-dark:#8bb8f0;--blue:#4f8fdc;--green-pale:#1c3328;--green:#5cc98a;--amber:#e0a245;--amber-pale:#3a2e18;--red:#e57373;--gold:#d9b65c;--plat:#c9ccd6;--k:#8bb8f0;--gs:#b07ce8}
+*{box-sizing:border-box}body{margin:0;background:#111113;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;margin:0 auto 22px;color:var(--grey);font-size:14px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:26px;justify-content:center}.opt{width:310px}.opt h2{font-size:15px;margin:0 0 4px}.opt p{font-size:12.5px;color:var(--grey);line-height:1.5;margin:0 0 12px;min-height:76px}
+.phone{position:relative;background:var(--bg);border:9px solid #000;border-radius:34px;padding:16px 12px 20px;height:700px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.top{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 12px}.top h3{margin:0;font-size:17px}.lnk{color:var(--blue-dark);font-size:12px;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+.ringwrap{display:flex;align-items:center;gap:14px}
+.ring{position:relative;width:118px;height:118px;flex:none}.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .p{font-size:24px;font-weight:700}.ring .s{font-size:10px;color:var(--grey-l)}
+.big{font-family:'DM Mono',monospace;font-size:21px;font-weight:600}.lbl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-l)}
+.sm{font-size:11.5px;color:var(--grey);line-height:1.45}.sm b{color:var(--text)}
+.mono{font-family:'DM Mono',monospace}
+.bar{height:8px;border-radius:5px;background:var(--surface2);overflow:hidden;display:flex;margin:8px 0 6px}
+.bar i{display:block;height:100%}
+.legend{display:flex;gap:10px;font-size:10.5px;color:var(--grey);flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.ladder{display:flex;flex-direction:column;gap:6px}
+.step{display:flex;align-items:center;gap:9px;font-size:12px}
+.dot{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10.5px;color:#111;flex:none}
+.step .t{flex:1}.step .t b{display:block;font-size:12.5px}.step .t span{font-size:10.5px;color:var(--grey-l)}
+.step .m{font-family:'DM Mono',monospace;font-size:11px;color:var(--grey)}
+.step.next .t b{color:var(--gold)}
+.pill{display:inline-block;font-size:10px;font-weight:700;border-radius:10px;padding:2px 8px}
+.pill.g{background:var(--green-pale);color:var(--green)}.pill.a{background:var(--amber-pale);color:var(--amber)}.pill.b{background:var(--blue-pale);color:var(--blue-dark)}.pill.r{background:#3a1f1f;color:var(--red)}
+.btn{display:block;text-align:center;background:var(--blue);color:#fff;font-weight:700;font-size:13px;border-radius:10px;padding:10px;margin-top:8px}
+.btn.ghost{background:var(--blue-pale);color:var(--blue-dark)}
+.field{margin-bottom:10px}.field label{display:block;font-size:10.5px;font-weight:700;color:var(--grey-l);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.input{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:9px 10px;font-family:'DM Mono',monospace;font-size:14px}
+.input.on{border-color:var(--blue)}
+.seg{display:flex;background:var(--surface2);border-radius:10px;padding:3px;gap:3px}.seg span{flex:1;text-align:center;font-size:11.5px;font-weight:600;color:var(--grey);padding:6px 0;border-radius:8px}.seg span.on{background:var(--blue-pale);color:var(--blue-dark)}
+.found{background:var(--green-pale);border:1px solid #2f6b4a;border-radius:12px;padding:10px;margin-bottom:10px}
+.found .r{font-family:'DM Mono',monospace;font-size:15px;font-weight:600}
+.chk{display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px solid var(--border)}.chk:last-child{border:none}
+.tog{width:34px;height:20px;border-radius:10px;background:var(--surface2);position:relative;flex:none}.tog::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--grey-l);top:2px;left:2px}
+.tog.on{background:var(--green)}.tog.on::after{left:16px;background:#fff}
+.flt{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.flt:last-child{border:none}
+.flt .r{font-family:'DM Mono',monospace;font-size:13px;font-weight:600}.flt .d{font-size:10.5px;color:var(--grey-l);margin-top:1px}
+.flt .mi{font-family:'DM Mono',monospace;font-size:12.5px;font-weight:600;text-align:right}
+.flt.no .r,.flt.no .mi{color:var(--grey-l);text-decoration:line-through}
+.sec{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--grey-l);margin:12px 2px 4px;text-transform:uppercase;display:flex;justify-content:space-between}
+.new{outline:2px dashed var(--amber);outline-offset:2px}
+.notes{max-width:1100px;margin:26px auto 0;color:var(--grey);font-size:13px;line-height:1.55}.notes h2{color:var(--text);font-size:15px;margin:0 0 6px}.notes ul{margin:4px 0 14px;padding-left:18px}.notes b{color:var(--text)}
+
+.yrs{display:flex;align-items:flex-end;gap:7px;height:92px;margin:10px 2px 4px}
+.yrs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+.yrs i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--blue)}
+.yrs i.cur{background:repeating-linear-gradient(45deg,var(--blue) 0 4px,#3b6fae 4px 8px)}
+.yrs b{font-family:'DM Mono',monospace;font-size:9.5px;color:var(--grey);font-weight:500}
+.yrs span{font-size:9.5px;color:var(--grey-l)}
+.avgline{position:relative}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.stat{background:var(--surface2);border-radius:10px;padding:8px}
+.stat .v{font-family:'DM Mono',monospace;font-size:15px;font-weight:600}.stat .k{font-size:10px;color:var(--grey-l);margin-top:2px}
+.eta{display:flex;justify-content:space-between;font-size:11.5px;padding:6px 0;border-top:1px solid var(--border)}.eta:first-of-type{border-top:none}
+.eta span{color:var(--grey)}.eta b{font-family:'DM Mono',monospace;font-weight:500}
+.seg{display:flex;background:var(--surface2);border-radius:10px;padding:3px;gap:3px;margin:8px 0 10px}
+.seg span{flex:1;text-align:center;font-size:12px;font-weight:600;padding:6px 0;border-radius:8px;color:var(--grey)}
+.seg span.on{background:var(--blue);color:#fff}
+.need{display:flex;align-items:baseline;gap:6px}.need .big{font-size:22px}
+.gap{background:var(--amber-pale);border-radius:10px;padding:9px 10px;margin-top:10px;font-size:11.5px;line-height:1.5;color:var(--text)}
+.gap b{color:var(--amber)}
+.cmp{margin-top:10px}.cmp .row2{display:flex;align-items:center;gap:8px;font-size:11px;margin:5px 0}
+.cmp .row2 span{width:70px;color:var(--grey)}.cmp .row2 .tr{flex:1;height:8px;background:var(--surface2);border-radius:5px;overflow:hidden}
+.cmp .row2 .tr i{display:block;height:100%;border-radius:5px}.cmp .row2 b{font-family:'DM Mono',monospace;font-weight:500;width:58px;text-align:right}
+</style></head><body>
+<h1>Million Miler: averages and a goal</h1>
+<div class="intro">Mockup with your real log (465 flights since Jan 2021, 2,072,332 lifetime as of today). Two new cards would replace the current "Last 12 months" card. Nothing here is built yet.</div>
+<div class="row">
+
+<div class="opt"><h2>1. Your averages</h2><p>Miles per year from your log, with averages over different spans, and when you'd reach 3M at each pace. 2026 is shaded because the year isn't over yet.</p>
+<div class="phone">
+<div class="top"><h3>Million Miler</h3><span class="lnk">+ Add flight</span></div>
+<div class="card"><div class="lbl">Your flying</div>
+<div class="yrs">
+<div><b>97k</b><i style="height:55%"></i><span>2021</span></div>
+<div><b>89k</b><i style="height:51%"></i><span>2022</span></div>
+<div><b>104k</b><i style="height:59%"></i><span>2023</span></div>
+<div><b>108k</b><i style="height:62%"></i><span>2024</span></div>
+<div><b>174k</b><i style="height:100%"></i><span>2025</span></div>
+<div><b>140k</b><i class="cur" style="height:80%"></i><span>2026</span></div>
+</div>
+<div class="stats">
+<div class="stat"><div class="v">142,795</div><div class="k">miles, last 12 months</div></div>
+<div class="stat"><div class="v">140,829</div><div class="k">a year, last 3 years</div></div>
+<div class="stat"><div class="v">86</div><div class="k">flights, last 12 months</div></div>
+<div class="stat"><div class="v">1,533</div><div class="k">miles per flight</div></div>
+</div></div>
+<div class="card"><div class="lbl">3M at your pace</div>
+<div class="eta"><span>Last 12 months</span><b>Jun 2033</b></div>
+<div class="eta"><span>Last 3 years</span><b>Jul 2033</b></div>
+<div class="eta"><span>Since 2021</span><b>Sep 2034</b></div>
+<div class="sm" style="margin-top:6px">927,668 miles to go. 4M (Global Services) at your 12-month pace: 2040.</div></div>
+</div></div>
+
+<div class="opt"><h2>2. Set a goal</h2><p>Pick how many years you want to reach 3M in. It shows what that takes a year, a month and in flights, and how far your current pace is from it. The goal is saved with your account.</p>
+<div class="phone">
+<div class="top"><h3>Million Miler</h3><span class="lnk">+ Add flight</span></div>
+<div class="card"><div class="lbl">Goal: 3M within</div>
+<div class="seg"><span>3 yrs</span><span>4 yrs</span><span class="on">5 yrs</span><span>7 yrs</span><span>10 yrs</span></div>
+<div class="sm">By <b>Dec 2031</b> you need</div>
+<div class="need"><span class="big">185,534</span><span class="sm">miles a year</span></div>
+<div class="sm">That's <b>15,461 a month</b>, about <b>121 flights a year</b> (10 a month) at your 1,533-mile average.</div>
+<div class="cmp">
+<div class="row2"><span>Goal</span><div class="tr"><i style="width:100%;background:var(--gold)"></i></div><b>185.5k</b></div>
+<div class="row2"><span>Your pace</span><div class="tr"><i style="width:77%;background:var(--blue)"></i></div><b>142.8k</b></div>
+</div>
+<div class="gap"><b>42,739 miles a year behind.</b> That's about 28 more flights a year, or 5 extra Denver–London round trips.</div>
+</div>
+<div class="card"><div class="lbl">This year toward the goal</div>
+<div class="bar"><i style="width:75%;background:var(--blue)"></i></div>
+<div class="sm"><b>139,870</b> of 185,534 flown in 2026 <span class="pill a">75%</span></div></div>
+</div></div>
+
+<div class="opt"><h2>2b. When you're on track</h2><p>Same card with a 7-year goal, which your current pace already beats.</p>
+<div class="phone">
+<div class="top"><h3>Million Miler</h3><span class="lnk">+ Add flight</span></div>
+<div class="card"><div class="lbl">Goal: 3M within</div>
+<div class="seg"><span>3 yrs</span><span>4 yrs</span><span>5 yrs</span><span class="on">7 yrs</span><span>10 yrs</span></div>
+<div class="sm">By <b>Dec 2033</b> you need</div>
+<div class="need"><span class="big">132,524</span><span class="sm">miles a year</span></div>
+<div class="sm">That's <b>11,044 a month</b>, about <b>86 flights a year</b> at your 1,533-mile average.</div>
+<div class="cmp">
+<div class="row2"><span>Goal</span><div class="tr"><i style="width:93%;background:var(--gold)"></i></div><b>132.5k</b></div>
+<div class="row2"><span>Your pace</span><div class="tr"><i style="width:100%;background:var(--blue)"></i></div><b>142.8k</b></div>
+</div>
+<div class="gap" style="background:var(--green-pale)"><b style="color:var(--green)">On track</b>, 10,271 miles a year ahead. At this pace you'd reach 3M around Jun 2033.</div>
+</div></div></div>
+
+</div></body></html>
