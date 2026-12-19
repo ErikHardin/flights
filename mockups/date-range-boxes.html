@@ -1,0 +1,70 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Date ranges in one box (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b1b1d;--surface:#262628;--surface2:#303033;--border:#414145;--text:#ededed;--grey:#b4b4b8;--grey-l:#8c8c92;--blue-pale:#22324a;--blue-dark:#8bb8f0;--blue:#4f8fdc;--green-pale:#1c3328;--green:#5cc98a;--green-b:#2f6b4a;--purple:#a78bfa;--purple-pale:#2e2648}
+*{box-sizing:border-box}body{margin:0;background:#111113;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+h1{font-size:20px;margin:0 auto 4px;max-width:1240px}.intro{max-width:1240px;margin:0 auto 22px;color:var(--grey);font-size:14px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:26px;justify-content:center}.opt{width:300px}.opt h2{font-size:15px;margin:0 0 4px}.opt p{font-size:12.5px;color:var(--grey);line-height:1.5;margin:0 0 12px;min-height:76px}
+.phone{position:relative;background:var(--bg);border:9px solid #000;border-radius:34px;padding:14px 10px;height:640px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+label{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-l);margin-bottom:4px}
+.tog{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--surface2);border-radius:8px;padding:3px;margin-bottom:10px}.tog span{text-align:center;padding:7px;font-size:12px;color:var(--grey);border-radius:6px}.tog span.on{background:var(--surface);color:var(--blue);font-weight:600}
+.in{border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-family:'DM Mono',monospace;font-size:13px;background:var(--surface2);color:var(--text)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.fw{margin-bottom:8px}
+.range{display:flex;align-items:center;gap:8px;border:1.5px solid var(--border);border-radius:8px;padding:10px;font-size:14px;font-weight:600;background:var(--surface2)}
+.range.hl{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-pale)}.range.hlb{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-pale)}
+.cal{font-size:14px}.muted{color:var(--grey-l);font-weight:500}
+.new{outline:2px dashed #f59e0b;outline-offset:3px;border-radius:9px}
+.btn{background:var(--blue);color:#fff;text-align:center;font-weight:700;border-radius:14px;padding:12px;font-size:14px}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:20px 20px 0 0;padding:10px 14px 16px}
+.grab{width:36px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 10px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.sh b{font-size:14px}.sh span{font-size:12px;color:var(--blue);font-weight:600}
+.legs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.leg{border:1.5px solid var(--border);border-radius:8px;padding:6px 8px;font-size:11px;color:var(--grey)}.leg b{display:block;font-size:13px;color:var(--text)}
+.leg.o{border-color:var(--blue)}.leg.b.on{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-pale)}
+.mon{font-size:13px;font-weight:700;margin:6px 2px}.dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.dow span{font-size:10px;color:var(--grey-l);padding:2px 0}.grid span{font-size:12.5px;padding:6px 0;margin:1px 0}
+.grid .o{background:var(--blue-pale);color:var(--blue-dark)}.grid .b{background:var(--purple-pale);color:var(--purple)}
+.grid .o.s,.grid .o.e{background:var(--blue);color:#fff;font-weight:700}.grid .b.s,.grid .b.e{background:var(--purple);color:#111;font-weight:700}
+.grid .s{border-radius:50% 0 0 50%}.grid .e{border-radius:0 50% 50% 0}.grid .s.e{border-radius:50%}
+.done{background:var(--blue);color:#fff;text-align:center;font-weight:700;border-radius:10px;padding:10px;margin-top:10px;font-size:13px}
+.chips{display:flex;gap:6px;margin-bottom:10px}.chip{font-size:11px;font-weight:600;border:1.5px solid var(--border);border-radius:20px;padding:4px 10px;color:var(--grey)}.chip.on{border-color:var(--blue);color:var(--blue-dark);background:var(--blue-pale)}
+.banner{background:var(--green-pale);color:var(--green);border:1px solid var(--green-b);border-radius:8px;padding:9px 11px;font-size:12.5px;font-weight:600;margin-bottom:10px}
+.grp{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.gh{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-left:4px solid var(--green)}.gh.w{border-left-color:#f59e0b}
+.gc{font-family:'DM Mono',monospace;font-size:16px;font-weight:600}.gc span{font-family:'DM Sans';font-size:12px;color:var(--grey);margin-left:8px;font-weight:500}
+.gs{font-size:11.5px;color:var(--grey);margin-top:2px}.gs b{color:var(--green)}.gs b.w{color:#f0b44c}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;background:var(--surface2)}
+.tile{background:var(--surface);border:1px solid var(--green-b);border-radius:10px;padding:7px}
+.rt{font-family:'DM Mono',monospace;font-size:12.5px}.md{font-size:11.5px;font-weight:600;margin-top:2px}.mf{font-size:10.5px;color:var(--grey-l)}.mf u{color:var(--blue-dark);text-decoration:underline dotted}.tm{font-size:11px;font-weight:600;margin-top:2px}
+.ck{display:flex;justify-content:space-between;background:var(--green-pale);color:var(--green);border-radius:5px;padding:2px 5px;margin-top:5px;font-family:'DM Mono',monospace;font-size:11.5px;font-weight:700}.ck em{font-style:normal;font-size:9px;font-family:'DM Sans'}
+.gone{border:2px dashed #ef4444;border-radius:8px;color:#ef4444;font-size:10px;font-weight:700;text-align:center;padding:4px;margin:6px 6px 0;text-decoration:line-through}
+</style></head><body>
+<h1>Date ranges in one box · and the group headers removed</h1>
+<div class="intro">Dashed orange marks what changes. Each From/To pair becomes one box. Tapping it opens a calendar: tap the first day, then the last. For a round trip the calendar shows both ranges, outbound in blue and return in purple, so you can see the gap between them.</div>
+<div class="row">
+ <div class="opt"><h2>1 · Search tab, round trip</h2><p>Outbound Dates and Return Dates are each one box showing the range. One way has a single "Dates" box. The four date fields become two boxes.</p>
+  <div class="phone"><div class="card"><div class="tog"><span>One way</span><span class="on">Round trip</span></div>
+   <div class="g2"><div><label>Origin airport</label><div class="in">EWR</div></div><div><label>Dest region</label><div class="in" style="font-family:'DM Sans'">Europe</div></div></div>
+   <div class="new" style="padding:2px"><div class="fw"><label>Outbound Dates</label><div class="range "><span class="cal">📅</span>Thu Jan 14 – Sun Jan 17</div></div><div class="fw"><label>Return Dates</label><div class="range "><span class="cal">📅</span>Sun Jan 24 – Sun Jan 31</div></div></div>
+   <label style="margin-top:6px">Time</label><div class="in" style="font-family:'DM Sans';color:var(--grey-l)">Any time</div></div><div class="btn">Search Upgrades</div></div></div>
+ <div class="opt"><h2>2 · Tap a box: one calendar</h2><p>Picking Return Dates here. The outbound range stays on the calendar in blue for context. Tap the first and last day, then Done. Tap "Outbound" at the top to change that range without closing.</p>
+  <div class="phone"><div class="card"><div class="tog"><span>One way</span><span class="on">Round trip</span></div><div class="fw"><label>Outbound Dates</label><div class="range "><span class="cal">📅</span>Thu Jan 14 – Sun Jan 17</div></div><div class="fw"><label>Return Dates</label><div class="range hlb"><span class="cal">📅</span>Sun Jan 24 – Sun Jan 31</div></div></div>
+   <div class="dim"></div><div class="sheet new"><div class="grab"></div><div class="sh"><b>Travel dates</b><span>Clear</span></div>
+   <div class="legs"><div class="leg o">Outbound<b>Jan 14 – 17</b></div><div class="leg b on">Return<b>Jan 24 – 31</b></div></div>
+   <div class="mon">January 2027</div><div class="dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="grid"><span></span><span></span><span></span><span></span><span></span><span class="">1</span><span class="">2</span><span class="">3</span><span class="">4</span><span class="">5</span><span class="">6</span><span class="">7</span><span class="">8</span><span class="">9</span><span class="">10</span><span class="">11</span><span class="">12</span><span class="">13</span><span class="o s ">14</span><span class="o  ">15</span><span class="o  ">16</span><span class="o  e">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="b s ">24</span><span class="b  ">25</span><span class="b  ">26</span><span class="b  ">27</span><span class="b  ">28</span><span class="b  ">29</span><span class="b  ">30</span><span class="b  e">31</span></div><div class="mon">February 2027</div><div class="dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="done">Done</div></div></div></div>
+ <div class="opt"><h2>3 · Odds tab</h2><p>Travel From / Travel To become one "Travel dates" box with the same calendar (one range, no return). Flex days and everything else stay as they are.</p>
+  <div class="phone"><div class="card"><div class="g2"><div><label>From</label><div class="in">EWR</div></div><div><label>To</label><div class="in">AMS</div></div></div>
+   <label>Class</label><div class="chips"><span class="chip on">PZ</span><span class="chip">PN</span><span class="chip">RN</span><span class="chip">IN</span></div>
+   <div class="new" style="padding:2px"><div class="fw"><label>Travel dates</label><div class="range "><span class="cal">📅</span>Thu Jan 14 – Sun Jan 31</div></div></div>
+   <div class="g2" style="margin-top:6px"><div><label>Min seats</label><div class="in" style="font-family:'DM Sans'">Any (1+)</div></div><div><label>Flex</label><div class="in" style="font-family:'DM Sans'">Exact</div></div></div></div><div class="btn">Check Odds</div></div></div>
+ <div class="opt"><h2>4 · City group without the headers</h2><p>The "OUT · NORTH AMERICA → A…" headers you circled are removed. The row already gives the counts, and each tile shows its route, so out (left) and back (right) are still clear.</p>
+  <div class="phone"><div class="banner">✓ 3 cities open both ways — 5 out, 6 back</div><div class="tog"><span class="on">By city</span><span>All flights</span></div>
+   <div class="grp"><div class="gh"><div><div class="gc">AMS<span>Amsterdam</span></div><div class="gs"><b>✓ Both ways</b> 2 out · 2 back</div></div><span>▾</span></div>
+   <div class="gone">OUT · NORTH AMERICA → A… ②   BACK · AMS → NORTH AME… ②</div>
+   <div class="cols new" style="outline-offset:-2px"><div><div class="tile"><div class="rt">EWR→AMS</div><div class="md">Thu Jan 14</div><div class="mf">UA70 · <u>767-300</u></div><div class="tm">5:35 PM → 7:15 AM</div><div class="ck"><em>PZ</em>9</div></div><div style="height:6px"></div><div class="tile"><div class="rt">EWR→AMS</div><div class="md">Fri Jan 15</div><div class="mf">UA70 · <u>767-300</u></div><div class="tm">5:35 PM → 7:15 AM</div><div class="ck"><em>PZ</em>9</div></div></div>
+   <div><div class="tile"><div class="rt">AMS→IAH</div><div class="md">Sun Jan 17</div><div class="mf">UA21 · <u>767-300</u></div><div class="tm">10:20 AM → 2:35 PM</div><div class="ck"><em>PZ</em>9</div></div><div style="height:6px"></div><div class="tile"><div class="rt">AMS→ORD</div><div class="md">Sun Jan 17</div><div class="mf">UA908 · <u>767-300</u></div><div class="tm">11:40 AM → 2:05 PM</div><div class="ck"><em>PZ</em>9</div></div></div></div></div>
+   <div class="grp"><div class="gh"><div><div class="gc">LHR<span>London</span></div><div class="gs"><b>✓ Both ways</b> 1 out · 3 back</div></div><span>▸</span></div></div>
+   <div class="grp"><div class="gh w"><div><div class="gc">CDG<span>Paris</span></div><div class="gs"><b class="w">Out only</b> 1 out · 0 back</div></div><span>▸</span></div></div></div></div>
+</div></body></html>
