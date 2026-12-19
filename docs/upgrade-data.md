@@ -357,7 +357,7 @@ saved. The shared key is deleted on load, and four rules keep accounts apart:
 - switching account clears the in-memory list before anything is painted;
 - with no account resolved, nothing is shown and nothing can be saved;
 - a cloud answer that arrives after a different account has signed in is discarded;
-- an admin session has its own namespace and never writes to the cloud.
+- an admin session that isn't linked to a user record has its own namespace and never writes to the cloud.
 
 If you saved anything while the bug was live, that account's document may contain
 entries belonging to someone else. Delete them with the ✕ in the drawer; the fix
@@ -374,9 +374,42 @@ collection rather than a field on `approved_users`, where a stale-read write fro
 the change-PIN flow could clobber it.
 
 Saves are written locally first and pushed to Firestore fire-and-forget, so saving
-never blocks on the network and works offline. Signing in with the **admin
-passcode** does not go through `approved_users` and so has no account record — those
-saves stay on the device, and the drawer says so.
+never blocks on the network and works offline. The **admin passcode** does not go
+through `approved_users`. Until a user record is marked as the admin's own, it has
+no account and its saves stay on the device. To mark one, open **Admin → Users**, open
+the user and tap **This is me**: that sets `adminLink: "1"` on the record (and clears
+it on any other), the admin passcode then signs in as that user, and the passcode's
+device saves, recent searches and comparisons move to the account.
+
+## Compare tab: saved and shared comparisons
+
+Every comparison is kept, each in its own document `saved_searches/cmp_<id>`. It
+lives in `saved_searches` because the Firestore rules already open that
+collection; a new collection would need new rules.
+
+| Field | |
+|---|---|
+| `type` | `"comparison"` |
+| `owner`, `ownerName` | the account that made it (`_admin` for an unlinked admin passcode) |
+| `name` | what the owner called it; empty means "use the route" |
+| `data` | JSON: `slots` (flights A, B, C) and the finished layover `lookups` |
+| `created`, `updated` | ms; sharing doesn't change `updated` |
+| `sharedWith` | JSON `[{id, name}]` |
+| `to_<account id>` | `"1"` for each person it's shared with |
+
+The owner's list is a query on `owner`; "Shared with me" is a query on
+`to_<my id> == "1"`. Only the owner writes the document. Someone it's shared with
+can view it, and **Remove from my list** blanks their `to_` field and takes them out
+of `sharedWith`. The share sheet reads only `firstName` and `lastName` from
+`approved_users`.
+
+The device keeps a mirror (`afss_compares_<scope>`), which also notes which shared
+ones were opened (the orange dot) and deletions still to send. A change made offline
+is marked and wins over the cloud copy when it's next sent.
+
+The single comparison the tab held before (`afss_compare_<scope>` and the `compare`
+field on the account's record) becomes the first saved one the first time the tab
+loads, and the `compare` field is then cleared.
 
 ## Search tab: classes and regions
 
