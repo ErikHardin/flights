@@ -15,11 +15,18 @@ enum ExportScript {
         const res = await fetch("/_api/pnpz?fare_class=" + fc +
           "&origin_region=Anywhere&destination_region=Anywhere&csv=true", { credentials: "include" });
         const text = await res.text();
-        if (/<title>\s*(just a moment|attention required)/i.test(text.slice(0, 3000))) {
-          return { fc: fc, challenge: true, error: "Cloudflare check" };
+        const head = text.slice(0, 3000);
+        // What came back, shortened, so a failure says more than a status code.
+        const snippet = head.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+        if (res.headers.get("cf-mitigated") ||
+            /<title>\s*(just a moment|attention required)|cf-error-details|challenge-platform/i.test(head)) {
+          return { fc: fc, challenge: true, error: "Cloudflare check (HTTP " + res.status + ")" };
         }
-        if (res.status === 401) return { fc: fc, signedOut: true, error: "HTTP 401" };
-        if (!res.ok) return { fc: fc, error: "HTTP " + res.status };
+        // seats.aero answers a request with no login with 401 or 403.
+        if (res.status === 401 || res.status === 403) {
+          return { fc: fc, signedOut: true, error: "HTTP " + res.status + (snippet ? " " + snippet : "") };
+        }
+        if (!res.ok) return { fc: fc, error: "HTTP " + res.status + (snippet ? " " + snippet : "") };
         // A lapsed login answers 200 with a page, not a CSV.
         if (text.slice(0, 15) !== "departure_date,") {
           return { fc: fc, signedOut: true, error: "not a CSV (signed out?)" };

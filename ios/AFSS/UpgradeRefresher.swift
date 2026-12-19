@@ -112,11 +112,12 @@ final class UpgradeRefresher: ObservableObject {
         } catch {
             return fail("The export script failed: \(error.localizedDescription)")
         }
+        let detail = result["error"] as? String
         if result["signedOut"] as? Bool == true {
-            return needsUser(.signedOut, "Signed out of seats.aero.", trigger)
+            return needsUser(.signedOut, "Signed out of seats.aero.", trigger, detail: detail)
         }
         if result["challenge"] as? Bool == true {
-            return needsUser(.challenge, "seats.aero wants a security check.", trigger)
+            return needsUser(.challenge, "seats.aero wants a security check.", trigger, detail: detail)
         }
         guard result["ok"] as? Bool == true, let csv = result["csv"] as? String else {
             return fail(result["error"] as? String ?? "Nothing came back from seats.aero.")
@@ -210,15 +211,18 @@ final class UpgradeRefresher: ObservableObject {
     // MARK: - Status
 
     /// Signed out or stopped by Cloudflare: only a person can fix either.
-    private func needsUser(_ state: RefreshStatus.State, _ message: String, _ trigger: Trigger) {
+    private func needsUser(_ state: RefreshStatus.State, _ message: String, _ trigger: Trigger,
+                           detail: String? = nil) {
+        // After a sign-in that didn't help, say what seats.aero actually answered.
+        let text = trigger == .user || detail == nil ? message : message + " (" + detail! + ")"
         switch trigger {
         case .user:
-            status = RefreshStatus(state: state, message: message + " Sign in, then tap Done.",
+            status = RefreshStatus(state: state, message: text + " Sign in, then tap Done.",
                                    lastSuccess: status.lastSuccess)
             retryAfterSignIn = true
             showSignIn = true
         case .foreground:
-            status = RefreshStatus(state: state, message: message + " Tap Refresh now to sign in.",
+            status = RefreshStatus(state: state, message: text + " Tap Refresh now to sign in.",
                                    lastSuccess: status.lastSuccess)
             // Say so once per sign-out, not on every open.
             if state == .signedOut && !defaults.bool(forKey: Key.alertedSignedOut) {
@@ -227,7 +231,7 @@ final class UpgradeRefresher: ObservableObject {
                 showSignedOutAlert = true
             }
         case .background, .retry:
-            status = RefreshStatus(state: state, message: message + " Tap Refresh now to sign in.",
+            status = RefreshStatus(state: state, message: text + " Tap Refresh now to sign in.",
                                    lastSuccess: status.lastSuccess)
         }
     }
