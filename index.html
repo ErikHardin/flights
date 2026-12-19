@@ -9124,7 +9124,7 @@ function showError(msg){document.getElementById("resultsList").innerHTML='<div c
 // Route Map's airport list, fetched the first time a box is focused; until it
 // arrives the short AIRPORT_CITIES table stands in.
 var AIRPORT_INPUT_IDS = { originAirport:1, destAirport:1, filterAirport:1, hubScanDest:1,
-  oddsFrom:1, oddsTo:1, csvFilterOrigin:1, csvFilterDest:1, rmFrom:1, rmTo:1 };
+  oddsFrom:1, oddsTo:1, csvFilterOrigin:1, csvFilterDest:1, rmFrom:1, rmTo:1, cmpF_from:1, cmpF_to:1 };
 // Route Map takes a city name itself (and offers a choice when a city has
 // several airports), so only the other boxes turn leftover text into a code.
 var AIRPORT_KEEP_TEXT = { rmFrom:1, rmTo:1 };
@@ -9817,6 +9817,11 @@ function cmpEdit(i) {
                form: { from: "", to: "", date: (typeof todayISO === "function" ? todayISO() : ""), cabin: "business" } };
   cmpView = "build"; cmpRender(); window.scrollTo(0, 0);
 }
+function cmpSwapRoute() {
+  var a = document.getElementById("cmpF_from"), b = document.getElementById("cmpF_to");
+  if (!a || !b) return;
+  var t = a.value; a.value = b.value; b.value = t;
+}
 function cmpCancelBuild() { cmpDraft = null; cmpView = "list"; cmpRender(); }
 function cmpFormVal() {
   var f = cmpDraft.form;
@@ -9933,8 +9938,10 @@ function cmpBuildHTML() {
       h += '<div class="cmp-conn">Layover in <b>' + cmpEsc(lp.to) + '</b> — depends on the leg ' + (d.legs.length + 1) + ' flight</div>';
     }
     h += '<div class="card"><div class="card-label">Leg ' + (d.legs.length + 1) + '</div>' +
-      '<div class="cmp-row2"><input class="cmp-in" id="cmpF_from" placeholder="From, e.g. CLE" value="' + cmpEsc(f.from) + '" autocomplete="off" style="text-transform:uppercase">' +
-      '<input class="cmp-in" id="cmpF_to" placeholder="To, e.g. LHR,LGW" value="' + cmpEsc(f.to) + '" autocomplete="off" style="text-transform:uppercase"></div>' +
+      // The same airport boxes as the Search tab: type a code or a city and pick.
+      '<div class="route-pick"><div class="input-wrap airport-pick"><input type="text" id="cmpF_from" placeholder="From, e.g. CLE" value="' + cmpEsc(f.from) + '" autocomplete="off"></div>' +
+      '<button type="button" class="swap-btn" onclick="cmpSwapRoute()" title="Swap from and to" aria-label="Swap from and to">⇄</button>' +
+      '<div class="input-wrap airport-pick"><input type="text" id="cmpF_to" placeholder="To, e.g. LHR" value="' + cmpEsc(f.to) + '" autocomplete="off"></div></div>' +
       '<input class="cmp-in" type="date" id="cmpF_date" value="' + cmpEsc(f.date) + '">' +
       '<div class="toggle-row" style="margin-bottom:10px">' + CMP_CABINS.map(function (c) {
         return '<button class="toggle-btn' + (f.cabin === c[0] ? " active" : "") + '" onclick="cmpSetCabin(\'' + c[0] + '\')">' + c[1] + '</button>';
