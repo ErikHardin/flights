@@ -346,20 +346,32 @@ async function handleRequest(request, ctx) {
     if (airport.length !== 3 || !conns.length) {
       return new Response(JSON.stringify({ error: "airport and connections are required" }), { status: 400, headers: CORS_HEADERS });
     }
-    // A lookup can take a minute or more, and the iPhone gives up on a request
-    // that sends nothing for about 60 seconds. So answer at once and keep the
-    // connection busy with a space every 10 seconds (JSON ignores leading
-    // spaces), then send the result. Errors from here on come as {"error": ...}.
-    var ts = new TransformStream(), w = ts.writable.getWriter(), enc = new TextEncoder();
-    var beat = setInterval(function(){ w.write(enc.encode(" ")).catch(function(){}); }, 10000);
-    w.write(enc.encode(" ")).catch(function(){});
-    var job = layoverLookup(airport, conns)
-      .then(function(result){ return JSON.stringify(result); },
-            function(err){ return JSON.stringify({ error: "Lookup failed", detail: String(err && err.message || err) }); })
-      .then(function(txt){ clearInterval(beat); return w.write(enc.encode(txt)).then(function(){ return w.close(); }); })
-      .catch(function(){ clearInterval(beat); });
-    if (ctx && ctx.waitUntil) ctx.waitUntil(job);
-    return new Response(ts.readable, { headers: Object.assign({}, CORS_HEADERS, { "Cache-Control": "no-store, no-transform" }) });
+    return streamJson(ctx, layoverLookup(airport, conns));
+  }
+
+  // -- POST /flights - Compare tab "Advanced search": every nonstop flight on a route and date --
+  if (path === "flights" && request.method === "POST") {
+    var fb;
+    try { fb = await request.json(); } catch(e) {
+      return new Response(JSON.stringify({ error: "Invalid JSON" }), { status: 400, headers: CORS_HEADERS });
+    }
+    var fPinOk = false;
+    try { fPinOk = await layoverPinOk(fb.pin); } catch(e) {}
+    if (!fPinOk) {
+      return new Response(JSON.stringify({ error: "Not signed in" }), { status: 401, headers: CORS_HEADERS });
+    }
+    if (typeof ANTHROPIC_KEY === "undefined" || !ANTHROPIC_KEY) {
+      return new Response(JSON.stringify({ error: "ANTHROPIC_KEY secret is not set on the worker" }), { status: 500, headers: CORS_HEADERS });
+    }
+    var codes = function(v) {
+      return String(v || "").toUpperCase().split(",").map(function(c){ return c.replace(/[^A-Z]/g, ""); })
+        .filter(function(c){ return c.length === 3; }).slice(0, 3);
+    };
+    var fFrom = codes(fb.from), fTo = codes(fb.to), fDate = String(fb.date || "");
+    if (!fFrom.length || !fTo.length || !/^\d{4}-\d{2}-\d{2}$/.test(fDate)) {
+      return new Response(JSON.stringify({ error: "from, to and date are required" }), { status: 400, headers: CORS_HEADERS });
+    }
+    return streamJson(ctx, flightsLookup(fFrom, fTo, fDate));
   }
 
   // GET only below this point
@@ -468,6 +480,38 @@ async function layoverLookup(airport, conns) {
     "\n\nFor each connection give the arriving and departing terminals, how to switch and the switch time. " +
     "Then list the lounges the traveller can use on each connection, and which connection ids each serves." }];
 
+  var parsed = await claudeJson(LAYOVER_SYSTEM, messages[0].content, 6);
+  if (!parsed || !Array.isArray(parsed.connections)) throw new Error("Unexpected answer shape");
+  if (!Array.isArray(parsed.lounges)) parsed.lounges = [];
+  parsed.airport = airport;
+  parsed.lookedUpAt = new Date().toISOString();
+  return parsed;
+}
+
+
+// -- Shared by the Compare lookups --
+
+// A lookup can take a minute or more, and the iPhone gives up on a request
+// that sends nothing for about 60 seconds. So answer at once and keep the
+// connection busy with a space every 10 seconds (JSON ignores leading
+// spaces), then send the result. Errors from here on come as {"error": ...}.
+function streamJson(ctx, promise) {
+  var ts = new TransformStream(), w = ts.writable.getWriter(), enc = new TextEncoder();
+  var beat = setInterval(function(){ w.write(enc.encode(" ")).catch(function(){}); }, 10000);
+  w.write(enc.encode(" ")).catch(function(){});
+  var job = promise
+    .then(function(result){ return JSON.stringify(result); },
+          function(err){ return JSON.stringify({ error: "Lookup failed", detail: String(err && err.message || err) }); })
+    .then(function(txt){ clearInterval(beat); return w.write(enc.encode(txt)).then(function(){ return w.close(); }); })
+    .catch(function(){ clearInterval(beat); });
+  if (ctx && ctx.waitUntil) ctx.waitUntil(job);
+  return new Response(ts.readable, { headers: Object.assign({}, CORS_HEADERS, { "Cache-Control": "no-store, no-transform" }) });
+}
+
+// Ask Claude Sonnet 5.5, with web search, and parse the JSON object that ends
+// its answer. Resumes when the server-side search loop pauses.
+async function claudeJson(system, userText, maxSearches) {
+  var messages = [{ role: "user", content: userText }];
   var resp = null, containerId = null;
   for (var turn = 0; turn < 4; turn++) {
     var body = {
@@ -475,8 +519,8 @@ async function layoverLookup(airport, conns) {
       max_tokens: 16000,
       output_config: { effort: "medium" },
       fallbacks: "default",
-      system: LAYOVER_SYSTEM,
-      tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 6 }],
+      system: system,
+      tools: [{ type: "web_search_20260318", name: "web_search", max_uses: maxSearches }],
       messages: messages
     };
     if (containerId) body.container = containerId;
@@ -500,16 +544,50 @@ async function layoverLookup(airport, conns) {
   if (!resp) throw new Error("No response");
   if (resp.stop_reason === "refusal") throw new Error("Claude declined this lookup");
   if (resp.stop_reason === "pause_turn") throw new Error("Lookup took too many steps");
-
-  // The answer is the JSON object in the text after the last search.
   var text = (resp.content || []).filter(function(b){ return b.type === "text"; })
     .map(function(b){ return b.text; }).join("");
   var a = text.indexOf("{"), z = text.lastIndexOf("}");
   if (a < 0 || z <= a) throw new Error("No JSON in Claude's answer");
-  var parsed = JSON.parse(text.slice(a, z + 1));
-  if (!parsed || !Array.isArray(parsed.connections)) throw new Error("Unexpected answer shape");
-  if (!Array.isArray(parsed.lounges)) parsed.lounges = [];
-  parsed.airport = airport;
-  parsed.lookedUpAt = new Date().toISOString();
-  return parsed;
+  return JSON.parse(text.slice(a, z + 1));
+}
+
+// -- Compare tab: Advanced search (every nonstop flight on a route and date) --
+
+var FLIGHTS_SYSTEM =
+  "You find scheduled passenger flights for a traveller building an itinerary. Use web search (airline " +
+  "schedules, airport departure boards, flight tracking and schedule sites) to list every nonstop flight " +
+  "between the airports given that departs on the date given, local time at the departure airport.\n\n" +
+  "List each flight once, under the operating airline's own flight number; leave out codeshare numbers " +
+  "sold by other airlines. Times are the local clock times at each airport, as YYYY-MM-DDTHH:MM; the " +
+  "arrival can be the next day. Include the aircraft type when you can find it. Leave out flights you " +
+  "cannot confirm operate on that date (for example a day of the week it does not fly). If schedules for " +
+  "that date are not published yet, use the current schedule for the same day of the week and say so in " +
+  "note.\n\n" +
+  "Finish with ONLY one JSON object, no prose before or after it, in exactly this shape:\n" +
+  "{\"flights\":[{\"flight\":\"BA184\",\"carrier\":\"BA\",\"airline\":\"British Airways\",\"from\":\"EWR\"," +
+  "\"to\":\"LHR\",\"departs\":\"2027-03-12T20:05\",\"arrives\":\"2027-03-13T08:00\",\"durationMinutes\":415," +
+  "\"aircraft\":\"Boeing 777-200\"}],\"note\":\"\"}";
+
+async function flightsLookup(from, to, date) {
+  var parsed = await claudeJson(FLIGHTS_SYSTEM,
+    "Nonstop flights from " + from.join(" or ") + " to " + to.join(" or ") + " departing on " + date +
+    " (local time). List them all.", 5);
+  var stamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+  var flights = (Array.isArray(parsed && parsed.flights) ? parsed.flights : []).filter(function(f){
+    return f && f.flight && stamp.test(String(f.departs || "")) && stamp.test(String(f.arrives || "")) &&
+      String(f.departs).substring(0, 10) === date;
+  }).slice(0, 60).map(function(f){
+    return {
+      flight: String(f.flight).toUpperCase().replace(/\s+/g, "").slice(0, 8),
+      carrier: String(f.carrier || f.flight).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 2),
+      airline: String(f.airline || "").slice(0, 60),
+      from: String(f.from || from[0]).toUpperCase().slice(0, 3),
+      to: String(f.to || to[0]).toUpperCase().slice(0, 3),
+      departs: String(f.departs).substring(0, 16),
+      arrives: String(f.arrives).substring(0, 16),
+      durationMinutes: +f.durationMinutes > 0 ? Math.round(+f.durationMinutes) : null,
+      aircraft: String(f.aircraft || "").slice(0, 60)
+    };
+  });
+  return { flights: flights, note: String(parsed && parsed.note || "").slice(0, 300), lookedUpAt: new Date().toISOString() };
 }

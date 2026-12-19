@@ -9705,6 +9705,18 @@ function cmpFilled() { var out = []; cmpState.slots.forEach(function (s, i) { if
 
 // ── Lookups (terminals, switch time, lounges) ──
 function cmpLookupFor(conn) { return cmpState.lookups[conn.key] || null; }
+// POST to the worker's Claude lookups. The worker streams spaces while it
+// works, then the JSON; an error after it has started answering arrives as
+// {"error": ...}.
+function cmpPost(path, payload) {
+  return fetch(WORKER + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+    .then(function (r) { return r.text().then(function (t) {
+      var j; try { j = JSON.parse(t); } catch (e) { throw new Error(r.ok ? "The lookup was cut off. Try again." : "Error " + r.status); }
+      if (!r.ok || j.error) throw new Error((j.error || "Error " + r.status) + (j.detail ? ": " + j.detail : ""));
+      return j;
+    }); });
+}
+function cmpPin() { return currentUserPin || sessionStorage.getItem("afss_pin") || ""; }
 function cmpRunLookups() {
   var byAirport = {};
   cmpFilled().forEach(function (i) {
@@ -9718,7 +9730,7 @@ function cmpRunLookups() {
     var list = byAirport[ap];
     list.forEach(function (x) { cmpState.lookups[x.conn.key] = { status: "loading" }; });
     var payload = {
-      pin: currentUserPin || sessionStorage.getItem("afss_pin") || "",
+      pin: cmpPin(),
       airport: ap,
       connections: list.map(function (x) {
         var c = x.conn;
@@ -9726,14 +9738,7 @@ function cmpRunLookups() {
                  departFlight: c.next.flight, departAirport: c.next.from, departTo: c.next.to, departTime: c.next.dep.substring(0, 16) };
       })
     };
-    fetch(WORKER + "/layover", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
-      // The worker streams spaces while it works, then the JSON; an error that
-      // happens after it has started answering arrives as {"error": ...}.
-      .then(function (r) { return r.text().then(function (t) {
-        var j; try { j = JSON.parse(t); } catch (e) { throw new Error(r.ok ? "The lookup was cut off. Try again." : "Error " + r.status); }
-        if (!r.ok || j.error) throw new Error((j.error || "Error " + r.status) + (j.detail ? ": " + j.detail : ""));
-        return j;
-      }); })
+    cmpPost("/layover", payload)
       .then(function (data) {
         list.forEach(function (x) {
           var mine = (data.connections || []).filter(function (c) { return String(c.id) === x.id; })[0] || (data.connections || [])[0] || null;
@@ -9832,7 +9837,7 @@ function cmpSetCabin(c) { cmpFormVal(); if (cmpDraft.manual) cmpManualVal(); cmp
 function cmpAddLeg() {
   var last = cmpDraft.legs[cmpDraft.legs.length - 1];
   cmpDraft.form = { from: last ? last.to : "", to: "", date: last ? last.arr.substring(0, 10) : cmpDraft.form.date, cabin: last ? last.cabin : cmpDraft.form.cabin };
-  cmpDraft.results = null; cmpDraft.error = ""; cmpDraft.manual = false; cmpDraft.m = {}; cmpDraft.adding = true; cmpRender();
+  cmpDraft.results = null; cmpDraft.error = ""; cmpDraft.manual = false; cmpDraft.m = {}; cmpDraft.advDone = false; cmpDraft.advNote = ""; cmpDraft.adding = true; cmpRender();
 }
 function cmpRemoveLeg(n) { cmpDraft.legs.splice(n); cmpDraft.adding = !cmpDraft.legs.length; cmpDraft.results = null; cmpRender(); }
 function cmpSaveBuild() {
@@ -9847,7 +9852,7 @@ async function cmpFind() {
   var ok = function (v) { return v && v.split(",").every(function (c) { return c.length === 3; }); };
   if (!ok(f.from) || !ok(f.to)) { alert("Enter From and To as 3-letter airport codes (several with commas, e.g. LHR,LGW)."); return; }
   if (!f.date) { alert("Pick a date."); return; }
-  cmpDraft.loading = true; cmpDraft.error = ""; cmpDraft.results = null; cmpRender();
+  cmpDraft.loading = true; cmpDraft.error = ""; cmpDraft.results = null; cmpDraft.advDone = false; cmpDraft.advNote = ""; cmpRender();
   try {
     var params = new URLSearchParams({ origin_airport: f.from, destination_airport: f.to, start_date: f.date, end_date: f.date,
                                        include_trips: "true", only_direct_flights: "true", take: "500" });
@@ -9873,6 +9878,36 @@ async function cmpFind() {
     cmpDraft.results = out;
   } catch (e) { cmpDraft.error = String(e.message || e); }
   cmpDraft.loading = false; cmpRender();
+}
+// Advanced search: Claude, through the worker, lists every nonstop flight on
+// the route and date from airline schedules; they join the seats.aero list.
+async function cmpAdvanced() {
+  cmpFormVal();
+  var f = cmpDraft.form;
+  var ok = function (v) { return v && v.split(",").every(function (c) { return c.length === 3; }); };
+  if (!ok(f.from) || !ok(f.to)) { alert("Enter From and To as 3-letter airport codes."); return; }
+  if (!f.date) { alert("Pick a date."); return; }
+  var draft = cmpDraft;
+  draft.advLoading = true; draft.advNote = ""; draft.error = ""; cmpRender();
+  try {
+    var data = await cmpPost("/flights", { pin: cmpPin(), from: f.from, to: f.to, date: f.date });
+    var have = {};
+    (draft.results || []).forEach(function (r) { have[r.flight] = 1; });
+    var added = 0, list = (draft.results || []).slice();
+    (data.flights || []).forEach(function (x) {
+      if (have[x.flight]) return;
+      have[x.flight] = 1; added++;
+      list.push({ from: x.from, to: x.to, flight: x.flight, carriers: x.carrier || x.flight.substring(0, 2),
+                  airline: x.airline || "", aircraft: x.aircraft || "",
+                  dep: x.departs + ":00Z", arr: x.arrives + ":00Z", dur: x.durationMinutes || 0, schedule: true });
+    });
+    list.sort(function (a, b) { return a.dep < b.dep ? -1 : a.dep > b.dep ? 1 : 0; });
+    draft.results = list; draft.advDone = true;
+    draft.advNote = (added ? added + " more flight" + (added === 1 ? "" : "s") + " found in airline schedules." : "No other nonstop flights found in airline schedules.") +
+      (data.note ? " " + data.note : "") + (added ? " Check times with the airline." : "");
+  } catch (e) { draft.error = "Advanced search failed: " + String(e.message || e); }
+  draft.advLoading = false;
+  if (cmpDraft === draft) cmpRender();
 }
 function cmpPick(n) {
   var r = cmpDraft.results[n]; if (!r) return;
@@ -9953,14 +9988,17 @@ function cmpBuildHTML() {
     if (d.results && !d.manual) {
       var prev = d.legs[d.legs.length - 1];
       h += '<div class="card-label" style="margin:4px 4px 8px">' + d.results.length + ' nonstop flight' + (d.results.length === 1 ? "" : "s") + ' · tap one to add it</div>';
-      if (!d.results.length) h += '<div class="cmp-sm" style="margin:0 4px 12px">No nonstop flights found. The list comes from seats.aero, so it only has flights with award seats in some cabin on that day. Try nearby airports or another date, or enter the flight manually.</div>';
+      if (!d.results.length) h += '<div class="cmp-sm" style="margin:0 4px 12px">No nonstop flights with award seats found. Try Advanced search below to look up every flight on this route, or enter the flight manually.</div>';
       d.results.forEach(function (r, n) {
         var lay = prev ? cmpWall(r.dep) - cmpWall(prev.arr) : null;
         h += '<div class="cmp-res" onclick="cmpPick(' + n + ')"><div class="cmp-dur">' + cmpDur(r.dur || cmpLegDur(r)) + '</div>' +
           '<div class="cmp-rt">' + cmpEsc(r.flight) + (r.aircraft ? ' <span class="cmp-sub">· ' + cmpEsc(r.aircraft) + '</span>' : "") + '</div>' +
-          '<div class="cmp-sm"><b>' + cmpTime(r.dep) + ' → ' + cmpTime(r.arr) + '</b> · ' + cmpEsc(r.from) + '→' + cmpEsc(r.to) + ' · ' + cmpEsc(expandAirlines(r.carriers)) + '</div>' +
+          '<div class="cmp-sm"><b>' + cmpTime(r.dep) + ' → ' + cmpTime(r.arr) + '</b> · ' + cmpEsc(r.from) + '→' + cmpEsc(r.to) + ' · ' + cmpEsc(expandAirlines(r.carriers) || r.airline || r.carriers) + '</div>' +
           (lay != null ? '<div class="cmp-sm">' + cmpDur(lay) + ' layover' + cmpLayNote(lay) + '</div>' : "") + '</div>';
       });
+      if (d.advNote) h += '<div class="cmp-sm" style="margin:2px 4px 10px">' + cmpEsc(d.advNote) + '</div>';
+      if (!d.advDone) h += '<button class="cmp-btn2" onclick="cmpAdvanced()" ' + (d.advLoading ? "disabled" : "") + '>' +
+        (d.advLoading ? "Searching airline schedules… this can take a minute or two" : "Advanced search · every nonstop flight") + '</button>';
     }
   } else {
     h += '<button class="cmp-btn2" onclick="cmpAddLeg()">+ Add leg</button>';
