@@ -747,6 +747,9 @@
     .cmp-legh{display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--grey-light);margin-bottom:3px}
     .cmp-conn{margin:-2px 0 6px 14px;padding:4px 0 6px 10px;border-left:2px dotted var(--grey-light);font-size:12px;color:var(--grey-text)}
     .cmp-in{width:100%;box-sizing:border-box;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:9px 10px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);margin-bottom:8px}
+    /* iOS Safari gives date/time inputs a native width that ignores width:100%, so they ran past the card's edge */
+    .cmp-in[type=date],.cmp-in[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:41px;text-align:left}
+    .cmp-in::-webkit-date-and-time-value{text-align:left}
     .cmp-row2{display:flex;gap:8px}.cmp-row2>*{flex:1}
     .cmp-res{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 10px;margin-bottom:6px;cursor:pointer;position:relative}
     .cmp-res:active{border-color:var(--blue-primary)}
@@ -4209,6 +4212,7 @@ function showCSVUpgradeResults() {
   csvSearchShown = false;        // fresh panel, no results on it yet
   panel.innerHTML = buildCSVPanel();
   setUpgradeView(upgradeView);   // a reload shouldn't bounce you back to Search
+  if (pendingRecallId) { var rid = pendingRecallId; pendingRecallId = null; recallSearch(rid); }
   renderAlertsCard();
   // Results shown after Search button tapped
 
@@ -5958,7 +5962,7 @@ function autoSearchName(view, p) {
   if (view === "hub")  return (p.dir === "ret" ? (p.dest||p.region)+" → hubs" : "hubs → "+(p.dest||p.region))+
                               (+p.min > 1 ? " · "+p.min+"+" : "");
   var ends = p.trip === "rt" ? (p.origin||p.originRegion||"any")+" ⇄ "+(p.dest||p.destRegion||"any")
-                             : (p.origin||"any")+" → "+(p.dest||"any");
+                             : (p.origin||p.originRegion||"any")+" → "+(p.dest||p.destRegion||"any");
   var cls = (p.classes && p.classes.join("+") !== "PZ") ? " · "+p.classes.join("+") : "";
   return ends + cls + (p.inv && p.inv !== "0" ? " · "+p.inv+"+" : "");
 }
@@ -7684,6 +7688,7 @@ function buildCSVPanel() {
   '<div style="text-align:center;font-size:11px;color:var(--grey-light);margin-top:12px;" id="csvGitHubDate"></div>';
 }
 
+var pendingRecallId = null;   // a saved search opened from Home, filled in once the panel is built
 var csvSearchShown = false;   // set once results are on screen, so a swap can refresh them
 
 // One way, or round trip: the return leg is the same search with origin and
@@ -9762,9 +9767,11 @@ function homeWhen(ms){
 }
 function openSavedFromHome(id){
   var r=savedSearches.filter(function(x){ return x.id===id; })[0]; if(!r) return;
+  // Opening the tab re-downloads the export and rebuilds the Search panel, which
+  // would wipe fields filled in now: recall once the fresh panel is up.
+  pendingRecallId=id;
+  upgradeView=r.view==="hub"||r.view==="odds"?r.view:"search";
   setMode("upgrades");
-  setUpgradeView(r.view==="hub"||r.view==="odds"?r.view:"search");
-  recallSearch(id);
 }
 
 function renderHome(){
