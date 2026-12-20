@@ -5700,7 +5700,7 @@ var AlertMatch = (function(){
     var o = (r.origin_airport || "").toUpperCase(), d = (r.destination_airport || "").toUpperCase();
     return { key: fc + "|" + r.departure_date + "|" + r.flight_number + "|" + o + "|" + d,
              fc:fc, o:o, d:d, date:r.departure_date, flight:r.flight_number,
-             aircraft:r.aircraft || "", seats:seats(r.inventory) };
+             aircraft:r.aircraft || "", seats:seats(r.inventory), via:r.via || "" };
   }
 
   // The Search view: filterCSVRows, with the saved controls in place of the DOM.
@@ -10565,7 +10565,7 @@ function homeFlights(hits){
   var by={}, out=[];
   hits.forEach(function(x){
     var k=x.date+"|"+x.flight+"|"+x.o+"|"+x.d, f=by[k];
-    if(!f){ f=by[k]={o:x.o,d:x.d,date:x.date,flight:x.flight,aircraft:x.aircraft,cls:{}}; out.push(f); }
+    if(!f){ f=by[k]={o:x.o,d:x.d,date:x.date,flight:x.flight,aircraft:x.aircraft,via:x.via,cls:{}}; out.push(f); }
     f.cls[x.fc]=Math.max(f.cls[x.fc]||0,x.seats);
   });
   out.sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:(a.flight<b.flight?-1:1); });
@@ -10578,10 +10578,17 @@ function homeSeatsHTML(f){
   }).join("");
 }
 
+// A dashboard flight number, tapped, opens the flight's live seat map as the
+// plane type does on UA Upgrades (not for legs of a through flight).
+function homeSeatMapCtx(f){ return f.via ? "" : seatmapCtx(f.flight, f.o, f.d, f.date); }
+function homeFlightNum(f){
+  var ctx=homeSeatMapCtx(f), n=escapeHTMLText(f.flight);
+  return ctx ? '<span class="craft-link" role="button" onclick="event.stopPropagation();'+seatMapCall(seatLayoutKey(f.aircraft), ctx)+'">'+n+'</span>' : n;
+}
 function homeFlightRow(f){
   var p=f.date.split("-"), md=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[1]-1]+" "+(+p[2]);
   var t=getFlightTimes(f.flight,f.o,f.d,f.date);
-  return '<div class="dash-fr"><span class="dash-fd">'+md+'</span><span class="dash-fn">'+escapeHTMLText(f.flight)+'</span>'+
+  return '<div class="dash-fr"><span class="dash-fd">'+md+'</span><span class="dash-fn">'+homeFlightNum(f)+'</span>'+
     '<span class="dash-frt">'+f.o+'→'+f.d+'<small>'+escapeHTMLText(String(f.aircraft||"").replace(/^Boeing |^Airbus /,""))+'</small>'+
       (t?'<small class="dash-ft">'+fmt12(t.dep)+' → '+fmt12(t.arr)+'</small>':'')+'</span>'+
     '<span class="dash-fs">'+homeSeatsHTML(f)+'</span></div>';
@@ -10718,11 +10725,11 @@ function homeTripCitiesHTML(outF,backF,aRegion,bRegion,cls){
   // The same tile and columns as the Upgrades tab's round trip (renderCSVRoundTrip).
   var classes=UPGRADE_CLASSES.filter(function(fc){ return cls.indexOf(fc)!==-1; });
   var tile=function(f){
-    var times=getFlightTimes(f.flight,f.o,f.d,f.date);
+    var times=f.via?null:getFlightTimes(f.flight,f.o,f.d,f.date);
     return '<div class="trip-tile">'+
       '<div class="trip-tile-rt">'+f.o+'<span>→</span>'+f.d+'</div>'+
       '<div class="trip-tile-d">'+shortTripDate(f.date)+'</div>'+
-      '<div class="trip-tile-f">'+escapeHTMLText(f.flight)+' · '+tileCraftHtml(f.aircraft)+'</div>'+
+      '<div class="trip-tile-f">'+homeFlightNum(f)+' · '+tileCraftHtml(f.aircraft, homeSeatMapCtx(f))+'</div>'+
       (times?'<div class="trip-tile-t">'+fmt12(times.dep)+' → '+fmt12(times.arr)+'</div>':'')+
       '<div class="trip-chips" style="grid-template-columns:repeat('+classes.length+',1fr)">'+classes.map(function(fc){
         var n=f.cls[fc]||0;
