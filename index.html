@@ -10099,6 +10099,34 @@ function seatmapAgeText(data) {
   return h + " hr" + (r ? " " + r + " min" : "") + " ago";
 }
 
+// United's 1-1-1 cabins (767 Polaris) stagger the middle seat left and right row
+// by row. The seat data lists both middle spots (D and F) in every row and marks
+// the one that isn't there as blocked. In a four-across cabin where no row ever
+// has both middle spots usable, those blocked spots aren't seats: drop them, so
+// each row shows its one middle seat on its own side. Returns how many went.
+function dropStaggeredPhantoms(seats, rows, flags) {
+  var letters = Object.keys(flags).sort();
+  if (letters.length !== 4) return 0;
+  var x = letters[1], y = letters[2];
+  if (flags[x].window || flags[y].window) return 0;
+  var rowNums = Object.keys(rows), pairRows = 0;
+  for (var i = 0; i < rowNums.length; i++) {
+    var a = seats[rowNums[i] + x], b = seats[rowNums[i] + y];
+    if (!a && !b) continue;
+    if (!a || !b) return 0;                    // a lone middle spot: not this layout
+    if (!a.blocked && !b.blocked) return 0;    // two usable middle seats: a real 1-2-1
+    pairRows++;
+  }
+  if (pairRows < 3) return 0;
+  var dropped = 0;
+  rowNums.forEach(function(r) {
+    [x, y].forEach(function(L) {
+      if (seats[r + L] && seats[r + L].blocked) { delete seats[r + L]; dropped++; }
+    });
+  });
+  return dropped;
+}
+
 // Splits a cabin's seat letters into blocks between aisles. A block ends at an
 // aisle seat once it holds two seats, or at a lone window-and-aisle seat (1-2-1).
 function seatmapLetterPattern(letters, flags) {
@@ -10126,6 +10154,7 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
       if (g.window) f.window = true;
     });
   });
+  var phantom = dropStaggeredPhantoms(seats, rows, flags);
   var letters = Object.keys(flags).sort();
   var pattern = seatmapLetterPattern(letters, flags);
   var size = cabin === "BUSINESS" || cabin === "FIRST" ? 24 : cabin === "PREMIUM_ECONOMY" ? 20 : 17;
@@ -10150,7 +10179,11 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
     return '<button class="sm-tab'+(c === cabin ? ' on' : '')+'" onclick="openLiveSeatMap(\''+key+'\',\''+ctx+'\',\''+c+'\')">'+
       SEATMAP_CABIN_NAMES[c]+' · '+cc[c].available+' open</button>';
   }).join("")+'</div>' : '';
-  var n = cc[cabin] || {};
+  var n = Object.assign({}, cc[cabin] || {});
+  if (phantom) {
+    n.blocked = Math.max(0, (n.blocked || 0) - phantom);
+    n.total = Math.max(0, (n.total || 0) - phantom);
+  }
   // Seat fees, cheapest first, seats sharing a price on one line.
   var feeSeats = {};
   Object.keys(seats).forEach(function(sn) {
