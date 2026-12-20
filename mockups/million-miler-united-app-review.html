@@ -50,6 +50,9 @@ h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;mar
 .src{display:inline-block;font-size:9.5px;font-weight:700;border-radius:8px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 .src.u{background:var(--blue-pale);color:var(--blue-dark)}.src.s{background:var(--amber-pale);color:var(--amber)}.src.x{background:#3a1f1f;color:var(--red)}
 .tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--border);margin-top:4px;padding-top:9px;font-size:12px;color:var(--grey-text)}
+.opt-r{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border)}.opt-r:first-child{border-top:none}
+.opt-r .m{flex:1;min-width:0}.opt-r .leg{font-size:10.5px}
+.rad{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--border);margin-top:1px}.rad.on{border:5px solid var(--blue)}
 /* log */
 .lrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--border)}.lrow:first-child{border-top:none}
 .lrow .tag{display:inline-block;font-size:9px;font-weight:700;border-radius:6px;padding:0 5px;background:var(--blue-pale);color:var(--blue-dark);margin-left:5px;vertical-align:1px;font-family:'DM Sans',sans-serif}
@@ -82,8 +85,8 @@ h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;mar
    <div class="it-h"><span class="r">DEN → MDZ</span><span class="mi">862+ mi</span></div>
    <div class="d">Wed, May 5 – Thu, May 6 · UA1829 first</div>
    <div class="legs"><div class="leg"><span>UA1829 DEN → IAH</span><span>862</span></div><div class="leg q"><span>IAH → ? → MDZ</span><span>?</span></div></div>
-   <div class="why">More than one stop: the first flight lands in Houston, and no single United flight from there reaches Mendoza.</div>
-   <div class="acts"><span class="btn">Fill in</span><span class="btn ghost">Skip</span></div>
+   <div class="why">More than one stop: the first flight lands in Houston, and no single United flight from there reaches Mendoza. 4 routes fit the times.</div>
+   <div class="acts"><span class="btn">Pick route</span><span class="btn ghost">Skip</span></div>
   </div>
 
   <div class="sec"><span>Added as booked</span><span>Hide</span></div>
@@ -109,30 +112,39 @@ h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;mar
  </div>
 </div></div>
 
-<!-- 2: fill in -->
-<div class="opt"><h2>2 · “Fill in” on the Mendoza trip</h2><p>The first flight comes from the United app. The app suggests the rest from the schedule: the United flight to Buenos Aires that fits, then the last leg, which United doesn’t fly, so it’s crossed out and doesn’t count.</p>
+<!-- 2: pick a route -->
+<div class="opt"><h2>2 · “Pick route” on the Mendoza trip</h2><p>Every way through Houston that fits the trip’s times, from the schedule: United flights leaving IAH after UA1829 lands, to an airport with a nonstop to Mendoza that reaches it by 1:05 PM. The last leg is never United, so it’s shown but doesn’t count.</p>
 <div class="phone">
- <div class="head"><span class="lnk">‹ Back</span><span style="font-size:15px">Fill in trip</span><span style="width:40px"></span></div>
+ <div class="head"><span class="lnk">‹ Back</span><span style="font-size:15px">Pick route</span><span style="width:40px"></span></div>
  <div class="sheet-t">Denver → Mendoza</div>
- <div class="sheet-s">Leaves Wed, May 5 · arrives Thu, May 6 at 1:05 PM (from the United app)</div>
- <div class="card">
-  <div class="lg"><span class="n k">1</span><div class="m"><div class="it-h"><span class="r">UA1829 DEN → IAH</span><span class="mi">862</span></div><div class="d">1:35 PM → 4:56 PM<span class="src u">United app</span></div></div></div>
-  <div class="lg"><span class="n s">2</span><div class="m"><div class="it-h"><span class="r">UA819 IAH → EZE</span><span class="mi">5,078</span></div><div class="d">8:20 PM → 8:00 AM +1<span class="src s">Suggested</span></div></div></div>
-  <div class="lg"><span class="n s">3</span><div class="m"><div class="it-h"><span class="r" style="color:var(--grey-light);text-decoration:line-through">EZE → MDZ</span><span class="mi" style="color:var(--grey-light);text-decoration:line-through">604</span></div><div class="d">Arrives 1:05 PM<span class="src x">Not United</span></div></div></div>
-  <div class="tot"><span>Counts toward lifetime</span><span class="mi" style="color:var(--text)">5,940 mi</span></div>
+ <div class="sheet-s">UA1829 DEN → IAH, Wed, May 5, lands 4:56 PM · arrives Mendoza Thu, May 6 at 1:05 PM (from the United app)</div>
+ <div class="sec" style="margin:4px 2px 6px"><span>4 routes fit</span><span>Counts</span></div>
+ <div class="card" style="padding:2px 12px">
+  <div class="opt-r on"><span class="rad on"></span><div class="m"><div class="it-h"><span class="r">via São Paulo</span><span class="mi">5,773</span></div>
+   <div class="leg"><span>UA62 IAH → GRU</span><span>4,911</span></div><div class="d" style="margin:0 0 2px">6:35 PM → 6:30 AM</div>
+   <div class="leg no"><span>GRU → MDZ · LATAM, GOL</span><span>1,503</span></div></div></div>
+  <div class="opt-r"><span class="rad"></span><div class="m"><div class="it-h"><span class="r">via Buenos Aires</span><span class="mi">5,940</span></div>
+   <div class="leg"><span>UA819 IAH → EZE</span><span>5,078</span></div><div class="d" style="margin:0 0 2px">8:20 PM → 8:00 AM</div>
+   <div class="leg no"><span>EZE → MDZ · Aerolíneas, JetSMART</span><span>604</span></div></div></div>
+  <div class="opt-r"><span class="rad"></span><div class="m"><div class="it-h"><span class="r">via Santiago</span><span class="mi">5,526</span></div>
+   <div class="leg"><span>UA847 IAH → SCL</span><span>4,664</span></div><div class="d" style="margin:0 0 2px">8:30 PM → 8:50 AM</div>
+   <div class="leg no"><span>SCL → MDZ · LATAM, Sky, JetSMART</span><span>122</span></div></div></div>
+  <div class="opt-r"><span class="rad"></span><div class="m"><div class="it-h"><span class="r">via Lima</span><span class="mi">4,008</span></div>
+   <div class="leg"><span>UA886 IAH → LIM</span><span>3,146</span></div><div class="d" style="margin:0 0 2px">10:25 PM → 5:05 AM</div>
+   <div class="leg no"><span>LIM → MDZ · LATAM</span><span>1,531</span></div></div></div>
  </div>
- <div class="sm" style="margin:0 2px 10px">Tap a leg to change its flight number or airports.</div>
- <div class="acts"><span class="btn">Add these legs</span></div>
- <div class="acts"><span class="btn ghost">+ Add a leg</span></div>
+ <div class="sm" style="margin:0 2px 10px">Rio (UA129) is left out: it lands too late to reach Mendoza by 1:05 PM. “Counts” is DEN → IAH plus the United flight.</div>
+ <div class="acts"><span class="btn">Add via São Paulo</span></div>
+ <div class="acts"><span class="btn ghost">None of these: enter legs</span></div>
 </div></div>
 
 <!-- 3: the result -->
 <div class="opt"><h2>3 · After it’s settled</h2><p>A short message when you open the tab, and the card goes away once nothing needs you. Trips from the United app carry a small tag in the log and count once their date passes, like any other booked flight.</p>
 <div class="phone">
  <div class="head">Million Miler <span class="lnk">Settings</span></div>
- <div class="toast">✈︎ 6 trips from the United app added · 27,406 mi booked</div>
+ <div class="toast">✈︎ 6 trips from the United app added · 27,239 mi booked</div>
  <div class="card faded"><div class="lbl">Lifetime miles</div><div class="big">—</div><div class="bar"><i style="width:40%;background:var(--green)"></i><i class="bk" style="width:12%"></i></div><div class="sm">Booked part of the bar grows</div></div>
- <div class="sec" style="margin:14px 2px 5px"><span>Booked</span><span>27,406 mi</span></div>
+ <div class="sec" style="margin:14px 2px 5px"><span>Booked</span><span>27,239 mi</span></div>
  <div class="card" style="padding:2px 12px">
   <div class="lrow"><div><div class="r">DEN → IAH<span class="tag">United app</span></div><div class="d">Dec 22 · UA1720</div></div><span class="mi bkd">862</span></div>
   <div class="lrow"><div><div class="r">IAH → LHR<span class="tag">United app</span></div><div class="d">Dec 22 · UA5</div></div><span class="mi bkd">4,824</span></div>
@@ -141,7 +153,7 @@ h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;mar
   <div class="lrow"><div><div class="r">LAX → HKG<span class="tag">United app</span></div><div class="d">Feb 25 · UA152</div></div><span class="mi bkd">7,247</span></div>
   <div class="lrow"><div><div class="r">SFO → DEN<span class="tag">United app</span></div><div class="d">Mar 11 · UA2094</div></div><span class="mi bkd">966</span></div>
   <div class="lrow"><div><div class="r">DEN → IAH<span class="tag">United app</span></div><div class="d">May 5 · UA1829</div></div><span class="mi bkd">862</span></div>
-  <div class="lrow"><div><div class="r">IAH → EZE</div><div class="d">May 5 · UA819</div></div><span class="mi bkd">5,078</span></div>
+  <div class="lrow"><div><div class="r">IAH → GRU</div><div class="d">May 5 · UA62</div></div><span class="mi bkd">4,911</span></div>
   <div class="lrow"><div><div class="r">EZE → IAH<span class="tag">United app</span></div><div class="d">May 11 · UA818</div></div><span class="mi bkd">5,078</span></div>
   <div class="lrow"><div><div class="r">IAH → DEN<span class="tag">United app</span></div><div class="d">May 12 · UA2112</div></div><span class="mi bkd">862</span></div>
  </div>
@@ -153,8 +165,9 @@ h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;mar
 <ul>
 <li><b>Nonstop</b> (first flight lands at the destination): SFO → DEN.</li>
 <li><b>One stop, matched by arrival time:</b> UA1720 lands at IAH and UA5 reaches LHR at 10:15 AM, the trip’s last time; UA1638 lands at LAX and UA152 reaches HKG at 7:15 PM (UA820 arrives at 7:00 AM, so it’s ruled out); UA818 lands at IAH and UA2112 reaches DEN at 8:55 AM.</li>
+<li><b>Mendoza routes:</b> United flights from IAH, leaving after 4:56 PM on May 5, to the airports with a nonstop to Mendoza (from the route map). Each one’s arrival leaves time for the last leg to land by 1:05 PM. São Paulo is shown picked because that’s your actual route; the app would leave none picked.</li>
 <li><b>Needs you:</b> a trip booked under someone else’s first name (the shortcut can’t see whether you’re the “+1”), and trips with two or more stops, a non-United leg, or no matching arrival.</li>
 </ul>
-Screen 3 assumes you tapped “I’m on it” for St. Louis and “Add these legs” for Mendoza. Award, Basic Economy and partner-operated flights are still marked by hand in the log, as today; the United app doesn’t say which tickets those are.
+Screen 3 assumes you tapped “I’m on it” for St. Louis and picked São Paulo for Mendoza. Award, Basic Economy and partner-operated flights are still marked by hand in the log, as today; the United app doesn’t say which tickets those are.
 </div>
 </body></html>
