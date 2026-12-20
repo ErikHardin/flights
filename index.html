@@ -4201,8 +4201,24 @@ window.afssNativeStatus = function(s){
   if (s.message) lines.push((s.state === "failed" || s.state === "signedOut" || s.state === "challenge") ? '<span style="color:#c0392b">' + escapeHTMLText(s.message) + '</span>' : escapeHTMLText(s.message));
   if (s.lastSuccess) lines.push("Last saved by the app: " + adminWhen(s.lastSuccess) + " (" + adminAgo(s.lastSuccess) + ")");
   el.innerHTML = lines.join("<br>");
-  if (s.state === "ok" && document.getElementById("adminDataWrap").style.display !== "none") loadAdminDataStatus();
+  // The app re-sends its last status on every page load, so reload only for a
+  // save this page hasn't seen and that finished after the page fetched its data.
+  if (s.state === "ok" && s.lastSuccess && s.lastSuccess !== nativeSeenSuccess &&
+      new Date(s.lastSuccess).getTime() >= PAGE_STARTED_AT - 60000) refreshAfterNativeSave(s.lastSuccess, 0);
+  if (s.lastSuccess) nativeSeenSuccess = s.lastSuccess;
 };
+var PAGE_STARTED_AT = Date.now();
+var nativeSeenSuccess = null;
+// GitHub can take a few seconds to list a brand-new commit, so if the date it
+// gives is still from before the save, look again a couple of times.
+function refreshAfterNativeSave(savedAt, tries) {
+  if (tries < 2) reloadUpgradeDataInPlace();   // the file can lag the same way
+  if (document.getElementById("adminDataWrap").style.display !== "none") loadAdminDataStatus();
+  showUpgradeDataDate().then(function(at){
+    var behind = !at || new Date(at).getTime() < new Date(savedAt).getTime() - 120000;
+    if (behind && tries < 3) setTimeout(function(){ refreshAfterNativeSave(savedAt, tries + 1); }, 10000);
+  });
+}
 function escapeHTMLText(t){ return String(t).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
 if (nativeApp) {
   document.documentElement.classList.add("native-app");
@@ -4342,17 +4358,40 @@ function showCSVUpgradeResults() {
   if (el) el.textContent = immediateStr;
 
   // Only fetch GitHub date if loading from cache (not fresh file)
-  if (!csvJustLoaded) {
-    fetch("https://api.github.com/repos/ErikHardin/flights/commits?path=PNPZ_Data_PZ.csv&per_page=1")
-      .then(function(r){ return r.json(); })
-      .then(function(data){
-        if(data&&data[0]&&data[0].commit){
-          var date = new Date(data[0].commit.author.date);
-          var dateStr = "Last updated: " + date.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) + " at " + date.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
-          var el2 = document.getElementById("csvGitHubDateTop");
-          if(el2) el2.textContent = dateStr;
-        }
-      }).catch(function(){});
+  if (!csvJustLoaded) showUpgradeDataDate();
+}
+
+// When the upgrade file was last committed. GitHub lets the phone reuse this
+// answer for a minute, so ask with no-store or a save just made won't show.
+function fetchUpgradeDataDate() {
+  return fetch("https://api.github.com/repos/ErikHardin/flights/commits?path=PNPZ_Data_PZ.csv&per_page=1", { cache: "no-store" })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(c){ return (c && c[0] && c[0].commit && c[0].commit.committer && c[0].commit.committer.date) || null; });
+}
+
+// The "Last updated" line on the Upgrades tab.
+function showUpgradeDataDate() {
+  return fetchUpgradeDataDate().then(function(at){
+    var el = document.getElementById("csvGitHubDateTop");
+    if (!at || !el) return at;
+    var date = new Date(at);
+    el.textContent = "Last updated: " + date.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) + " at " + date.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+    return at;
+  }).catch(function(){ return null; });
+}
+
+// Reload the upgrade files without rebuilding the Search panel, so filters
+// and any results on screen stay put and are just redrawn from the new data.
+async function reloadUpgradeDataInPlace() {
+  try {
+    var res = await fetch(CSV_URL + "?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
+    ingestPZExport(parseUpgradeCSV(await res.text()));
+    await fetchUpgradeExtraCSVs();   // also redraws the Admin summary, Hub and Odds
+    if (csvSearchShown && document.getElementById("csvResultsList")) renderCSVResults();
+    rerunHubScanIfShown();
+  } catch(e) {
+    console.error("Upgrade reload failed:", e);
   }
 }
 
@@ -9098,10 +9137,8 @@ function renderAdminDataSummary(){
 // When the upgrade file was last committed, and how much the Odds history holds.
 function loadAdminDataStatus(){
   var last = document.getElementById("adminDataLast"), hist = document.getElementById("adminDataHist");
-  var a = fetch("https://api.github.com/repos/ErikHardin/flights/commits?path=PNPZ_Data_PZ.csv&per_page=1")
-    .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(c){
-      var at = c && c[0] && c[0].commit && c[0].commit.committer && c[0].commit.committer.date;
+  var a = fetchUpgradeDataDate()
+    .then(function(at){
       last.textContent = at ? adminWhen(at)+" ("+adminAgo(at)+")" : "Couldn't check";
     })
     .catch(function(){ last.textContent = "Couldn't check"; });
