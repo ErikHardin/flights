@@ -1,8 +1,8 @@
 {
- "count": 91,
+ "count": 92,
  "first": "2026-04-25",
  "last": "2026-12-20",
- "rows": 834977,
+ "rows": 839570,
  "snapshots": [
   {
    "commit": "3057612",
@@ -903,6 +903,18 @@
     "RN"
    ],
    "blobs": "cbea218"
+  },
+  {
+   "commit": "dc2cddf",
+   "at": "2026-12-20T22:23:36Z",
+   "rows": 125605,
+   "classes": [
+    "IN",
+    "PN",
+    "PZ",
+    "RN"
+   ],
+   "blobs": "26ed691"
   }
  ]
 }
