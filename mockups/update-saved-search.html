@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>UA Upgrades — update a saved search (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f0f4f8; --surface:#fff; --surface2:#e8eef5; --border:#d1dce8;
+    --blue-primary:#3b82c4; --blue-pale:#dbeafe; --blue-dark:#1e5a9c;
+    --grey-text:#4a5568; --grey-light:#8899aa; --text:#1a2533;
+    --green:#059669; --green-pale:#d1fae5; --green-border:#6ee7b7;
+    --amber:#b45309; --amber-pale:#fef3c7; --amber-border:#fcd34d;
+    --shadow:0 2px 12px rgba(59,130,196,.10); --radius:14px; --radius-sm:8px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#dfe6ee;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+  h1{font-size:20px;margin:0 auto 4px;max-width:1180px}
+  .intro{max-width:1180px;margin:0 auto 22px;color:var(--grey-text);font-size:14px;line-height:1.5}
+  .row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;max-width:1180px;margin:0 auto}
+  .opt{width:360px}
+  .opt-tag{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue-dark)}
+  .opt h2{font-size:17px;margin:4px 0 6px}
+  .opt p.what{font-size:13px;color:var(--grey-text);line-height:1.5;margin:0 0 12px;min-height:78px}
+  .phone{background:var(--bg);border:10px solid #1a2533;border-radius:38px;padding:14px 12px 18px;height:700px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.18);position:relative}
+  .sub-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px;margin-bottom:10px}
+  .sub-tab{padding:8px 4px;font-size:12px;font-weight:500;color:var(--grey-text);text-align:center;border-radius:6px}
+  .sub-tab.active{background:var(--surface);color:var(--blue-primary);font-weight:600;box-shadow:var(--shadow)}
+  .drawer{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;box-shadow:var(--shadow)}
+  .dhead{display:flex;justify-content:space-between;padding:10px 12px;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light)}
+  .dbody{padding:0 12px 6px}
+  .item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+  .item:last-child{border-bottom:none}
+  .item.active{background:var(--blue-pale);margin:0 -12px;padding:10px 12px;border-left:3px solid var(--blue-primary)}
+  .nm{font-family:'DM Mono',monospace;font-size:14px;font-weight:500}
+  .dt{font-size:11px;color:var(--grey-light);margin-top:2px}
+  .acts{display:flex;gap:4px;align-items:center;color:var(--grey-light)}
+  .bell{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:13px}
+  .bell.on{border-color:var(--blue-primary);background:var(--blue-pale)}
+  .x{padding:4px 6px;font-size:15px}
+  .card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:12px;margin-bottom:10px}
+  label{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-light);margin-bottom:4px}
+  .in{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;font-family:'DM Mono',monospace;font-size:14px;background:var(--surface)}
+  .in.chg{border-color:#f59e0b;background:#fffbeb}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+  .btn{width:100%;padding:11px;background:var(--blue-dark);color:#fff;border-radius:var(--radius);font-size:14px;font-weight:700;text-align:center;margin-bottom:10px}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 8px;font-size:12px;color:var(--grey-text)}
+  .pill{font-size:11px;font-weight:600;background:var(--blue-pale);color:var(--blue-dark);border:1px solid var(--blue-primary);border-radius:20px;padding:3px 10px}
+  .pill.solid{background:var(--blue-dark);color:#fff;border-color:var(--blue-dark)}
+  .editing{display:flex;justify-content:space-between;align-items:center;background:var(--blue-pale);border:1px solid var(--blue-primary);border-radius:var(--radius-sm);padding:8px 10px;margin-bottom:10px;font-size:12px;color:var(--blue-dark)}
+  .editing b{font-family:'DM Mono',monospace;font-weight:600}
+  .editing .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f59e0b;margin-right:5px;vertical-align:middle}
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:18px}
+  .modal{background:var(--surface);border-radius:16px;padding:20px;width:100%}
+  .modal h3{margin:0 0 4px;font-size:16px}
+  .modal .hint{font-size:12px;color:var(--grey-light);margin-bottom:14px}
+  .modal .name{width:100%;padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;margin-bottom:12px;background:var(--surface2)}
+  .diff{font-size:12px;background:var(--surface2);border-radius:var(--radius-sm);padding:8px 10px;margin-bottom:14px;line-height:1.6}
+  .diff s{color:var(--grey-light)} .diff b{color:var(--blue-dark)}
+  .mbtns{display:flex;flex-direction:column;gap:8px}
+  .mb{padding:11px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;text-align:center;border:1.5px solid var(--border);background:var(--surface2)}
+  .mb.pri{background:var(--blue-dark);color:#fff;border-color:var(--blue-dark)}
+  .note{font-size:11px;color:var(--grey-light);margin-top:10px}
+</style>
+</head>
+<body>
+<h1>Updating a saved search</h1>
+<p class="intro">Same flow in all three UA Upgrades views (Search, Hub Scan, Odds). Tapping a saved row already refills the form and runs it; the new part is that the app remembers which saved search you opened, so after you change something you can write it back to that entry instead of making a new one. The entry keeps its id, so its bell and alert history stay attached.</p>
+
+<div class="row">
+
+  <!-- 1 -->
+  <div class="opt">
+    <div class="opt-tag">Step 1</div>
+    <h2>Open a saved search</h2>
+    <p class="what">Tap a row in the Saved drawer. It's highlighted, and a strip above the form says which entry you're working on. Nothing changed yet, so the button still reads ☆ Save.</p>
+    <div class="phone">
+      <div class="sub-tabs"><div class="sub-tab active">Search</div><div class="sub-tab">Hub Scan</div><div class="sub-tab">Odds</div></div>
+      <div class="drawer">
+        <div class="dhead"><span>Saved · 3</span><span>▴</span></div>
+        <div class="dbody">
+          <div class="item active"><div><div class="nm">SFO → NRT · PZ</div><div class="dt">next 60 days</div></div><div class="acts"><div class="bell on">🔔</div><div class="x">✕</div></div></div>
+          <div class="item"><div><div class="nm">Summer Europe</div><div class="dt">Jun 1 – Aug 31</div></div><div class="acts"><div class="bell">🔕</div><div class="x">✕</div></div></div>
+          <div class="item"><div><div class="nm">IAH ⇄ LHR</div><div class="dt">out Mar 3 – Mar 10 · back Mar 17 – Mar 24</div></div><div class="acts"><div class="bell">🔕</div><div class="x">✕</div></div></div>
+        </div>
+      </div>
+      <div class="editing"><span>Opened <b>SFO → NRT · PZ</b></span><span>✕</span></div>
+      <div class="card">
+        <div class="grid2"><div><label>From</label><div class="in">SFO</div></div><div><label>To</label><div class="in">NRT</div></div></div>
+        <div class="grid2"><div><label>Date from</label><div class="in">Dec 20</div></div><div><label>Date to</label><div class="in">Feb 17</div></div></div>
+        <div class="grid2"><div><label>Min seats</label><div class="in">1</div></div><div><label>Class</label><div class="in">PZ</div></div></div>
+      </div>
+      <div class="btn">Search</div>
+      <div class="bar"><span>14 flights</span><span class="pill">☆ Save</span></div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="opt">
+    <div class="opt-tag">Step 2</div>
+    <h2>Change something</h2>
+    <p class="what">Change any control and the strip gets a dot ("edited"), and the button becomes <b>Update</b>. Tap ✕ on the strip to let go of the entry; the button goes back to ☆ Save.</p>
+    <div class="phone">
+      <div class="sub-tabs"><div class="sub-tab active">Search</div><div class="sub-tab">Hub Scan</div><div class="sub-tab">Odds</div></div>
+      <div class="drawer"><div class="dhead"><span>Saved · 3</span><span>▾</span></div></div>
+      <div class="editing"><span><span class="dot"></span>Editing <b>SFO → NRT · PZ</b></span><span>✕</span></div>
+      <div class="card">
+        <div class="grid2"><div><label>From</label><div class="in">SFO</div></div><div><label>To</label><div class="in chg">HND</div></div></div>
+        <div class="grid2"><div><label>Date from</label><div class="in">Dec 20</div></div><div><label>Date to</label><div class="in chg">Mar 19</div></div></div>
+        <div class="grid2"><div><label>Min seats</label><div class="in chg">2</div></div><div><label>Class</label><div class="in">PZ</div></div></div>
+      </div>
+      <div class="btn">Search</div>
+      <div class="bar"><span>6 flights</span><span class="pill solid">↻ Update</span></div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="opt">
+    <div class="opt-tag">Step 3</div>
+    <h2>Update, or save as new</h2>
+    <p class="what">The sheet shows what changes. Update overwrites the entry (rename it here too); Save as new leaves the original alone. If its alert is on, the alert restarts from what the new search shows now, so it doesn't flag every flight as new.</p>
+    <div class="phone">
+      <div class="sub-tabs"><div class="sub-tab active">Search</div><div class="sub-tab">Hub Scan</div><div class="sub-tab">Odds</div></div>
+      <div class="drawer"><div class="dhead"><span>Saved · 3</span><span>▾</span></div></div>
+      <div class="editing"><span><span class="dot"></span>Editing <b>SFO → NRT · PZ</b></span><span>✕</span></div>
+      <div class="card" style="height:250px"></div>
+      <div class="scrim">
+        <div class="modal">
+          <h3>Update saved search</h3>
+          <div class="hint">A range starting today is saved as a rolling window.</div>
+          <input class="name" value="SFO → HND · PZ · 2+" />
+          <div class="diff">
+            To: <s>NRT</s> <b>HND</b><br/>
+            Dates: <s>next 60 days</s> <b>next 90 days</b><br/>
+            Min seats: <s>1</s> <b>2</b>
+          </div>
+          <div class="mbtns">
+            <div class="mb pri">Update</div>
+            <div class="mb">Save as new</div>
+            <div class="mb" style="border:none;background:none;color:var(--grey-text)">Cancel</div>
+          </div>
+          <div class="note">🔔 Alert stays on, restarting from these 6 flights.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
