@@ -17,6 +17,8 @@ airport in a region without loading the route data. A "USA" key lists the
 United States' airports (country code US, so Alaska and Hawaii but not
 Puerto Rico or Guam) for the "USA" choice beside the regions; an airport
 there is in NA too, so readers that want one region per airport skip it.
+A "countries" key maps each country code to its airports, {"JP": "CTS FUK …"},
+for the country boxes under a region in UA Upgrades.
 
 Usage: build-route-map.py [output path]   (default: route_map.json)
 """
@@ -113,14 +115,18 @@ def main(out_path):
 
 
 def write_regions(airports, path):
-    by = {}
+    by, countries = {}, {}
     for code in sorted(airports):
         if airports[code][5]:
             by.setdefault(airports[code][5], []).append(code)
         if airports[code][3] == "US":
             by.setdefault("USA", []).append(code)
+        if airports[code][3]:
+            countries.setdefault(airports[code][3], []).append(code)
+    doc = {r: " ".join(c) for r, c in by.items()}
+    doc["countries"] = {k: " ".join(c) for k, c in countries.items()}
     with open(path, "w", encoding="utf-8") as f:
-        json.dump({r: " ".join(c) for r, c in by.items()}, f, separators=(",", ":"), sort_keys=True)
+        json.dump(doc, f, separators=(",", ":"), sort_keys=True)
         f.write("\n")
     print(f"{path}: {sum(len(c) for k, c in by.items() if k != 'USA')} airports, {len(by.get('USA', []))} in the USA")
 
