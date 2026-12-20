@@ -462,21 +462,26 @@ async function handleRequest(request, ctx) {
 // -- Transfer bonuses (Admin → Transfer bonuses → Check for Updates) --
 // The partner API has no transfer data, so this asks seats.aero's public MCP
 // server (https://seats.aero/mcp, the one AI assistants connect to). Transfer
-// partners need no sign-in there; the limit is 1,000 requests a day per IP, and
-// one check uses six. Only bonuses come back; the app maps them to its airlines.
+// partners need no sign-in from most places, but seats.aero answers this Worker
+// with 401 unless it's signed in, so this uses the seat map sign-in (Admin →
+// Upgrade data → Connect seat maps). One check uses six calls. Only bonuses come
+// back; the app maps them to its airlines.
 var BONUS_ISSUERS = ["amexus", "chaseus", "capitalone", "citius", "bilt", "wellsfargo"];
 
-async function seatsMcpCall(id, name, args) {
+async function seatsMcpCall(id, name, args, token) {
+  var headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream",
+    "MCP-Protocol-Version": "2025-06-18"
+  };
+  if (token) headers["Authorization"] = "Bearer " + token;
   var res = await fetch("https://seats.aero/mcp", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Accept": "application/json, text/event-stream",
-      "MCP-Protocol-Version": "2025-06-18"
-    },
+    headers: headers,
     body: JSON.stringify({ jsonrpc: "2.0", id: id, method: "tools/call", params: { name: name, arguments: args } })
   });
   var text = await res.text();
+  if (res.status === 401 || res.status === 403) { var e = new Error("seats.aero " + res.status); e.auth = true; throw e; }
   if (!res.ok) throw new Error("seats.aero " + res.status);
   // The server may answer as an event stream; the JSON-RPC message is on a data: line.
   if (!/^\s*\{/.test(text)) {
@@ -490,12 +495,24 @@ async function seatsMcpCall(id, name, args) {
   return JSON.parse((content[0] && content[0].text) || "{}");
 }
 
-async function transferBonuses() {
-  var results = await Promise.all(BONUS_ISSUERS.map(function(issuer, i) {
-    return seatsMcpCall(i + 1, "list_transfer_program_mileage_programs", { transfer_program: issuer })
+function checkIssuers(token) {
+  return Promise.all(BONUS_ISSUERS.map(function(issuer, i) {
+    return seatsMcpCall(i + 1, "list_transfer_program_mileage_programs", { transfer_program: issuer }, token)
       .then(function(data){ return { issuer: issuer, data: data }; })
-      .catch(function(err){ return { issuer: issuer, error: err.message }; });
+      .catch(function(err){ return { issuer: issuer, error: err.message, auth: !!err.auth }; });
   }));
+}
+
+async function transferBonuses() {
+  var token = await seatmapAccessToken(false);
+  var results = await checkIssuers(token);
+  var refused = results.every(function(r){ return r.auth; });
+  if (refused && token) {
+    // The stored sign-in may have just lapsed: refresh it once and try again.
+    token = await seatmapAccessToken(true);
+    if (token) { results = await checkIssuers(token); refused = results.every(function(r){ return r.auth; }); }
+  }
+  if (refused) return jsonResponse({ error: "not_connected" }, 401);
   var bonuses = [], errors = [];
   results.forEach(function(r) {
     if (r.error) { errors.push({ issuer: r.issuer, error: r.error }); return; }

@@ -7867,7 +7867,9 @@ async function checkBonusUpdates(){
              failed.length ? "err" : "ok");
   } catch(e){
     console.error("Bonus check failed:", e);
-    checkMsg("Couldn't reach seats.aero — try again in a minute.", "err");
+    checkMsg(e.message === "not_connected"
+      ? "seats.aero needs your sign-in for this. Connect it in Admin → Upgrade data → Live seat maps, then try again."
+      : "Couldn't reach seats.aero — try again in a minute.", "err");
   } finally {
     btn.disabled = false;
   }
