@@ -668,6 +668,15 @@
     .mm-sm{font-size:11.5px;color:var(--grey-text);line-height:1.45}.mm-sm b{color:var(--text)}
     .mm-bar{height:8px;border-radius:5px;background:var(--surface2);overflow:hidden;display:flex;margin:10px 0 6px}.mm-bar i{display:block;height:100%}
     .mm-bar i.mm-booked{min-width:3px;background:repeating-linear-gradient(135deg,#e0a245 0 4px,#b9822f 4px 8px)}
+    .mm-medals{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+    .mm-medal{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:9.5px;line-height:1.25;color:var(--grey-text)}
+    .mm-medal.now{color:var(--text);font-weight:700}.mm-medal small{display:block;font-size:9.5px;color:var(--grey-light);font-weight:500}
+    .mm-medal.done small{color:var(--green);font-weight:600}
+    .mm-coin{position:relative;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#111;flex:none}
+    .mm-coin.todo{background:none!important;border:2px dashed var(--border);color:var(--grey-light)}
+    .mm-coin .tk{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:var(--green);color:#111;font-size:9px;display:flex;align-items:center;justify-content:center;border:2px solid var(--surface)}
+    .mm-coin-ring{position:relative;width:38px;height:38px;flex:none}.mm-coin-ring svg{transform:rotate(-90deg);display:block}
+    .mm-coin-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--text)}
     .mm-note{font-size:10.5px;color:var(--grey-light);margin-top:5px}
     .mm-legend{display:flex;gap:4px 10px;font-size:10.5px;color:var(--grey-text);flex-wrap:wrap}.mm-legend span{display:flex;align-items:center;gap:4px}.mm-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
     .mm-step{display:flex;align-items:center;gap:9px;font-size:12px;margin-top:6px}
@@ -965,6 +974,11 @@
     .hmm-mid{flex:1;min-width:0}
     .hmm-lbl{display:flex;justify-content:space-between;gap:8px;font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light)}
     .hmm-lbl span{letter-spacing:0;text-transform:none;font-weight:500;white-space:nowrap}
+    .hmm-lbl>div{white-space:nowrap;display:flex;align-items:center}
+    .hmm-coins{display:inline-flex;gap:3px;margin-left:6px}
+    .hmm-coins{gap:4px}
+    .hmm-coins em{position:relative;width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:6px;font-weight:700;letter-spacing:0;color:#111}
+    .hmm-coins em i{position:absolute;right:-3px;bottom:-3px;width:8px;height:8px;border-radius:50%;background:var(--green);color:#111;font-style:normal;font-size:5.5px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px var(--surface)}
     .hmm-big{font-family:'DM Mono',monospace;font-size:17px;font-weight:600;line-height:1.2}
     .hmm-sm{font-size:11px;color:var(--grey-text)}.hmm-sm b{color:var(--text)}
     .hmm .mm-bar{height:5px;margin:5px 0 4px}
@@ -11048,7 +11062,20 @@ function mmProgressHtml(t) {
   return '<div class="card"><div class="mm-top">' + ring + right + '</div>' + mmBarHtml(t, lv) +
     '<div class="mm-legend"><span><i style="background:' + lv.color + '"></i>Lifetime ' + mmNum(L) + '</span>' +
     '<span><i style="background:' + MM_BOOKED + '"></i>+' + mmNum(t.booked) + ' booked</span></div>' +
-    '<div class="mm-note">' + mmProg().airline + '’s number from ' + mmDay(cur.base.date) + ', plus flights flown since.</div></div>';
+    '<div class="mm-note">' + mmProg().airline + '’s number from ' + mmDay(cur.base.date) + ', plus flights flown since.</div>' +
+    mmMedalsHtml(t, lv) + '</div>';
+}
+// Every level in a row: earned ones as solid medals with a tick, the one
+// being worked on as a small ring, the rest dashed.
+function mmMedalsHtml(t, lv) {
+  var L = t.lifetime;
+  return '<div class="mm-medals">' + lv.levels.map(function(v) {
+    var done = L >= v.m, now = lv.next === v;
+    var icon = now ? '<div class="mm-coin-ring">' + mmRingSvg(38, 4, lv, t) + '<b>' + mmShort(v.m) + '</b></div>'
+      : '<div class="mm-coin' + (done ? '' : ' todo') + '" style="background:' + v.color + (v.ink ? ';color:' + v.ink : '') + '">' + mmShort(v.m) + (done ? '<span class="tk">✓</span>' : '') + '</div>';
+    return '<div class="mm-medal' + (done ? ' done' : now ? ' now' : '') + '">' + icon + '<div>' + v.name.replace(/ for life$/, '') +
+      '<small' + (now ? ' style="color:' + v.color + '"' : '') + '>' + (done ? 'Earned' : now ? (lv.frac * 100).toFixed(1) + '%' : mmShort(v.m - L) + ' to go') + '</small></div></div>';
+  }).join("") + '</div>';
 }
 
 // The slim card at the top of Home: the same facts as the card above. Shown
@@ -11057,10 +11084,16 @@ function homeMillionMilerHTML() {
   mmHydrate(); mmLoad();
   if (!mmScope || !mmProg() || !mmCur().base) return '';
   var t = mmTotals(), L = t.lifetime, lv = mmLevel(L), next = lv.next;
-  var ring = '<div class="hmm-ring">' + mmRingSvg(48, 5, lv, t) + '<b>' + (lv.frac * 100).toFixed(1) + '%</b></div>';
+  // Levels already earned, as small medals after the label; the ring is for
+  // the one being worked on, so it goes once every level is earned.
+  var ring = next ? '<div class="hmm-ring">' + mmRingSvg(48, 5, lv, t) + '<b>' + (lv.frac * 100).toFixed(1) + '%</b></div>' : '';
+  var earned = lv.levels.filter(function(v){ return L >= v.m; });
+  var coins = earned.length ? '<span class="hmm-coins">' + earned.map(function(v) {
+    return '<em title="' + v.name + '" style="background:' + v.color + (v.ink ? ';color:' + v.ink : '') + '">' + mmShort(v.m) + '<i>✓</i></em>';
+  }).join("") + '</span>' : '';
   return '<button type="button" class="hmm" onclick="setMode(\'miles\')">' + ring +
-    '<div class="hmm-mid"><div class="hmm-lbl">Million Miler<span>' + mmProg().airline +
-      (next ? ' · ' + (lv.prev ? mmShort(lv.prev) + ' → ' : 'to ') + mmShort(next.m) : '') + '</span></div>' +
+    '<div class="hmm-mid"><div class="hmm-lbl"><div>Million Miler' + coins + '</div><span>' +
+      (next ? (lv.prev ? mmShort(lv.prev) + ' → ' : 'to ') + mmShort(next.m) : 'all earned') + '</span></div>' +
     '<div class="hmm-big">' + mmNum(L) + '</div>' +
     '<div class="hmm-sm">' + (next ? '<b>' + mmNum(next.m - L) + '</b> to ' + mmShort(next.m) +
       (t.year > 0 && t.fullYear ? ' · pace <b>~' + mmEta(next.m - L, t.year) + '</b>' : '') : lv.levels[lv.levels.length - 1].name) + '</div>' +

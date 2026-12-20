@@ -1,0 +1,162 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Million Miler past 1M, 2M, 3M (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#1b1b1d;--surface:#262628;--surface2:#303033;--border:#414145;--text:#ededed;--grey-text:#b4b4b8;--grey-light:#8c8c92;--blue-dark:#8bb8f0;--green:#5cc98a;--green-pale:#1c3328;--amber:#e0a245}
+*{box-sizing:border-box}body{margin:0;background:#111113;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+h1{font-size:20px;margin:0 auto 4px;max-width:1500px}.intro{max-width:1500px;margin:0 auto 14px;color:var(--grey-text);font-size:14px;line-height:1.5}
+.ctl{max-width:1500px;margin:0 auto 22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--grey-text)}
+.ctl button{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:7px 11px;font-family:'DM Mono',monospace;font-size:12.5px;cursor:pointer}
+.ctl button.on{background:#4f8fdc;border-color:#4f8fdc;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:26px;justify-content:center}
+.opt{width:340px}.opt h2{font-size:15px;margin:0 0 4px}.opt p{font-size:12.5px;color:var(--grey-text);line-height:1.5;margin:0 0 12px;min-height:76px}
+.phone{background:var(--bg);border:9px solid #000;border-radius:36px;padding:18px 12px 20px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.grp{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-light);margin:4px 4px 7px}
+.grp+.grp,.card+.grp,.hmm+.grp{margin-top:16px}
+.card{background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:14px;margin-bottom:12px}
+/* Home slim card */
+.hmm{display:flex;align-items:center;gap:11px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:9px 12px;margin-bottom:12px}
+.hmm-mid{flex:1;min-width:0}
+.hmm-lbl{display:flex;justify-content:space-between;gap:8px;font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light)}
+.hmm-lbl span{letter-spacing:0;text-transform:none;font-weight:500;white-space:nowrap}
+.hmm-big{font-family:'DM Mono',monospace;font-size:17px;font-weight:600;line-height:1.2}
+.hmm-sm{font-size:11px;color:var(--grey-text)}.hmm-sm b{color:var(--text)}
+.bar{height:8px;border-radius:5px;background:var(--surface2);overflow:hidden;display:flex;margin:10px 0 6px}.bar i{display:block;height:100%}
+.hmm .bar{height:5px;margin:5px 0 4px}
+.bk{min-width:3px;background:repeating-linear-gradient(135deg,#e0a245 0 4px,#b9822f 4px 8px)}
+/* rings */
+.ring{position:relative;flex:none}.ring svg{transform:rotate(-90deg);display:block}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .c b{font-weight:700}.ring .c span{font-size:10px;color:var(--grey-light)}
+.top{display:flex;align-items:center;gap:14px}
+.lblx{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-light)}
+.big{font-family:'DM Mono',monospace;font-size:21px;font-weight:600}
+.sm{font-size:11.5px;color:var(--grey-text);line-height:1.45}.sm b{color:var(--text)}
+.legend{display:flex;gap:4px 10px;font-size:10.5px;color:var(--grey-text);flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+/* medals */
+.medal{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#111;flex:none;position:relative}
+.medal.todo{background:none!important;border:2px dashed var(--border);color:var(--grey-light)}
+.medal .tk{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:var(--green);color:#111;font-size:9px;display:flex;align-items:center;justify-content:center;border:2px solid var(--surface)}
+.medals{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding-top:12px;border-top:1px solid var(--surface2)}
+.medals .m{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;text-align:center;font-size:9.5px;color:var(--grey-text);line-height:1.25}
+.medals .m.now{color:var(--text);font-weight:700}
+.hdots{display:flex;gap:3px;align-items:center;flex:none}
+/* chain */
+.chain{display:flex;align-items:center;margin:2px 0 4px}
+.chain .ln{flex:1;height:3px;border-radius:2px;background:var(--surface2);min-width:6px}
+.chain .ln.done{background:var(--green)}
+.chain-lbls{display:flex;justify-content:space-between;font-size:9.5px;color:var(--grey-light);margin:2px 0 6px;line-height:1.25}
+.callout{outline:2px dashed var(--amber);outline-offset:3px;border-radius:12px}
+.coins{display:flex;justify-content:center;margin-top:-6px;position:relative}
+.coins .medal{border:2px solid var(--surface);margin-left:-6px}.coins .medal:first-child{margin-left:0}
+.lblcoins{display:inline-flex;gap:3px;margin-left:6px;vertical-align:-3px}
+.fix{max-width:1500px;margin:34px auto 0}.fix h2{font-size:16px;margin:0 0 4px}.fix>p{font-size:13px;color:var(--grey-text);margin:0 0 14px}
+.fixrow{display:flex;flex-wrap:wrap;gap:26px;justify-content:center}.fixcol{width:340px}.fixcol h3{font-size:14px;margin:0 0 4px}.fixcol p{font-size:12.5px;color:var(--grey-text);line-height:1.5;margin:0 0 10px;min-height:56px}
+.fixcol .st{font-size:10px;color:var(--grey-light);margin:0 4px 4px;font-family:'DM Mono',monospace}
+.notes{max-width:1500px;margin:30px auto 0;font-size:13px;color:var(--grey-text);line-height:1.65}.notes b{color:var(--text)}
+</style></head><body>
+<h1>Million Miler: showing progress after 1M, 2M, 3M</h1>
+<div class="intro">Today the ring and bar only show the current stretch (e.g. 2M → 3M), so someone at 2.34M sees “34%” with no sign they already earned Gold and Platinum. Four ways to show earned levels <i>and</i> the current one, each on the Home card and the top card of the Million Miler tab. United levels, 28,400 miles booked. Pick a lifetime total to see each option at that point:</div>
+<div class="ctl">Lifetime miles: <span id="btns"></span></div>
+<div class="row" id="opts"></div>
+<div class="fix"><h2>Option A on Home, with the pace kept on one line</h2><p>In A as drawn above, by 3M the medals squeeze the text and the pace wraps. Two ways to fix that, at each stage:</p><div class="fixrow" id="fixes"></div></div>
+<div class="notes">
+<b>Notes.</b> Colors are the existing level colors (gold 1M, silver 2M, blue 3M, purple 4M for United; Delta and American use their own four). Booked miles stay the striped amber, on whichever ring/arc is current. Once every level is earned, A/D show all medals checked, B shows all rings full, C shows the whole ring full. The “Lifetime status” ladder card further down the tab stays as it is in every option.<br>
+<b>My pick:</b> A on the tab (clearest, room for names) with A’s small dots on Home, or D if you’d like the journey to read left-to-right on both. C is the most compact but is the hardest to read at 48px.
+</div>
+<script>
+var LV=[{m:1e6,n:"Premier Gold",c:"#d9b65c"},{m:2e6,n:"Premier Platinum",c:"#a9adb8"},{m:3e6,n:"Premier 1K",c:"#5b8fd6"},{m:4e6,n:"Global Services",c:"#9b6fd6"}];
+var BK=28400, AMB="#e0a245", L=2340000;
+var PRESETS=[620000,1470000,2340000,3810000,4120000];
+function num(n){return Math.round(n).toLocaleString("en-US")}
+function sh(n){return n>=1e6?(Math.round(n/1e4)/100)+"M":Math.round(n/1000)+"k"}
+function lvl(L){var prev=0,next=null,i;for(i=0;i<LV.length;i++){if(L<LV[i].m){next=LV[i];break}prev=LV[i].m}
+  return{next:next,prev:prev,i:i,c:next?next.c:LV[LV.length-1].c,frac:next?(L-prev)/(next.m-prev):1,earned:LV.filter(function(v){return L>=v.m})}}
+function arc(c,r,stroke,col,from,len,C,cap){return len<=0?'':'<circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+stroke+'"'+(cap?' stroke-linecap="round"':'')+' stroke-dasharray="'+(len*C).toFixed(1)+' '+C.toFixed(1)+'" stroke-dashoffset="-'+(from*C).toFixed(1)+'"/>'}
+// a single ring for the current stretch (what the app draws today)
+function ring(size,stroke,lv,center){var r=(size-stroke)/2,C=2*Math.PI*r,c=size/2;
+  var fb=lv.next?Math.min(BK/(lv.next.m-lv.prev),1-lv.frac):0;
+  return '<div class="ring" style="width:'+size+'px;height:'+size+'px"><svg width="'+size+'" height="'+size+'"><circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke="var(--surface2)" stroke-width="'+stroke+'"/>'+
+    arc(c,r,stroke,AMB,lv.frac,fb,C)+arc(c,r,stroke,lv.c,0,lv.frac,C,true)+'</svg><div class="c">'+center+'</div></div>'}
+function bar(lv){if(!lv.next)return'';var span=lv.next.m-lv.prev,p=function(n){return Math.max(0,Math.min(100,n/span*100)).toFixed(2)+"%"};
+  var b=Math.min(BK,lv.next.m-L);return '<div class="bar"><i style="width:'+p(L-lv.prev)+';background:'+lv.c+'"></i>'+(b>0?'<i class="bk" style="width:'+p(b)+'"></i>':'')+'</div>'}
+function pct(lv){return (lv.frac*100).toFixed(1)+'%'}
+function stretch(lv){return lv.next?(lv.prev?sh(lv.prev)+' → ':'to ')+sh(lv.next.m):'all earned'}
+function homeText(lv,extraLbl){return '<div class="hmm-lbl">Million Miler<span>United · '+stretch(lv)+'</span></div><div class="hmm-big">'+num(L)+'</div>'+
+  '<div class="hmm-sm">'+(lv.next?'<b>'+num(lv.next.m-L)+'</b> to '+sh(lv.next.m)+' · pace <b>~2029</b>':LV[3].n+' for life')+'</div>'}
+function tabRight(lv){return '<div><div class="lblx">Lifetime miles</div><div class="big">'+num(L)+'</div>'+
+  (lv.next?'<div class="sm"><b>'+num(lv.next.m-L)+'</b> to '+sh(lv.next.m)+'</div><div class="sm" style="margin-top:4px">At your pace: <b>~2029</b></div>':'<div class="sm">'+LV[3].n+' for life</div>')+'</div>'}
+function legend(lv){return '<div class="legend"><span><i style="background:'+lv.c+'"></i>Lifetime '+num(L)+'</span><span><i style="background:'+AMB+'"></i>+'+num(BK)+' booked</span></div>'}
+function medal(v,size,fs,done,tick){return '<div class="medal'+(done?'':' todo')+'" style="width:'+size+'px;height:'+size+'px;font-size:'+fs+'px;background:'+v.c+'">'+sh(v.m)+(done&&tick?'<span class="tk">✓</span>':'')+'</div>'}
+
+// A: medal row
+function optA(lv){
+  var dots='<div class="hdots">'+lv.earned.map(function(v){return '<div class="medal" title="'+v.n+'" style="width:20px;height:20px;font-size:7.5px;background:'+v.c+'">'+sh(v.m)+'</div>'}).join('')+'</div>';
+  var home='<div class="hmm callout">'+(lv.earned.length?dots:'')+(lv.next?ring(48,5,lv,'<b style="font-size:11px">'+pct(lv)+'</b>'):'')+'<div class="hmm-mid">'+homeText(lv)+bar(lv)+'</div></div>';
+  var med='<div class="medals">'+LV.map(function(v,i){var done=L>=v.m,now=lv.next===v;
+    return '<div class="m'+(now?' now':'')+'">'+(now?ring(38,4,lv,'<b style="font-size:9px">'+sh(v.m)+'</b>'):medal(v,38,10,done,true))+'<div>'+v.n+'<br><span style="color:'+(done?'var(--green)':now?v.c:'var(--grey-light)')+'">'+(done?'Earned':now?pct(lv):sh(v.m-L)+' to go')+'</span></div></div>'}).join('')+'</div>';
+  var tab='<div class="card"><div class="top">'+ring(118,11,lv,'<b style="font-size:23px">'+pct(lv)+'</b><span>'+stretch(lv)+'</span>')+tabRight(lv)+'</div>'+bar(lv)+legend(lv)+'<div class="callout" style="margin-top:4px">'+med+'</div></div>';
+  return {h:"A · Medal row",p:"Earned levels become solid “medals” beside the ring. On Home, small colored medals sit left of the ring (one per level earned). On the tab, a row of all four levels under the bar: earned ✓, current is a mini ring, future dashed.",home:home,tab:tab}}
+
+// B: concentric rings
+function nested(size,stroke,gap,lv,center){var c=size/2,svg='',k=0,n=lv.earned.length+(lv.next?1:0);
+  // outermost ring = current; earned rings nest inside, newest outside
+  var list=lv.next?[lv.next].concat(lv.earned.slice().reverse()):lv.earned.slice().reverse();
+  list.forEach(function(v,j){var r=(size-stroke)/2-j*(stroke+gap),C=2*Math.PI*r,cur=(v===lv.next);
+    svg+='<circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="none" stroke="var(--surface2)" stroke-width="'+stroke+'"/>';
+    if(cur){var fb=Math.min(BK/(lv.next.m-lv.prev),1-lv.frac);svg+=arc(c,r,stroke,AMB,lv.frac,fb,C)+arc(c,r,stroke,v.c,0,lv.frac,C,true)}
+    else svg+=arc(c,r,stroke,v.c,0,1,C)});
+  return '<div class="ring" style="width:'+size+'px;height:'+size+'px"><svg width="'+size+'" height="'+size+'">'+svg+'</svg><div class="c">'+center+'</div></div>'}
+function optB(lv){
+  var home='<div class="hmm">'+'<div class="callout" style="border-radius:50%">'+nested(52,4,1.5,lv,'<b style="font-size:'+(lv.earned.length>=2?8.5:10.5)+'px">'+(lv.next?Math.round(lv.frac*100)+'%':'✓')+'</b>')+'</div><div class="hmm-mid">'+homeText(lv)+bar(lv)+'</div></div>';
+  var leg='<div class="legend" style="margin-top:6px">'+lv.earned.map(function(v){return '<span><i style="background:'+v.c+'"></i>'+sh(v.m)+' ✓</span>'}).join('')+(lv.next?'<span><i style="background:'+lv.c+'"></i>'+sh(lv.next.m)+' '+pct(lv)+'</span>':'')+'<span><i style="background:'+AMB+'"></i>+'+num(BK)+' booked</span></div>';
+  var tab='<div class="card"><div class="top"><div class="callout" style="border-radius:50%">'+nested(124,9,3,lv,(function(n){var t=lv.next?Math.round(lv.frac*100)+'%':'✓';return n<=1?'<b style="font-size:21px">'+pct(lv)+'</b><span>'+stretch(lv)+'</span>':n==2?'<b style="font-size:17px">'+t+'</b><span>'+stretch(lv)+'</span>':'<b style="font-size:'+(n==3?15:12)+'px">'+t+'</b>'})(lv.earned.length+(lv.next?1:0)))+'</div>'+tabRight(lv)+'</div>'+bar(lv)+leg+'</div>';
+  return {h:"B · Nested rings",p:"Activity-ring style: each earned million is a full ring in its color, nested inside; the outer ring is the stretch you’re on now. The ring itself tells the story with no extra row, but gets busy by 3M+ and the center text shrinks.",home:home,tab:tab}}
+
+// C: one segmented journey ring 0 → top level
+function journey(size,stroke,lv,center){var r=(size-stroke)/2,C=2*Math.PI*r,c=size/2,top=LV[LV.length-1].m,gap=0.006,svg='';
+  var prev=0;LV.forEach(function(v){var a=prev/top+gap,len=(v.m-prev)/top-2*gap;
+    svg+=arc(c,r,stroke,'var(--surface2)',a,len,C);
+    var filled=Math.max(0,Math.min(L,v.m)-prev)/top;filled=Math.min(filled,len);
+    if(filled>0)svg+=arc(c,r,stroke,v.c,a,filled,C);
+    if(lv.next===v){var fb=Math.min(BK,v.m-L)/top;svg+=arc(c,r,stroke,AMB,a+filled,Math.min(fb,len-filled),C)}
+    prev=v.m});
+  return '<div class="ring" style="width:'+size+'px;height:'+size+'px"><svg width="'+size+'" height="'+size+'">'+svg+'</svg><div class="c">'+center+'</div></div>'}
+function optC(lv){
+  var home='<div class="hmm"><div class="callout" style="border-radius:50%">'+journey(48,5,lv,'<b style="font-size:10.5px">'+sh(L)+'</b>')+'</div><div class="hmm-mid">'+homeText(lv)+bar(lv)+'</div></div>';
+  var tab='<div class="card"><div class="top"><div class="callout" style="border-radius:50%">'+journey(118,11,lv,'<b style="font-size:21px">'+sh(L)+'</b><span>of '+sh(LV[3].m)+'</span><span style="color:'+lv.c+';font-weight:700;margin-top:2px">'+(lv.next?pct(lv)+' to '+sh(lv.next.m):'all earned')+'</span>')+'</div>'+tabRight(lv)+'</div>'+bar(lv)+
+    '<div class="legend">'+LV.map(function(v){return '<span><i style="background:'+v.c+(L>=v.m||lv.next===v?'':';opacity:.3')+'"></i>'+sh(v.m)+(L>=v.m?' ✓':'')+'</span>'}).join('')+'<span><i style="background:'+AMB+'"></i>booked</span></div></div>';
+  return {h:"C · One ring, whole journey",p:"The ring becomes the full trip to the top level, split into four colored arcs (0–1M gold, 1–2M silver…). Earned arcs are full; the current arc is partly filled. Center shows total miles; the bar below still zooms in on the current stretch.",home:home,tab:tab}}
+
+// D: chain of circles
+function chain(sz,curSz,lv,fs,showLbl){var h='<div class="chain">',l='';
+  LV.forEach(function(v,i){var done=L>=v.m,now=lv.next===v;
+    if(i)h+='<div class="ln'+(L>=LV[i-1].m?' done':'')+'"></div>';
+    h+=now?ring(curSz,curSz>40?5:3.5,lv,'<b style="font-size:'+(curSz>40?11:8.5)+'px">'+Math.round(lv.frac*100)+'%</b>'):medal(v,sz,fs,done,false).replace('>'+sh(v.m),'>'+(done?'✓':sh(v.m)))});
+  return h+'</div>'}
+function optD(lv){
+  var home='<div class="hmm" style="display:block"><div class="hmm-lbl" style="margin-bottom:5px">Million Miler<span>United · '+stretch(lv)+'</span></div>'+
+    '<div style="display:flex;align-items:baseline;justify-content:space-between"><div class="hmm-big">'+num(L)+'</div><div class="hmm-sm">'+(lv.next?'<b>'+num(lv.next.m-L)+'</b> to '+sh(lv.next.m):'all earned')+'</div></div>'+
+    '<div class="callout" style="margin-top:6px">'+chain(18,28,lv,7.5)+'</div></div>';
+  var lbls='<div class="chain-lbls">'+LV.map(function(v){return '<span style="width:64px;text-align:center;'+(lv.next===v?'color:'+v.c+';font-weight:700':'')+'">'+v.n.replace('Premier ','')+'<br>'+sh(v.m)+'</span>'}).join('')+'</div>';
+  var tab='<div class="card"><div class="lblx" style="margin-bottom:4px">Lifetime miles</div><div style="display:flex;align-items:baseline;justify-content:space-between"><div class="big">'+num(L)+'</div><div class="sm">'+(lv.next?'<b>'+num(lv.next.m-L)+'</b> to '+sh(lv.next.m)+' · ~2029':'all earned')+'</div></div>'+
+    '<div class="callout" style="margin-top:12px;padding:0 4px">'+chain(40,64,lv,12)+lbls+'</div>'+bar(lv)+legend(lv)+'</div>';
+  return {h:"D · Chain of milestones",p:"Levels as stops on a line, left to right: earned stops are filled with a ✓ and the line between them turns green, the current stop is a live progress ring, the rest are dashed. Swaps the big ring for the chain on the tab; on Home the chain replaces the ring.",home:home,tab:tab}}
+
+function render(){var lv=lvl(L);
+  document.getElementById("btns").innerHTML=PRESETS.map(function(p){return '<button class="'+(p===L?'on':'')+'" onclick="L='+p+';render()">'+num(p)+'</button>'}).join(' ');
+  document.getElementById("opts").innerHTML=[optA,optB,optC,optD].map(function(f){var o=f(lv);
+    return '<div class="opt"><h2>'+o.h+'</h2><p>'+o.p+'</p><div class="phone"><div class="grp">Home</div>'+o.home+'<div class="grp">Million Miler tab</div>'+o.tab+'</div></div>'}).join('')}
+render();
+
+function homeA1(L0){var keep=L;L=L0;var lv=lvl(L);
+  var coins=lv.earned.length?'<div class="coins">'+lv.earned.map(function(v){return '<div class="medal" style="width:19px;height:19px;font-size:7px;background:'+v.c+'">'+sh(v.m)+'</div>'}).join('')+'</div>':'';
+  var h='<div class="hmm"><div style="flex:none">'+(lv.next?ring(48,5,lv,'<b style="font-size:11px">'+pct(lv)+'</b>'):'')+coins+'</div><div class="hmm-mid">'+homeText(lv)+bar(lv)+'</div></div>';L=keep;return h}
+function homeA2(L0){var keep=L;L=L0;var lv=lvl(L);
+  var coins='<span class="lblcoins">'+lv.earned.map(function(v){return '<span class="medal" title="'+v.n+'" style="width:15px;height:15px;font-size:6px;background:'+v.c+'">'+sh(v.m)+'</span>'}).join('')+'</span>';
+  var h='<div class="hmm">'+(lv.next?ring(48,5,lv,'<b style="font-size:11px">'+pct(lv)+'</b>'):'')+'<div class="hmm-mid"><div class="hmm-lbl"><div style="white-space:nowrap">Million Miler'+coins+'</div><span>'+stretch(lv)+'</span></div><div class="hmm-big">'+num(L)+'</div>'+
+    '<div class="hmm-sm">'+(lv.next?'<b>'+num(lv.next.m-L)+'</b> to '+sh(lv.next.m)+' · pace <b>~2029</b>':LV[3].n+' for life')+'</div>'+bar(lv)+'</div></div>';L=keep;return h}
+function renderFixes(){var st=[620000,1470000,2340000,3810000,4120000];
+  document.getElementById("fixes").innerHTML=[["A1 · Medals tucked under the ring","Earned medals overlap like stacked coins just under the ring, so the text column keeps its full width. The card grows a little taller once you have a medal.",homeA1],
+    ["A2 · Medals next to the label","Small medals sit after “MILLION MILER” on the label line (the airline name drops off that line to make room). The card stays the same height and the ring and text keep their places.",homeA2]].map(function(o){
+    return '<div class="fixcol"><h3>'+o[0]+'</h3><p>'+o[1]+'</p><div class="phone">'+st.map(function(v){return '<div class="st">'+num(v)+'</div>'+o[2](v)}).join('')+'</div></div>'}).join('')}
+renderFixes();
+</script></body></html>
