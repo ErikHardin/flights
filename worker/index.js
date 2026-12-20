@@ -406,6 +406,20 @@ async function handleRequest(request, ctx) {
     return streamJson(ctx, readFlights(imgs));
   }
 
+  // -- POST /united-trips - Million Miler: trips sent by the iPhone shortcut --
+  if (path === "united-trips" && request.method === "POST") {
+    var ub;
+    try { ub = await request.json(); } catch(e) {
+      return jsonResponse({ error: "Invalid JSON", text: "Million Miler: the shortcut sent something unreadable." }, 400);
+    }
+    var uid = null;
+    try { uid = await pinAccount(ub.pin); } catch(e) {}
+    if (!uid) {
+      return jsonResponse({ error: "Not signed in", text: "Million Miler: that PIN doesn't open an account. Check the PIN in the shortcut." }, 401);
+    }
+    return await unitedTripsSave(uid, ub.trips);
+  }
+
   // GET only below this point
   if (request.method !== "GET") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: CORS_HEADERS });
@@ -1017,4 +1031,81 @@ async function readFlights(images) {
       f.month >= 1 && f.month <= 12 && f.day >= 1 && f.day <= 31;
   }).slice(0, 40);
   return { flights: flights, note: String(parsed.note || "").slice(0, 300) };
+}
+
+
+// -- Million Miler: trips from the United app --
+// A shortcut on the iPhone runs the United app's "Show My Trips" action, makes
+// one line per trip, "flight|from|to|departs|arrives|first name", and posts
+// them here with the account's PIN. The dates are the airport's own clock
+// times, as "2026-12-22 07:40" or as Shortcuts writes them by default
+// ("Dec 22, 2026 at 7:40 AM"). Each post replaces the list kept on the
+// account's saved_searches record (field unitedTrips); the app sorts the
+// trips into Million Miler when it opens and remembers the ones it has seen.
+
+// The account a PIN opens: an approved_users record with that PIN, or, for the
+// admin passcode, the record marked adminLink "1", as the app's sign-in does.
+async function pinAccount(pin) {
+  pin = String(pin || "").trim();
+  if (!/^\d{4}$/.test(pin)) return null;
+  var where = typeof AFSS_PASSCODE !== "undefined" && pin === AFSS_PASSCODE
+    ? { field: "adminLink", value: "1" } : { field: "pin", value: pin };
+  var res = await fetch(FIRESTORE.replace(/\/$/, "") + ":runQuery?key=" + FIREBASE_KEY, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: "approved_users" }],
+      where: { fieldFilter: { field: { fieldPath: where.field }, op: "EQUAL", value: { stringValue: where.value } } },
+      limit: 1
+    }})
+  });
+  if (!res.ok) return null;
+  var rows = await res.json();
+  var doc = Array.isArray(rows) && rows.filter(function(r){ return r.document; })[0];
+  return doc ? doc.document.name.split("/").pop() : null;
+}
+
+var UT_MONTHS = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+
+// "2026-12-22 07:40", "2026-12-22T07:40:00-07:00" or "Dec 22, 2026 at 7:40 PM"
+// -> "2026-12-22T07:40"; anything else -> "".
+function utDate(s) {
+  s = String(s || "").replace(/[\u00a0\u202f]/g, " ").trim();
+  var pad = function(n){ return String(n).padStart(2, "0"); };
+  var m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);
+  if (m) return m[1] + "-" + m[2] + "-" + m[3] + "T" + pad(+m[4]) + ":" + m[5];
+  m = s.match(/^(?:[A-Za-z]+,? )?([A-Za-z]{3})[A-Za-z]*\.? (\d{1,2}),? (\d{4}),?(?: at)? (\d{1,2}):(\d{2})(?: ?([AP])\.?M\.?)?/i);
+  if (!m || !UT_MONTHS[m[1].toLowerCase()]) return "";
+  var h = +m[4];
+  if (m[6]) h = h % 12 + (m[6].toUpperCase() === "P" ? 12 : 0);
+  return m[3] + "-" + pad(UT_MONTHS[m[1].toLowerCase()]) + "-" + pad(+m[2]) + "T" + pad(h) + ":" + m[5];
+}
+
+async function unitedTripsSave(uid, raw) {
+  var lines = Array.isArray(raw) ? raw.map(String) : String(raw || "").split(/\r?\n/);
+  var trips = [], bad = 0;
+  lines.forEach(function(line) {
+    if (!line.trim()) return;
+    var p = line.split("|").map(function(x){ return x.trim(); });
+    var t = {
+      fn: String(+String(p[0] || "").replace(/^UA\s*/i, "") || ""),
+      from: String(p[1] || "").toUpperCase(), to: String(p[2] || "").toUpperCase(),
+      dep: utDate(p[3]), arr: utDate(p[4]),
+      first: String(p[5] || "").replace(/[^A-Za-z\u00c0-\u024f' -]/g, "").slice(0, 40)
+    };
+    if (/^\d{1,4}$/.test(t.fn) && t.fn !== "0" && /^[A-Z]{3}$/.test(t.from) && /^[A-Z]{3}$/.test(t.to) && t.from !== t.to && t.dep && t.arr) trips.push(t);
+    else bad++;
+  });
+  trips = trips.slice(0, 60);
+  var at = new Date().toISOString();
+  var res = await fetch(FIRESTORE + "saved_searches/" + encodeURIComponent(uid) + "?key=" + FIREBASE_KEY + "&updateMask.fieldPaths=unitedTrips", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: { unitedTrips: { stringValue: JSON.stringify({ at: at, trips: trips }) } } })
+  });
+  if (!res.ok) return jsonResponse({ error: "Could not save", text: "Million Miler: the trips couldn't be saved. Try again later." }, 502);
+  var n = trips.length;
+  return jsonResponse({ ok: true, count: n, unreadable: bad, at: at,
+    text: "Million Miler: " + (n ? n + " United trip" + (n === 1 ? "" : "s") + " sent" : "no United trips found") +
+      (bad ? " (" + bad + " line" + (bad === 1 ? "" : "s") + " unreadable)" : "") + "." });
 }

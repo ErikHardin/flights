@@ -753,6 +753,37 @@
     .mm-prog{display:block;width:100%;text-align:left;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 12px;margin-top:8px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text)}
     .mm-prog b{display:block;font-size:14px}.mm-prog span{font-size:11px;color:var(--grey-light);font-family:'DM Mono',monospace}
     .mm-prog.on{background:var(--blue-pale);border-color:var(--blue-primary)}.mm-prog.on b{color:var(--blue-dark)}
+    /* Million Miler: trips from the United app */
+    .mm-ua{border-color:var(--blue-primary)}
+    .mm-ua-top{display:flex;align-items:center;gap:10px}
+    .mm-ua-ic{width:30px;height:30px;border-radius:8px;background:#1d2bb5;color:#fff;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}
+    .mm-ua-t{flex:1;min-width:0}.mm-ua-t b{display:block;font-size:13.5px;color:var(--text)}.mm-ua-t span{font-size:11px;color:var(--grey-light)}
+    .mm-ua-cnt{display:flex;gap:6px;margin:10px 0 2px}
+    .mm-ua-pill{display:inline-block;font-size:10px;font-weight:700;border-radius:10px;padding:2px 8px}
+    .mm-ua-pill.a{background:rgba(217,161,58,.16);color:#c98a1e}.mm-ua-pill.g{background:var(--green-pale);color:var(--green)}
+    .mm-ua-sec{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--grey-light);margin:12px 0 2px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+    .mm-ua-sec .mm-link{font-size:11px;padding:0;letter-spacing:0;text-transform:none}
+    .mm-ua-item{border-top:1px solid var(--border);padding:10px 0}.mm-ua-sec+.mm-ua-item{border-top:none}
+    .mm-ua-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+    .mm-ua-why{font-size:11.5px;color:#c98a1e;margin-top:5px;line-height:1.4}
+    .mm-ua-acts{display:flex;gap:8px;margin-top:8px}.mm-ua-acts .mm-btn{flex:1;padding:8px 10px;font-size:12.5px}
+    .mm-btn.grey{background:var(--surface2);color:var(--grey-text)}
+    .mm-ua-legs{margin-top:3px}
+    .mm-ua-leg{display:flex;justify-content:space-between;gap:8px;font-family:'DM Mono',monospace;font-size:11px;color:var(--grey-text);padding:1px 0}
+    .mm-ua-leg.no{color:var(--grey-light);text-decoration:line-through}.mm-ua-leg.q{color:#c98a1e}
+    .mm-ua-undo{font-size:10.5px;padding:0}
+    .mm-ua-tag{display:inline-block;font-family:'DM Sans',sans-serif;font-size:9px;font-weight:700;border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:1px;background:var(--blue-pale);color:var(--blue-dark)}
+    .mm-ua-title{font-size:15px;font-weight:700;color:var(--text);margin:2px 2px 4px}
+    .mm-ua-opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--border);padding:10px 0;font-family:'DM Sans',sans-serif;color:var(--text);cursor:pointer}
+    .mm-ua-opt:first-child{border-top:none}
+    .mm-ua-om{flex:1;min-width:0}.mm-ua-om .mm-d{margin:0 0 2px}
+    .mm-ua-rad{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--border);margin-top:1px}.mm-ua-rad.on{border:5px solid var(--blue-primary)}
+    .mm-ua-step{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--border);font-size:12.5px;line-height:1.5;color:var(--text)}.mm-ua-step:first-child{border-top:none}
+    .mm-ua-step .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--blue-pale);color:var(--blue-dark);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+    .mm-ua-step code{font-family:'DM Mono',monospace;font-size:11px;background:var(--surface2);border-radius:4px;padding:1px 4px}
+    .mm-ua-code{font-family:'DM Mono',monospace;font-size:11px;background:var(--surface2);border-radius:8px;padding:8px;margin:6px 0;word-break:break-all}
+    .mm-ua-url{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:var(--surface2);border:1.5px dashed var(--blue-primary);border-radius:8px;padding:8px;margin:6px 0;cursor:pointer;color:var(--text)}
+    .mm-ua-url span{font-family:'DM Mono',monospace;font-size:11px;word-break:break-all}.mm-ua-url b{flex:none;font-family:'DM Sans',sans-serif;font-size:11px;color:var(--blue-dark)}
 
     /* Admin: a full screen over the app, opened from the header (admin passcode only) */
     .admin-screen{position:fixed;inset:0;background:var(--bg);z-index:990;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + var(--safe-bottom))}
@@ -10847,7 +10878,7 @@ var MM_PROGRAMS = {
   }
 };
 var mmData = { program:"", data:{} };     // data: { UA:{ base, flights }, ... }; base: { miles, date "YYYY-MM-DD" }
-var mmScope = "", mmLoadedFor = "";
+var mmScope = "", mmLoadedFor = "", mmAcctLoaded = "";   // mmAcctLoaded: the account whose copy has been read
 var mmAdd = null;                          // the Add flight form while open
 var mmPicking = false;                     // the program picker is open
 var mmShowFlown = false;                   // the flown-flights box is open
@@ -10870,7 +10901,8 @@ function mmFrom(s) {
 function mmHydrate() {
   var scope = savedScope();
   if (scope === mmScope) return;
-  mmScope = scope; mmLoadedFor = ""; mmAdd = null; mmPicking = false; mmPhoto = null; mmShowFlown = false;
+  mmScope = scope; mmLoadedFor = ""; mmAcctLoaded = ""; mmAdd = null; mmPicking = false; mmPhoto = null; mmShowFlown = false;
+  mmUaPick = null; mmUaHelp = false; mmUaInbox = null; mmUaFetched = 0;
   mmData = { program:"", data:{} };
   if (!scope) return;
   try { var s = mmFrom(JSON.parse(localStorage.getItem(mmKey(scope)) || "null")); if (s) mmData = s; } catch(e) {}
@@ -10882,13 +10914,19 @@ function mmLoad() {
   var forUser = currentUserId;
   mmLoadedFor = forUser;
   fbGet("/saved_searches/" + forUser).then(function(doc) {
-    if (currentUserId !== forUser || !doc || !doc.fields || !doc.fields.millionMiler) return;
-    var s = mmFrom(JSON.parse(doc.fields.millionMiler.stringValue || "null"));
-    if (!s) return;
-    mmData = s;
-    mmCache();
-    if (currentMode === "miles" && !mmAdd && !mmPhoto) renderMillionMiler();
-    renderHomeSoon();
+    if (currentUserId !== forUser) return;
+    mmAcctLoaded = forUser;
+    // Trips from the United app are sorted only once the account copy is in,
+    // so what they add is saved on top of it, not on top of an older mirror.
+    var s = doc && doc.fields && doc.fields.millionMiler ? mmFrom(JSON.parse(doc.fields.millionMiler.stringValue || "null")) : null;
+    if (s) {
+      mmData = s;
+      mmCache();
+      if (currentMode === "miles" && !mmAdd && !mmPhoto) renderMillionMiler();
+      renderHomeSoon();
+    }
+    mmUaFetched = Date.now();
+    mmUaTake(doc);
   }).catch(function(){ mmLoadedFor = ""; });
 }
 
@@ -10907,6 +10945,7 @@ function openMillionMiler() {
   mmHydrate();
   renderMillionMiler();
   mmLoad();
+  mmUaFetch();
   // Airports for distances: loaded once, shared with the Route Map.
   if (!routeMapData) loadRouteMapData().then(function(){ if (currentMode === "miles" && !mmAdd && !mmPhoto) renderMillionMiler(); }).catch(function(){});
 }
@@ -11012,12 +11051,15 @@ function renderMillionMiler() {
   if (!mmProg() || mmPicking) { el.innerHTML = mmPickerHtml(); return; }
   if (mmAdd) { el.innerHTML = mmAddHtml(); mmAddLookup(); return; }
   if (mmPhoto) { el.innerHTML = mmPhotoHtml(); return; }
+  if (mmUaHelp) { el.innerHTML = mmUaHelpHtml(); return; }
+  if (mmUaPick) { var ph = mmUaPickHtml(); if (ph) { el.innerHTML = ph; return; } }
   var cur = mmCur(), t = mmTotals(), P = mmProg();
   var html = '<div class="mm-head"><span>Million Miler</span><span class="mm-acts"><button class="mm-link" onclick="mmPickPhotos()">📷 From photo</button>' +
     '<button class="mm-link" onclick="mmOpenAdd()">+ Add flight</button></span></div>' +
     '<div class="mm-progline">' + P.name + ' · <button class="mm-link" onclick="mmChangeProgram()">Change</button></div>';
   if (!cur.base) html += mmBaseHtml(true);
-  else { var st = mmStats(); html += mmProgressHtml(t) + mmLadderHtml(t.lifetime) + mmAvgHtml(t, st) + mmGoalHtml(t, st); }
+  else { var st = mmStats(); html += mmProgressHtml(t) + mmUaHtml() + mmLadderHtml(t.lifetime) + mmAvgHtml(t, st) + mmGoalHtml(t, st); }
+  if (!cur.base) html += mmUaHtml();
   html += mmLogHtml(t);
   el.innerHTML = html;
 }
@@ -11308,7 +11350,8 @@ function mmToggleFlown() { mmShowFlown = !mmShowFlown; renderMillionMiler(); }
 
 function mmRowHtml(f) {
   var why = mmWhyNot(f);
-  return '<div class="mm-row' + (why ? ' no' : '') + '"><div><div class="mm-r">' + escapeHTMLText(f.fn + ' ' + f.from + '→' + f.to) + '</div>' +
+  return '<div class="mm-row' + (why ? ' no' : '') + '"><div><div class="mm-r">' + escapeHTMLText((f.fn ? f.fn + ' ' : '') + f.from + '→' + f.to) +
+    (f.src === "ua" ? '<span class="mm-ua-tag">United app</span>' : '') + '</div>' +
     '<div class="mm-d">' + mmDate(f.date) + (why ? ' <span class="mm-pill">' + why + '</span>' : '') + '</div></div>' +
     '<div class="mm-mi">' + mmNum(f.mi) + '</div>' +
     '<button class="mm-del" onclick="mmDelete(\'' + f.id + '\')" aria-label="Remove">✕</button></div>';
@@ -11316,14 +11359,21 @@ function mmRowHtml(f) {
 
 function mmDelete(id) {
   var cur = mmCur(), f = cur.flights.filter(function(x){ return x.id === id; })[0]; if (!f) return;
-  if (!confirm("Remove " + f.fn + " " + f.from + "→" + f.to + " on " + mmDate(f.date) + "?")) return;
+  if (!confirm("Remove " + (f.fn ? f.fn + " " : "") + f.from + "→" + f.to + " on " + mmDate(f.date) + "?")) return;
   cur.flights = cur.flights.filter(function(x){ return x.id !== id; });
   mmSave();
   renderMillionMiler();
 }
 
 // ── Add a flight ──
-function mmOpenAdd() { mmAdd = { legs:[], chain:null, mi:null }; renderMillionMiler(); setTimeout(function(){ var i = document.getElementById("mmFlight"); if (i) i.focus(); }, 0); }
+function mmOpenAdd(date) {
+  mmAdd = { legs:[], chain:null, mi:null };
+  renderMillionMiler();
+  setTimeout(function(){
+    var d = document.getElementById("mmDate"); if (d && date) d.value = date;
+    var i = document.getElementById("mmFlight"); if (i) i.focus();
+  }, 0);
+}
 function mmCloseAdd() { mmAdd = null; renderMillionMiler(); }
 
 // Only the boxes that change whether a flight counts in this program.
@@ -11539,6 +11589,385 @@ function mmPhotoAdd() {
 }
 
 function mmPhotoClose() { mmPhoto = null; renderMillionMiler(); }
+
+// ── Trips from the United app ──
+// A shortcut on the iPhone runs the United app's "Show My Trips" action each
+// day and sends every trip (first flight number, from, to, departure and final
+// arrival, both on the airports' own clocks, and the first traveller's name)
+// to the Worker's /united-trips, which keeps the latest list on this account's
+// saved_searches record as unitedTrips. Here each new trip is sorted:
+//   - its first flight comes from the schedule (flight number + origin);
+//   - if that lands at the destination, or one United flight from there lands
+//     there at exactly the trip's arrival time, the flights go in as booked;
+//   - otherwise, or if the trip is under someone else's first name, it waits
+//     on the review card, where a trip with more stops offers every route
+//     that could fit its times (a United flight on, then any airline's
+//     nonstop from the route map), or the legs can be entered by hand.
+// The trips handled are remembered on the program's data (uaSeen), so the
+// next day's list only brings what's new. The airports' time zones aren't
+// known, so they're estimated from longitude, which is only used to tell
+// which day a flight lands and to rank the routes that could fit.
+var mmUaPick = null;          // the route picker: { key, sel }
+var mmUaHelp = false;         // the set-up steps are open
+var mmUaInbox = null;         // the last list read from the account
+var mmUaFetched = 0;
+var MM_UA_SCHED = null, MM_UA_ROUTES = null;   // United flight numbers by route, built once per schedule
+
+function mmUaReady() { return !!routeMapData && !!UA_SCHEDULE && Object.keys(UA_SCHEDULE).length > 0; }
+function mmUaKey(t) { return "UA" + t.fn + " " + t.from + "-" + t.to + " " + t.dep.slice(0, 10); }
+function mmUaId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+// "A-B" -> ["152", "820"], from the schedule's "UA152 A-B" keys.
+function mmUaRoutes() {
+  if (MM_UA_SCHED === UA_SCHEDULE && MM_UA_ROUTES) return MM_UA_ROUTES;
+  var by = {};
+  Object.keys(UA_SCHEDULE).forEach(function(k) {
+    var m = k.match(/^UA(\d+) ([A-Z]{3}-[A-Z]{3})$/); if (!m) return;
+    (by[m[2]] = by[m[2]] || []).push(m[1]);
+  });
+  MM_UA_SCHED = UA_SCHEDULE; MM_UA_ROUTES = by;
+  return by;
+}
+
+// Clock times as minutes since 2000, so two times on the same clock compare.
+function mmUaMin(at) { return Date.UTC(+at.slice(0, 4), +at.slice(5, 7) - 1, +at.slice(8, 10), +at.slice(11, 13), +at.slice(14, 16)) / 60000; }
+function mmUaAt(min) { return new Date(min * 60000).toISOString().slice(0, 16); }
+function mmUaDays(iso, n) { return mmUaAt(mmUaMin(iso.slice(0, 10) + "T00:00") + n * 1440).slice(0, 10); }
+function mmUaHM(at) { var h = +at.slice(11, 13); return (h % 12 || 12) + ":" + at.slice(14, 16) + " " + (h < 12 ? "AM" : "PM"); }
+function mmUaTz(code) { var a = routeMapData.airports[code]; return a ? a[1] / 15 : 0; }
+// Scheduled minutes in the air from the route map, or a guess from the distance.
+function mmUaFly(a, b) {
+  var r = (routeMapData.routes[a] || []).filter(function(x){ return x[0] === b; })[0];
+  return r && r[2] ? r[2] : Math.round((mmMiles(a, b) || 500) / 8 + 30);
+}
+function mmUaCarriers(a, b) {
+  var r = (routeMapData.routes[a] || []).filter(function(x){ return x[0] === b; })[0];
+  return r ? String(r[3] || "").split(" ").filter(Boolean) : [];
+}
+function mmUaCarrierNames(codes) {
+  var names = routeMapData.carriers || {};
+  return codes.map(function(c){ return names[c] || c; }).join(", ");
+}
+
+// United flight `num` from a to b leaving on `date` (local): when it leaves
+// and lands, on each airport's own clock. The landing day is the one that
+// makes the time in the air closest to the route map's, allowing for the
+// estimated difference in time zones.
+function mmUaTimes(num, a, b, date) {
+  var t = getFlightTimes("UA" + num, a, b, date); if (!t) return null;
+  var dep = date + "T" + t.dep, arr0 = mmUaMin(date + "T" + t.arr), d0 = mmUaMin(dep);
+  var expect = mmUaFly(a, b) + (mmUaTz(b) - mmUaTz(a)) * 60, best = null;
+  for (var k = -1; k <= 2; k++) {
+    var gap = Math.abs(arr0 + k * 1440 - d0 - expect);
+    if (best === null || gap < best.gap) best = { gap:gap, k:k };
+  }
+  return { dep:dep, arr:mmUaAt(arr0 + best.k * 1440) };
+}
+
+// The first United flight on `num` (any of nums) from a to b leaving at least
+// `minGap` minutes after `after` and within a day of it.
+function mmUaNext(nums, a, b, after, minGap) {
+  var best = null, from = mmUaMin(after) + minGap;
+  nums.forEach(function(num) {
+    [0, 1].forEach(function(k) {
+      var t = mmUaTimes(num, a, b, mmUaDays(after, k)); if (!t) return;
+      var d = mmUaMin(t.dep);
+      if (d >= from && d - from < 1440 && (!best || d < mmUaMin(best.dep))) best = { num:num, dep:t.dep, arr:t.arr };
+    });
+  });
+  return best;
+}
+
+function mmUaLeg(fn, a, b, date, op, extra) {
+  return Object.assign({ fn:fn, from:a, to:b, date:date, mi:mmMiles(a, b) || 0, op:op }, extra || {});
+}
+
+// How a trip from the United app goes into the log:
+//   { kind:"add", legs }                when the route is certain;
+//   { kind:"pick", known, options }     when it isn't: the first leg and the routes that could fit;
+//   { kind:"manual", known }            when nothing fits or the flight isn't in the schedule.
+function mmUaSort(t) {
+  var legs = mmLegs(t.fn).filter(function(p){ return p[0] === t.from; });
+  if (!legs.length) return { kind:"manual", known:[] };
+  var depDate = t.dep.slice(0, 10), tArr = mmUaMin(t.arr);
+  var direct = legs.filter(function(p){ return p[1] === t.to; })[0];
+  if (direct) return { kind:"add", legs:[mmUaLeg("UA" + t.fn, t.from, t.to, depDate, true)] };
+  var X = legs[0][1];
+  var t1 = mmUaTimes(t.fn, t.from, X, depDate);
+  var arr1 = t1 ? t1.arr : t.dep;
+  var leg1 = mmUaLeg("UA" + t.fn, t.from, X, depDate, true, t1 ? { dep:t1.dep, arr:t1.arr } : {});
+  // The same flight number going on (a through flight), or one United flight
+  // on that lands exactly when the trip does.
+  var routes = mmUaRoutes(), match = [];
+  if (mmLegs(t.fn).some(function(p){ return p[0] === X && p[1] === t.to; })) match.push(t.fn);
+  else (routes[X + "-" + t.to] || []).forEach(function(num) {
+    var n = mmUaNext([num], X, t.to, arr1, 30);
+    if (n && n.arr.slice(11) === t.arr.slice(11) && Math.abs(mmUaMin(n.arr) - tArr) <= 1440) match.push(num);
+  });
+  if (match.length === 1) {
+    var n2 = mmUaNext([match[0]], X, t.to, arr1, 0) || { dep:depDate };
+    return { kind:"add", legs:[leg1, mmUaLeg("UA" + match[0], X, t.to, n2.dep.slice(0, 10), true)] };
+  }
+  // The routes that could fit: a United flight from X to Y, then Y's nonstop
+  // to the destination (or Y is the destination). Each United flight is its
+  // own route; the most direct come first.
+  var options = [];
+  Object.keys(routes).forEach(function(rt) {
+    if (rt.slice(0, 3) !== X) return;
+    var Y = rt.slice(4);
+    if (Y === t.from) return;
+    var last = Y === t.to ? null : mmUaCarriers(Y, t.to);
+    if (last && !last.length) return;
+    routes[rt].forEach(function(num) {
+      var n = mmUaNext([num], X, Y, arr1, 40); if (!n) return;
+      var landY = mmUaMin(n.arr);
+      if (landY >= tArr) return;
+      var est = last ? landY + 45 + mmUaFly(Y, t.to) + (mmUaTz(t.to) - mmUaTz(Y)) * 60 : landY;
+      var spare = tArr - est;
+      if (spare < -60 || spare > 20 * 60) return;
+      var legsO = [mmUaLeg("UA" + n.num, X, Y, n.dep.slice(0, 10), true, { dep:n.dep, arr:n.arr })];
+      if (last) {
+        var ua = last.indexOf("UA") >= 0;
+        legsO.push(mmUaLeg(ua ? "UA" : "", Y, t.to, t.arr.slice(0, 10), ua, { by:mmUaCarrierNames(last.filter(function(c){ return c !== "UA"; })) || "United" }));
+      }
+      options.push({ via:Y, dist:legsO.reduce(function(a, l){ return a + l.mi; }, 0), dep:n.dep, legs:legsO });
+    });
+  });
+  options.sort(function(a, b){ return a.dist - b.dist || (a.dep < b.dep ? -1 : 1); });
+  options = options.slice(0, 6);
+  return options.length ? { kind:"pick", known:[leg1], options:options } : { kind:"manual", known:[leg1] };
+}
+
+// The account's first name against the trip's first traveller: "Erik" is
+// "Erikcurtis" (United runs first and middle names together).
+function mmUaNameOk(t) {
+  var me = String(currentUserName || "").split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, "");
+  var them = String(t.first || "").toLowerCase().replace(/[^a-z]/g, "");
+  return !me || !them || them.indexOf(me) === 0 || me.indexOf(them) === 0;
+}
+
+// Read the latest list from the account (at most once a minute) and sort it.
+function mmUaFetch(force) {
+  if (!currentUserId || mmAcctLoaded !== currentUserId || (!force && Date.now() - mmUaFetched < 60000)) return;
+  mmUaFetched = Date.now();
+  var forUser = currentUserId;
+  fbGet("/saved_searches/" + forUser).then(function(doc) {
+    if (currentUserId !== forUser) return;
+    mmUaTake(doc);
+  }).catch(function(){ mmUaFetched = 0; });
+}
+
+function mmUaTake(doc) {
+  var f = doc && doc.fields && doc.fields.unitedTrips;
+  if (!f) return;
+  try { mmUaInbox = JSON.parse(f.stringValue || "null"); } catch(e) { mmUaInbox = null; }
+  mmUaApply();
+}
+
+function mmUaApply() {
+  var box = mmUaInbox;
+  if (!box || !Array.isArray(box.trips) || mmData.program !== "UA") return;
+  if (!mmUaReady()) {
+    // The schedule and the airports load on their own; try again once they're in.
+    if (!routeMapData) loadRouteMapData().then(mmUaApply).catch(function(){});
+    else setTimeout(mmUaApply, 2000);
+    return;
+  }
+  var cur = mmCur(), changed = false;
+  cur.uaSeen = cur.uaSeen || {}; cur.uaReview = cur.uaReview || []; cur.uaNew = cur.uaNew || [];
+  if (cur.uaAt !== box.at) { cur.uaAt = box.at; changed = true; }
+  box.trips.forEach(function(t) {
+    var key = mmUaKey(t);
+    if (cur.uaSeen[key] || cur.uaReview.some(function(r){ return r.key === key; })) return;
+    changed = true;
+    // Already in the log by hand or from a photo: nothing to do.
+    if (cur.flights.some(function(f){ return f.fn === "UA" + t.fn && f.from === t.from && f.date === t.dep.slice(0, 10); })) { cur.uaSeen[key] = "had"; return; }
+    if (!mmUaNameOk(t)) { cur.uaReview.push({ key:key, t:t, why:"name" }); return; }
+    var s = mmUaSort(t);
+    if (s.kind === "add") mmUaAddLegs(key, t, s.legs);
+    else cur.uaReview.push({ key:key, t:t, why:"route" });
+  });
+  if (!changed) return;
+  mmSave();
+  if (currentMode === "miles" && !mmAdd && !mmPhoto) renderMillionMiler();
+  renderHomeSoon();
+}
+
+function mmUaAddLegs(key, t, legs) {
+  var cur = mmCur(), ids = [];
+  legs.forEach(function(l) {
+    var id = mmUaId(); ids.push(id);
+    cur.flights.push({ id:id, fn:l.fn, date:l.date, from:l.from, to:l.to, mi:l.mi, op:l.op, award:false, basic:false, src:"ua", uaKey:key });
+  });
+  cur.uaSeen[key] = "added";
+  cur.uaReview = cur.uaReview.filter(function(r){ return r.key !== key; });
+  cur.uaNew.push({ key:key, from:t.from, to:t.to, date:t.dep.slice(0, 10),
+    legs:legs.map(function(l){ return { fn:l.fn, from:l.from, to:l.to, mi:l.mi, op:l.op }; }) });
+}
+
+// ── The review card's buttons ──
+function mmUaFind(key) { return (mmCur().uaReview || []).filter(function(r){ return r.key === key; })[0]; }
+function mmUaMine(key) {
+  var r = mmUaFind(key); if (!r) return;
+  var s = mmUaSort(r.t);
+  if (s.kind === "add") mmUaAddLegs(key, r.t, s.legs); else r.why = "route";
+  mmSave(); renderMillionMiler();
+}
+function mmUaDrop(key) {
+  var cur = mmCur();
+  cur.uaSeen[key] = "skipped";
+  cur.uaReview = cur.uaReview.filter(function(r){ return r.key !== key; });
+  mmUaPick = null;
+  mmSave(); renderMillionMiler();
+}
+function mmUaUndo(key) {
+  var cur = mmCur(), n = (cur.uaNew || []).filter(function(x){ return x.key === key; })[0];
+  if (!n || !confirm("Take " + n.from + "→" + n.to + " on " + mmDate(n.date) + " out of your log?")) return;
+  cur.flights = cur.flights.filter(function(f){ return f.uaKey !== key; });
+  cur.uaNew = cur.uaNew.filter(function(x){ return x.key !== key; });
+  cur.uaSeen[key] = "undone";
+  mmSave(); renderMillionMiler();
+}
+function mmUaHideNew() { mmCur().uaNew = []; mmSave(); renderMillionMiler(); }
+function mmUaOpenPick(key) { mmUaPick = { key:key, sel:-1 }; renderMillionMiler(); window.scrollTo(0, 0); }
+function mmUaClosePick() { mmUaPick = null; renderMillionMiler(); }
+function mmUaChoose(i) { if (mmUaPick) { mmUaPick.sel = i; renderMillionMiler(); } }
+function mmUaAddPick() {
+  var r = mmUaPick && mmUaFind(mmUaPick.key); if (!r) return;
+  var s = mmUaSort(r.t), o = s.options && s.options[mmUaPick.sel]; if (!o) return;
+  mmUaAddLegs(r.key, r.t, s.known.concat(o.legs));
+  mmUaPick = null;
+  mmSave(); renderMillionMiler();
+}
+// None of the routes: the first leg (when known) goes in, and the Add flight
+// form opens on the trip's date for the rest.
+function mmUaByHand() {
+  var r = mmUaPick && mmUaFind(mmUaPick.key); if (!r) return;
+  var s = mmUaSort(r.t);
+  mmUaAddLegs(r.key, r.t, s.known || []);
+  mmUaPick = null;
+  mmSave();
+  mmOpenAdd(r.t.dep.slice(0, 10));
+}
+
+// ── The card and the screens ──
+function mmUaAgo(iso) {
+  var d = new Date(iso); if (isNaN(d)) return "";
+  var mins = Math.round((Date.now() - d) / 60000);
+  var time = d.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit" });
+  return mins < 1 ? "just now" : d.toDateString() === new Date().toDateString() ? "today at " + time
+    : mins < 2 * 1440 && new Date(Date.now() - 864e5).toDateString() === d.toDateString() ? "yesterday at " + time
+    : d.toLocaleDateString("en-US", { month:"short", day:"numeric" }) + " at " + time;
+}
+function mmUaLegLine(l) {
+  return '<div class="mm-ua-leg' + (l.op ? '' : ' no') + '"><span>' + escapeHTMLText((l.fn ? l.fn + ' ' : '') + l.from + ' → ' + l.to) + '</span><span>' + (l.mi ? mmNum(l.mi) : '') + '</span></div>';
+}
+
+function mmUaHtml() {
+  if (mmData.program !== "UA") return '';
+  var cur = mmCur(), review = cur.uaReview || [], added = cur.uaNew || [];
+  if (!cur.uaAt) return '<div class="card mm-ua"><div class="mm-ua-top"><div class="mm-ua-ic">✈︎</div><div class="mm-ua-t"><b>Add trips from the United app</b>' +
+    '<span>A shortcut on your iPhone sends your United bookings here each day.</span></div></div>' +
+    '<button class="mm-btn ghost wide" style="margin:10px 0 0" onclick="mmUaOpenHelp()">Set it up</button></div>';
+  var html = '<div class="card mm-ua"><div class="mm-ua-top"><div class="mm-ua-ic">✈︎</div><div class="mm-ua-t"><b>From the United app</b>' +
+    '<span>Checked ' + mmUaAgo(cur.uaAt) + '</span></div><button class="mm-link" onclick="mmUaOpenHelp()">Set-up</button></div>';
+  if (!review.length && !added.length) return html + '</div>';
+  html += '<div class="mm-ua-cnt">' + (review.length ? '<span class="mm-ua-pill a">' + review.length + ' need' + (review.length === 1 ? 's' : '') + ' you</span>' : '') +
+    (added.length ? '<span class="mm-ua-pill g">' + added.length + ' added</span>' : '') + '</div>';
+  if (review.length) {
+    html += '<div class="mm-ua-sec"><span>Needs you</span></div>' + review.map(function(r) {
+      var t = r.t, k = escapeHTMLText(r.key).replace(/'/g, "\\'"), mi = mmMiles(t.from, t.to);
+      var head = '<div class="mm-ua-item"><div class="mm-ua-h"><span class="mm-r">' + t.from + ' → ' + t.to + '</span></div>' +
+        '<div class="mm-d">' + mmDate(t.dep.slice(0, 10), false) + (t.dep.slice(0, 10) !== t.arr.slice(0, 10) ? ' – ' + mmDate(t.arr.slice(0, 10), false) : '') + ' · UA' + escapeHTMLText(t.fn) + (r.why === "route" ? ' first' : '') + '</div>';
+      if (r.why === "name") return head + '<div class="mm-ua-why">Booked under ' + escapeHTMLText(t.first || "another name") + '. Are you on this trip?</div>' +
+        '<div class="mm-ua-acts"><button class="mm-btn" onclick="mmUaMine(\'' + k + '\')">I\'m on it</button><button class="mm-btn grey" onclick="mmUaDrop(\'' + k + '\')">Not me</button></div></div>';
+      var s = mmUaSort(t), known = s.known || [];
+      var why = !known.length ? 'UA' + escapeHTMLText(t.fn) + ' from ' + t.from + ' isn\'t in the app\'s United schedule, so the route can\'t be worked out.'
+        : 'The first flight lands in ' + escapeHTMLText(mmCity(known[0].to)) + ', and no single United flight from there reaches ' + escapeHTMLText(mmCity(t.to)) + ' when this trip does.' +
+          (s.kind === "pick" ? ' ' + s.options.length + ' route' + (s.options.length === 1 ? '' : 's') + ' could fit.' : '');
+      return head + (known.length ? '<div class="mm-ua-legs">' + known.map(mmUaLegLine).join("") + '<div class="mm-ua-leg q"><span>' + known[known.length - 1].to + ' → … → ' + t.to + '</span><span>?</span></div></div>' : '') +
+        '<div class="mm-ua-why">' + why + '</div>' +
+        '<div class="mm-ua-acts"><button class="mm-btn" onclick="mmUaOpenPick(\'' + k + '\')">' + (s.kind === "pick" ? 'Pick route' : 'Enter legs') + '</button>' +
+        '<button class="mm-btn grey" onclick="mmUaDrop(\'' + k + '\')">Skip</button></div></div>';
+    }).join("");
+  }
+  if (added.length) {
+    html += '<div class="mm-ua-sec"><span>Added as booked</span><button class="mm-link" onclick="mmUaHideNew()">Hide</button></div>' + added.map(function(n) {
+      var k = escapeHTMLText(n.key).replace(/'/g, "\\'"), route = [n.from].concat(n.legs.map(function(l){ return l.to; })).join(" → ");
+      var total = n.legs.reduce(function(s, l){ return s + (l.op ? l.mi : 0); }, 0);
+      return '<div class="mm-ua-item"><div class="mm-ua-h"><span class="mm-r">' + route + '</span><span class="mm-mi">' + mmNum(total) + ' mi</span></div>' +
+        '<div class="mm-d">' + mmDate(n.date, false) + (n.legs.length === 1 ? ' · ' + escapeHTMLText(n.legs[0].fn) : '') +
+        ' · <button class="mm-link mm-ua-undo" onclick="mmUaUndo(\'' + k + '\')">Undo</button></div>' +
+        (n.legs.length > 1 ? '<div class="mm-ua-legs">' + n.legs.map(mmUaLegLine).join("") + '</div>' : '') + '</div>';
+    }).join("");
+  }
+  return html + '</div>';
+}
+
+// "via São Paulo", or "via Buenos Aires on UA819" when two flights go that way.
+function mmUaOptName(o, t, opts) {
+  if (o.via === t.to) return "on " + o.legs[0].fn;
+  var same = opts.filter(function(x){ return x.via === o.via; }).length > 1;
+  return "via " + mmCity(o.via) + (same ? " on " + o.legs[0].fn : "");
+}
+
+// The route picker for a trip with more stops than can be worked out.
+function mmUaPickHtml() {
+  var r = mmUaFind(mmUaPick.key);
+  if (!r) { mmUaPick = null; return ''; }
+  var t = r.t, s = mmUaSort(t), known = s.known || [], opts = s.options || [], k0 = known[0];
+  var html = '<div class="mm-head"><span>' + (opts.length ? 'Pick route' : 'Enter legs') + '</span><button class="mm-link" onclick="mmUaClosePick()">Cancel</button></div>' +
+    '<div class="mm-ua-title">' + escapeHTMLText(mmCity(t.from) + ' → ' + mmCity(t.to)) + '</div>' +
+    '<div class="mm-sm" style="margin:0 2px 12px">' + (k0 ? escapeHTMLText(k0.fn + ' ' + k0.from + ' → ' + k0.to) + ', ' + mmDate(k0.date, false) + (k0.arr ? ', lands ' + mmUaHM(k0.arr) : '') + ' · '
+      : 'Leaves ' + mmDate(t.dep.slice(0, 10), false) + ' · ') + 'arrives ' + mmDate(t.arr.slice(0, 10), false) + ' at ' + mmUaHM(t.arr) + ' (from the United app)</div>';
+  if (opts.length) {
+    var firstMi = known.reduce(function(a, l){ return a + l.mi; }, 0);
+    html += '<div class="mm-sec"><span>' + opts.length + ' route' + (opts.length === 1 ? '' : 's') + ' could fit</span><span>Counts</span></div>' +
+      '<div class="card mm-list">' + opts.map(function(o, i) {
+        var counts = firstMi + o.legs.reduce(function(a, l){ return a + (l.op ? l.mi : 0); }, 0);
+        return '<button type="button" class="mm-ua-opt" onclick="mmUaChoose(' + i + ')"><span class="mm-ua-rad' + (mmUaPick.sel === i ? ' on' : '') + '"></span><div class="mm-ua-om">' +
+          '<div class="mm-ua-h"><span class="mm-r">' + escapeHTMLText(mmUaOptName(o, t, opts)) + '</span><span class="mm-mi">' + mmNum(counts) + '</span></div>' +
+          o.legs.map(function(l) {
+            return mmUaLegLine(l) + (l.dep ? '<div class="mm-d">' + mmUaHM(l.dep) + ' → ' + mmUaHM(l.arr) + (l.arr.slice(0, 10) !== l.dep.slice(0, 10) ? ' +1' : '') + '</div>'
+              : l.by ? '<div class="mm-d">' + escapeHTMLText(l.by) + (l.op ? '' : ' · doesn\'t count') + '</div>' : '');
+          }).join("") + '</div></button>';
+      }).join("") + '</div>' +
+      '<div class="mm-sm" style="margin:0 2px 10px">A United flight on, then any airline\'s nonstop to ' + escapeHTMLText(mmCity(t.to)) + '. "Counts" is the United flights. Most direct first.</div>' +
+      '<button class="mm-btn wide" ' + (mmUaPick.sel >= 0 ? '' : 'disabled ') + 'onclick="mmUaAddPick()">' + (mmUaPick.sel >= 0 ? 'Add ' + escapeHTMLText(mmUaOptName(opts[mmUaPick.sel], t, opts)) : 'Pick a route') + '</button>';
+  } else html += '<div class="card"><div class="mm-sm">No route that fits this trip\'s times was found in the schedule.</div></div>';
+  html += '<button class="mm-btn ghost wide" onclick="mmUaByHand()">' + (opts.length ? 'None of these: ' : '') + (k0 ? 'add ' + escapeHTMLText(k0.fn) + ', then enter the rest' : 'enter the legs myself') + '</button>';
+  return html;
+}
+
+function mmUaOpenHelp() { mmUaHelp = true; renderMillionMiler(); window.scrollTo(0, 0); }
+function mmUaCloseHelp() { mmUaHelp = false; renderMillionMiler(); }
+function mmUaCopyUrl() {
+  var u = WORKER + "/united-trips";
+  (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ showAppToast("Address copied", "ok", 2000); }, function(){ prompt("Copy this address:", u); });
+}
+
+function mmUaHelpHtml() {
+  var cur = mmCur(), step = function(n, html){ return '<div class="mm-ua-step"><span class="n">' + n + '</span><div>' + html + '</div></div>'; };
+  return '<div class="mm-head"><span>United app trips</span><button class="mm-link" onclick="mmUaCloseHelp()">Done</button></div>' +
+    '<div class="mm-sm" style="margin:-4px 2px 12px">A shortcut runs the United app\'s <b>Show My Trips</b> each morning and sends your trips here. ' +
+    (cur.uaAt ? 'Last received ' + mmUaAgo(cur.uaAt) + '.' : 'Nothing received yet.') + '</div>' +
+    '<div class="mm-lbl" style="margin:0 2px 6px">Make the shortcut</div><div class="card">' +
+    step(1, 'In <b>Shortcuts</b>, tap <b>+</b>. Add United\'s <b>Show My Trips</b>. Tap its arrow and turn <b>Show When Run</b> off.') +
+    step(2, 'Add <b>Repeat with Each</b>. It should say “Repeat with each item in <b>My trips</b>”.') +
+    step(3, 'Inside the repeat, add <b>Text</b>. Fill it with these, using <b>Repeat Item</b> and picking a field each time, with a <code>|</code> between them:' +
+      '<div class="mm-ua-code">Flight Number|Origin Code|Destination Code|Departure Time|Last Date of Trip|First Name</div>' +
+      'Tap each of the two dates, choose <b>Custom</b> under Date Format and type <code>yyyy-MM-dd HH:mm</code>. (Leaving them as they are works too.)') +
+    step(4, 'After <b>End Repeat</b>, add <b>Combine Text</b>: “Combine <b>Repeat Results</b> with <b>New Lines</b>”.') +
+    step(5, 'Add <b>Get Contents of URL</b> with this address:<button class="mm-ua-url" onclick="mmUaCopyUrl()"><span>' + escapeHTMLText(WORKER + "/united-trips") + '</span><b>Copy</b></button>' +
+      'Tap the arrow: Method <b>POST</b>, Request Body <b>JSON</b>, then two <b>Text</b> fields: <code>pin</code> with your PIN, and <code>trips</code> with <b>Combined Text</b>.') +
+    step(6, 'Optional: add <b>Get Dictionary Value</b> for <code>text</code> in <b>Contents of URL</b>, then <b>Show Notification</b> with it, to see how many trips were sent.') +
+    step(7, 'Name it <b>Send United trips</b> and run it once. Your trips appear here within a minute of opening Million Miler.') +
+    '</div><div class="mm-lbl" style="margin:0 2px 6px">Run it every day</div><div class="card">' +
+    step(1, 'In Shortcuts, open <b>Automation</b>, tap <b>+</b>, and choose <b>Time of Day</b>.') +
+    step(2, 'Pick a time (6:00 AM, Daily) and <b>Run Immediately</b>, then choose <b>Send United trips</b>.') +
+    '</div><div class="mm-sm" style="margin:0 2px 14px">Trips on your name whose flights can be worked out from the schedule go in as booked and count once flown, like any other. ' +
+    'Trips under someone else\'s first name, and trips with more than one stop, wait on the card for you. The United app doesn\'t say which tickets are awards or Basic Economy, so mark those in the log yourself.</div>';
+}
 
 try { loadFlightSchedule(); init(); } catch(e) { console.error('Init error:', e.message, e.stack); alert('Init error: ' + e.message); }
 </script>
