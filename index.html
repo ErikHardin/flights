@@ -976,7 +976,9 @@
     .hmm-lbl span{letter-spacing:0;text-transform:none;font-weight:500;white-space:nowrap}
     .hmm-lbl>div{white-space:nowrap;display:flex;align-items:center}
     .hmm-coins{display:inline-flex;gap:3px;margin-left:6px}
-    .hmm-coins em{width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:6px;font-weight:700;letter-spacing:0;color:#111}
+    .hmm-coins{gap:4px}
+    .hmm-coins em{position:relative;width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:6px;font-weight:700;letter-spacing:0;color:#111}
+    .hmm-coins em i{position:absolute;right:-3px;bottom:-3px;width:8px;height:8px;border-radius:50%;background:var(--green);color:#111;font-style:normal;font-size:5.5px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px var(--surface)}
     .hmm-big{font-family:'DM Mono',monospace;font-size:17px;font-weight:600;line-height:1.2}
     .hmm-sm{font-size:11px;color:var(--grey-text)}.hmm-sm b{color:var(--text)}
     .hmm .mm-bar{height:5px;margin:5px 0 4px}
@@ -11087,7 +11089,7 @@ function homeMillionMilerHTML() {
   var ring = next ? '<div class="hmm-ring">' + mmRingSvg(48, 5, lv, t) + '<b>' + (lv.frac * 100).toFixed(1) + '%</b></div>' : '';
   var earned = lv.levels.filter(function(v){ return L >= v.m; });
   var coins = earned.length ? '<span class="hmm-coins">' + earned.map(function(v) {
-    return '<em title="' + v.name + '" style="background:' + v.color + (v.ink ? ';color:' + v.ink : '') + '">' + mmShort(v.m) + '</em>';
+    return '<em title="' + v.name + '" style="background:' + v.color + (v.ink ? ';color:' + v.ink : '') + '">' + mmShort(v.m) + '<i>✓</i></em>';
   }).join("") + '</span>' : '';
   return '<button type="button" class="hmm" onclick="setMode(\'miles\')">' + ring +
     '<div class="hmm-mid"><div class="hmm-lbl"><div>Million Miler' + coins + '</div><span>' +
