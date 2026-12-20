@@ -402,6 +402,11 @@ async function handleRequest(request, ctx) {
     return new Response(JSON.stringify({ error: "Method not allowed" }), { status: 405, headers: CORS_HEADERS });
   }
 
+  // -- GET /transfer-bonuses - live transfer bonuses from seats.aero --
+  if (path === "transfer-bonuses") {
+    return await transferBonuses();
+  }
+
   // -- GET /pnpz - upgrade finder (OAuth bearer token) --
   if (path === "pnpz") {
     var authHeader = request.headers.get("Authorization") || "";
@@ -442,6 +447,69 @@ async function handleRequest(request, ctx) {
   }
 
   return new Response(JSON.stringify({ error: "Not found" }), { status: 404, headers: CORS_HEADERS });
+}
+
+
+// -- Transfer bonuses (Admin → Transfer bonuses → Check for Updates) --
+// The partner API has no transfer data, so this asks seats.aero's public MCP
+// server (https://seats.aero/mcp, the one AI assistants connect to). Transfer
+// partners need no sign-in there; the limit is 1,000 requests a day per IP, and
+// one check uses six. Only bonuses come back; the app maps them to its airlines.
+var BONUS_ISSUERS = ["amexus", "chaseus", "capitalone", "citius", "bilt", "wellsfargo"];
+
+async function seatsMcpCall(id, name, args) {
+  var res = await fetch("https://seats.aero/mcp", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream",
+      "MCP-Protocol-Version": "2025-06-18"
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", id: id, method: "tools/call", params: { name: name, arguments: args } })
+  });
+  var text = await res.text();
+  if (!res.ok) throw new Error("seats.aero " + res.status);
+  // The server may answer as an event stream; the JSON-RPC message is on a data: line.
+  if (!/^\s*\{/.test(text)) {
+    var line = text.split("\n").filter(function(l){ return l.indexOf("data:") === 0; }).pop() || "";
+    text = line.slice(5);
+  }
+  var msg = JSON.parse(text);
+  if (msg.error) throw new Error(msg.error.message || "seats.aero error");
+  var content = (msg.result && msg.result.content) || [];
+  if (msg.result && msg.result.isError) throw new Error((content[0] && content[0].text) || "seats.aero tool error");
+  return JSON.parse((content[0] && content[0].text) || "{}");
+}
+
+async function transferBonuses() {
+  var results = await Promise.all(BONUS_ISSUERS.map(function(issuer, i) {
+    return seatsMcpCall(i + 1, "list_transfer_program_mileage_programs", { transfer_program: issuer })
+      .then(function(data){ return { issuer: issuer, data: data }; })
+      .catch(function(err){ return { issuer: issuer, error: err.message }; });
+  }));
+  var bonuses = [], errors = [];
+  results.forEach(function(r) {
+    if (r.error) { errors.push({ issuer: r.issuer, error: r.error }); return; }
+    (r.data.mileage_programs || []).forEach(function(p) {
+      (p.bonuses || []).forEach(function(b) {
+        bonuses.push({
+          issuer: r.issuer,
+          program: p.mileage_program,
+          name: p.friendly_name || p.mileage_program,
+          base_ratio: p.base_ratio,
+          bonus: b.bonus_percent,
+          ratio: b.ratio,
+          start: b.start_date || "",
+          end: b.end_date || "",
+          targeted: !!b.targeted,
+          text: b.text || ""
+        });
+      });
+    });
+  });
+  var status = (errors.length === BONUS_ISSUERS.length) ? 502 : 200;
+  return new Response(JSON.stringify({ checked: new Date().toISOString(), bonuses: bonuses, errors: errors }),
+    { status: status, headers: CORS_HEADERS });
 }
 
 

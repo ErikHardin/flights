@@ -610,6 +610,9 @@
     .xfer-admin-msg{font-size:11px;margin-top:6px;min-height:14px}
     .xfer-admin-msg.err{color:#c0392b}
     .xfer-admin-msg.ok{color:var(--green)}
+    .xfer-admin-post{background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;padding:4px 10px;cursor:pointer;flex-shrink:0}
+    .xfer-admin-post:disabled{opacity:.5;cursor:default}
+    .xfer-admin-tag{font-size:10px;color:var(--grey-light);flex-shrink:0}
 
     /* Secondary button */
     .reset-btn{width:100%;margin-top:10px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:9px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--grey-text);cursor:pointer;transition:all .15s}
@@ -1135,6 +1138,10 @@
   <div class="admin-body" id="adminBonusWrap" style="display:none">
     <div class="card">
       <div class="xfer-admin" id="xferAdmin" style="display:none;margin-top:0;padding-top:0;border-top:none">
+        <div class="card-label">Check seats.aero</div>
+        <button class="reset-btn" id="xbCheckBtn" style="margin-top:0" onclick="checkBonusUpdates()">Check for Updates</button>
+        <div class="xfer-admin-msg" id="xbCheckMsg"></div>
+        <div class="xfer-admin-list" id="xbCheckList" style="margin-bottom:14px"></div>
         <div class="card-label">Post a Transfer Bonus</div>
         <div class="xfer-admin-grid">
           <select id="xbCard" onchange="fillBonusPartners()"></select>
@@ -7741,6 +7748,16 @@ async function saveTransferBonus(){
   if(until && until < todayISO())      return bonusMsg("That end date has already passed.", "err");
 
   bonusMsg("Saving…");
+  var err = await postTransferBonus(card, code, pct, until, note);
+  if(err) return bonusMsg(err, "err");
+  document.getElementById("xbPct").value  = "";
+  document.getElementById("xbNote").value = "";
+  bonusMsg("Saved — everyone sees this now.", "ok");
+  renderTransfers();
+}
+
+// Writes one bonus to Firestore and the local mirror. Returns an error message, or "" on success.
+async function postTransferBonus(card, code, pct, until, note){
   try {
     var updated = new Date().toISOString();
     var res = await fbSet("/transfer_bonuses/" + card + "_" + code, {
@@ -7750,20 +7767,115 @@ async function saveTransferBonus(){
     // would otherwise read as success. Denied writes are the likely first-run failure.
     if(res && res.error){
       console.error("Bonus save rejected:", res.error);
-      return bonusMsg("Rejected by Firestore ("+(res.error.status||res.error.code||"error")+
-                      ") — check the transfer_bonuses rules.", "err");
+      return "Rejected by Firestore ("+(res.error.status||res.error.code||"error")+
+             ") — check the transfer_bonuses rules.";
     }
     TRANSFER_BONUSES[bonusKey(card, code)] = {bonus:pct, until:until, note:note, updated:updated};
     bonusesUpdated = updated;
     cacheTransferBonuses();
-    document.getElementById("xbPct").value  = "";
-    document.getElementById("xbNote").value = "";
-    bonusMsg("Saved — everyone sees this now.", "ok");
-    renderTransfers();
+    return "";
   } catch(e){
     console.error("Bonus save failed:", e);
-    bonusMsg("Save failed — check the connection and Firestore rules.", "err");
+    return "Save failed — check the connection and Firestore rules.";
   }
+}
+
+// ── Check for Updates ──
+// Asks the proxy, which asks seats.aero, for every live transfer bonus on the six
+// issuers, then lines each one up with this app's issuer and airline so it can be
+// posted with one tap. Nothing is saved until Post is tapped.
+var SEATS_ISSUER_IDS = {amexus:"amex", chaseus:"chase", capitalone:"capone", citius:"citi", bilt:"bilt", wellsfargo:"wf"};
+var SEATS_PROGRAM_CODES = {
+  aeromexico:"AM", aeroplan:"AC", alaska:"AS", american:"AA", asiamiles:"CX", azul:"AD",
+  british:"BA", copa:"CM", delta:"DL", emirates:"EK", ethiopian:"ET", etihad:"EY", eva:"BR",
+  eurobonus:"SK", finnair:"AY", flyingblue:"AF", frontier:"F9", hawaiian:"HA", iberia:"IB",
+  aerlingus:"EI", ana:"NH", jal:"JL", jetblue:"B6", lifemiles:"AV", lufthansa:"LH", porter:"PD",
+  qantas:"QF", qatar:"QR", saudia:"SV", singapore:"SQ", smiles:"G3", southwest:"WN", tap:"TP",
+  thai:"TG", turkish:"TK", united:"UA", velocity:"VA", virginatlantic:"VS"
+};
+var bonusChecks = [];   // the last check's rows, for the Post buttons
+
+// seats.aero gives the end as a timestamp (11:59 pm Eastern); the app stores the local day.
+function isoLocalDate(ts){
+  var d = new Date(ts);
+  if(isNaN(d)) return "";
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function checkMsg(text, cls){
+  var el = document.getElementById("xbCheckMsg");
+  if(el){ el.textContent = text; el.className = "xfer-admin-msg" + (cls?" "+cls:""); }
+}
+
+async function checkBonusUpdates(){
+  var btn = document.getElementById("xbCheckBtn");
+  var list = document.getElementById("xbCheckList");
+  btn.disabled = true;
+  checkMsg("Checking seats.aero…");
+  list.innerHTML = "";
+  try {
+    var res = await fetch(WORKER + "/transfer-bonuses");
+    var data = await res.json();
+    if(!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    bonusChecks = (data.bonuses || []).map(function(b){
+      var card = TRANSFER_CURRENCIES.filter(function(c){ return c.id === SEATS_ISSUER_IDS[b.issuer]; })[0];
+      var code = SEATS_PROGRAM_CODES[b.program] || "";
+      var p = card && code ? card.partners.filter(function(x){ return x.code === code; })[0] : null;
+      var until = b.end ? isoLocalDate(b.end) : "";
+      var cur = card && code ? TRANSFER_BONUSES[bonusKey(card.id, code)] : null;
+      var status = !card || !p ? "missing"
+                 : bonusExpired({until:until}) ? "ended"
+                 : (cur && cur.bonus === b.bonus && cur.until === until) ? "posted"
+                 : cur ? "changed" : "new";
+      return {b:b, card:card, code:code, p:p, until:until, status:status};
+    });
+    renderBonusChecks();
+    var fresh = bonusChecks.filter(function(r){ return r.status === "new" || r.status === "changed"; }).length;
+    var failed = (data.errors || []).map(function(e){
+      var c = TRANSFER_CURRENCIES.filter(function(x){ return x.id === SEATS_ISSUER_IDS[e.issuer]; })[0];
+      return c ? c.short : e.issuer;
+    });
+    checkMsg((bonusChecks.length ? (fresh ? fresh + " to post." : "Everything is already posted.")
+                                 : "No bonuses on seats.aero right now.") +
+             (failed.length ? " Couldn't check " + failed.join(", ") + "." : ""),
+             failed.length ? "err" : "ok");
+  } catch(e){
+    console.error("Bonus check failed:", e);
+    checkMsg("Couldn't reach seats.aero — try again in a minute.", "err");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderBonusChecks(){
+  var list = document.getElementById("xbCheckList");
+  if(!list) return;
+  list.innerHTML = bonusChecks.map(function(r, i){
+    var who = (r.card ? r.card.short : r.b.issuer) + " → " + (r.p ? transferPartnerLabel(r.p) : r.b.name);
+    var when = r.until ? " · ends " + formatBonusDate(r.until) : "";
+    var tag = r.b.targeted ? " · targeted" : "";
+    var action =
+      r.status === "missing" ? '<span class="xfer-admin-tag">Not in app</span>' :
+      r.status === "ended"   ? '<span class="xfer-admin-tag">Ended</span>' :
+      r.status === "posted"  ? '<span class="xfer-admin-tag">Posted</span>' :
+      '<button class="xfer-admin-post" onclick="postCheckedBonus('+i+',this)">'+
+        (r.status === "changed" ? "Update" : "Post")+'</button>';
+    return '<div class="xfer-admin-row'+(r.status === "missing" || r.status === "ended" ? ' expired' : '')+'">'+
+      '<span class="xfer-bonus">+'+r.b.bonus+'%</span>'+
+      '<span class="grow">'+who+when+tag+'</span>'+action+'</div>';
+  }).join("");
+}
+
+async function postCheckedBonus(i, btn){
+  var r = bonusChecks[i];
+  if(!r || !r.card || !r.p) return;
+  btn.disabled = true;
+  var err = await postTransferBonus(r.card.id, r.code, r.b.bonus, r.until, r.b.targeted ? "targeted" : "");
+  if(err){ btn.disabled = false; return checkMsg(err, "err"); }
+  r.status = "posted";
+  renderBonusChecks();
+  checkMsg("Posted — everyone sees this now.", "ok");
+  renderTransfers();
 }
 
 async function deleteTransferBonus(card, code){
