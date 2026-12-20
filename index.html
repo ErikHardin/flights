@@ -543,7 +543,8 @@
     .saved-bell{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface2);color:var(--grey-light);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
     .saved-bell.on{border-color:var(--blue-primary);background:var(--blue-pale);color:var(--blue-dark)}
     /* Edit Saved Searches (▾ menu) */
-    .ssm-panel{background:var(--surface);border-radius:var(--radius);width:100%;max-width:440px;max-height:calc(100vh - 40px);overflow-y:auto;box-shadow:var(--shadow);padding:16px 16px 18px}
+    /* The overlay scrolls, not the panel: an inner box sized to 100vh can run past the bottom of an iPhone screen and never scroll. */
+    .ssm-panel{background:var(--surface);border-radius:var(--radius);width:100%;max-width:440px;margin:auto 0;box-shadow:var(--shadow);padding:16px 16px 18px}
     .ssm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
     .ssm-head h3{margin:0;font-size:17px;font-weight:700;color:var(--text)}
     .ssm-link{background:none;border:none;padding:4px 0;text-decoration:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--blue-primary);cursor:pointer}
@@ -1299,7 +1300,7 @@
   </div>
 </div>
 
-<div id="savedMgrModal" onclick="if(event.target===this)closeSavedManager()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px;">
+<div id="savedMgrModal" onclick="if(event.target===this)closeSavedManager()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:flex-start;justify-content:center;padding:calc(20px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;">
   <div class="ssm-panel" id="savedMgrBody"></div>
 </div>
 
@@ -6659,7 +6660,7 @@ function openSavedEdit(id) {
   if (!r) return;
   smEdit = { id:id, view:r.view, draft:savedDraft(r), confirmDelete:false, error:"" };
   renderSavedManager();
-  var b = document.getElementById("savedMgrBody"); if (b) b.scrollTop = 0;
+  var b = document.getElementById("savedMgrModal"); if (b) b.scrollTop = 0;
 }
 function closeSavedEdit() { smEdit = null; renderSavedManager(); }
 // Someone else's: every setting, view only, with Run and Remove from my list.
@@ -6668,7 +6669,7 @@ function openSharedView(id) {
   if (!r) return;
   smEdit = { id:id, view:r.view, draft:savedDraft(r), ro:true, owner:r.ownerName };
   renderSavedManager();
-  var b = document.getElementById("savedMgrBody"); if (b) b.scrollTop = 0;
+  var b = document.getElementById("savedMgrModal"); if (b) b.scrollTop = 0;
 }
 function smRO() { return !!(smEdit && smEdit.ro); }
 function smDis() { return smRO() ? ' disabled' : ''; }
