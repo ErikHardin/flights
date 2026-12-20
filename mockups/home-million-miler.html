@@ -1,0 +1,102 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home: Million Miler status (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#1b1b1d;--surface:#262628;--surface2:#303033;--border:#414145;--text:#ededed;--grey-text:#b4b4b8;--grey-light:#8c8c92;--blue-pale:#22324a;--blue-dark:#8bb8f0;--blue:#4f8fdc;--green-pale:#1c3328;--green:#5cc98a;--amber:#e0a245;--amber-pale:#3a2e18}
+*{box-sizing:border-box}body{margin:0;background:#111113;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;margin:0 auto 22px;color:var(--grey-text);font-size:14px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:30px;justify-content:center}.opt{width:350px}.opt h2{font-size:15px;margin:0 0 4px}.opt p{font-size:12.5px;color:var(--grey-text);line-height:1.5;margin:0 0 12px;min-height:56px}
+.phone{background:var(--bg);border:9px solid #000;border-radius:36px;padding:18px 12px 20px;height:760px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5);position:relative}
+.phone:after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,var(--bg))}
+.hi{font-size:22px;font-weight:700;margin:4px 4px 2px}.sub{font-size:13px;color:var(--grey-text);margin:0 4px 14px}
+.card{background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:14px;margin-bottom:12px}
+.lbl{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light);margin-bottom:10px;display:flex;justify-content:space-between}
+.lbl span{letter-spacing:0;text-transform:none;font-weight:500}
+.rec{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--surface2);padding:9px 0}
+.rec:first-of-type{border-top:none;padding-top:2px}
+.rec b{font-family:'DM Mono',monospace;font-size:13px;font-weight:600}.what{font-size:12px;color:var(--grey-text)}.when{font-size:11px;color:var(--grey-light)}
+.pill{font-size:10.5px;font-weight:700;border-radius:10px;padding:2px 7px;background:var(--green-pale);color:var(--green)}
+.gone{opacity:.35;text-decoration:line-through;text-decoration-color:#e57373}
+.grp{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-light);margin:16px 4px 7px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tile{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px}
+.tile i{font-style:normal;font-size:20px;display:block;margin-bottom:3px}.tile b{font-size:14px}
+/* dashboard */
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:10px}
+.st{background:var(--surface2);border-radius:10px;padding:7px 9px}.st b{display:block;font-family:'DM Mono',monospace;font-size:18px;font-weight:600;color:var(--green)}.st small{font-size:10px;color:var(--grey-light)}
+.ds{border-top:1px solid var(--surface2);padding:10px 0}
+.ds:first-of-type{border-top:none;padding-top:2px}
+.dtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.dname{font-family:'DM Mono',monospace;font-size:13.5px;font-weight:600}.dsub{font-size:11px;color:var(--grey-light);margin-top:1px}
+.tag{font-size:9.5px;font-weight:700;color:var(--blue-dark);background:var(--blue-pale);border-radius:6px;padding:1px 5px;margin-left:5px;font-family:'DM Sans';vertical-align:1px}
+.num{text-align:right;flex:none}.num b{font-family:'DM Mono',monospace;font-size:17px;font-weight:600;color:var(--green)}.num b.zero{color:var(--grey-light)}.num b.mid{color:var(--amber)}
+.num small{display:block;font-size:10px;color:var(--grey-light)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.chip{font-size:10.5px;background:var(--surface2);border-radius:7px;padding:3px 6px;white-space:nowrap;color:var(--grey-text)}
+.chip b{font-family:'DM Mono',monospace;color:var(--text);font-weight:500}.chip .s{color:var(--green);font-weight:700;font-family:'DM Mono',monospace}
+.chip.more{color:var(--blue-dark);font-weight:600}
+.new{font-size:10px;font-weight:700;color:var(--green);margin-left:6px}
+.notes{max-width:1100px;margin:30px auto 0;font-size:13px;color:var(--grey-text);line-height:1.65}.notes b{color:var(--text)}
+
+.fr{display:grid;grid-template-columns:44px 50px 1fr auto;gap:6px;align-items:center;font-size:11.5px;padding:4px 0;border-top:1px dashed var(--surface2)}
+.fr:first-child{border-top:none}
+.fr .dd{color:var(--grey-text)}.fr .fn{font-family:'DM Mono',monospace}.fr .rt2{font-family:'DM Mono',monospace;color:var(--text)}.fr .rt2 small{font-family:'DM Sans';color:var(--grey-light);font-size:10px;margin-left:4px}
+.sv{font-family:'DM Mono',monospace;font-size:11px;font-weight:700;color:var(--green);background:var(--green-pale);border-radius:7px;padding:2px 6px}
+.fl2{margin-top:7px;background:var(--bg);border-radius:9px;padding:4px 9px}
+.leg{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--grey-light);margin:8px 0 2px;display:flex;justify-content:space-between}
+.leg span{color:var(--green);letter-spacing:0}
+.morelink{font-size:11px;color:var(--blue-dark);font-weight:600;padding:5px 0 2px}
+.cls{font-size:10.5px;color:var(--grey-light);margin-top:5px}.cls b{color:var(--green)}.cls i{font-style:normal;color:#e57373}
+.phone{height:auto;min-height:760px}.phone:after{display:none}
+.tb{border-radius:8px;padding:8px 10px;font-size:12px;font-weight:600;margin:8px 0 7px}
+.tb.ok{background:var(--green-pale);color:var(--green);border:1px solid #2f6b4a}
+.tc{background:var(--bg);border:1px solid var(--border);border-radius:10px;margin-bottom:6px;overflow:hidden}
+.tc-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-left:4px solid var(--green)}
+.tc-h.wait{border-left-color:#f59e0b}
+.tc-code{font-family:'DM Mono',monospace;font-size:14px;font-weight:600}.tc-code span{font-family:'DM Sans';font-size:11.5px;font-weight:500;color:var(--grey-text);margin-left:7px}
+.tc-sub{font-size:11px;color:var(--grey-text);margin-top:1px}.tc-ok{color:var(--green)}.tc-one{color:#f0b44c}.tc-chev{color:var(--grey-light)}
+
+.phone{padding-bottom:84px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px 18px}
+.tabbar div{text-align:center;font-size:10px;color:var(--grey-light)}.tabbar i{display:block;font-style:normal;font-size:18px;margin-bottom:1px}
+.tabbar .on{color:var(--blue-dark);font-weight:700}
+.tc-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 7px 8px}
+.tc-colh{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--grey-light);margin:4px 2px 3px}
+.tt{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 7px;margin-bottom:5px}
+.tt-rt{font-family:'DM Mono',monospace;font-size:11.5px;font-weight:600}.tt-d{font-size:10px;color:var(--grey-text)}
+.tt-row{display:flex;justify-content:space-between;align-items:center;margin-top:2px}.tt-f{font-size:10px;color:var(--grey-light)}
+.tt .sv{font-size:10px;padding:1px 5px}
+.callout{outline:2px dashed var(--amber);outline-offset:3px;border-radius:10px}
+.tag2{display:inline-block;font-size:10px;font-weight:700;color:#111;background:var(--amber);border-radius:6px;padding:1px 6px;margin:0 0 4px}
+
+.phone{height:auto;padding-bottom:20px}.phone:after{display:none}
+.fr{grid-template-columns:44px 50px 1fr auto;align-items:start;padding:6px 0}
+.fr .rt2 .tm{display:block;font-family:'DM Sans';font-size:11px;color:var(--blue-dark);margin-top:1px}
+.tt .tm{font-size:10.5px;color:var(--blue-dark);margin-top:1px}
+.new{outline:2px dashed var(--amber);outline-offset:2px;border-radius:4px}
+
+.opt p{min-height:56px}
+.ring{position:relative;flex:none}.ring svg{transform:rotate(-90deg);display:block}
+.ring .c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.mm{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:9px 12px;margin-bottom:12px;display:flex;align-items:center;gap:11px}
+.mm .mid{flex:1;min-width:0}
+.mm .lbl2{font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light);display:flex;justify-content:space-between}
+.mm .lbl2 span{letter-spacing:0;text-transform:none;font-weight:500}
+.mm .big{font-family:'DM Mono',monospace;font-size:17px;font-weight:600;line-height:1.2}
+.mm .sm{font-size:11px;color:var(--grey-text)}.mm .sm b{color:var(--text)}
+.bar{height:5px;border-radius:3px;background:var(--surface2);overflow:hidden;display:flex;margin-top:5px}.bar i{display:block;height:100%}
+.hirow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mini{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px 9px 6px 6px;display:flex;align-items:center;gap:7px;flex:none;margin-top:2px}
+.mini .big{font-family:'DM Mono',monospace;font-size:12.5px;font-weight:600;line-height:1.15}
+.mini .sm{font-size:9.5px;color:var(--grey-text)}
+.ghost{opacity:.5}
+</style></head><body>
+<h1>Home: Million Miler status</h1>
+<div class="intro">Two ways to put your Million Miler progress on Home, using your numbers from the Million Miler screen. Both open Million Miler when tapped. The dashboard below is dimmed for context.</div>
+<div class="row">
+<div class="opt" style="width:370px"><h2>A · Slim card under the welcome</h2><p>The same facts as the Million Miler card (ring, lifetime miles, miles to 3M, pace, and the bar with booked miles) in about a third of the height.</p><div class="phone"><div class="hi">Good morning, Erik</div><div class="sub">Where are we looking today?</div>
+<div class="mm"><div class="ring" style="width:48px;height:48px"><svg width="48" height="48"><circle cx="24.0" cy="24.0" r="21.5" fill="none" stroke="#303033" stroke-width="5"/><circle cx="24.0" cy="24.0" r="21.5" fill="none" stroke="#6b97dc" stroke-width="5" stroke-linecap="round" stroke-dasharray="9.7 135.1"/></svg><div class="c">7.2%</div></div><div class="mid"><div class="lbl2">Million Miler <span>United · 2M → 3M</span></div><div class="big">2,072,332</div>
+<div class="sm"><b>927,668</b> to 3M · pace <b>~2033</b></div>
+<div class="bar"><i style="width:7.2%;background:#6b97dc"></i><i style="width:0.4%;background:#4a5a78"></i></div></div></div><div class="card ghost"><div class="lbl">Upgrade dashboard <span>Data 9:44 AM</span></div><div class="stats" style="grid-template-columns:1fr 1fr"><div class="st"><b>2/2</b><small>searches with space</small></div><div class="st"><b>25</b><small>flights open</small></div></div><div class="ds"><div class="dname">Southeast Asia 2027 PZ+IN ›</div><div class="dsub">North America → Asia · PZ+IN · Feb 23 – 24</div></div></div></div></div>
+<div class="opt" style="width:370px"><h2>B · Small badge at the top right</h2><p>Just the ring, lifetime miles and percent, beside the welcome. Takes no extra height.</p><div class="phone"><div class="hirow"><div><div class="hi" style="font-size:20px">Good morning, Erik</div><div class="sub">Where are we looking today?</div></div>
+<div class="mini"><div class="ring" style="width:34px;height:34px"><svg width="34" height="34"><circle cx="17.0" cy="17.0" r="15.0" fill="none" stroke="#303033" stroke-width="4"/><circle cx="17.0" cy="17.0" r="15.0" fill="none" stroke="#6b97dc" stroke-width="4" stroke-linecap="round" stroke-dasharray="6.8 94.2"/></svg><div class="c"></div></div><div><div class="big">2.07M</div><div class="sm">7.2% to 3M</div></div></div></div><div class="card ghost"><div class="lbl">Upgrade dashboard <span>Data 9:44 AM</span></div><div class="stats" style="grid-template-columns:1fr 1fr"><div class="st"><b>2/2</b><small>searches with space</small></div><div class="st"><b>25</b><small>flights open</small></div></div><div class="ds"><div class="dname">Southeast Asia 2027 PZ+IN ›</div><div class="dsub">North America → Asia · PZ+IN · Feb 23 – 24</div></div></div></div></div>
+</div>
+<div class="notes"><b>Numbers shown</b> are from your Million Miler screenshot: 2,072,332 lifetime (United, Dec 19), 927,668 to 3M, 7.2% of the way from 2M to 3M, pace ~2033, and 12,679 booked (the darker sliver on the bar in A).</div>
+</body></html>
