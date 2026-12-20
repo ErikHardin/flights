@@ -826,6 +826,11 @@
     .sm-s.taken{background:#9ca3af}
     .sm-s.fee{box-shadow:inset 0 0 0 2px #facc15}
     .sm-live{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;color:#16a34a;background:rgba(22,163,74,.12);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+    .sm-s.tap{cursor:pointer}
+    .sm-s.sel{outline:2px solid var(--blue-dark);outline-offset:1px}
+    .sm-fees{font-size:12px;color:var(--text);margin:-2px 0 10px;line-height:1.5}
+    .sm-fees b{font-weight:600}
+    .sm-detail{position:sticky;bottom:calc(-16px - var(--safe-bottom));margin:10px -14px calc(-16px - var(--safe-bottom));padding:10px 14px calc(10px + var(--safe-bottom));background:var(--surface);border-top:1px solid var(--border);font-size:13px;color:var(--text)}
     .sm-link{background:none;border:none;padding:0;font-family:'DM Sans',sans-serif;font-size:11px;color:var(--blue-dark);text-decoration:underline;cursor:pointer}
 
     /* Compare tab */
@@ -10006,6 +10011,25 @@ function closeSeatMap() {
 var SEATMAP_CABINS = ["FIRST", "BUSINESS", "PREMIUM_ECONOMY", "COMFORT_PLUS", "ECONOMY"];
 var SEATMAP_CABIN_NAMES = { FIRST:"First", BUSINESS:"Business", PREMIUM_ECONOMY:"Premium Plus", COMFORT_PLUS:"Economy Plus", ECONOMY:"Economy" };
 var seatmapMemo = {};
+var liveSeats = {};   // seat number -> its group, for tap-for-details
+
+function seatFeeText(g) {
+  if (!g.selection_fee) return "";
+  return (!g.currency || g.currency === "USD") ? "$" + g.selection_fee : g.selection_fee + " " + g.currency;
+}
+
+function showSeatDetail(sn, el) {
+  var g = liveSeats[sn], box = document.getElementById("smDetail");
+  if (!g || !box) return;
+  document.querySelectorAll(".sm-s.sel").forEach(function(x){ x.classList.remove("sel"); });
+  if (el) el.classList.add("sel");
+  var bits = [g.available ? "open" : g.blocked ? "blocked" : "taken"];
+  if (g.window) bits.push("window");
+  if (g.aisle) bits.push("aisle");
+  if (g.exit) bits.push("exit row");
+  if (g.selection_fee) bits.push(seatFeeText(g) + " seat fee");
+  box.innerHTML = '<b>' + sn + '</b> · ' + bits.join(" · ");
+}
 
 function liveSeatMapSheet(title, inner) {
   closeSeatMap();
@@ -10072,6 +10096,7 @@ function seatmapLetterPattern(letters, flags) {
 
 function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
   var seats = {}, flags = {}, rows = {};
+  liveSeats = seats;
   (data.groups || []).forEach(function(g) {
     if (g.cabin && g.cabin !== cabin) return;
     (g.seats || []).forEach(function(sn) {
@@ -10096,7 +10121,8 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
       var st = g.available ? "open" : g.blocked ? "blocked" : "taken";
       var tip = r + L + (g.available ? " open" : g.blocked ? " blocked" : " taken") +
                 (g.selection_fee ? " · $" + g.selection_fee + " seat fee" : "") + (g.exit ? " · exit row" : "");
-      html += '<span class="sm-s '+st+(g.selection_fee ? ' fee' : '')+'" title="'+tip+'" style="width:'+size+'px;height:'+size+'px">'+L+'</span>';
+      html += '<span class="sm-s tap '+st+(g.selection_fee ? ' fee' : '')+'" title="'+tip+'" '+
+        'onclick="showSeatDetail(\''+r+L+'\',this)" style="width:'+size+'px;height:'+size+'px">'+L+'</span>';
     });
     return html + '<span class="sm-n">'+r+'</span></div>';
   }).join("");
@@ -10108,7 +10134,17 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
       SEATMAP_CABIN_NAMES[c]+' · '+cc[c].available+' open</button>';
   }).join("")+'</div>' : '';
   var n = cc[cabin] || {};
-  var hasFee = (data.groups || []).some(function(g){ return g.cabin === cabin && g.selection_fee; });
+  // Seat fees, cheapest first, seats sharing a price on one line.
+  var feeSeats = {};
+  Object.keys(seats).forEach(function(sn) {
+    var t = seatFeeText(seats[sn]);
+    if (t) (feeSeats[t] = feeSeats[t] || { fee: seats[sn].selection_fee, seats: [] }).seats.push(sn);
+  });
+  var seatOrder = function(a, b){ return parseInt(a, 10) - parseInt(b, 10) || (a < b ? -1 : a > b ? 1 : 0); };
+  var feeList = Object.keys(feeSeats).sort(function(a, b){ return feeSeats[a].fee - feeSeats[b].fee; }).map(function(t) {
+    return '<b>' + t + '</b> ' + feeSeats[t].seats.sort(seatOrder).join(", ");
+  });
+  var hasFee = feeList.length > 0;
   var ago = data.minutes_ago === 0 ? "just now" : data.minutes_ago != null ? data.minutes_ago + " min ago" : "";
   liveSeatMapSheet(title + '<span class="sm-live">LIVE</span>',
     '<div class="sm-note">'+sub+(data.aircraft_name ? ' · '+adminEsc(data.aircraft_name) : '')+
@@ -10120,10 +10156,12 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
       '<span class="sm-chip"><i class="sm-s taken"></i>Taken · '+(n.unavailable || 0)+'</span>'+
       (hasFee ? '<span class="sm-chip"><i class="sm-s fee" style="background:transparent"></i>Seat fee</span>' : '')+
     '</div>'+
-    '<div class="sm-note" style="margin-top:-4px">Open means the seat can be picked now, not that an upgrade is available. Blocked seats aren\'t necessarily taken.</div>'+
+    (hasFee ? '<div class="sm-fees">Seat fees: '+feeList.join(" · ")+'</div>' : '')+
+    '<div class="sm-note" style="margin-top:-4px">Open means the seat can be picked now, not that an upgrade is available. Blocked seats aren\'t necessarily taken. Fees seats.aero doesn\'t list may still apply.</div>'+
     (body ? '<div class="sm-plane"><div class="sm-cabin-l">'+SEATMAP_CABIN_NAMES[cabin]+'</div>'+body+'</div>'
           : '<div class="sm-note">seats.aero has no seats for this cabin.</div>')+
-    (typical ? '<div style="margin-top:10px">'+typical+'</div>' : ''));
+    (typical ? '<div style="margin-top:10px">'+typical+'</div>' : '')+
+    (body ? '<div class="sm-detail" id="smDetail">Tap a seat for details.</div>' : ''));
 }
 
 // ── Admin → Upgrade data → Live seat maps ──
