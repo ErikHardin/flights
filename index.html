@@ -3161,6 +3161,33 @@ var METRO_GROUP = (function(){
   return out;
 })();
 
+// AIRPORT_CITIES names about 130 airports. Every other airport takes its city
+// from route_map.json (about 4,000 airports, rebuilt weekly), added here, after
+// METRO_GROUP is built, so the metro pairs above stay as they are; a name the
+// table already has (e.g. "Tokyo Narita") is kept. The names are kept on this
+// device for a week, so the 1.6 MB file isn't fetched at every start for them.
+var AIRPORT_CITY_CACHE = "afss_airport_cities", AIRPORT_CITY_DAYS = 7;
+function addAirportCities(map){
+  var added = 0;
+  for (var c in map) if (map[c] && !AIRPORT_CITIES[c]) { AIRPORT_CITIES[c] = map[c]; added++; }
+  return added;
+}
+// Called whenever route_map.json loads (here, or by the Route Map tab).
+function airportCitiesFromRouteMap(d){
+  var map = {};
+  Object.keys(d.airports || {}).forEach(function(c){ var city = d.airports[c][2]; if (city) map[c] = city; });
+  try { localStorage.setItem(AIRPORT_CITY_CACHE, JSON.stringify({ at:Date.now(), cities:map })); } catch(e) {}
+  if (addAirportCities(map) && currentMode === "home" && typeof renderHome === "function") renderHome();
+}
+(function(){
+  var cached = null;
+  try { cached = JSON.parse(localStorage.getItem(AIRPORT_CITY_CACHE) || "null"); } catch(e) {}
+  if (cached && cached.cities) addAirportCities(cached.cities);
+  if (cached && cached.at && Date.now() - cached.at < AIRPORT_CITY_DAYS*864e5) return;
+  // A few seconds in, so the start's own downloads go first.
+  setTimeout(function(){ loadRouteMapData().catch(function(){}); }, 4000);
+})();
+
 // The app carries no coordinates, so a timezone stands in for "roughly there":
 // the full zone for a country-sized neighbourhood, the continent prefix for a
 // regional one.
@@ -5202,7 +5229,11 @@ function loadRouteMapData() {
         var r = await fetch(ROUTE_MAP_URLS[i]);
         if (!r.ok) continue;
         var d = await r.json();
-        if (d && d.routes && d.airports) { routeMapData = d; return d; }
+        if (d && d.routes && d.airports) {
+          routeMapData = d;
+          try { airportCitiesFromRouteMap(d); } catch(e) {}
+          return d;
+        }
       } catch(e) { /* try the next source */ }
     }
     routeMapLoading = null;
