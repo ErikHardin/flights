@@ -45,12 +45,19 @@ h1{font-size:20px;margin:0 auto 4px;max-width:1500px}.intro{max-width:1500px;mar
 .chain .ln.done{background:var(--green)}
 .chain-lbls{display:flex;justify-content:space-between;font-size:9.5px;color:var(--grey-light);margin:2px 0 6px;line-height:1.25}
 .callout{outline:2px dashed var(--amber);outline-offset:3px;border-radius:12px}
+.coins{display:flex;justify-content:center;margin-top:-6px;position:relative}
+.coins .medal{border:2px solid var(--surface);margin-left:-6px}.coins .medal:first-child{margin-left:0}
+.lblcoins{display:inline-flex;gap:3px;margin-left:6px;vertical-align:-3px}
+.fix{max-width:1500px;margin:34px auto 0}.fix h2{font-size:16px;margin:0 0 4px}.fix>p{font-size:13px;color:var(--grey-text);margin:0 0 14px}
+.fixrow{display:flex;flex-wrap:wrap;gap:26px;justify-content:center}.fixcol{width:340px}.fixcol h3{font-size:14px;margin:0 0 4px}.fixcol p{font-size:12.5px;color:var(--grey-text);line-height:1.5;margin:0 0 10px;min-height:56px}
+.fixcol .st{font-size:10px;color:var(--grey-light);margin:0 4px 4px;font-family:'DM Mono',monospace}
 .notes{max-width:1500px;margin:30px auto 0;font-size:13px;color:var(--grey-text);line-height:1.65}.notes b{color:var(--text)}
 </style></head><body>
 <h1>Million Miler: showing progress after 1M, 2M, 3M</h1>
 <div class="intro">Today the ring and bar only show the current stretch (e.g. 2M → 3M), so someone at 2.34M sees “34%” with no sign they already earned Gold and Platinum. Four ways to show earned levels <i>and</i> the current one, each on the Home card and the top card of the Million Miler tab. United levels, 28,400 miles booked. Pick a lifetime total to see each option at that point:</div>
 <div class="ctl">Lifetime miles: <span id="btns"></span></div>
 <div class="row" id="opts"></div>
+<div class="fix"><h2>Option A on Home, with the pace kept on one line</h2><p>In A as drawn above, by 3M the medals squeeze the text and the pace wraps. Two ways to fix that, at each stage:</p><div class="fixrow" id="fixes"></div></div>
 <div class="notes">
 <b>Notes.</b> Colors are the existing level colors (gold 1M, silver 2M, blue 3M, purple 4M for United; Delta and American use their own four). Booked miles stay the striped amber, on whichever ring/arc is current. Once every level is earned, A/D show all medals checked, B shows all rings full, C shows the whole ring full. The “Lifetime status” ladder card further down the tab stays as it is in every option.<br>
 <b>My pick:</b> A on the tab (clearest, room for names) with A’s small dots on Home, or D if you’d like the journey to read left-to-right on both. C is the most compact but is the hardest to read at 48px.
@@ -139,4 +146,17 @@ function render(){var lv=lvl(L);
   document.getElementById("opts").innerHTML=[optA,optB,optC,optD].map(function(f){var o=f(lv);
     return '<div class="opt"><h2>'+o.h+'</h2><p>'+o.p+'</p><div class="phone"><div class="grp">Home</div>'+o.home+'<div class="grp">Million Miler tab</div>'+o.tab+'</div></div>'}).join('')}
 render();
+
+function homeA1(L0){var keep=L;L=L0;var lv=lvl(L);
+  var coins=lv.earned.length?'<div class="coins">'+lv.earned.map(function(v){return '<div class="medal" style="width:19px;height:19px;font-size:7px;background:'+v.c+'">'+sh(v.m)+'</div>'}).join('')+'</div>':'';
+  var h='<div class="hmm"><div style="flex:none">'+(lv.next?ring(48,5,lv,'<b style="font-size:11px">'+pct(lv)+'</b>'):'')+coins+'</div><div class="hmm-mid">'+homeText(lv)+bar(lv)+'</div></div>';L=keep;return h}
+function homeA2(L0){var keep=L;L=L0;var lv=lvl(L);
+  var coins='<span class="lblcoins">'+lv.earned.map(function(v){return '<span class="medal" title="'+v.n+'" style="width:15px;height:15px;font-size:6px;background:'+v.c+'">'+sh(v.m)+'</span>'}).join('')+'</span>';
+  var h='<div class="hmm">'+(lv.next?ring(48,5,lv,'<b style="font-size:11px">'+pct(lv)+'</b>'):'')+'<div class="hmm-mid"><div class="hmm-lbl"><div style="white-space:nowrap">Million Miler'+coins+'</div><span>'+stretch(lv)+'</span></div><div class="hmm-big">'+num(L)+'</div>'+
+    '<div class="hmm-sm">'+(lv.next?'<b>'+num(lv.next.m-L)+'</b> to '+sh(lv.next.m)+' · pace <b>~2029</b>':LV[3].n+' for life')+'</div>'+bar(lv)+'</div></div>';L=keep;return h}
+function renderFixes(){var st=[620000,1470000,2340000,3810000,4120000];
+  document.getElementById("fixes").innerHTML=[["A1 · Medals tucked under the ring","Earned medals overlap like stacked coins just under the ring, so the text column keeps its full width. The card grows a little taller once you have a medal.",homeA1],
+    ["A2 · Medals next to the label","Small medals sit after “MILLION MILER” on the label line (the airline name drops off that line to make room). The card stays the same height and the ring and text keep their places.",homeA2]].map(function(o){
+    return '<div class="fixcol"><h3>'+o[0]+'</h3><p>'+o[1]+'</p><div class="phone">'+st.map(function(v){return '<div class="st">'+num(v)+'</div>'+o[2](v)}).join('')+'</div></div>'}).join('')}
+renderFixes();
 </script></body></html>
