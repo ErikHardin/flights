@@ -1152,7 +1152,7 @@
         <input type="password" id="smConnPass" placeholder="Admin passcode" autocomplete="off" style="padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;background:var(--surface2);color:var(--text)" />
         <button class="admin-btn primary" style="flex:none" onclick="startSeatmapConnect()">Connect seat maps</button>
         <div id="smConnStep2" style="display:none;flex-direction:column;gap:8px">
-          <div class="admin-row-s" style="font-size:13px;margin:0">Sign in and approve on seats.aero. It then opens a page that <b>won't load</b> (its address starts with <b>localhost</b>). That's expected: copy that page's whole address and paste it here.</div>
+          <div class="admin-row-s" style="font-size:13px;margin:0">Sign in and approve on seats.aero (it opens in Safari). It then opens a page that <b>won't load</b> (its address starts with <b>localhost</b>). That's expected: copy that page's whole address, come back here, and paste it. Do it within 15 minutes of tapping Connect.</div>
           <input type="text" id="smConnUrl" placeholder="http://localhost:8765/seatmap-callback?code=…" autocomplete="off" style="padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;background:var(--surface2);color:var(--text);text-transform:none" />
           <button class="admin-btn primary" style="flex:none" onclick="finishSeatmapConnect()">Finish</button>
         </div>
@@ -10012,7 +10012,8 @@ function closeSeatMap() {
 // layout above.
 var SEATMAP_CABINS = ["FIRST", "BUSINESS", "PREMIUM_ECONOMY", "COMFORT_PLUS", "ECONOMY"];
 var SEATMAP_CABIN_NAMES = { FIRST:"First", BUSINESS:"Business", PREMIUM_ECONOMY:"Premium Plus", COMFORT_PLUS:"Economy Plus", ECONOMY:"Economy" };
-var seatmapMemo = {};
+var seatmapMemo = {};   // ctx|cabin -> {data, at}; kept 15 minutes, like the proxy
+var SEATMAP_MEMO_MS = 15 * 60 * 1000;
 var liveSeats = {};   // seat number -> its group, for tap-for-details
 
 function seatFeeText(g) {
@@ -10047,14 +10048,14 @@ function liveSeatMapSheet(title, inner) {
 }
 
 async function fetchSeatmap(ctx, cabin) {
-  var k = ctx + "|" + cabin;
-  if (seatmapMemo[k]) return seatmapMemo[k];
+  var k = ctx + "|" + cabin, m = seatmapMemo[k];
+  if (m && Date.now() - m.at < SEATMAP_MEMO_MS) return m.data;
   var p = ctx.split("|");
   var res = await fetch(WORKER + "/seatmap?flight=" + p[0] + "&origin=" + p[1] + "&destination=" + p[2] +
                         "&date=" + p[3] + "&cabin=" + cabin);
   var data = await res.json().catch(function(){ return {}; });
   if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
-  seatmapMemo[k] = data;
+  seatmapMemo[k] = { data: data, at: Date.now() };
   return data;
 }
 
@@ -10082,6 +10083,20 @@ async function openLiveSeatMap(key, ctx, cabin) {
       : "Couldn't load the live seat map from seats.aero (" + adminEsc(e.message) + ").";
     liveSeatMapSheet(title, '<div class="sm-note">'+sub+'</div><div class="sm-note">'+why+'</div>'+typical);
   }
+}
+
+// How old the map is: seats.aero's own age when the proxy fetched it, plus the
+// time since (it may have come from the proxy's 15-minute cache).
+function seatmapAgeText(data) {
+  if (data.minutes_ago == null) return "";
+  var mins = Number(data.minutes_ago) || 0;
+  var at = Date.parse(data.fetched_at || "");
+  if (!isNaN(at)) mins += Math.max(0, (Date.now() - at) / 60000);
+  mins = Math.floor(mins);
+  if (mins < 1) return "just now";
+  if (mins < 60) return mins + " min ago";
+  var h = Math.floor(mins / 60), r = mins % 60;
+  return h + " hr" + (r ? " " + r + " min" : "") + " ago";
 }
 
 // Splits a cabin's seat letters into blocks between aisles. A block ends at an
@@ -10147,7 +10162,7 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
     return '<b>' + t + '</b> ' + feeSeats[t].seats.sort(seatOrder).join(", ");
   });
   var hasFee = feeList.length > 0;
-  var ago = data.minutes_ago === 0 ? "just now" : data.minutes_ago != null ? data.minutes_ago + " min ago" : "";
+  var ago = seatmapAgeText(data);
   liveSeatMapSheet(title + '<span class="sm-live">LIVE</span>',
     '<div class="sm-note">'+sub+(data.aircraft_name ? ' · '+adminEsc(data.aircraft_name) : '')+
       (ago ? ' · from seats.aero '+ago : '')+'</div>'+
@@ -10179,6 +10194,9 @@ async function loadSeatmapStatus() {
     var res = await fetch(WORKER + "/seatmap-status");
     var data = await res.json();
     el.textContent = data.connected ? "Connected" + (data.connected_at ? " · " + formatDate(data.connected_at.slice(0, 10)) : "") : "Not connected";
+    // Keep the paste box up while not connected, so it's there even if the app
+    // was closed and reopened between signing in and pasting.
+    if (!data.connected) document.getElementById("smConnStep2").style.display = "flex";
   } catch(e) {
     el.textContent = "Couldn't check";
   }
@@ -10187,15 +10205,20 @@ async function loadSeatmapStatus() {
 async function startSeatmapConnect() {
   var pass = document.getElementById("smConnPass").value;
   if (!pass) return smConnMsg("Enter the admin passcode first.", true);
-  // Open the window now, while the tap still counts, then point it at seats.aero.
-  var win = window.open("", "_blank");
+  // In the iPhone app a new window would replace the app's page with seats.aero,
+  // leaving no way back from the localhost page. Send the sign-in to Safari
+  // instead (x-safari-, which the app hands to Safari), so the app stays here.
+  // In a browser, open the window now, while the tap still counts.
+  var win = nativeApp ? null : window.open("", "_blank");
   smConnMsg("");
   try {
     var res = await fetch(WORKER + "/seatmap-connect", { method:"POST", headers:{ "Content-Type":"application/json" },
                                                          body: JSON.stringify({ passcode: pass }) });
     var data = await res.json();
     if (!res.ok || !data.url) throw new Error(data.error || ("HTTP " + res.status));
-    if (win) win.location.href = data.url; else window.location.href = data.url;
+    if (nativeApp) window.location.href = "x-safari-" + data.url;
+    else if (win) win.location.href = data.url;
+    else window.location.href = data.url;
     document.getElementById("smConnStep2").style.display = "flex";
   } catch(e) {
     if (win) win.close();

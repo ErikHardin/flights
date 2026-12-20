@@ -749,6 +749,9 @@ async function seatmapLookup(url) {
       out = await seatmapMcp(token, args);
       if (out.auth) return jsonResponse({ error: "not_connected" }, 401);
     }
+    // When this copy was fetched, so the app can add the time it sat in the cache
+    // to seats.aero's own minutes_ago.
+    out.data.fetched_at = new Date().toISOString();
     var body = JSON.stringify(out.data);
     await SEATMAP_KV.put(cacheKey, body, { expirationTtl: SEATMAP_CACHE_SECONDS });
     return new Response(body, { headers: CORS_HEADERS });
