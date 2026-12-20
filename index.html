@@ -2820,6 +2820,31 @@ function buildRegionGrids(){
   });
 }
 
+// A country's flag, from its two-letter code (the emoji is the code's letters
+// as regional indicators). The Search tab's lists go by name, so names map back
+// to codes through Intl; the few it can't place are named here. Hawaii gets a
+// palm tree, Scandinavia (three countries) none.
+function flagOf(iso) {
+  return /^[A-Z]{2}$/.test(iso || "") ? iso.replace(/./g, function(ch){ return String.fromCodePoint(127397 + ch.charCodeAt(0)); }) : "";
+}
+var FLAG_BY_NAME = null;
+var FLAG_ALIASES = { "UAE":"AE", "Turkey":"TR", "Czech Republic":"CZ" };
+function flagOfName(name) {
+  if (name === "Hawaii") return "🌴";
+  if (!FLAG_BY_NAME) {
+    FLAG_BY_NAME = {};
+    try {
+      var dn = new Intl.DisplayNames(["en"], { type:"region" }), A = 65;
+      for (var i = 0; i < 26; i++) for (var j = 0; j < 26; j++) {
+        var c = String.fromCharCode(A + i, A + j), n = dn.of(c);
+        if (n && n !== c && !FLAG_BY_NAME[n]) FLAG_BY_NAME[n] = c;
+      }
+    } catch(e) {}
+  }
+  return flagOf(FLAG_ALIASES[name] || FLAG_BY_NAME[name]);
+}
+function flagSpan(f) { return f ? '<span class="country-flag">' + f + '</span> ' : ''; }
+
 function buildCountryGrid(gridId,sectionId,region,selectedSet,toggleFn){
   var countries=REGION_COUNTRIES[region]||[];
   var section=document.getElementById(sectionId);
@@ -2829,7 +2854,7 @@ function buildCountryGrid(gridId,sectionId,region,selectedSet,toggleFn){
     var sel=selectedSet.has(c);
     return '<div class="country-item'+(sel?" selected":"")+'" onclick="'+toggleFn+"('"+c.replace(/'/g,"\\'")+"',this)\">"+
       '<input type="checkbox" '+(sel?"checked":"")+' onclick="event.stopPropagation();'+toggleFn+"('"+c.replace(/'/g,"\\'")+"',this.parentElement)\">"+
-      '<span>'+c+'</span></div>';
+      '<span>'+flagSpan(flagOfName(c))+c+'</span></div>';
   }).join("");
 }
 
@@ -4781,7 +4806,7 @@ function upgPickRender(group) {
           (list.length ? '<div class="country-grid">' + list.map(function(c){
             var on = cs.indexOf(c) !== -1;
             return '<div class="country-item' + (on ? ' selected' : '') + '" onclick="upgPickCountry(\'' + group + '\',' + i + ',\'' + c + '\')">' +
-              '<input type="checkbox"' + (on ? ' checked' : '') + ' tabindex="-1" style="pointer-events:none"><span>' + escapeHTMLText(countryName(c)) + '</span></div>';
+              '<input type="checkbox"' + (on ? ' checked' : '') + ' tabindex="-1" style="pointer-events:none"><span>' + flagSpan(flagOf(c)) + escapeHTMLText(countryName(c)) + '</span></div>';
           }).join("") + '</div>' : '<div class="saved-detail">Countries show once the upgrade data has loaded.</div>') + '</div>';
       }
     });
@@ -6903,7 +6928,7 @@ function smRegionPick(label, rKey, cKey) {
     list.map(function(c){
       var on = cs.indexOf(c) !== -1;
       return '<div class="country-item' + (on ? ' selected' : '') + '"' + (smRO() ? '' : ' onclick="smPickCountry(\'' + cKey + '\',\'' + c + '\')"') + '>' +
-        '<input type="checkbox"' + (on ? ' checked' : '') + ' tabindex="-1" style="pointer-events:none"' + smDis() + '><span>' + smEsc(countryName(c)) + '</span></div>';
+        '<input type="checkbox"' + (on ? ' checked' : '') + ' tabindex="-1" style="pointer-events:none"' + smDis() + '><span>' + flagSpan(flagOf(c)) + smEsc(countryName(c)) + '</span></div>';
     }).join("") + '</div></div>';
 }
 var SM_PICK_AIRPORT = { originRegion:"origin", destRegion:"dest", region:"dest" };
