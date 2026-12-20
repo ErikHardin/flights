@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Edit Saved Searches from the ▾ menu (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f0f4f8; --surface:#fff; --surface2:#e8eef5; --border:#d1dce8;
+    --blue-primary:#3b82c4; --blue-pale:#dbeafe; --blue-dark:#1e5a9c;
+    --grey-text:#4a5568; --grey-light:#8899aa; --text:#1a2533;
+    --green:#059669; --green-pale:#d1fae5; --green-border:#6ee7b7;
+    --red:#c53030; --red-pale:#fee2e2; --red-border:#fca5a5;
+    --shadow:0 2px 12px rgba(59,130,196,.10); --radius:14px; --radius-sm:8px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#dfe6ee;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+  h1{font-size:20px;margin:0 auto 4px;max-width:1180px}
+  .intro{max-width:1180px;margin:0 auto 22px;color:var(--grey-text);font-size:14px;line-height:1.5}
+  .row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start;max-width:1180px;margin:0 auto}
+  .opt{width:360px}
+  .opt-tag{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue-dark)}
+  .opt h2{font-size:17px;margin:4px 0 6px}
+  .opt p.what{font-size:13px;color:var(--grey-text);line-height:1.5;margin:0 0 12px;min-height:78px}
+  .phone{background:var(--bg);border:10px solid #1a2533;border-radius:38px;padding:14px 12px 18px;height:1040px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.18);position:relative}
+  .sub-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px;margin-bottom:10px}
+  .sub-tab{padding:8px 4px;font-size:12px;font-weight:500;color:var(--grey-text);text-align:center;border-radius:6px}
+  .sub-tab.active{background:var(--surface);color:var(--blue-primary);font-weight:600;box-shadow:var(--shadow)}
+  .drawer{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;box-shadow:var(--shadow)}
+  .dhead{display:flex;justify-content:space-between;padding:10px 12px;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light)}
+  .dbody{padding:0 12px 6px}
+  .item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+  .item:last-child{border-bottom:none}
+  .nm{font-family:'DM Mono',monospace;font-size:14px;font-weight:500}
+  .dt{font-size:11px;color:var(--grey-light);margin-top:2px}
+  .acts{display:flex;gap:6px;align-items:center}
+  .circ{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--grey-text)}
+  .circ.on{border-color:var(--blue-primary);background:var(--blue-pale)}
+  .x{padding:4px 2px;font-size:15px;color:var(--grey-light)}
+  .circ.hl{outline:2px dashed #f59e0b;outline-offset:2px}
+  .card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:12px;margin-bottom:10px}
+  .ghost{height:240px;opacity:.6}
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+  .sheet{background:var(--surface);border-radius:18px 18px 0 0;padding:14px 16px 16px;width:100%;max-height:100%;overflow:hidden}
+  .grab{width:36px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 10px}
+  .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .shead h3{margin:0;font-size:16px}
+  .shead span{font-size:13px;color:var(--grey-text)}
+  .sec{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue-dark);margin:12px 0 6px}
+  label{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-light);margin-bottom:3px}
+  .in{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:7px 9px;font-family:'DM Mono',monospace;font-size:13px;background:var(--surface);min-height:33px}
+  .in.empty{color:var(--grey-light);font-family:'DM Sans',sans-serif}
+  .in.sel::after{content:" ▾";color:var(--grey-light);float:right}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:7px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px;margin-bottom:7px}
+  .seg span{padding:6px 4px;font-size:12px;font-weight:500;color:var(--grey-text);text-align:center;border-radius:6px}
+  .seg span.on{background:var(--surface);color:var(--blue-primary);font-weight:600;box-shadow:var(--shadow)}
+  .chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+  .chip{font-family:'DM Mono',monospace;font-size:12px;padding:4px 9px;border-radius:20px;border:1.5px solid var(--border);color:var(--grey-text)}
+  .chip.on{border-color:var(--blue-primary);background:var(--blue-pale);color:var(--blue-dark);font-weight:600}
+  .roll{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--grey-text);margin-bottom:7px}
+  .tog{width:36px;height:20px;border-radius:10px;background:var(--blue-primary);position:relative}
+  .tog::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+  .tog.off{background:var(--border)} .tog.off::after{left:2px;right:auto}
+  .btns{display:flex;gap:8px;margin-top:12px}
+  .b{flex:1;padding:11px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;text-align:center;border:1.5px solid var(--border);background:var(--surface2)}
+  .b.pri{background:var(--blue-dark);color:#fff;border-color:var(--blue-dark)}
+  .del{margin-top:10px;padding:10px;border-radius:var(--radius-sm);text-align:center;font-size:14px;font-weight:600;color:var(--red);border:1.5px solid var(--red-border);background:var(--red-pale)}
+  .confirm{margin-top:10px;padding:10px;border-radius:var(--radius-sm);border:1.5px solid var(--red-border);background:var(--red-pale);font-size:12.5px;color:var(--red)}
+  .confirm .cb{display:flex;gap:8px;margin-top:8px}
+  .confirm .cb div{flex:1;padding:8px;border-radius:6px;text-align:center;font-weight:600;font-size:13px}
+  .note{font-size:11px;color:var(--grey-light);margin-top:4px}
+
+  .hdr{background:var(--surface);border-bottom:1px solid var(--border);margin:-14px -12px 10px;padding:14px 14px 12px;display:grid;grid-template-columns:30px 1fr 30px;align-items:center}
+  .ttl{text-align:center;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--blue-primary)}
+  .mbtn{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--grey-text)}
+  .mbtn.open{background:var(--blue-pale);border-color:var(--blue-primary);color:var(--blue-dark);transform:rotate(180deg)}
+  .dim{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+  .menu{position:absolute;right:10px;top:56px;width:250px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.3);padding:4px 0}
+  .mi{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--surface2);font-size:14px;font-weight:600}
+  .mi:first-child{border-top:none}
+  .mi i{font-style:normal;font-size:16px;width:22px;text-align:center}
+  .mi div{flex:1} .mi div span{display:block;font-size:11px;font-weight:500;color:var(--grey-light);margin-top:1px}
+  .mi.new{background:#fffbeb;outline:2px dashed #f59e0b;outline-offset:-3px}
+  .mi.out{color:#dc2626}
+  .sw{width:34px;height:20px;border-radius:10px;background:var(--border)}
+  .page-h{display:flex;align-items:center;gap:8px;margin:2px 2px 10px}
+  .page-h b{font-size:17px} .back{color:var(--blue-primary);font-size:14px;font-weight:600}
+  .grp{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light);margin:12px 4px 6px}
+  .sitem{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+  .sitem .nm{font-size:13.5px} .chev{color:var(--grey-light);font-size:16px}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+  .tag{font-size:10.5px;background:var(--surface2);color:var(--grey-text);border-radius:5px;padding:1px 6px}
+  .bl{font-size:12px;margin-left:4px}
+</style></head><body>
+<h1>Edit Saved Searches, from the ▾ menu</h1>
+<p class="intro">One place for every save: the header ▾ menu gets an <b>Edit Saved Searches</b> item. It opens a page listing all your saves grouped by view, each with its settings at a glance. Tap one for the sheet with every setting, the name, and Delete. The Saved drawer in UA Upgrades stays as it is today (tap to run, bell, ✕).</p>
+<div class="row">
+<div class="opt"><div class="opt-tag">Step 1</div><h2>▾ menu</h2><p class="what">New item under Information. It shows how many saves you have.</p>
+<div class="phone" style="height:620px"><div class="hdr"><span></span><div class="ttl">✈️ Hardin Flights ✈️</div><div class="mbtn open">▾</div></div><div class="card ghost"></div><div class="card ghost"></div>
+<div class="dim"></div><div class="menu">
+<div class="mi"><i>🌙</i><div>Dark mode</div><span class="sw"></span></div>
+<div class="mi"><i>ℹ️</i><div>Information<span>How each tool works</span></div></div>
+<div class="mi new"><i>☆</i><div>Edit Saved Searches<span>5 saved · rename, change, delete</span></div></div>
+<div class="mi"><i>🔑</i><div>Change PIN</div></div>
+<div class="mi out"><i>🚪</i><div>Sign out<span>Signed in on this device</span></div></div>
+</div></div></div>
+<div class="opt"><div class="opt-tag">Step 2</div><h2>All saves, one list</h2><p class="what">Grouped by view. The tags show what each save holds, regions and all, so you can check it without opening it. 🔔 marks the ones with an alert on.</p>
+<div class="phone" style="height:1040px"><div class="hdr"><span></span><div class="ttl">✈️ Hardin Flights ✈️</div><div class="mbtn">▾</div></div><div class="page-h"><span class="back">‹ Back</span></div><div class="page-h"><b>Saved searches</b></div><div class="grp">UA Upgrades · Search</div><div class="sitem"><div><div class="nm">Asia from SFO <span class="bl">🔔</span></div><div class="tags"><span class="tag">SFO → Asia</span><span class="tag">PZ+PN</span><span class="tag">next 60 days</span><span class="tag">6 AM–2 PM</span><span class="tag">787-9</span><span class="tag">2+ seats</span></div></div><span class="chev">›</span></div><div class="sitem"><div><div class="nm">Summer Europe</div><div class="tags"><span class="tag">Any → Europe</span><span class="tag">PZ</span><span class="tag">Jun 1 – Aug 31</span></div></div><span class="chev">›</span></div><div class="sitem"><div><div class="nm">IAH ⇄ LHR</div><div class="tags"><span class="tag">round trip</span><span class="tag">PZ</span><span class="tag">Mar 3–10 · back Mar 17–24</span></div></div><span class="chev">›</span></div><div class="grp">UA Upgrades · Hub Scan</div><div class="sitem"><div><div class="nm">hubs → Europe</div><div class="tags"><span class="tag">from 5 hubs</span><span class="tag">Europe</span><span class="tag">today ± 3</span><span class="tag">1+</span></div></div><span class="chev">›</span></div><div class="grp">UA Upgrades · Odds</div><div class="sitem"><div><div class="nm">EWR → TLV · PZ</div><div class="tags"><span class="tag">May 4 – 18</span><span class="tag">± 3 days</span><span class="tag">PZ</span><span class="tag">1+</span></div></div><span class="chev">›</span></div></div></div>
+<div class="opt"><div class="opt-tag">Step 3</div><h2>Edit, rename, delete</h2><p class="what">Tap a save: every setting, editable, with the name at the top and Delete at the bottom. Save changes that same entry, so its alert stays with it.</p>
+<div class="phone"><div class="scrim"><div class="sheet">
+        <div class="grab"></div>
+        <div class="shead"><h3>Edit saved search</h3><span>Search view</span></div>
+        <label>Name</label><div class="in" style="margin-bottom:4px">Asia from SFO</div>
+
+        <div class="sec">Route</div>
+        <div class="seg"><span class="on">One way</span><span>Round trip</span></div>
+        <div class="g2"><div><label>Origin airport</label><div class="in">SFO</div></div><div><label>Dest airport</label><div class="in empty">Any</div></div></div>
+        <div class="g2"><div><label>Origin region</label><div class="in sel empty">Any</div></div><div><label>Dest region</label><div class="in sel">Asia</div></div></div>
+
+        <div class="sec">Class</div>
+        <div class="chips"><span class="chip on">PZ</span><span class="chip on">PN</span><span class="chip">RN</span><span class="chip">IN</span></div>
+
+        <div class="sec">Dates</div>
+        <div class="roll"><span>Rolling: next <b>60</b> days from today</span><div class="tog"></div></div>
+        <div class="g2"><div><label>From</label><div class="in empty">today</div></div><div><label>To</label><div class="in empty">+60 days</div></div></div>
+        <div class="g2"><div><label>Return from</label><div class="in empty">— one way</div></div><div><label>Return to</label><div class="in empty">— one way</div></div></div>
+        <div class="seg"><span class="on">Departs</span><span>Arrives</span></div>
+        <div class="g2"><div><label>Time from</label><div class="in sel">6:00 AM</div></div><div><label>Time to</label><div class="in sel">2:00 PM</div></div></div>
+
+        <div class="sec">Flight</div>
+        <div class="g2"><div><label>Flight #</label><div class="in empty">Any</div></div><div><label>Aircraft</label><div class="in sel">787-9</div></div></div>
+        <div class="g2"><div><label>Min inventory</label><div class="in sel">2+ seats</div></div><div><label>Sort by</label><div class="in sel">Date</div></div></div>
+
+        <div class="btns"><div class="b">Cancel</div><div class="b pri">Save</div></div>
+        <div class="del">Delete saved search</div>
+      </div></div></div></div>
+</div></body></html>
