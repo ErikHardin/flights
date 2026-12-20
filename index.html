@@ -932,10 +932,12 @@
     .mode-groups{display:none}
     .main{padding-bottom:calc(128px + var(--safe-bottom))}
     .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -2px 12px rgba(0,0,0,.06);padding:6px 4px calc(8px + var(--safe-bottom))}
-    .tabbar-in{max-width:480px;margin:0 auto}
-    .tabbar-row{display:flex}
-    .tabbar-row+.tabbar-row{margin-top:5px}
-    .tabbar-row.four{padding:0 8%}
+    /* Home is one tall button on the left; the other eight tools are a 4 × 2 grid */
+    .tabbar-in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:20% 1fr;align-items:stretch}
+    .tabbar-grid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:5px}
+    .tabbar .tabbar-home{justify-content:center;border-right:1px solid var(--surface2);margin-right:2px;font-size:11px}
+    .tabbar .tabbar-home i{font-size:26px}
+    @media (max-width:360px){ .tabbar button{font-size:8.5px;letter-spacing:-.01em} }
     .tabbar button{flex:1;min-width:0;white-space:nowrap;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;color:var(--grey-light);cursor:pointer;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:1px}
     .tabbar button i{font-style:normal;font-size:18px;line-height:1.1;filter:grayscale(1);opacity:.55}
     .tabbar button.on{color:var(--blue-primary)}
@@ -1458,14 +1460,12 @@
   <!-- BOTTOM TAB BAR + MORE SHEET -->
   <nav class="tabbar" id="tabBar" aria-label="Main">
     <div class="tabbar-in">
-      <div class="tabbar-row">
-        <button id="bar-home"      onclick="setMode('home')"><i>🏠</i>Home</button>
+      <button id="bar-home" class="tabbar-home" onclick="setMode('home')"><i>🏠</i>Home</button>
+      <div class="tabbar-grid">
         <button id="bar-region"    onclick="setMode('region')"><i>🔎</i>Search</button>
-        <button id="bar-upgrades"  onclick="setMode('upgrades')"><i>⬆️</i>Upgrades</button>
+        <button id="bar-upgrades"  onclick="setMode('upgrades')"><i>⬆️</i>UA Upgrades</button>
         <button id="bar-compare"   onclick="setMode('compare')"><i>⚖️</i>Compare</button>
         <button id="bar-routemap"  onclick="setMode('routemap')"><i>🗺️</i>Route Map</button>
-      </div>
-      <div class="tabbar-row four">
         <button id="bar-alliances" onclick="setMode('alliances')"><i>🤝</i>Alliances</button>
         <button id="bar-points"    onclick="setMode('points')"><i>💰</i>Points</button>
         <button id="bar-transfers" onclick="setMode('transfers')"><i>🔁</i>Transfers</button>

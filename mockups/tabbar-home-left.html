@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tab bar: Home on the left (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#1b1b1d;--surface:#262628;--surface2:#303033;--border:#414145;--text:#ededed;--grey-text:#b4b4b8;--grey-light:#8c8c92;--blue:#4f8fdc;--blue-pale:#22324a;--green:#5cc98a;--green-pale:#1c3328}
+*{box-sizing:border-box}body{margin:0;background:#111113;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+h1{font-size:20px;margin:0 auto 4px;max-width:1000px}.intro{max-width:1000px;margin:0 auto 22px;color:var(--grey-text);font-size:14px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:30px;justify-content:center}.opt{width:390px}.opt h2{font-size:15px;margin:0 0 4px}.opt p{font-size:12.5px;color:var(--grey-text);line-height:1.5;margin:0 0 12px;min-height:40px}
+.phone{position:relative;background:var(--bg);border:9px solid #000;border-radius:36px;height:420px;overflow:hidden}
+.content{padding:16px 14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px}
+.lbl{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light);margin-bottom:10px}
+.tc{background:var(--bg);border:1px solid var(--border);border-left:4px solid var(--green);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:12px;color:var(--grey-text)}
+.tc b{font-family:'DM Mono',monospace;color:var(--text);font-size:14px;margin-right:6px}
+.bar{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);padding:7px 4px 22px}
+.b{background:none;border:none;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;color:var(--grey-light);display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 0;white-space:nowrap}
+.b i{font-style:normal;font-size:18px;line-height:1.1;filter:grayscale(1);opacity:.55}
+.b.on{color:var(--blue)}.b.on i{filter:none;opacity:1}
+/* today */
+.r{display:flex}.r .b{flex:1}.r+.r{margin-top:5px}.r.four{padding:0 8%}
+/* proposed */
+.grid{display:grid;grid-template-columns:20% 1fr;align-items:stretch}
+.home{justify-content:center;border-right:1px solid var(--surface2);margin-right:2px}
+.home i{font-size:26px}.home{font-size:11px}
+.right{display:grid;grid-template-columns:repeat(4,1fr);row-gap:5px}
+.notes{max-width:1000px;margin:30px auto 0;font-size:13px;color:var(--grey-text);line-height:1.65}.notes b{color:var(--text)}
+</style></head><body>
+<h1>Tab bar: Home on the left</h1>
+<div class="intro">Left is the bar as built. On the right, Home takes the whole left column across both rows, and the other eight tools sit in a 4 × 2 grid beside it.</div>
+<div class="row">
+<div class="opt"><h2>As built</h2><p>Five across on top, four centered underneath.</p>
+<div class="phone"><div class="content"><div class="card"><div class="lbl">Upgrade dashboard</div><div class="tc"><b>LHR</b>London · ✓ Both ways 3 out · 4 back</div><div class="tc"><b>AMS</b>Amsterdam · ✓ Both ways 2 out · 2 back</div><div class="tc"><b>FRA</b>Frankfurt · ✓ Both ways 1 out · 1 back</div></div></div>
+<div class="bar"><div class="r"><button class="b on"><i>🏠</i>Home</button><button class="b"><i>🔎</i>Search</button><button class="b"><i>⬆️</i>Upgrades</button><button class="b"><i>⚖️</i>Compare</button><button class="b"><i>🗺️</i>Route Map</button></div>
+<div class="r four"><button class="b"><i>🤝</i>Alliances</button><button class="b"><i>💰</i>Points</button><button class="b"><i>🔁</i>Transfers</button><button class="b"><i>✈️</i>Million Miler</button></div></div></div></div>
+<div class="opt"><h2>Home on the left</h2><p>Home is one tall button with a larger icon and a thin divider. Every other button lines up in four even columns.</p>
+<div class="phone"><div class="content"><div class="card"><div class="lbl">Upgrade dashboard</div><div class="tc"><b>LHR</b>London · ✓ Both ways 3 out · 4 back</div><div class="tc"><b>AMS</b>Amsterdam · ✓ Both ways 2 out · 2 back</div><div class="tc"><b>FRA</b>Frankfurt · ✓ Both ways 1 out · 1 back</div></div></div>
+<div class="bar"><div class="grid"><button class="b home on"><i>🏠</i>Home</button>
+<div class="right"><button class="b"><i>🔎</i>Search</button><button class="b"><i>⬆️</i>Upgrades</button><button class="b"><i>⚖️</i>Compare</button><button class="b"><i>🗺️</i>Route Map</button>
+<button class="b"><i>🤝</i>Alliances</button><button class="b"><i>💰</i>Points</button><button class="b"><i>🔁</i>Transfers</button><button class="b"><i>✈️</i>Million Miler</button></div></div></div></div></div>
+</div>
+<div class="notes"><b>Layout</b><br>
+• <b>Home:</b> the left 20% of the bar, the full height of both rows, with a bigger icon.<br>
+• <b>Top row:</b> Search, Upgrades, Compare, Route Map. <b>Bottom row:</b> Alliances, Points, Transfers, Million Miler. Each column lines up top and bottom.<br>
+• The bar is the same height as now.
+</div></body></html>
