@@ -106,6 +106,11 @@
     .hdr-mi div span{display:block;font-size:11.5px;font-weight:500;color:var(--grey-light);margin-top:1px}
     .hdr-mi.out{color:#dc2626}
     [data-theme="dark"] .hdr-mi.out{color:#e57373}
+    .app-toast{position:fixed;left:50%;top:calc(70px + var(--safe-top));transform:translateX(-50%);z-index:1100;max-width:calc(100vw - 32px);width:max-content;background:var(--surface);color:var(--text);border:1px solid var(--border);border-left:4px solid var(--blue-primary);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:11px 14px;font-size:13.5px;font-weight:600;line-height:1.4;display:none}
+    .app-toast.show{display:block}
+    .app-toast.ok{border-left-color:var(--green)}
+    .app-toast.err{border-left-color:#dc2626}
+    .app-toast small{display:block;font-size:12px;font-weight:500;color:var(--grey-text);margin-top:2px}
     .hdr-switch{flex:none;position:relative;width:40px;height:24px;border-radius:12px;background:var(--border);transition:background .15s}
     .hdr-switch b{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
     [data-theme="dark"] .hdr-switch{background:var(--blue-primary)}
@@ -1259,10 +1264,12 @@
 </div>
 <!-- The ▾ menu. Outside the header so its dimmed backdrop covers the tab bar too. -->
 <div class="hdr-dim" id="hdrDim" onclick="closeHeaderMenu()"></div>
+<div class="app-toast" id="appToast" role="status" aria-live="polite" onclick="hideAppToast()"></div>
 <div class="hdr-menu" id="hdrMenu" role="menu" aria-label="Settings">
   <button type="button" class="hdr-mi" role="menuitemcheckbox" aria-checked="false" id="darkModeBtn" onclick="toggleDarkMode()"><i>🌙</i><div>Dark mode</div><span class="hdr-switch"><b></b></span></button>
   <button type="button" class="hdr-mi" role="menuitem" onclick="closeHeaderMenu();showInfoModal()"><i>ℹ️</i><div>Information<span>How each tool works</span></div></button>
   <button type="button" class="hdr-mi" role="menuitem" id="adminBtn" style="display:none" onclick="closeHeaderMenu();openAdmin()"><i>🛠️</i><div>Admin</div></button>
+  <button type="button" class="hdr-mi" role="menuitem" id="upgradeRefreshBtn" style="display:none" onclick="closeHeaderMenu();menuRefreshUpgrades()"><i>⬆️</i><div>UA Upgrade Data Refresh<span>Pull and save the latest upgrade files</span></div></button>
   <button type="button" class="hdr-mi" role="menuitem" onclick="closeHeaderMenu();showChangePin()"><i>🔑</i><div>Change PIN</div></button>
   <button type="button" class="hdr-mi out" role="menuitem" onclick="signOut()"><i>🚪</i><div>Sign out<span id="hdrSignedIn">Signed in on this device</span></div></button>
 </div>
@@ -4279,6 +4286,7 @@ async function pushUpgradeCSV(text, fc) {
 var nativeApp = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.afssNative;
 function nativeRefreshUpgrades(){ if (nativeApp) nativeApp.postMessage({ action: "refresh" }); }
 window.afssNativeStatus = function(s){
+  menuRefreshStatus(s);
   var el = document.getElementById("nativeRefreshStatus");
   if (!el || !s) return;
   var lines = [];
@@ -4291,6 +4299,40 @@ window.afssNativeStatus = function(s){
       new Date(s.lastSuccess).getTime() >= PAGE_STARTED_AT - 60000) refreshAfterNativeSave(s.lastSuccess, 0);
   if (s.lastSuccess) nativeSeenSuccess = s.lastSuccess;
 };
+// The ▾ menu's UA Upgrade Data Refresh (admins only). In the iPhone app it
+// starts the app's refresh and pops up when the files are saved; on the web,
+// where only the app can pull from seats.aero, it opens Admin → Upgrade data.
+var menuRefresh = null;     // { seenRunning } while a refresh from the menu runs
+var appToastTimer = null;
+function showAppToast(html, kind, ms){
+  var t = document.getElementById("appToast");
+  if(!t) return;
+  clearTimeout(appToastTimer);
+  t.className = "app-toast show" + (kind ? " " + kind : "");
+  t.innerHTML = html;
+  if(ms) appToastTimer = setTimeout(hideAppToast, ms);
+}
+function hideAppToast(){
+  var t = document.getElementById("appToast");
+  if(t) t.className = "app-toast";
+}
+function menuRefreshUpgrades(){
+  if(!isAdmin) return;
+  if(!nativeApp){ openAdmin(); adminShow("data"); return; }
+  menuRefresh = { seenRunning:false };
+  showAppToast("Refreshing UA upgrade data…<small>This takes about a minute.</small>");
+  nativeRefreshUpgrades();
+  // If the app never answers, don't leave the popup up for good.
+  setTimeout(function(){ if(menuRefresh && !menuRefresh.seenRunning){ menuRefresh = null; hideAppToast(); } }, 20000);
+}
+function menuRefreshStatus(s){
+  if(!menuRefresh || !s) return;
+  if(s.state === "running"){ menuRefresh.seenRunning = true; return; }
+  if(!menuRefresh.seenRunning || s.state === "idle") return;   // the app's earlier status, not this run
+  menuRefresh = null;
+  if(s.state === "ok") showAppToast("✓ UA upgrade files saved" + (s.message ? "<small>" + escapeHTMLText(s.message) + "</small>" : ""), "ok", 5000);
+  else showAppToast("Upgrade refresh didn't finish" + (s.message ? "<small>" + escapeHTMLText(s.message) + "</small>" : ""), "err", 8000);
+}
 var PAGE_STARTED_AT = Date.now();
 var nativeSeenSuccess = null;
 // GitHub can take a few seconds to list a brand-new commit, so if the date it
@@ -9230,6 +9272,8 @@ function adminLastActive(id){
 function refreshAdminButton(){
   var b = document.getElementById("adminBtn");
   if(b) b.style.display = isAdmin ? "" : "none";
+  var u = document.getElementById("upgradeRefreshBtn");
+  if(u) u.style.display = isAdmin ? "" : "none";
 }
 
 function openAdmin(){
@@ -10532,9 +10576,18 @@ function homeFlightRow(f){
     '<span class="dash-fs">'+homeSeatsHTML(f)+'</span></div>';
 }
 
+// "+N more" opens the rest of a search's list on Home; "Show less" closes it.
+// Only the search's name goes to UA Upgrades.
+var homeShowAll = {};       // saved search id -> showing every row
 function homeMoreHTML(r,n){
-  return n>0?'<button type="button" class="dash-more" onclick="openSavedFromHome(\''+escapeHTMLText(r.id)+'\')">+'+n+' more ›</button>':'';
+  if(homeShowAll[r.id]) return '<button type="button" class="dash-more" onclick="toggleHomeShowAll(\''+escapeHTMLText(r.id)+'\')">Show less</button>';
+  return n>0?'<button type="button" class="dash-more" onclick="toggleHomeShowAll(\''+escapeHTMLText(r.id)+'\')">+'+n+' more</button>':'';
 }
+function toggleHomeShowAll(id){
+  homeShowAll[id] = !homeShowAll[id];
+  renderHome();
+}
+function homeRows(r){ return homeShowAll[r.id] ? Infinity : HOME_DASH_ROWS; }
 
 // The search's ends, as its Saved drawer names them.
 function homeEnds(r){
@@ -10593,7 +10646,7 @@ function homeDashSearch(r,data,today,newCount){
     hf.forEach(function(f){ var k=f.o+"→"+f.d; if(!routes[k]){ routes[k]={k:k,n:0,best:0}; order.push(routes[k]); } routes[k].n++;
       Object.keys(f.cls).forEach(function(fc){ routes[k].best=Math.max(routes[k].best,f.cls[fc]); }); });
     order.sort(function(a,b){ return b.n-a.n||(a.k<b.k?-1:1); });
-    var list=order.slice(0,HOME_DASH_ROWS).map(function(x){
+    var list=order.slice(0,homeRows(r)).map(function(x){
       return '<div class="dash-fr dash-hub"><span class="dash-frt">'+x.k+'</span><span class="dash-fd">'+x.n+' flight'+(x.n===1?'':'s')+'</span><span class="dash-fs"><span class="dash-seats">up to '+x.best+'</span></span></div>';
     }).join("");
     return { has:hf.length>0, flights:hf.length,
@@ -10611,8 +10664,8 @@ function homeDashSearch(r,data,today,newCount){
       var no=outF.length, nb=backF.length;
       body='<div class="trip-banner '+(no&&nb?'ok':'wait')+' dash-banner">'+(no&&nb?'✓ Both ways open — '+no+' out, '+nb+' back':no?'Out open ('+no+'), back still waiting':nb?'Back open ('+nb+'), out still waiting':'No upgrade space either way yet')+'</div>'+
         ((no||nb)?'<div class="dash-list">'+
-          '<div class="dash-leg">Out<span>'+no+'</span></div>'+outF.slice(0,HOME_DASH_ROWS).map(homeFlightRow).join("")+
-          '<div class="dash-leg">Back<span>'+nb+'</span></div>'+backF.slice(0,HOME_DASH_ROWS).map(homeFlightRow).join("")+
+          '<div class="dash-leg">Out<span>'+no+'</span></div>'+outF.slice(0,homeRows(r)).map(homeFlightRow).join("")+
+          '<div class="dash-leg">Back<span>'+nb+'</span></div>'+backF.slice(0,homeRows(r)).map(homeFlightRow).join("")+
           homeMoreHTML(r,Math.max(0,no-HOME_DASH_ROWS)+Math.max(0,nb-HOME_DASH_ROWS))+'</div>':'');
     }
     return { has:outF.length+backF.length>0, flights:outF.length+backF.length, html:head(0,'')+byClass(outF.concat(backF))+body };
@@ -10621,7 +10674,7 @@ function homeDashSearch(r,data,today,newCount){
   var flights=homeFlights(AlertMatch.hitsFor(r,data,today,1));
   return { has:flights.length>0, flights:flights.length,
     html:head(flights.length,flights.length===1?'flight':'flights')+byClass(flights)+
-      (flights.length?'<div class="dash-list">'+flights.slice(0,HOME_DASH_ROWS).map(homeFlightRow).join("")+homeMoreHTML(r,flights.length-HOME_DASH_ROWS)+'</div>'
+      (flights.length?'<div class="dash-list">'+flights.slice(0,homeRows(r)).map(homeFlightRow).join("")+homeMoreHTML(r,flights.length-HOME_DASH_ROWS)+'</div>'
                      :'<div class="dash-none">No upgrade space yet.</div>') };
 }
 
