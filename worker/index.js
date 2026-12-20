@@ -14,6 +14,9 @@
 //   NOTIFY_PHONE         number for the email-to-text gateway
 //   ADMIN_EMAIL          where access requests and update requests go
 //   ANTHROPIC_KEY        Claude API key (Compare tab lookups, Million Miler photos)
+//
+// SEATMAP_KV (a KV namespace bound in wrangler.toml) keeps the seats.aero seat
+// map sign-in and a short cache of seat maps.
 
 var CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -40,6 +43,12 @@ async function handleRequest(request, ctx) {
 
   var url = new URL(request.url);
   var path = url.pathname.replace(/^\//, "");
+
+  // -- Live seat maps (seats.aero MCP sign-in, then /seatmap lookups) --
+  if (path === "seatmap-connect" && request.method === "POST") return await seatmapConnect(request, url);
+  if (path === "seatmap-finish" && request.method === "POST") return await seatmapFinish(request);
+  if (path === "seatmap-status") return await seatmapStatus();
+  if (path === "seatmap") return await seatmapLookup(url);
 
   // -- POST /token - exchange code for access token --
   if (path === "token" && request.method === "POST") {
@@ -510,6 +519,225 @@ async function transferBonuses() {
   var status = (errors.length === BONUS_ISSUERS.length) ? 502 : 200;
   return new Response(JSON.stringify({ checked: new Date().toISOString(), bonuses: bonuses, errors: errors }),
     { status: status, headers: CORS_HEADERS });
+}
+
+
+// -- Live seat maps --
+// Seat maps need a signed-in seats.aero account. seats.aero's MCP server has its
+// own sign-in for outside apps (OAuth with PKCE and self-registration), separate
+// from the /oauth2 sign-in the Upgrades tab uses. The admin signs in once from
+// Admin → Connect seat maps; the tokens live in SEATMAP_KV and refresh here, so
+// nobody else has to sign in.
+//
+// seats.aero only lets a self-registered app return to its own list of AI apps
+// or to localhost, not to this Worker. So the sign-in returns to a localhost
+// address that doesn't load; the admin pastes that address into the app, which
+// sends it to /seatmap-finish to swap the code for tokens. Seat maps count against a rolling 24-hour limit
+// shared with seats.aero's own seat map viewer, so each one is cached briefly.
+var SEATS_AUTH = "https://seats.aero/mcp/oauth/";
+var SEATS_MCP = "https://seats.aero/mcp";
+var SEATMAP_SCOPES = "seats.profile.read seats.reference.read seats.awards.read";
+var SEATMAP_CACHE_SECONDS = 900;
+var SEATMAP_REDIRECT = "http://localhost:8765/seatmap-callback";
+
+function jsonResponse(obj, status) {
+  return new Response(JSON.stringify(obj), { status: status || 200, headers: CORS_HEADERS });
+}
+
+function base64url(bytes) {
+  var s = "";
+  new Uint8Array(bytes).forEach(function(b){ s += String.fromCharCode(b); });
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function randomToken() { return base64url(crypto.getRandomValues(new Uint8Array(32))); }
+
+async function seatmapClient(redirectUri) {
+  var saved = await SEATMAP_KV.get("client", "json");
+  if (saved && saved.redirect_uri === redirectUri) return saved.client_id;
+  var res = await fetch(SEATS_AUTH + "register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({
+      client_name: "AFSS seat maps",
+      redirect_uris: [redirectUri],
+      grant_types: ["authorization_code", "refresh_token"],
+      response_types: ["code"],
+      token_endpoint_auth_method: "none",
+      scope: SEATMAP_SCOPES
+    })
+  });
+  var data = await res.json();
+  if (!res.ok || !data.client_id) throw new Error("seats.aero registration failed (" + res.status + ")");
+  await SEATMAP_KV.put("client", JSON.stringify({ client_id: data.client_id, redirect_uri: redirectUri }));
+  return data.client_id;
+}
+
+// POST /seatmap-connect {passcode} -> {url}: the seats.aero sign-in page to open.
+async function seatmapConnect(request, url) {
+  var body = {};
+  try { body = await request.json(); } catch(e) {}
+  if (!body.passcode || body.passcode !== AFSS_PASSCODE) return jsonResponse({ error: "Wrong passcode" }, 401);
+  try {
+    var redirectUri = SEATMAP_REDIRECT;
+    var clientId = await seatmapClient(redirectUri);
+    var verifier = randomToken(), state = randomToken();
+    var challenge = base64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+    await SEATMAP_KV.put("state:" + state, JSON.stringify({ verifier: verifier, client_id: clientId, redirect_uri: redirectUri }),
+      { expirationTtl: 900 });
+    var auth = SEATS_AUTH + "authorize?" + [
+      "response_type=code",
+      "client_id=" + encodeURIComponent(clientId),
+      "redirect_uri=" + encodeURIComponent(redirectUri),
+      "scope=" + encodeURIComponent(SEATMAP_SCOPES),
+      "state=" + encodeURIComponent(state),
+      "code_challenge=" + encodeURIComponent(challenge),
+      "code_challenge_method=S256",
+      "resource=" + encodeURIComponent(SEATS_MCP)
+    ].join("&");
+    return jsonResponse({ url: auth });
+  } catch(err) {
+    return jsonResponse({ error: err.message }, 502);
+  }
+}
+
+async function seatmapTokenRequest(params) {
+  var res = await fetch(SEATS_AUTH + "token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
+    body: Object.keys(params).map(function(k){ return k + "=" + encodeURIComponent(params[k]); }).join("&")
+  });
+  var data = {};
+  try { data = await res.json(); } catch(e) {}
+  if (!res.ok || !data.access_token) throw new Error(data.error_description || data.error || ("token " + res.status));
+  return data;
+}
+
+async function saveSeatmapTokens(data, clientId, oldRefresh) {
+  await SEATMAP_KV.put("tokens", JSON.stringify({
+    access_token: data.access_token,
+    refresh_token: data.refresh_token || oldRefresh || "",
+    expires_at: Date.now() + ((data.expires_in || 3600) - 60) * 1000,
+    client_id: clientId,
+    connected_at: new Date().toISOString()
+  }));
+}
+
+// POST /seatmap-finish {passcode, redirect} - the localhost address the sign-in
+// ended on, pasted into the app. Swaps its code for tokens.
+async function seatmapFinish(request) {
+  var body = {};
+  try { body = await request.json(); } catch(e) {}
+  if (!body.passcode || body.passcode !== AFSS_PASSCODE) return jsonResponse({ error: "Wrong passcode" }, 401);
+  var back;
+  try { back = new URL(String(body.redirect || "").trim()); } catch(e) {
+    return jsonResponse({ error: "That isn't the address the sign-in ended on." }, 400);
+  }
+  if (back.searchParams.get("error")) return jsonResponse({ error: "seats.aero said: " + back.searchParams.get("error") }, 400);
+  var code = back.searchParams.get("code"), state = back.searchParams.get("state") || "";
+  var saved = state ? await SEATMAP_KV.get("state:" + state, "json") : null;
+  if (!code || !saved) return jsonResponse({ error: "That sign-in has expired or the address is incomplete. Tap Connect seat maps and try again." }, 400);
+  await SEATMAP_KV.delete("state:" + state);
+  try {
+    var data = await seatmapTokenRequest({
+      grant_type: "authorization_code", code: code, redirect_uri: saved.redirect_uri,
+      client_id: saved.client_id, code_verifier: saved.verifier, resource: SEATS_MCP
+    });
+    await saveSeatmapTokens(data, saved.client_id);
+    return jsonResponse({ connected: true });
+  } catch(err) {
+    return jsonResponse({ error: "seats.aero didn't accept the sign-in (" + err.message + "). Try again." }, 502);
+  }
+}
+
+async function seatmapAccessToken(forceRefresh) {
+  var t = await SEATMAP_KV.get("tokens", "json");
+  if (!t) return "";
+  if (!forceRefresh && t.expires_at > Date.now()) return t.access_token;
+  if (!t.refresh_token) return "";
+  try {
+    var data = await seatmapTokenRequest({
+      grant_type: "refresh_token", refresh_token: t.refresh_token, client_id: t.client_id, resource: SEATS_MCP
+    });
+    await saveSeatmapTokens(data, t.client_id, t.refresh_token);
+    return data.access_token;
+  } catch(err) {
+    return "";
+  }
+}
+
+async function seatmapStatus() {
+  var t = await SEATMAP_KV.get("tokens", "json");
+  return jsonResponse({ connected: !!t, connected_at: t ? t.connected_at : "" });
+}
+
+// One MCP tool call with the stored sign-in. Returns {data} or {auth:true} or throws.
+async function seatmapMcp(token, args) {
+  var res = await fetch(SEATS_MCP, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream",
+      "MCP-Protocol-Version": "2025-06-18",
+      "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_seatmap", arguments: args } })
+  });
+  if (res.status === 401 || res.status === 403) return { auth: true };
+  var text = await res.text();
+  if (!res.ok) throw new Error("seats.aero " + res.status);
+  if (!/^\s*\{/.test(text)) {
+    var line = text.split("\n").filter(function(l){ return l.indexOf("data:") === 0; }).pop() || "";
+    text = line.slice(5);
+  }
+  var msg = JSON.parse(text);
+  if (msg.error) throw new Error(msg.error.message || "seats.aero error");
+  var result = msg.result || {};
+  var content = (result.content && result.content[0] && result.content[0].text) || "";
+  if (result.isError) {
+    if (result._meta && result._meta["mcp/www_authenticate"]) return { auth: true };
+    throw new Error(content || "seats.aero couldn't load that seat map");
+  }
+  return { data: JSON.parse(content || "{}") };
+}
+
+// GET /seatmap?origin=SFO&destination=SIN&date=2026-12-22&flight=UA1&cabin=BUSINESS
+async function seatmapLookup(url) {
+  var q = url.searchParams;
+  var m = /^([A-Z0-9]{2})\s*0*(\d{1,4})$/i.exec((q.get("flight") || "").trim());
+  var args = {
+    origin: (q.get("origin") || "").toUpperCase(),
+    destination: (q.get("destination") || "").toUpperCase(),
+    departure_date: q.get("date") || "",
+    airline: m ? m[1].toUpperCase() : "",
+    flight_number: m ? m[2] : "",
+    cabin: (q.get("cabin") || "BUSINESS").toUpperCase()
+  };
+  if (!/^[A-Z]{3}$/.test(args.origin) || !/^[A-Z]{3}$/.test(args.destination) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(args.departure_date) || !m ||
+      ["ECONOMY", "PREMIUM_ECONOMY", "COMFORT_PLUS", "BUSINESS", "FIRST"].indexOf(args.cabin) < 0) {
+    return jsonResponse({ error: "Bad flight details" }, 400);
+  }
+  var cacheKey = "map:" + [args.airline + args.flight_number, args.origin, args.destination, args.departure_date, args.cabin].join(":");
+  var cached = await SEATMAP_KV.get(cacheKey);
+  if (cached) return new Response(cached, { headers: CORS_HEADERS });
+
+  var token = await seatmapAccessToken(false);
+  if (!token) return jsonResponse({ error: "not_connected" }, 401);
+  try {
+    var out = await seatmapMcp(token, args);
+    if (out.auth) {
+      token = await seatmapAccessToken(true);
+      if (!token) return jsonResponse({ error: "not_connected" }, 401);
+      out = await seatmapMcp(token, args);
+      if (out.auth) return jsonResponse({ error: "not_connected" }, 401);
+    }
+    var body = JSON.stringify(out.data);
+    await SEATMAP_KV.put(cacheKey, body, { expirationTtl: SEATMAP_CACHE_SECONDS });
+    return new Response(body, { headers: CORS_HEADERS });
+  } catch(err) {
+    return jsonResponse({ error: err.message }, 502);
+  }
 }
 
 

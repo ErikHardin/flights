@@ -821,6 +821,12 @@
     .sm-n{width:18px;font-family:'DM Mono',monospace;font-size:9px;color:var(--grey-light);text-align:center;flex:none}
     .sm-s{border-radius:4px;flex:none;font-size:8px;line-height:1;color:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center}
     .sm-gap{width:12px;flex:none}
+    .sm-s.open{background:#16a34a}
+    .sm-s.blocked{background:#d97706}
+    .sm-s.taken{background:#9ca3af}
+    .sm-s.fee{box-shadow:inset 0 0 0 2px #facc15}
+    .sm-live{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;color:#16a34a;background:rgba(22,163,74,.12);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+    .sm-link{background:none;border:none;padding:0;font-family:'DM Sans',sans-serif;font-size:11px;color:var(--blue-dark);text-decoration:underline;cursor:pointer}
 
     /* Compare tab */
     .cmp-badge{flex:none;width:24px;height:24px;border-radius:7px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;color:#111}
@@ -1131,6 +1137,21 @@
         </div>
         <label class="admin-btn primary" style="display:flex;align-items:center;justify-content:center;flex:none">Load CSVs<input type="file" accept=".csv,text/csv" multiple style="display:none" onchange="handleCSVFiles(this)" /></label>
         <div id="csvLoadStatus" style="font-size:12px;line-height:1.6"></div>
+      </div>
+    </div>
+    <div>
+      <div class="admin-label">Live seat maps</div>
+      <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div class="admin-row-s" style="font-size:13px;margin:0">Tapping a plane type on an upgrade result shows that flight's real seat map from seats.aero. It needs your seats.aero PRO sign-in once; after that it works for everyone.</div>
+        <div class="admin-info" style="padding:0"><span>Status</span><span id="smConnStatus">Checking…</span></div>
+        <input type="password" id="smConnPass" placeholder="Admin passcode" autocomplete="off" style="padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;background:var(--surface2);color:var(--text)" />
+        <button class="admin-btn primary" style="flex:none" onclick="startSeatmapConnect()">Connect seat maps</button>
+        <div id="smConnStep2" style="display:none;flex-direction:column;gap:8px">
+          <div class="admin-row-s" style="font-size:13px;margin:0">Sign in and approve on seats.aero. It then opens a page that <b>won't load</b> (its address starts with <b>localhost</b>). That's expected: copy that page's whole address and paste it here.</div>
+          <input type="text" id="smConnUrl" placeholder="http://localhost:8765/seatmap-callback?code=…" autocomplete="off" style="padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;background:var(--surface2);color:var(--text);text-transform:none" />
+          <button class="admin-btn primary" style="flex:none" onclick="finishSeatmapConnect()">Finish</button>
+        </div>
+        <div id="smConnMsg" style="font-size:12px;line-height:1.6"></div>
       </div>
     </div>
   </div>
@@ -4741,7 +4762,7 @@ function renderHubScan(byHub, classes) {
               (AIRPORT_CITIES[r.city] ? ' · '+AIRPORT_CITIES[r.city] : '')+'</div>' : '')+
             (t ? '<div class="scan-sub scan-times">'+fmt12(t.dep)+' → '+fmt12(t.arr)+'</div>' : '')+
             (r.via ? '<div class="scan-sub" style="color:var(--blue-dark)">via '+r.via+'</div>' : '')+
-            (r.aircraft ? '<div class="scan-sub scan-craft" title="'+r.aircraft+'">'+craftHtml(r.aircraft)+'</div>' : '')+
+            (r.aircraft ? '<div class="scan-sub scan-craft" title="'+r.aircraft+'">'+craftHtml(r.aircraft, r.via ? "" : seatmapCtx(r.flight, r.from, r.to, r.date))+'</div>' : '')+
           '</td>'+
           classes.map(function(fc){
             var n = r.inv[fc] || 0;
@@ -8313,7 +8334,7 @@ function upgradeCardHTML(f, i, animate) {
         '<div class="upgrade-date">'+formatDate(f.date)+' · '+f.flight+'</div>'+
         (f.via ? '<div style="font-size:11px;color:var(--blue-dark);margin-top:2px;">Listed as the whole trip, '+f.via+'</div>' : '')+
         (times ? '<div style="font-size:12px;font-weight:600;color:var(--text);margin-top:2px;">'+fmt12(times.dep)+' → '+fmt12(times.arr)+'</div>' : '')+
-        '<div style="font-size:11px;color:var(--grey-light);margin-top:2px;">'+craftHtml(f.aircraft)+'</div>'+
+        '<div style="font-size:11px;color:var(--grey-light);margin-top:2px;">'+craftHtml(f.aircraft, f.via ? "" : seatmapCtx(f.flight, f.o, f.d, f.date))+'</div>'+
       '</div>'+
       '<div style="font-size:10px;color:var(--grey-light);text-align:right;white-space:nowrap;">seen '+f.seen+'</div>'+
     '</div>'+
@@ -8360,7 +8381,7 @@ function renderCSVRoundTrip() {
       (tripSelecting ? '<span class="trip-check"></span>' : '')+
       '<div class="trip-tile-rt">'+f.o+'<span>→</span>'+f.d+'</div>'+
       '<div class="trip-tile-d">'+shortTripDate(f.date)+'</div>'+
-      '<div class="trip-tile-f">'+f.flight+' · '+tileCraftHtml(f.aircraft)+'</div>'+
+      '<div class="trip-tile-f">'+f.flight+' · '+tileCraftHtml(f.aircraft, f.via ? "" : seatmapCtx(f.flight, f.o, f.d, f.date))+'</div>'+
       (times ? '<div class="trip-tile-t">'+fmt12(times.dep)+' → '+fmt12(times.arr)+'</div>' : '')+
       '<div class="trip-chips" style="grid-template-columns:repeat('+classes.length+',1fr)">'+classes.map(function(fc){
         var n = f.cls[fc] || 0;
@@ -8622,10 +8643,10 @@ function tripCityGroupsHTML(outF, backF, a, b, aRegion, bRegion, column, toggle)
 // The plane type on a round-trip tile, shortened to fit ("777-300ER"), and a
 // link to its seat map as on the full card. The link stops the tap there, so it
 // opens the seat map rather than the tile's sheet.
-function tileCraftHtml(aircraft) {
+function tileCraftHtml(aircraft, ctx) {
   var key = seatLayoutKey(aircraft), short = String(aircraft || "").replace(/^Boeing |^Airbus /, "");
-  if (!key) return short;
-  return '<span class="craft-link" role="button" onclick="event.stopPropagation();openSeatMap(\''+key+'\')">'+short+'</span>';
+  if (!key && !ctx) return short;
+  return '<span class="craft-link" role="button" onclick="event.stopPropagation();'+seatMapCall(key, ctx)+'">'+short+'</span>';
 }
 
 // ── Round trip: select several flights and share them in one message ──
@@ -9293,7 +9314,7 @@ function renderAdmin(){
   var body = document.getElementById("adminBody");
   body.style.display = (adminView === "bonuses" || adminView === "data") ? "none" : "flex";
   if(adminView === "bonuses"){ renderBonusAdmin(); return; }
-  if(adminView === "data") return;
+  if(adminView === "data"){ loadSeatmapStatus(); return; }
   if(adminError){ body.innerHTML = '<div class="admin-msg err">'+adminEsc(adminError)+'</div>'; return; }
   if(!adminData){ body.innerHTML = '<div class="loading"><div class="spinner"></div>Loading…</div>'; return; }
   if(adminView === "users") return renderAdminUsers(body);
@@ -9901,11 +9922,24 @@ function seatLayoutKey(aircraft) {
   return "";
 }
 
-// The aircraft name as a result shows it: tappable when there is a layout.
-function craftHtml(aircraft) {
+// The aircraft name as a result shows it: tappable when there is a layout, or
+// when the flight is known (ctx), which opens its live seat map instead.
+function craftHtml(aircraft, ctx) {
   var key = seatLayoutKey(aircraft), name = String(aircraft || "");
-  if (!key) return name;
-  return '<span class="craft-link" role="button" onclick="event.stopPropagation();openSeatMap(\''+key+'\')">'+name+'</span>';
+  if (!key && !ctx) return name;
+  return '<span class="craft-link" role="button" onclick="event.stopPropagation();'+seatMapCall(key, ctx)+'">'+name+'</span>';
+}
+
+// "UA1|SFO|SIN|2026-12-22" — the flight a live seat map is for, or "" when a
+// row isn't one checkable flight. Only plain codes go in, so it is safe in an onclick.
+function seatmapCtx(flight, from, to, date) {
+  var f = String(flight || "").replace(/\s+/g, "").toUpperCase();
+  if (!/^[A-Z0-9]{2}\d{1,4}$/.test(f) || !/^[A-Z]{3}$/.test(from || "") || !/^[A-Z]{3}$/.test(to || "") ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return "";
+  return [f, from, to, date].join("|");
+}
+function seatMapCall(key, ctx) {
+  return ctx ? "openLiveSeatMap('"+key+"','"+ctx+"')" : "openSeatMap('"+key+"')";
 }
 
 function openSeatMap(key, vi) {
@@ -9961,6 +9995,194 @@ function closeSeatMap() {
   if (!el) return;
   el.parentNode.removeChild(el);
   document.body.style.overflow = "";
+}
+
+// ── Live seat map ────────────────────────────────────────────────────────────
+// The real seat map of one flight, from seats.aero through the proxy (/seatmap).
+// seats.aero sends seats in groups that share attributes (open, blocked, window,
+// aisle, a seat fee); the map is rebuilt from the seat numbers. If seat maps
+// aren't connected or the lookup fails, the sheet says so and offers the typical
+// layout above.
+var SEATMAP_CABINS = ["FIRST", "BUSINESS", "PREMIUM_ECONOMY", "COMFORT_PLUS", "ECONOMY"];
+var SEATMAP_CABIN_NAMES = { FIRST:"First", BUSINESS:"Business", PREMIUM_ECONOMY:"Premium Plus", COMFORT_PLUS:"Economy Plus", ECONOMY:"Economy" };
+var seatmapMemo = {};
+
+function liveSeatMapSheet(title, inner) {
+  closeSeatMap();
+  var el = document.createElement("div");
+  el.className = "sm-backdrop";
+  el.id = "seatMap";
+  el.onclick = function(e){ if (e.target === el) closeSeatMap(); };
+  el.innerHTML = '<div class="sm-sheet">'+
+    '<div class="sm-head"><div class="sm-title">'+title+'</div>'+
+      '<button class="sm-close" onclick="closeSeatMap()" aria-label="Close">✕</button></div>'+inner+'</div>';
+  document.body.appendChild(el);
+  document.body.style.overflow = "hidden";
+}
+
+async function fetchSeatmap(ctx, cabin) {
+  var k = ctx + "|" + cabin;
+  if (seatmapMemo[k]) return seatmapMemo[k];
+  var p = ctx.split("|");
+  var res = await fetch(WORKER + "/seatmap?flight=" + p[0] + "&origin=" + p[1] + "&destination=" + p[2] +
+                        "&date=" + p[3] + "&cabin=" + cabin);
+  var data = await res.json().catch(function(){ return {}; });
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  seatmapMemo[k] = data;
+  return data;
+}
+
+// The premium cabin to open on: Business when the plane has it, else First.
+async function openLiveSeatMap(key, ctx, cabin) {
+  var p = ctx.split("|");
+  var title = p[0] + ' · ' + p[1] + ' → ' + p[2];
+  var sub = formatDate(p[3]);
+  var typical = key ? '<button class="sm-link" onclick="openSeatMap(\''+key+'\')">Show the typical layout instead</button>' : '';
+  liveSeatMapSheet(title, '<div class="sm-note">'+sub+'</div><div class="loading"><div class="spinner"></div>Loading the live seat map…</div>');
+  try {
+    var data = await fetchSeatmap(ctx, cabin || "BUSINESS");
+    if (!cabin && !(data.groups || []).length) {
+      // No Business on this plane: open on the best premium cabin it has.
+      var cc = data.cabin_counts || {};
+      var next = ["FIRST", "PREMIUM_ECONOMY", "COMFORT_PLUS"].filter(function(c){ return cc[c] && cc[c].total; })[0];
+      if (next) { cabin = next; data = await fetchSeatmap(ctx, next); }
+    }
+    if (!document.getElementById("seatMap")) return;   // closed while loading
+    renderLiveSeatMap(key, ctx, cabin || "BUSINESS", data, title, sub, typical);
+  } catch(e) {
+    if (!document.getElementById("seatMap")) return;
+    var why = e.message === "not_connected"
+      ? "Live seat maps aren't connected yet. The admin can connect them in Admin → Upgrade data."
+      : "Couldn't load the live seat map from seats.aero (" + adminEsc(e.message) + ").";
+    liveSeatMapSheet(title, '<div class="sm-note">'+sub+'</div><div class="sm-note">'+why+'</div>'+typical);
+  }
+}
+
+// Splits a cabin's seat letters into blocks between aisles. A block ends at an
+// aisle seat once it holds two seats, or at a lone window-and-aisle seat (1-2-1).
+function seatmapLetterPattern(letters, flags) {
+  var out = [], size = 0;
+  letters.forEach(function(L, i) {
+    out.push(L); size++;
+    var f = flags[L];
+    if (i < letters.length - 1 && f.aisle && (size > 1 || f.window)) { out.push("-"); size = 0; }
+  });
+  return out;
+}
+
+function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
+  var seats = {}, flags = {}, rows = {};
+  (data.groups || []).forEach(function(g) {
+    if (g.cabin && g.cabin !== cabin) return;
+    (g.seats || []).forEach(function(sn) {
+      var m = /^(\d+)([A-Z])$/.exec(sn);
+      if (!m) return;
+      seats[sn] = g;
+      rows[m[1]] = true;
+      var f = flags[m[2]] || (flags[m[2]] = { aisle:false, window:false });
+      if (g.aisle) f.aisle = true;
+      if (g.window) f.window = true;
+    });
+  });
+  var letters = Object.keys(flags).sort();
+  var pattern = seatmapLetterPattern(letters, flags);
+  var size = cabin === "BUSINESS" || cabin === "FIRST" ? 24 : cabin === "PREMIUM_ECONOMY" ? 20 : 17;
+  var body = Object.keys(rows).map(Number).sort(function(a, b){ return a - b; }).map(function(r) {
+    var html = '<div class="sm-row"><span class="sm-n">'+r+'</span>';
+    pattern.forEach(function(L) {
+      if (L === "-") { html += '<span class="sm-gap"></span>'; return; }
+      var g = seats[r + L];
+      if (!g) { html += '<span style="width:'+size+'px;flex:none"></span>'; return; }
+      var st = g.available ? "open" : g.blocked ? "blocked" : "taken";
+      var tip = r + L + (g.available ? " open" : g.blocked ? " blocked" : " taken") +
+                (g.selection_fee ? " · $" + g.selection_fee + " seat fee" : "") + (g.exit ? " · exit row" : "");
+      html += '<span class="sm-s '+st+(g.selection_fee ? ' fee' : '')+'" title="'+tip+'" style="width:'+size+'px;height:'+size+'px">'+L+'</span>';
+    });
+    return html + '<span class="sm-n">'+r+'</span></div>';
+  }).join("");
+
+  var cc = data.cabin_counts || {};
+  var tabs = SEATMAP_CABINS.filter(function(c){ return cc[c] && cc[c].total; });
+  var tabHtml = tabs.length > 1 ? '<div class="sm-tabs">'+tabs.map(function(c) {
+    return '<button class="sm-tab'+(c === cabin ? ' on' : '')+'" onclick="openLiveSeatMap(\''+key+'\',\''+ctx+'\',\''+c+'\')">'+
+      SEATMAP_CABIN_NAMES[c]+' · '+cc[c].available+' open</button>';
+  }).join("")+'</div>' : '';
+  var n = cc[cabin] || {};
+  var hasFee = (data.groups || []).some(function(g){ return g.cabin === cabin && g.selection_fee; });
+  var ago = data.minutes_ago === 0 ? "just now" : data.minutes_ago != null ? data.minutes_ago + " min ago" : "";
+  liveSeatMapSheet(title + '<span class="sm-live">LIVE</span>',
+    '<div class="sm-note">'+sub+(data.aircraft_name ? ' · '+adminEsc(data.aircraft_name) : '')+
+      (ago ? ' · from seats.aero '+ago : '')+'</div>'+
+    tabHtml+
+    '<div class="sm-sum">'+
+      '<span class="sm-chip"><i class="sm-s open"></i>Open · '+(n.available || 0)+'</span>'+
+      '<span class="sm-chip"><i class="sm-s blocked"></i>Blocked · '+(n.blocked || 0)+'</span>'+
+      '<span class="sm-chip"><i class="sm-s taken"></i>Taken · '+(n.unavailable || 0)+'</span>'+
+      (hasFee ? '<span class="sm-chip"><i class="sm-s fee" style="background:transparent"></i>Seat fee</span>' : '')+
+    '</div>'+
+    '<div class="sm-note" style="margin-top:-4px">Open means the seat can be picked now, not that an upgrade is available. Blocked seats aren\'t necessarily taken.</div>'+
+    (body ? '<div class="sm-plane"><div class="sm-cabin-l">'+SEATMAP_CABIN_NAMES[cabin]+'</div>'+body+'</div>'
+          : '<div class="sm-note">seats.aero has no seats for this cabin.</div>')+
+    (typical ? '<div style="margin-top:10px">'+typical+'</div>' : ''));
+}
+
+// ── Admin → Upgrade data → Live seat maps ──
+function smConnMsg(text, err) {
+  var el = document.getElementById("smConnMsg");
+  if (el) { el.textContent = text; el.style.color = err ? "#c0392b" : "var(--green)"; }
+}
+
+async function loadSeatmapStatus() {
+  var el = document.getElementById("smConnStatus");
+  if (!el) return;
+  try {
+    var res = await fetch(WORKER + "/seatmap-status");
+    var data = await res.json();
+    el.textContent = data.connected ? "Connected" + (data.connected_at ? " · " + formatDate(data.connected_at.slice(0, 10)) : "") : "Not connected";
+  } catch(e) {
+    el.textContent = "Couldn't check";
+  }
+}
+
+async function startSeatmapConnect() {
+  var pass = document.getElementById("smConnPass").value;
+  if (!pass) return smConnMsg("Enter the admin passcode first.", true);
+  // Open the window now, while the tap still counts, then point it at seats.aero.
+  var win = window.open("", "_blank");
+  smConnMsg("");
+  try {
+    var res = await fetch(WORKER + "/seatmap-connect", { method:"POST", headers:{ "Content-Type":"application/json" },
+                                                         body: JSON.stringify({ passcode: pass }) });
+    var data = await res.json();
+    if (!res.ok || !data.url) throw new Error(data.error || ("HTTP " + res.status));
+    if (win) win.location.href = data.url; else window.location.href = data.url;
+    document.getElementById("smConnStep2").style.display = "flex";
+  } catch(e) {
+    if (win) win.close();
+    smConnMsg("Couldn't start the sign-in: " + e.message, true);
+  }
+}
+
+async function finishSeatmapConnect() {
+  var pass = document.getElementById("smConnPass").value;
+  var back = document.getElementById("smConnUrl").value.trim();
+  if (!pass) return smConnMsg("Enter the admin passcode first.", true);
+  if (back.indexOf("code=") < 0) return smConnMsg("Paste the whole address of the page that didn't load. It contains code=.", true);
+  smConnMsg("Connecting…");
+  try {
+    var res = await fetch(WORKER + "/seatmap-finish", { method:"POST", headers:{ "Content-Type":"application/json" },
+                                                        body: JSON.stringify({ passcode: pass, redirect: back }) });
+    var data = await res.json();
+    if (!res.ok || !data.connected) throw new Error(data.error || ("HTTP " + res.status));
+    document.getElementById("smConnStep2").style.display = "none";
+    document.getElementById("smConnUrl").value = "";
+    document.getElementById("smConnPass").value = "";
+    seatmapMemo = {};
+    smConnMsg("Connected. Plane types on upgrade results now open the live seat map.");
+    loadSeatmapStatus();
+  } catch(e) {
+    smConnMsg(e.message, true);
+  }
 }
 
 // ══ Home screen, bottom bar and the shorter Search form ══════════════════════
