@@ -1,0 +1,97 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home: upgrade dashboard (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#1b1b1d;--surface:#262628;--surface2:#303033;--border:#414145;--text:#ededed;--grey-text:#b4b4b8;--grey-light:#8c8c92;--blue-pale:#22324a;--blue-dark:#8bb8f0;--blue:#4f8fdc;--green-pale:#1c3328;--green:#5cc98a;--amber:#e0a245;--amber-pale:#3a2e18}
+*{box-sizing:border-box}body{margin:0;background:#111113;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;margin:0 auto 22px;color:var(--grey-text);font-size:14px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:30px;justify-content:center}.opt{width:350px}.opt h2{font-size:15px;margin:0 0 4px}.opt p{font-size:12.5px;color:var(--grey-text);line-height:1.5;margin:0 0 12px;min-height:56px}
+.phone{background:var(--bg);border:9px solid #000;border-radius:36px;padding:18px 12px 20px;height:760px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5);position:relative}
+.phone:after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,var(--bg))}
+.hi{font-size:22px;font-weight:700;margin:4px 4px 2px}.sub{font-size:13px;color:var(--grey-text);margin:0 4px 14px}
+.card{background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:14px;margin-bottom:12px}
+.lbl{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light);margin-bottom:10px;display:flex;justify-content:space-between}
+.lbl span{letter-spacing:0;text-transform:none;font-weight:500}
+.rec{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--surface2);padding:9px 0}
+.rec:first-of-type{border-top:none;padding-top:2px}
+.rec b{font-family:'DM Mono',monospace;font-size:13px;font-weight:600}.what{font-size:12px;color:var(--grey-text)}.when{font-size:11px;color:var(--grey-light)}
+.pill{font-size:10.5px;font-weight:700;border-radius:10px;padding:2px 7px;background:var(--green-pale);color:var(--green)}
+.gone{opacity:.35;text-decoration:line-through;text-decoration-color:#e57373}
+.grp{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-light);margin:16px 4px 7px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tile{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px}
+.tile i{font-style:normal;font-size:20px;display:block;margin-bottom:3px}.tile b{font-size:14px}
+/* dashboard */
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:10px}
+.st{background:var(--surface2);border-radius:10px;padding:7px 9px}.st b{display:block;font-family:'DM Mono',monospace;font-size:18px;font-weight:600;color:var(--green)}.st small{font-size:10px;color:var(--grey-light)}
+.ds{border-top:1px solid var(--surface2);padding:10px 0}
+.ds:first-of-type{border-top:none;padding-top:2px}
+.dtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.dname{font-family:'DM Mono',monospace;font-size:13.5px;font-weight:600}.dsub{font-size:11px;color:var(--grey-light);margin-top:1px}
+.tag{font-size:9.5px;font-weight:700;color:var(--blue-dark);background:var(--blue-pale);border-radius:6px;padding:1px 5px;margin-left:5px;font-family:'DM Sans';vertical-align:1px}
+.num{text-align:right;flex:none}.num b{font-family:'DM Mono',monospace;font-size:17px;font-weight:600;color:var(--green)}.num b.zero{color:var(--grey-light)}.num b.mid{color:var(--amber)}
+.num small{display:block;font-size:10px;color:var(--grey-light)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.chip{font-size:10.5px;background:var(--surface2);border-radius:7px;padding:3px 6px;white-space:nowrap;color:var(--grey-text)}
+.chip b{font-family:'DM Mono',monospace;color:var(--text);font-weight:500}.chip .s{color:var(--green);font-weight:700;font-family:'DM Mono',monospace}
+.chip.more{color:var(--blue-dark);font-weight:600}
+.new{font-size:10px;font-weight:700;color:var(--green);margin-left:6px}
+.notes{max-width:1100px;margin:30px auto 0;font-size:13px;color:var(--grey-text);line-height:1.65}.notes b{color:var(--text)}
+</style></head><body>
+<h1>Home screen: upgrade dashboard (mockup)</h1>
+<div class="intro">Left is the Home screen today. On the right, your saved comparison is gone from Home (it stays in Compare), and the list of saved upgrade searches becomes a dashboard of what each one finds right now. Flights and numbers are sample data.</div>
+
+<div class="row">
+<div class="opt"><h2>Today</h2><p>Recent includes your latest comparison. Saved upgrade searches are just names; you open each one to see results.</p>
+<div class="phone">
+  <div class="hi">Good afternoon</div><div class="sub">Where are we looking today?</div>
+  <div class="card"><div class="lbl">Recent</div>
+    <div class="rec gone"><div><b>Tokyo trip</b> <span class="what">· Compare A/B</span></div><span class="when">yesterday</span></div>
+    <div class="rec"><div><b>SFO → LHR</b> <span class="what">· Biz</span></div><span class="when">2h ago</span></div>
+    <div class="rec"><div><b>EWR → NRT</b> <span class="what">· Biz</span></div><span class="when">yesterday</span></div>
+    <div class="rec"><div><b>IAH → FRA</b> <span class="what">· Prem</span></div><span class="when">Dec 17</span></div>
+  </div>
+  <div class="card"><div class="lbl">Saved upgrade searches</div>
+    <div class="rec"><div><b>SFO-LHR March</b> <span class="what">· Upgrades</span></div><span class="pill">2 new</span></div>
+    <div class="rec"><div><b>EWR-NRT spring</b> <span class="what">· Upgrades</span></div></div>
+    <div class="rec"><div><b>IAH-FRA PN</b> <span class="what">· Upgrades</span></div></div>
+    <div class="rec"><div><b>SFO hub</b> <span class="what">· Hub Scan</span></div></div>
+    <div class="rec"><div><b>DEN-HNL Feb</b> <span class="what">· Odds</span></div></div>
+  </div>
+  <div class="grp">✈ Flights</div>
+  <div class="tiles"><div class="tile"><i>🔎</i><b>Search</b></div><div class="tile"><i>⬆️</i><b>UA Upgrades</b></div><div class="tile"><i>⚖️</i><b>Compare</b></div><div class="tile"><i>🗺️</i><b>Route Map</b></div></div>
+</div></div>
+
+<div class="opt"><h2>Proposed</h2><p>A dashboard card at the top: totals, then each saved search with its result and the first few flights. Tap a search to open it in full.</p>
+<div class="phone">
+  <div class="hi">Good afternoon</div><div class="sub">Where are we looking today?</div>
+  <div class="card"><div class="lbl">Upgrade dashboard <span>Data 2h ago</span></div>
+    <div class="stats">
+      <div class="st"><b>3/5</b><small>with space</small></div>
+      <div class="st"><b>14</b><small>flights open</small></div>
+      <div class="st"><b>2</b><small>new</small></div>
+    </div>
+    <div class="ds"><div class="dtop"><div><div class="dname">SFO-LHR March<span class="new">● 2 new</span></div><div class="dsub">PZ · Mar 3 – Mar 10</div></div><div class="num"><b>5</b><small>flights</small></div></div>
+      <div class="chips"><span class="chip">Mar 3 <b>UA901</b> <span class="s">2</span></span><span class="chip">Mar 5 <b>UA901</b> <span class="s">1</span></span><span class="chip">Mar 6 <b>UA923</b> <span class="s">3</span></span><span class="chip more">+2</span></div></div>
+    <div class="ds"><div class="dtop"><div><div class="dname">EWR-NRT spring</div><div class="dsub">PZ · Apr 12 – Apr 19</div></div><div class="num"><b>2</b><small>flights</small></div></div>
+      <div class="chips"><span class="chip">Apr 12 <b>UA79</b> <span class="s">1</span></span><span class="chip">Apr 15 <b>UA79</b> <span class="s">2</span></span></div></div>
+    <div class="ds"><div class="dtop"><div><div class="dname">IAH-FRA PN</div><div class="dsub">PN · next 30 days</div></div><div class="num"><b>7</b><small>flights</small></div></div>
+      <div class="chips"><span class="chip">Dec 29 <b>UA46</b> <span class="s">4</span></span><span class="chip">Jan 2 <b>UA46</b> <span class="s">2</span></span><span class="chip">Jan 4 <b>UA46</b> <span class="s">3</span></span><span class="chip more">+4</span></div></div>
+    <div class="ds"><div class="dtop"><div><div class="dname">SFO hub<span class="tag">HUB SCAN</span></div><div class="dsub">PZ · today ± 3 days</div></div><div class="num"><b>8</b><small>routes</small></div></div>
+      <div class="chips"><span class="chip"><b>SFO-NRT</b> <span class="s">3</span></span><span class="chip"><b>SFO-SYD</b> <span class="s">2</span></span><span class="chip"><b>SFO-FRA</b> <span class="s">1</span></span><span class="chip more">+5</span></div></div>
+    <div class="ds"><div class="dtop"><div><div class="dname">DEN-HNL Feb<span class="tag">ODDS</span></div><div class="dsub">PZ · Feb 14 – Feb 21</div></div><div class="num"><b class="mid">41%</b><small>chance</small></div></div></div>
+  </div>
+  <div class="card"><div class="lbl">Recent</div>
+    <div class="rec"><div><b>SFO → LHR</b> <span class="what">· Biz</span></div><span class="when">2h ago</span></div>
+    <div class="rec"><div><b>EWR → NRT</b> <span class="what">· Biz</span></div><span class="when">yesterday</span></div>
+  </div>
+</div></div>
+</div>
+
+<div class="notes">
+<b>What changes</b><br>
+• <b>Saved comparison:</b> no longer on Home. It stays in Compare only.<br>
+• <b>Saved upgrade searches</b> become the <b>Upgrade dashboard</b>, now at the top of Home. Each saved search shows its result now: flights with space (Upgrades), routes with space (Hub Scan) or the chance (Odds). Upgrades and Hub Scan searches also show the first few flights or routes, with seats in green.<br>
+• <b>New</b> uses the same "new since you last looked" count as the alerts today.<br>
+• <b>Tap a search</b> to open it in full, as now.<br>
+• <b>Recent</b> moves below the dashboard and keeps your recent award searches.<br>
+• The Flights and Points tiles stay at the bottom (scrolled off in this picture).
+</div>
+</body></html>

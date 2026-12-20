@@ -92,12 +92,24 @@
 
     /* Header */
     .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 20px 12px;padding-top:calc(14px + var(--safe-top));position:sticky;top:0;z-index:100}
-    .header-top{display:flex;align-items:center;justify-content:space-between}
-    .app-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
-    .header-right{display:flex;align-items:center;gap:8px}
-    /* Inside the iPhone app the title isn't needed; keep the buttons on the right */
-    .native-app .app-title{display:none}
-    .native-app .header-right{margin-left:auto}
+    .header-top{display:grid;grid-template-columns:33px 1fr 33px;align-items:center;gap:8px}
+    .app-title{text-align:center;font-size:14.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--blue-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hdr-menu-btn{width:33px;height:33px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--grey-text);font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .15s}
+    .hdr-menu-btn.open{background:var(--blue-pale);border-color:var(--blue-primary);color:var(--blue-dark);transform:rotate(180deg)}
+    .hdr-dim{position:fixed;inset:0;background:rgba(15,23,35,.45);z-index:985;display:none}
+    .hdr-menu{position:fixed;right:12px;top:60px;width:240px;max-width:calc(100vw - 24px);background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.3);z-index:986;padding:4px 0;display:none}
+    .hdr-menu.open,.hdr-dim.open{display:block}
+    .hdr-mi{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:none;border:none;border-top:1px solid var(--surface2);padding:10px 14px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14.5px;font-weight:600;color:var(--text)}
+    .hdr-mi:first-child{border-top:none}
+    .hdr-mi i{font-style:normal;font-size:17px;width:22px;text-align:center}
+    .hdr-mi div{flex:1;min-width:0}
+    .hdr-mi div span{display:block;font-size:11.5px;font-weight:500;color:var(--grey-light);margin-top:1px}
+    .hdr-mi.out{color:#dc2626}
+    [data-theme="dark"] .hdr-mi.out{color:#e57373}
+    .hdr-switch{flex:none;position:relative;width:40px;height:24px;border-radius:12px;background:var(--border);transition:background .15s}
+    .hdr-switch b{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+    [data-theme="dark"] .hdr-switch{background:var(--blue-primary)}
+    [data-theme="dark"] .hdr-switch b{left:19px}
     .auth-pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;cursor:pointer}
     .auth-pill.connected{background:var(--green-pale);color:var(--green)}
     .auth-pill.disconnected{background:#fee2e2;color:#dc2626}
@@ -918,21 +930,16 @@
 
     /* Home screen redesign: bottom tab bar, Home page, More sheet, shorter Search */
     .mode-groups{display:none}
-    .main{padding-bottom:calc(84px + var(--safe-bottom))}
+    .main{padding-bottom:calc(128px + var(--safe-bottom))}
     .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -2px 12px rgba(0,0,0,.06);padding:6px 4px calc(8px + var(--safe-bottom))}
-    .tabbar-in{display:flex;max-width:480px;margin:0 auto}
-    .tabbar button{flex:1;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;color:var(--grey-light);cursor:pointer;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:1px}
-    .tabbar button i{font-style:normal;font-size:19px;line-height:1.1;filter:grayscale(1);opacity:.55}
+    .tabbar-in{max-width:480px;margin:0 auto}
+    .tabbar-row{display:flex}
+    .tabbar-row+.tabbar-row{margin-top:5px}
+    .tabbar-row.four{padding:0 8%}
+    .tabbar button{flex:1;min-width:0;white-space:nowrap;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;color:var(--grey-light);cursor:pointer;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:1px}
+    .tabbar button i{font-style:normal;font-size:18px;line-height:1.1;filter:grayscale(1);opacity:.55}
     .tabbar button.on{color:var(--blue-primary)}
     .tabbar button.on i{filter:none;opacity:1}
-    .more-dim{position:fixed;inset:0;background:rgba(15,23,35,.4);z-index:950;display:none}
-    .more-sheet{position:fixed;left:0;right:0;bottom:0;z-index:960;background:var(--surface);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.2);padding:10px 18px calc(18px + var(--safe-bottom));max-width:480px;margin:0 auto;transform:translateY(110%);transition:transform .22s ease}
-    .more-sheet.open{transform:none}
-    .more-grab{width:38px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 10px}
-    .more-item{display:flex;gap:12px;align-items:center;width:100%;background:none;border:none;border-top:1px solid var(--surface2);padding:12px 2px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;color:var(--text)}
-    .more-item:first-of-type{border-top:none}
-    .more-item i{font-style:normal;font-size:20px;width:26px;text-align:center}
-    .more-item span{display:block;font-size:11.5px;font-weight:500;color:var(--grey-light);margin-top:1px}
     .home-hi{font-size:22px;font-weight:700;color:var(--text);margin:4px 4px 2px}
     .home-sub{font-size:13px;color:var(--grey-text);margin:0 4px 14px}
     .home-rec{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:none;border:none;border-top:1px solid var(--surface2);padding:9px 0;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text)}
@@ -941,14 +948,54 @@
     .home-rec .what{font-size:12px;color:var(--grey-text)}
     .home-rec .when{flex:none;font-size:11px;color:var(--grey-light)}
     .home-pill{flex:none;font-size:10.5px;font-weight:700;border-radius:10px;padding:2px 7px;background:var(--green-pale);color:var(--green)}
-    .home-grp{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-light);margin:16px 4px 7px}
-    .home-tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-    .home-tiles.three{grid-template-columns:1fr 1fr 1fr}
-    .home-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text)}
-    .home-tile i{font-style:normal;font-size:22px;display:block;margin-bottom:4px}
-    .home-tile b{display:block;font-size:14.5px}
-    .home-tile span{display:block;font-size:11.5px;color:var(--grey-light);margin-top:2px;line-height:1.35}
-    .home-tile:active{transform:scale(.98)}
+    /* Home: the upgrade dashboard */
+    .dash-label{display:flex;justify-content:space-between;align-items:baseline}
+    .dash-label span{letter-spacing:0;text-transform:none;font-weight:500}
+    .dash-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:4px}
+    .dash-stats.three{grid-template-columns:1fr 1fr 1fr}
+    .dash-st{background:var(--surface2);border-radius:10px;padding:7px 10px}
+    .dash-st b{display:block;font-family:'DM Mono',monospace;font-size:18px;font-weight:600;color:var(--green)}
+    .dash-st small{font-size:10.5px;color:var(--grey-light)}
+    .dash-s{border-top:1px solid var(--surface2);padding:11px 0 4px}
+    .dash-s:first-of-type{border-top:none}
+    .dash-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .dash-tl{min-width:0}
+    .dash-name{background:none;border:none;padding:0;cursor:pointer;text-align:left;font-family:'DM Mono',monospace;font-size:13.5px;font-weight:600;color:var(--text)}
+    .dash-tag{font-size:9.5px;font-weight:700;color:var(--blue-dark);background:var(--blue-pale);border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+    .dash-new{font-size:10.5px;font-weight:700;color:var(--green);margin-left:6px;white-space:nowrap}
+    .dash-sub{font-size:11px;color:var(--grey-light);margin-top:2px}
+    .dash-num{text-align:right;flex:none}
+    .dash-num b{font-family:'DM Mono',monospace;font-size:17px;font-weight:600;color:var(--green)}
+    .dash-num b.zero{color:var(--grey-light)}
+    .dash-num small{display:block;font-size:10px;color:var(--grey-light)}
+    .dash-cls{font-size:11px;color:var(--grey-light);margin-top:5px}
+    .dash-cls b{color:var(--green)}.dash-cls i{font-style:normal;color:#dc2626}
+    [data-theme="dark"] .dash-cls i{color:#e57373}
+    .dash-list{margin-top:7px;background:var(--bg);border-radius:9px;padding:3px 9px}
+    .dash-fr{display:grid;grid-template-columns:44px 52px 1fr auto;gap:6px;align-items:center;font-size:11.5px;padding:5px 0;border-top:1px dashed var(--surface2)}
+    .dash-fr:first-child,.dash-leg+.dash-fr{border-top:none}
+    .dash-fr.dash-hub{grid-template-columns:1fr auto auto}
+    .dash-fd{color:var(--grey-text)}
+    .dash-fn{font-family:'DM Mono',monospace;color:var(--text)}
+    .dash-frt{font-family:'DM Mono',monospace;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .dash-frt small{font-family:'DM Sans',sans-serif;color:var(--grey-light);font-size:10px;margin-left:4px}
+    .dash-fs{display:flex;gap:3px}
+    .dash-seats{font-family:'DM Mono',monospace;font-size:10.5px;font-weight:700;color:var(--green);background:var(--green-pale);border-radius:7px;padding:2px 6px;white-space:nowrap}
+    .dash-leg{display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--grey-light);margin:7px 0 1px}
+    .dash-leg span{color:var(--green)}
+    .dash-more{display:block;background:none;border:none;padding:6px 0 4px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:600;color:var(--blue-dark)}
+    .dash-none{font-size:12px;color:var(--grey-text);padding:6px 0}
+    .dash-banner{margin:8px 0 7px;padding:8px 10px;font-size:12px}
+    .dash-city{background:var(--bg);margin-bottom:6px}
+    .dash-city .trip-city-h{padding:7px 10px}
+    .dash-city .trip-city-code{font-size:14px}
+    .dash-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 7px 8px}
+    .dash-colh{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--grey-light);margin:4px 2px 3px}
+    .dash-tt{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 7px;margin-bottom:5px}
+    .dash-tt-rt{font-family:'DM Mono',monospace;font-size:11.5px;font-weight:600;color:var(--text)}
+    .dash-tt-d{font-size:10px;color:var(--grey-text)}
+    .dash-tt-f{font-size:10px;color:var(--grey-light)}
+    .dash-tt-s{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
     .route-pick{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
     .route-pick .swap-btn{align-self:center}
     .link-btn{background:none;border:none;padding:8px 0 0;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;color:var(--blue-dark);cursor:pointer;text-align:left}
@@ -1201,16 +1248,21 @@
   </div>
 </div>
 
-<div class="header">
+<div class="header" id="appHeader">
   <div class="header-top">
-    <div class="app-title">✈ Flight Seat Search</div>
-    <div class="header-right" style="display:flex;align-items:center;gap:8px;">
-      <button onclick="toggleDarkMode()" id="darkModeBtn" style="background:none;border:none;font-size:18px;cursor:pointer;padding:4px;">🌙</button>
-      <button onclick="showInfoModal()" style="background:none;border:none;font-size:16px;cursor:pointer;padding:4px;color:var(--grey-light);">ℹ️</button>
-      <button onclick="openAdmin()" id="adminBtn" style="display:none;background:none;border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:600;color:var(--blue-dark);cursor:pointer;padding:4px 10px;">Admin</button>
-      <button onclick="showChangePin()" style="background:none;border:none;font-size:12px;color:var(--grey-light);cursor:pointer;padding:4px 8px;white-space:nowrap;">Change PIN</button>
-    </div>
+    <span></span>
+    <div class="app-title">✈️ Hardin Flights ✈️</div>
+    <button type="button" class="hdr-menu-btn" id="hdrMenuBtn" onclick="toggleHeaderMenu()" aria-label="Menu" aria-expanded="false" aria-controls="hdrMenu">▾</button>
   </div>
+</div>
+<!-- The ▾ menu. Outside the header so its dimmed backdrop covers the tab bar too. -->
+<div class="hdr-dim" id="hdrDim" onclick="closeHeaderMenu()"></div>
+<div class="hdr-menu" id="hdrMenu" role="menu" aria-label="Settings">
+  <button type="button" class="hdr-mi" role="menuitemcheckbox" aria-checked="false" id="darkModeBtn" onclick="toggleDarkMode()"><i>🌙</i><div>Dark mode</div><span class="hdr-switch"><b></b></span></button>
+  <button type="button" class="hdr-mi" role="menuitem" onclick="closeHeaderMenu();showInfoModal()"><i>ℹ️</i><div>Information<span>How each tool works</span></div></button>
+  <button type="button" class="hdr-mi" role="menuitem" id="adminBtn" style="display:none" onclick="closeHeaderMenu();openAdmin()"><i>🛠️</i><div>Admin</div></button>
+  <button type="button" class="hdr-mi" role="menuitem" onclick="closeHeaderMenu();showChangePin()"><i>🔑</i><div>Change PIN</div></button>
+  <button type="button" class="hdr-mi out" role="menuitem" onclick="signOut()"><i>🚪</i><div>Sign out<span id="hdrSignedIn">Signed in on this device</span></div></button>
 </div>
 
 <div class="main">
@@ -1406,23 +1458,21 @@
   <!-- BOTTOM TAB BAR + MORE SHEET -->
   <nav class="tabbar" id="tabBar" aria-label="Main">
     <div class="tabbar-in">
-      <button id="bar-home"     onclick="setMode('home')"><i>🏠</i>Home</button>
-      <button id="bar-region"   onclick="setMode('region')"><i>🔎</i>Search</button>
-      <button id="bar-upgrades" onclick="setMode('upgrades')"><i>⬆️</i>Upgrades</button>
-      <button id="bar-compare"  onclick="setMode('compare')"><i>⚖️</i>Compare</button>
-      <button id="bar-more"     onclick="openMoreSheet()"><i>⋯</i>More</button>
+      <div class="tabbar-row">
+        <button id="bar-home"      onclick="setMode('home')"><i>🏠</i>Home</button>
+        <button id="bar-region"    onclick="setMode('region')"><i>🔎</i>Search</button>
+        <button id="bar-upgrades"  onclick="setMode('upgrades')"><i>⬆️</i>Upgrades</button>
+        <button id="bar-compare"   onclick="setMode('compare')"><i>⚖️</i>Compare</button>
+        <button id="bar-routemap"  onclick="setMode('routemap')"><i>🗺️</i>Route Map</button>
+      </div>
+      <div class="tabbar-row four">
+        <button id="bar-alliances" onclick="setMode('alliances')"><i>🤝</i>Alliances</button>
+        <button id="bar-points"    onclick="setMode('points')"><i>💰</i>Points</button>
+        <button id="bar-transfers" onclick="setMode('transfers')"><i>🔁</i>Transfers</button>
+        <button id="bar-miles"     onclick="setMode('miles')"><i>✈️</i>Million Miler</button>
+      </div>
     </div>
   </nav>
-  <div class="more-dim" id="moreDim" onclick="closeMoreSheet()"></div>
-  <div class="more-sheet" id="moreSheet" role="dialog" aria-label="More tools">
-    <div class="more-grab"></div>
-    <button class="more-item" onclick="closeMoreSheet();setMode('routemap')"><i>🗺️</i><div>Route Map<span>Who flies where</span></div></button>
-    <button class="more-item" onclick="closeMoreSheet();setMode('alliances')"><i>🤝</i><div>Alliances<span>Partners by program</span></div></button>
-    <button class="more-item" onclick="closeMoreSheet();setMode('points')"><i>💰</i><div>Points<span>Value a redemption</span></div></button>
-    <button class="more-item" onclick="closeMoreSheet();setMode('transfers')"><i>🔁</i><div>Transfers<span>Card partners and bonuses</span></div></button>
-    <button class="more-item" onclick="closeMoreSheet();setMode('miles')"><i>✈️</i><div>Million Miler<span>Lifetime miles toward United, Delta or American status</span></div></button>
-    <button class="more-item" onclick="signOut()"><i>🚪</i><div>Sign out<span id="moreSignedIn">Signed in on this device</span></div></button>
-  </div>
 
   <!-- RESULTS -->
   <div id="resultsArea" style="display:none">
@@ -2371,8 +2421,8 @@ function relock(){
   document.getElementById("lockScreen").style.display = "";
 }
 function signOut(){
+  closeHeaderMenu();
   if(!confirm("Sign out? You'll need your PIN to get back in.")) return;
-  closeMoreSheet();
   if(typeof closeAdmin==="function" && document.getElementById("adminScreen").style.display==="block") closeAdmin();
   relock();
   setMode("home");
@@ -2616,6 +2666,7 @@ function ingestPZExport(rows) {
   });
   csvUpgradeData = byClass.PZ || [];
   csvUpgradeByClass = { PZ: csvUpgradeData };
+  homeDataAt = null;   // a new file: the dashboard asks again when it was saved
   UPGRADE_CLASSES.forEach(function(fc){
     if (fc !== "PZ" && byClass[fc]) csvUpgradeByClass[fc] = byClass[fc];
   });
@@ -2786,10 +2837,9 @@ function setMode(mode){
     document.getElementById("mode-"+m).style.display=m===mode?"block":"none";
     var t=document.getElementById("tab-"+m); if(t)t.classList.toggle("active",m===mode);
   });
-  // Bottom bar: the four tools under More light up More.
-  var barKey={home:"home",region:"region",upgrades:"upgrades",compare:"compare"}[mode]||"more";
-  ["home","region","upgrades","compare","more"].forEach(function(k){
-    var b=document.getElementById("bar-"+k); if(b)b.classList.toggle("on",k===barKey);
+  // Bottom bar: every tool has its own button.
+  ["home","region","upgrades","compare","routemap","alliances","points","transfers","miles"].forEach(function(k){
+    var b=document.getElementById("bar-"+k); if(b)b.classList.toggle("on",k===mode);
   });
   window.scrollTo(0,0);
   if(mode!=="region")document.getElementById("resultsArea").style.display="none";
@@ -2937,6 +2987,7 @@ async function loadAirportRegions() {
       });
       if (Object.keys(m).length < 1000) continue;   // a broken file: keep looking
       AIRPORT_REGION = m;
+      renderHomeSoon();
       if (d.USA) US_AIRPORTS = new Set(d.USA.split(" "));
       // Anything already on screen was placed with the stand-ins.
       if (typeof csvSearchShown !== "undefined" && csvSearchShown) renderCSVResults();
@@ -4170,7 +4221,7 @@ function toggleDarkMode() {
   var newIcon = isDark ? "🌙" : "☀️";
   document.documentElement.setAttribute("data-theme", newTheme);
   var btn = document.getElementById("darkModeBtn");
-  if (btn) btn.textContent = newIcon;
+  if (btn) btn.setAttribute("aria-checked", String(!isDark));
   var lockBtn = document.getElementById("lockDarkModeBtn");
   if (lockBtn) lockBtn.textContent = newIcon;
   localStorage.setItem("afss_theme", newTheme);
@@ -4184,7 +4235,7 @@ function toggleDarkMode() {
     document.documentElement.setAttribute("data-theme", "dark");
     window.addEventListener("DOMContentLoaded", function(){
       var btn = document.getElementById("darkModeBtn");
-      if (btn) btn.textContent = "☀️";
+      if (btn) btn.setAttribute("aria-checked", "true");
       var lockBtn = document.getElementById("lockDarkModeBtn");
       if (lockBtn) lockBtn.textContent = "☀️";
     });
@@ -5980,6 +6031,7 @@ function alertSettingsHTML() {
 }
 
 function renderAlertsCard() {
+  renderHomeSoon();   // everything that redraws this card also changes the dashboard
   var slot = document.getElementById("alertsCard");
   if (!slot) return;
   var on = alertingSearches();
@@ -9177,7 +9229,7 @@ function adminLastActive(id){
 
 function refreshAdminButton(){
   var b = document.getElementById("adminBtn");
-  if(b) b.style.display = isAdmin ? "inline-block" : "none";
+  if(b) b.style.display = isAdmin ? "" : "none";
 }
 
 function openAdmin(){
@@ -10282,19 +10334,30 @@ async function finishSeatmapConnect() {
 }
 
 // ══ Home screen, bottom bar and the shorter Search form ══════════════════════
-function openMoreSheet(){
-  var who=document.getElementById("moreSignedIn");
+// The ▾ menu in the header: dark mode, Information, Admin, Change PIN, Sign out.
+function toggleHeaderMenu(){
+  if(document.getElementById("hdrMenu").classList.contains("open")) closeHeaderMenu(); else openHeaderMenu();
+}
+function openHeaderMenu(){
+  var who=document.getElementById("hdrSignedIn");
   if(who){
     var at=+authStore.getItem("afss_signed_in_at")||Date.now(), left=Math.max(1,Math.ceil((at+AUTH_DAYS*864e5-Date.now())/864e5));
     who.textContent=(currentUserName?"Signed in as "+currentUserName:isAdmin?"Signed in with the admin passcode":"Signed in")+" · remembered "+left+" more day"+(left===1?"":"s");
   }
-  document.getElementById("moreDim").style.display="block";
-  requestAnimationFrame(function(){ document.getElementById("moreSheet").classList.add("open"); });
+  var menu=document.getElementById("hdrMenu"), hdr=document.getElementById("appHeader");
+  if(hdr) menu.style.top=(hdr.getBoundingClientRect().bottom+6)+"px";
+  menu.classList.add("open");
+  document.getElementById("hdrDim").classList.add("open");
+  var btn=document.getElementById("hdrMenuBtn");
+  btn.classList.add("open"); btn.setAttribute("aria-expanded","true");
 }
-function closeMoreSheet(){
-  document.getElementById("moreSheet").classList.remove("open");
-  document.getElementById("moreDim").style.display="none";
+function closeHeaderMenu(){
+  document.getElementById("hdrMenu").classList.remove("open");
+  document.getElementById("hdrDim").classList.remove("open");
+  var btn=document.getElementById("hdrMenuBtn");
+  btn.classList.remove("open"); btn.setAttribute("aria-expanded","false");
 }
+document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeHeaderMenu(); });
 
 // Programs: the picked ones as chips; the full grid opens on demand.
 function programLabel(id){ for(var i=0;i<PROGRAMS.length;i++) if(PROGRAMS[i].id===id) return PROGRAMS[i].label; return id; }
@@ -10405,40 +10468,234 @@ function renderHome(){
   var first=(currentUserName||"").split(" ")[0];
   var html='<div class="home-hi">'+(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(first?", "+escapeHTMLText(first):"")+'</div>'+
            '<div class="home-sub">Where are we looking today?</div>';
+  html+=homeDashboardHTML();
   var rows="";
-  if(typeof cmpLoad==="function"&&savedScope()){
-    cmpLoad();
-    // The comparison changed most recently, mine or shared with me.
-    var lastCmp=cmpAll.own.concat(cmpAll.shared).filter(function(r){ return cmpFilledOf(r.slots).length; })
-      .sort(function(a,b){ return (b.updated||0)-(a.updated||0); })[0];
-    if(lastCmp){
-      var lf=cmpFilledOf(lastCmp.slots);
-      rows+='<button class="home-rec" data-id="'+escapeHTMLText(lastCmp.id)+'" onclick="setMode(\'compare\');cmpOpenId(this.dataset.id)"><div><b>'+escapeHTMLText(cmpTitle(lastCmp))+'</b> <span class="what">· Compare '+lf.map(function(i){ return CMP_LETTERS[i]; }).join("/")+'</span></div><span class="when">'+homeWhen(lastCmp.updated)+'</span></button>';
-    }
-  }
   if(savedScope()) loadRecent().slice(0,4).forEach(function(r,i){
     var cab=(r.cabins||[]).map(function(c){ return {economy:"Eco",premium:"Prem",business:"Biz",first:"First"}[c]||c; }).join("+")||"Any cabin";
     rows+='<button class="home-rec" onclick="recallRecent('+i+')"><div><b>'+escapeHTMLText(recentLabel(r))+'</b> <span class="what">· '+cab+'</span></div><span class="when">'+homeWhen(r.at)+'</span></button>';
   });
-  html+='<div class="card"><div class="card-label">Recent</div>'+(rows||'<div class="home-rec" style="cursor:default"><span class="what">Your recent searches and comparisons will show here.</span></div>')+'</div>';
-  var saved=(savedSearches||[]).slice(0,5);
-  if(saved.length){
-    var counts={};
-    try{ (newAlertHits()||[]).forEach(function(x){ counts[x.search.id]=(counts[x.search.id]||0)+1; }); }catch(e){}
-    html+='<div class="card"><div class="card-label">Saved upgrade searches</div>'+saved.map(function(r){
-      var n=counts[r.id]||0;
-      return '<button class="home-rec" onclick="openSavedFromHome(\''+escapeHTMLText(r.id)+'\')"><div><b>'+escapeHTMLText(r.name||"Search")+'</b> <span class="what">· '+({search:"Upgrades",hub:"Hub Scan",odds:"Odds"}[r.view]||"Upgrades")+'</span></div>'+(n?'<span class="home-pill">'+n+' new</span>':'')+'</button>';
-    }).join("")+'</div>';
-  }
-  function tile(mode,icon,name,desc){ return '<button class="home-tile" onclick="setMode(\''+mode+'\')"><i>'+icon+'</i><b>'+name+'</b>'+(desc?'<span>'+desc+'</span>':'')+'</button>'; }
-  html+='<div class="home-grp">✈ Flights</div><div class="home-tiles">'+
-    tile("region","🔎","Search","Award seats by route or region")+
-    tile("upgrades","⬆️","UA Upgrades","PlusPoints space, Hub Scan, Odds")+
-    tile("compare","⚖️","Compare","Build and compare up to 3 flights")+
-    tile("routemap","🗺️","Route Map","Who flies where")+'</div>'+
-    '<div class="home-grp">◆ Points &amp; Programs</div><div class="home-tiles three">'+
-    tile("alliances","🤝","Alliances","")+tile("points","💰","Points","")+tile("transfers","🔁","Transfers","")+'</div>';
+  html+='<div class="card"><div class="card-label">Recent</div>'+(rows||'<div class="home-rec" style="cursor:default"><span class="what">Your recent searches will show here.</span></div>')+'</div>';
   el.innerHTML=html;
+}
+
+// Home redraws whenever the upgrade data, regions, schedule or saved searches
+// arrive; several can land together, so they share one redraw.
+var homeRenderQueued=false;
+function renderHomeSoon(){
+  if(homeRenderQueued||currentMode!=="home") return;
+  homeRenderQueued=true;
+  setTimeout(function(){ homeRenderQueued=false; if(currentMode==="home") renderHome(); },0);
+}
+
+// ── Upgrade dashboard ──
+// Every saved upgrade search, run against the loaded upgrade data with the
+// same matcher the alerts use (AlertMatch.hitsFor), so Home shows what each
+// search would show. A one-way search lists its first flights; a round trip
+// with a region end shows the search's collapsed By city list, whose cities
+// open here (csvTripOpen, shared with the Upgrades tab).
+var HOME_DASH_ROWS=3;
+var homeDataAt=null, homeDataAtLoading=false;   // when the upgrade file was committed
+
+function homeDataAtText(){
+  if(!homeDataAt&&!homeDataAtLoading){
+    homeDataAtLoading=true;
+    fetchUpgradeDataDate().then(function(at){ homeDataAt=at; }).catch(function(){})
+      .then(function(){ homeDataAtLoading=false; if(homeDataAt) renderHomeSoon(); });
+  }
+  if(!homeDataAt) return "";
+  var d=new Date(homeDataAt), t=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+  return "Data "+(d.toDateString()===new Date().toDateString()?t:d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+t);
+}
+
+// Hits (one per flight and class) → one flight each with its classes' seats.
+function homeFlights(hits){
+  var by={}, out=[];
+  hits.forEach(function(x){
+    var k=x.date+"|"+x.flight+"|"+x.o+"|"+x.d, f=by[k];
+    if(!f){ f=by[k]={o:x.o,d:x.d,date:x.date,flight:x.flight,aircraft:x.aircraft,cls:{}}; out.push(f); }
+    f.cls[x.fc]=Math.max(f.cls[x.fc]||0,x.seats);
+  });
+  out.sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:(a.flight<b.flight?-1:1); });
+  return out;
+}
+
+function homeSeatsHTML(f){
+  return UPGRADE_CLASSES.filter(function(fc){ return f.cls[fc]; }).map(function(fc){
+    return '<span class="dash-seats">'+fc+' '+f.cls[fc]+'</span>';
+  }).join("");
+}
+
+function homeFlightRow(f){
+  var p=f.date.split("-"), md=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[1]-1]+" "+(+p[2]);
+  return '<div class="dash-fr"><span class="dash-fd">'+md+'</span><span class="dash-fn">'+escapeHTMLText(f.flight)+'</span>'+
+    '<span class="dash-frt">'+f.o+'→'+f.d+'<small>'+escapeHTMLText(String(f.aircraft||"").replace(/^Boeing |^Airbus /,""))+'</small></span>'+
+    '<span class="dash-fs">'+homeSeatsHTML(f)+'</span></div>';
+}
+
+function homeMoreHTML(r,n){
+  return n>0?'<button type="button" class="dash-more" onclick="openSavedFromHome(\''+escapeHTMLText(r.id)+'\')">+'+n+' more ›</button>':'';
+}
+
+// The search's ends, as its Saved drawer names them.
+function homeEnds(r){
+  var p=r.params||{};
+  if(r.view==="hub"){
+    var hubs=(p.hubs&&p.hubs.length&&p.hubs.length<UA_HUBS.length)?p.hubs.join("/"):"UA hubs", city=p.dest||p.region||"any";
+    return p.dir==="ret"?city+" → "+hubs:hubs+" → "+city;
+  }
+  if(r.view==="odds") return (p.dir==="ret"?(p.to||"")+" → "+(p.from||""):(p.from||"")+" → "+(p.to||""));
+  var a=p.origin||p.originRegion||"Anywhere", b=p.dest||p.destRegion||"Anywhere";
+  return a+(p.trip==="rt"?" ⇄ ":" → ")+b;
+}
+// The dates in short: "Feb 23 – 24", "out Jan 14 – 15 · back Jan 17".
+function homeDates(r){
+  var p=r.params||{};
+  if(r.view!=="search"||(r.rolling!==null&&r.rolling!==undefined)) return savedSubtitle(r);
+  var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var range=function(a,b){
+    if(!a&&!b) return "any date";
+    var x=(a||b).split("-"), y=(b||a).split("-");
+    var from=M[+x[1]-1]+" "+(+x[2]);
+    if(a===b||!a||!b) return from;
+    return from+" – "+(x[1]===y[1]&&x[0]===y[0]?"":M[+y[1]-1]+" ")+(+y[2]);
+  };
+  return p.trip==="rt"?"out "+range(p.dateFrom,p.dateTo)+" · back "+range(p.backFrom,p.backTo):range(p.dateFrom,p.dateTo);
+}
+function homeClasses(r){
+  var p=r.params||{};
+  if(r.view==="odds") return [p.cls||"PZ"];
+  if(r.view==="hub") return [];
+  return (p.classes&&p.classes.length)?p.classes:["PZ"];
+}
+
+// One saved search on the dashboard: { html, has, flights }.
+function homeDashSearch(r,data,today,newCount){
+  var p=r.params||{}, cls=homeClasses(r);
+  var name='<button type="button" class="dash-name" onclick="openSavedFromHome(\''+escapeHTMLText(r.id)+'\')">'+escapeHTMLText(r.name||"Search")+' ›</button>'+
+    (r.view==="hub"?'<span class="dash-tag">Hub Scan</span>':r.view==="odds"?'<span class="dash-tag">Odds</span>':'')+
+    (newCount?'<span class="dash-new">● '+newCount+' new</span>':'');
+  var sub=escapeHTMLText(homeEnds(r))+(cls.length?' · '+cls.join("+"):'')+' · '+escapeHTMLText(homeDates(r));
+  var head=function(num,label){
+    return '<div class="dash-top"><div class="dash-tl">'+name+'<div class="dash-sub">'+sub+'</div></div>'+
+      (label?'<div class="dash-num"><b class="'+(num?'':'zero')+'">'+num+'</b><small>'+label+'</small></div>':'')+'</div>';
+  };
+  // Per class when the search picks more than one, so a missing class shows.
+  var byClass=function(flights){
+    if(cls.length<2) return '';
+    return '<div class="dash-cls">'+cls.map(function(fc){
+      var n=flights.filter(function(f){ return f.cls[fc]; }).length;
+      return n?'<b>'+fc+' '+n+'</b>':'<i>'+fc+' 0</i>';
+    }).join(' · ')+'</div>';
+  };
+
+  if(r.view==="hub"){
+    var hf=homeFlights(AlertMatch.hitsFor(r,data,today,1)), routes={}, order=[];
+    hf.forEach(function(f){ var k=f.o+"→"+f.d; if(!routes[k]){ routes[k]={k:k,n:0,best:0}; order.push(routes[k]); } routes[k].n++;
+      Object.keys(f.cls).forEach(function(fc){ routes[k].best=Math.max(routes[k].best,f.cls[fc]); }); });
+    order.sort(function(a,b){ return b.n-a.n||(a.k<b.k?-1:1); });
+    var list=order.slice(0,HOME_DASH_ROWS).map(function(x){
+      return '<div class="dash-fr dash-hub"><span class="dash-frt">'+x.k+'</span><span class="dash-fd">'+x.n+' flight'+(x.n===1?'':'s')+'</span><span class="dash-fs"><span class="dash-seats">up to '+x.best+'</span></span></div>';
+    }).join("");
+    return { has:hf.length>0, flights:hf.length,
+      html:head(order.length,order.length===1?'route':'routes')+(order.length?'<div class="dash-list">'+list+homeMoreHTML(r,order.length-HOME_DASH_ROWS)+'</div>':'') };
+  }
+
+  if(r.view!=="odds"&&p.trip==="rt"){
+    var outS={view:"search",params:Object.assign({},p,{trip:"one"})};
+    var backS={view:"search",params:Object.assign({},p,{trip:"one",origin:p.dest,dest:p.origin,originRegion:p.destRegion,destRegion:p.originRegion,dateFrom:p.backFrom,dateTo:p.backTo})};
+    var outF=homeFlights(AlertMatch.hitsFor(outS,data,today,1)), backF=homeFlights(AlertMatch.hitsFor(backS,data,today,1));
+    var aRegion=!p.origin&&!!p.originRegion, bRegion=!p.dest&&!!p.destRegion;
+    var body;
+    if(aRegion||bRegion) body=homeTripCitiesHTML(outF,backF,aRegion,bRegion);
+    else {
+      var no=outF.length, nb=backF.length;
+      body='<div class="trip-banner '+(no&&nb?'ok':'wait')+' dash-banner">'+(no&&nb?'✓ Both ways open — '+no+' out, '+nb+' back':no?'Out open ('+no+'), back still waiting':nb?'Back open ('+nb+'), out still waiting':'No upgrade space either way yet')+'</div>'+
+        ((no||nb)?'<div class="dash-list">'+
+          '<div class="dash-leg">Out<span>'+no+'</span></div>'+outF.slice(0,HOME_DASH_ROWS).map(homeFlightRow).join("")+
+          '<div class="dash-leg">Back<span>'+nb+'</span></div>'+backF.slice(0,HOME_DASH_ROWS).map(homeFlightRow).join("")+
+          homeMoreHTML(r,Math.max(0,no-HOME_DASH_ROWS)+Math.max(0,nb-HOME_DASH_ROWS))+'</div>':'');
+    }
+    return { has:outF.length+backF.length>0, flights:outF.length+backF.length, html:head(0,'')+byClass(outF.concat(backF))+body };
+  }
+
+  var flights=homeFlights(AlertMatch.hitsFor(r,data,today,1));
+  return { has:flights.length>0, flights:flights.length,
+    html:head(flights.length,flights.length===1?'flight':'flights')+byClass(flights)+
+      (flights.length?'<div class="dash-list">'+flights.slice(0,HOME_DASH_ROWS).map(homeFlightRow).join("")+homeMoreHTML(r,flights.length-HOME_DASH_ROWS)+'</div>'
+                     :'<div class="dash-none">No upgrade space yet.</div>') };
+}
+
+// The round trip's By city list, grouped and ordered as tripCityGroupsHTML
+// does it, with the same keys so a city opened here is open in the search.
+function homeTripCitiesHTML(outF,backF,aRegion,bRegion){
+  if(bRegion) aRegion=false;
+  var groups={}, order=[];
+  var place=function(code){ return TRIP_CITY_AIRPORTS[code]||code; };
+  var add=function(f,leg){
+    var ea=leg==="out"?f.o:f.d, eb=leg==="out"?f.d:f.o;
+    var key=(aRegion?place(ea):"")+"|"+(bRegion?place(eb):"");
+    var g=groups[key];
+    if(!g){ g=groups[key]={key:key,city:aRegion?place(ea):place(eb),airports:{},out:[],back:[]}; order.push(g); }
+    g.airports[aRegion?ea:eb]=1;
+    g[leg].push(f);
+  };
+  outF.forEach(function(f){ add(f,"out"); });
+  backF.forEach(function(f){ add(f,"back"); });
+  order.sort(function(x,y){
+    var bx=x.out.length&&x.back.length?1:0, by=y.out.length&&y.back.length?1:0;
+    if(bx!==by) return by-bx;
+    return (y.out.length+y.back.length)-(x.out.length+x.back.length)||(x.key<y.key?-1:1);
+  });
+  var both=order.filter(function(g){ return g.out.length&&g.back.length; }).length;
+  var counts=outF.length+' out, '+backF.length+' back';
+  var html=both?'<div class="trip-banner ok dash-banner">✓ '+both+' '+(both===1?'city':'cities')+' open both ways — '+counts+'</div>'
+          :order.length?'<div class="trip-banner wait dash-banner">No city open both ways yet — '+counts+'</div>'
+          :'<div class="trip-banner wait dash-banner">No upgrade space either way yet</div>';
+  var tile=function(f){
+    return '<div class="dash-tt"><div class="dash-tt-rt">'+f.o+'→'+f.d+'</div><div class="dash-tt-d">'+shortTripDate(f.date)+'</div>'+
+      '<div class="dash-tt-f">'+escapeHTMLText(f.flight)+' · '+escapeHTMLText(String(f.aircraft||"").replace(/^Boeing |^Airbus /,""))+'</div>'+
+      '<div class="dash-tt-s">'+homeSeatsHTML(f)+'</div></div>';
+  };
+  return html+order.map(function(g){
+    var open=!!csvTripOpen[g.key], ok=g.out.length&&g.back.length;
+    var ap=Object.keys(g.airports).sort();
+    var code=TRIP_CITY_AIRPORTS[ap[0]]?g.city+' <span>'+ap.join(' · ')+'</span>':g.city+(AIRPORT_CITIES[g.city]?'<span>'+escapeHTMLText(AIRPORT_CITIES[g.city])+'</span>':'');
+    var status=ok?'<b class="trip-city-ok">✓ Both ways</b>':g.out.length?'<b class="trip-city-one">Out only</b>':'<b class="trip-city-one">Back only</b>';
+    return '<div class="trip-city dash-city">'+
+      '<div class="trip-city-h '+(ok?'ok':'wait')+'" role="button" aria-expanded="'+open+'" onclick="toggleHomeTripCity(\''+escapeHTMLText(g.key)+'\')">'+
+        '<div><div class="trip-city-code">'+code+'</div><div class="trip-city-sub">'+status+' '+g.out.length+' out · '+g.back.length+' back</div></div>'+
+        '<span class="trip-city-chev">'+(open?'▾':'▸')+'</span></div>'+
+      (open?'<div class="dash-cols"><div><div class="dash-colh">Out</div>'+(g.out.map(tile).join("")||'<div class="dash-none">None yet</div>')+'</div>'+
+                                   '<div><div class="dash-colh">Back</div>'+(g.back.map(tile).join("")||'<div class="dash-none">None yet</div>')+'</div></div>':'')+
+    '</div>';
+  }).join("");
+}
+
+function toggleHomeTripCity(key){
+  csvTripOpen[key]=!csvTripOpen[key];
+  renderHome();
+  if(csvSearchShown) renderCSVResults();
+}
+
+function homeDashboardHTML(){
+  var saved=(savedSearches||[]);
+  var label='<div class="card-label dash-label">Upgrade dashboard<span>'+(saved.length?homeDataAtText():'')+'</span></div>';
+  if(!saved.length)
+    return '<div class="card">'+label+'<div class="dash-none">Save a search in UA Upgrades (☆ Save) and what it finds shows here.</div></div>';
+  if(!alertReady())
+    return '<div class="card">'+label+'<div class="dash-none">Loading upgrade data…</div></div>';
+  var data=alertData(), today=todayISO(), counts={};
+  try{ (newAlertHits()||[]).forEach(function(x){ counts[x.search.id]=(counts[x.search.id]||0)+1; }); }catch(e){}
+  var anyAlert=saved.some(function(r){ return r.alert; });
+  var parts=saved.map(function(r){ return homeDashSearch(r,data,today,counts[r.id]||0); });
+  var withSpace=parts.filter(function(x){ return x.has; }).length;
+  var flights=parts.reduce(function(n,x){ return n+x.flights; },0);
+  var newTotal=Object.keys(counts).reduce(function(n,k){ return n+counts[k]; },0);
+  var stats='<div class="dash-stats'+(anyAlert?' three':'')+'">'+
+    '<div class="dash-st"><b>'+withSpace+'/'+saved.length+'</b><small>searches with space</small></div>'+
+    '<div class="dash-st"><b>'+flights+'</b><small>flights open</small></div>'+
+    (anyAlert?'<div class="dash-st"><b>'+newTotal+'</b><small>new</small></div>':'')+'</div>';
+  return '<div class="card dash">'+label+stats+parts.map(function(x){ return '<div class="dash-s">'+x.html+'</div>'; }).join("")+'</div>';
 }
 
 // ══ Million Miler ════════════════════════════════════════════════════════════

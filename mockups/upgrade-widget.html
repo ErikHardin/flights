@@ -1,0 +1,125 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Upgrades widget: medium and large (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--surface:#1f1f22;--surface2:#2c2c30;--border:#3a3a3f;--text:#ededed;--grey:#b4b4b8;--grey-l:#8c8c92;--blue-pale:#22324a;--blue-dark:#8bb8f0;--blue:#4f8fdc;--green-pale:#1c3328;--green:#5cc98a;--amber:#e0a245}
+*{box-sizing:border-box}body{margin:0;background:#111113;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;margin:0 auto 22px;color:var(--grey);font-size:14px;line-height:1.5}
+h2{max-width:1100px;margin:30px auto 12px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:26px;justify-content:center;max-width:1100px;margin:0 auto}
+.opt{width:370px}.opt h3{font-size:14px;margin:0 0 4px}.opt p{font-size:12.5px;color:var(--grey);line-height:1.5;margin:0 0 12px;min-height:38px}
+/* home-screen backdrop */
+.home{background:linear-gradient(160deg,#27405f 0%,#3b2a55 55%,#5a3340 100%);border-radius:26px;padding:16px;display:flex;justify-content:center}
+/* widget: real iPhone point sizes (medium 338x158, large 338x354) */
+.w{width:338px;background:var(--surface);border-radius:22px;padding:13px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;overflow:hidden;user-select:none}
+.w.medium{height:158px}.w.large{height:354px}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;flex:none}
+.ttl{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue-dark)}
+.age{font-size:10.5px;color:var(--grey-l);display:flex;align-items:center;gap:7px}
+.rf{width:26px;height:26px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--blue-dark);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer}
+.rf.spin span{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.sum{display:flex;gap:8px;margin-bottom:8px;flex:none}
+.tile{flex:1;background:var(--surface2);border-radius:11px;padding:5px 9px;white-space:nowrap}
+.tile b{display:block;font-family:'DM Mono',monospace;font-size:17px;font-weight:600;line-height:1.2}.tile small{font-size:10px;color:var(--grey-l)}
+.tile.g b{color:var(--green)}
+.it{display:flex;align-items:center;justify-content:space-between;padding:0 2px;border-top:1px solid var(--border);cursor:pointer;flex:none}
+.medium .it{height:33px}.large .it{height:33px}
+.it:first-of-type{border-top:none}
+.rt{font-family:'DM Mono',monospace;font-size:13.5px;font-weight:500}.dt{font-size:10.5px;color:var(--grey-l);margin-top:1px}
+.bd{font-size:11px;font-weight:700;padding:3px 8px;border-radius:9px;white-space:nowrap}
+.bd.on{background:var(--green-pale);color:var(--green)}.bd.off{color:var(--grey-l);background:transparent}
+.chev{color:var(--grey-l);font-size:13px;margin-left:6px}
+.back{color:var(--blue-dark);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+.back .rt{color:var(--text)}
+.fl{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:8px;border-top:1px solid var(--border);padding:0 2px;flex:none}
+.medium .fl{height:30px}.large .fl{height:34px}
+.fl:first-of-type{border-top:none}
+.fl .d{font-size:12px;font-weight:600}.fl .d small{display:block;font-size:10px;color:var(--grey-l);font-weight:400}
+.fl .n{font-family:'DM Mono',monospace;font-size:12.5px}.fl .n small{display:block;font-family:'DM Sans';font-size:10px;color:var(--grey-l)}
+.seats{font-family:'DM Mono',monospace;font-size:12px;font-weight:600;color:var(--green);background:var(--green-pale);padding:3px 7px;border-radius:8px}
+.ft{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--grey-l);padding-top:6px;flex:none}
+.ft a{color:var(--blue-dark);font-weight:600;text-decoration:none}
+.note{font-size:11.5px;color:var(--grey);line-height:1.45;margin-top:10px}
+.notes{max-width:1100px;margin:34px auto 0;font-size:13px;color:var(--grey);line-height:1.6}.notes b{color:var(--text)}
+</style></head><body>
+<h1>Upgrades widget for iPhone: mockup</h1>
+<div class="intro">Medium and large Home Screen widgets, drawn at real iPhone size. They're clickable here: tap a saved search to drill in, tap <b>‹</b> to go back, tap <b>↻</b> to see the refresh state. On a real widget, each tap just redraws the widget (iOS doesn't let widgets scroll or open new screens). Flights and numbers are sample data.</div>
+
+<h2>Medium</h2>
+<div class="row">
+  <div class="opt"><h3>Dashboard</h3><p>Your top 3 saved searches, each with the number of flights that have upgrade space now.</p><div class="home"><div class="w medium" data-size="medium" data-view="dash"></div></div></div>
+  <div class="opt"><h3>Drilled into a saved search</h3><p>The first 3 flights with space. “Open in app” goes to that search in the app.</p><div class="home"><div class="w medium" data-size="medium" data-view="0"></div></div></div>
+</div>
+
+<h2>Large</h2>
+<div class="row">
+  <div class="opt"><h3>Dashboard</h3><p>A summary strip, then up to 6 saved searches.</p><div class="home"><div class="w large" data-size="large" data-view="dash"></div></div></div>
+  <div class="opt"><h3>Drilled into a saved search</h3><p>Up to 6 flights with space, with date, flight, aircraft and seats.</p><div class="home"><div class="w large" data-size="large" data-view="0"></div></div></div>
+  <div class="opt"><h3>Refreshing</h3><p>After you tap ↻: the app opens and refreshes the data, and the widget updates when it's done.</p><div class="home"><div class="w large" data-size="large" data-view="dash" data-refreshing="1"></div></div></div>
+</div>
+
+<div class="notes">
+<b>How it behaves</b><br>
+• <b>↻ (upgrade data):</b> opens the app and starts Refresh now. A widget can't sign in to seats.aero itself.<br>
+• <b>Data age</b> (“2h ago”) is how old the upgrade data is, so you can tell when the widget is stale.<br>
+• <b>Tap a saved search</b> to drill in, and <b>‹</b> to go back. The widget keeps showing whichever view you left it on.<br>
+• <b>Searches with no space</b> show “—” and stay in your saved order. Nothing is re-sorted.
+</div>
+
+<script>
+var searches=[
+ {r:"SFO → LHR",c:"PZ",d:"Mar 3–10",f:[["Tue","Mar 3","UA901","787-10",2],["Thu","Mar 5","UA901","787-10",1],["Fri","Mar 6","UA923","777-200",3],["Sun","Mar 8","UA901","787-10",2],["Mon","Mar 9","UA923","777-200",1]]},
+ {r:"EWR → NRT",c:"PZ",d:"Apr 12–19",f:[["Sun","Apr 12","UA79","787-10",1],["Wed","Apr 15","UA79","787-10",2]]},
+ {r:"IAH → FRA",c:"PN",d:"Next 30 days",f:[["Tue","Dec 29","UA46","767-400",4],["Sat","Jan 2","UA46","767-400",2],["Mon","Jan 4","UA46","767-400",3],["Wed","Jan 6","UA46","767-400",1],["Thu","Jan 7","UA46","767-400",2],["Sat","Jan 9","UA46","767-400",2],["Sun","Jan 10","UA46","767-400",5]]},
+ {r:"DEN → HNL",c:"PZ",d:"Feb 14–21",f:[]},
+ {r:"ORD → ZRH",c:"PZ",d:"May 1–8",f:[["Fri","May 1","UA160","787-8",1]]},
+ {r:"SFO → SYD",c:"PZ",d:"Jun 10–24",f:[]}
+];
+function head(w){
+  var spin=w.dataset.refreshing?" spin":"";
+  var age=w.dataset.refreshing?"Refreshing…":"Data 2h ago";
+  return '<div class="hd"><div class="ttl">✈ Upgrades</div><div class="age">'+age+'<div class="rf'+spin+'" data-act="refresh"><span>↻</span></div></div></div>';
+}
+function dash(w,large){
+  var n=large?6:3,h=head(w);
+  if(large){
+    var withSpace=searches.filter(function(s){return s.f.length}).length;
+    var flights=searches.reduce(function(a,s){return a+s.f.length},0);
+    h+='<div class="sum"><div class="tile g"><b>'+withSpace+'/'+searches.length+'</b><small>with space</small></div><div class="tile g"><b>'+flights+'</b><small>flights open</small></div><div class="tile"><b>PZ</b><small>top class</small></div></div>';
+  }
+  searches.slice(0,n).forEach(function(s,i){
+    var b=s.f.length?'<span class="bd on">'+s.f.length+' open</span>':'<span class="bd off">—</span>';
+    h+='<div class="it" data-act="open" data-i="'+i+'"><div><div class="rt">'+s.r+'</div><div class="dt">'+s.c+' · '+s.d+'</div></div><div style="display:flex;align-items:center">'+b+'<span class="chev">›</span></div></div>';
+  });
+  if(!large)return h;
+  return h+'<div class="ft"><span>'+searches.length+' saved searches</span><a href="#">Open AFSS ›</a></div>';
+}
+function detail(w,large,i){
+  var s=searches[i],n=large?6:3;
+  var h='<div class="hd"><div class="back" data-act="back">‹ <span class="rt">'+s.r+'</span></div><div class="age">'+s.c+' · '+s.d+'</div></div>';
+  if(!s.f.length)h+='<div class="dt" style="padding:18px 2px">No upgrade space yet for these dates.</div>';
+  s.f.slice(0,n).forEach(function(f){
+    h+='<div class="fl"><div class="d">'+f[1]+'<small>'+f[0]+'</small></div><div class="n">'+f[2]+'<small>'+f[3]+'</small></div><span class="seats">'+s.c+' '+f[4]+'</span></div>';
+  });
+  var more=s.f.length>n?'+'+(s.f.length-n)+' more':'Data 2h ago';
+  return h+'<div class="ft"><span>'+more+'</span><a href="#">Open in app ›</a></div>';
+}
+function render(w){
+  var large=w.dataset.size==="large",v=w.dataset.view;
+  w.innerHTML=v==="dash"?dash(w,large):detail(w,large,+v);
+}
+document.querySelectorAll(".w").forEach(function(w){
+  render(w);
+  w.addEventListener("click",function(e){
+    var t=e.target.closest("[data-act]");if(!t)return;
+    var a=t.dataset.act;
+    if(a==="open")w.dataset.view=t.dataset.i;
+    else if(a==="back")w.dataset.view="dash";
+    else if(a==="refresh"){
+      if(w.dataset.refreshing)return;
+      w.dataset.refreshing="1";render(w);
+      setTimeout(function(){delete w.dataset.refreshing;render(w)},2000);return;
+    }
+    render(w);
+  });
+});
+</script>
+</body></html>
