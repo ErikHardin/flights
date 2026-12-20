@@ -571,6 +571,12 @@
     .ssm-confirm div{display:flex;gap:8px;margin-top:8px}
     .ssm-confirm button{flex:1;padding:9px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif}
     .ssm-err{color:#e53e3e;font-size:12px;margin-top:10px}
+    .ssm-shared{font-size:11.5px;color:var(--blue-dark);margin-top:3px}
+    .ssm-banner{font-size:12px;font-weight:600;color:var(--blue-dark);background:var(--blue-pale);border:1px solid var(--blue-primary);border-radius:var(--radius-sm);padding:7px 10px;margin-bottom:10px}
+    .ssm-form .filter-input:disabled,.ssm-form .control-select:disabled{opacity:1;color:var(--text);-webkit-text-fill-color:var(--text);cursor:default}
+    .ssm-form .dir-btn:disabled{cursor:default}
+    .ssm-sharebtn,.ssm-sharerow{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;padding:11px;border-radius:var(--radius-sm);border:1.5px solid var(--blue-primary);background:var(--blue-pale);color:var(--blue-dark);font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .ssm-sharerow{font-size:13px;font-weight:500}
     /* Upgrade alerts card, top of UA Upgrades */
     .alert-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px;margin-bottom:12px}
     .alert-head{display:flex;align-items:center;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-text);margin-bottom:4px}
@@ -1118,7 +1124,7 @@
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">UA Upgrades</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:8px;">
-      PlusPoints upgrade space on United flights, with three views. Any of them can be saved: tap &starf; Save, name it, and it appears in the Saved drawer above the controls &mdash; tap a saved row to refill the form and re-run it. To check every setting of a save, rename it, change it or delete it, open the &#9662; menu and choose Edit Saved Searches. Saves sync to your PIN, so they follow you between devices. A date range that starts on the day you saved it is kept as a rolling window and moves with you; a specific range is kept exactly.
+      PlusPoints upgrade space on United flights, with three views. Any of them can be saved: tap &starf; Save, name it, and it appears in the Saved drawer above the controls &mdash; tap a saved row to refill the form and re-run it. To check every setting of a save, rename it, change it or delete it, open the &#9662; menu and choose Edit Saved Searches. From there you can also share a save with other people who use the app: it shows for them under Shared with me, view only, and they can run it. Saves sync to your PIN, so they follow you between devices. A date range that starts on the day you saved it is kept as a rolling window and moves with you; a specific range is kept exactly.
     </p>
     <ul style="font-size:13px;color:var(--grey-text);line-height:1.7;margin-bottom:16px;padding-left:18px;">
       <li><strong>Search</strong> — one route at a time. Search by origin, destination, date range, and aircraft type, with departure and arrival times for each flight.</li>
@@ -6222,9 +6228,14 @@ function cacheSavedSearches() {
 function hydrateSavedSearches() {
   purgeLegacySavedSearches();
   savedSearches = [];
+  sharedSearches = [];
   alertSeen = {};
   var scope = savedScope();
   if (!scope) return;               // showing nothing beats showing someone else's
+  try {
+    var sh = JSON.parse(localStorage.getItem(ssKey(scope))||"[]");
+    if (Array.isArray(sh)) sharedSearches = sh;
+  } catch(e) {}
   try {
     var saved = JSON.parse(localStorage.getItem(savedKey(scope))||"[]");
     if (Array.isArray(saved)) savedSearches = saved;
@@ -6256,6 +6267,8 @@ async function loadSavedSearches() {
     renderSavedDrawers();
   } catch(e) {
     savedLoaded = false;                          // transient — retry on next open
+  } finally {
+    if (currentUserId === forUser) ssPull();      // shared both ways, once the list is in
   }
 }
 
@@ -6268,6 +6281,7 @@ function persistSavedSearches() {
   // Only this field: the same record holds the alert state and the texting job's notes.
   fbPatch("/saved_searches/" + currentUserId, { searches: JSON.stringify(savedSearches) })
     .catch(function(){ /* offline; the mirror already has it */ });
+  ssSync();
 }
 
 // ── Capture ──
@@ -6384,6 +6398,8 @@ function submitSaveSearch() {
 
 function deleteSavedSearch(ev, id) {
   if (ev) ev.stopPropagation();
+  var gone = savedSearches.filter(function(r){ return r.id === id; })[0];
+  if (gone && gone.shareId) ssDeleteDoc(gone.shareId);   // gone for the people it was shared with too
   savedSearches = savedSearches.filter(function(r){ return r.id !== id; });
   persistSavedSearches();
 }
@@ -6402,7 +6418,7 @@ function recallDates(r) {
 }
 
 function recallSearch(id) {
-  var r = savedSearches.filter(function(x){ return x.id === id; })[0];
+  var r = savedSearches.concat(sharedSearches).filter(function(x){ return x.id === id; })[0];
   if (!r) return;
   var d = recallDates(r);
 
@@ -6472,11 +6488,12 @@ function toggleSavedDrawer(view) {
 
 function savedDrawerHTML(view) {
   var mine = savedSearches.filter(function(r){ return r.view === view; });
+  var theirs = sharedSearches.filter(function(r){ return r.view === view; });
   var open = !!savedOpen[view];
-  if (!mine.length) return '';
+  if (!mine.length && !theirs.length) return '';
   return '<div class="saved-drawer">'+
     '<div class="saved-head" onclick="toggleSavedDrawer(\''+view+'\')">'+
-      '<span>Saved · '+mine.length+'</span>'+
+      '<span>Saved · '+(mine.length + theirs.length)+'</span>'+
       '<span class="saved-chev'+(open ? ' open' : '')+'">▾</span>'+
     '</div>'+
     (open ? '<div class="saved-body">'+mine.map(function(r){
@@ -6485,6 +6502,13 @@ function savedDrawerHTML(view) {
         '<div class="saved-detail">'+savedSubtitle(r)+'</div></div>'+
         '<div class="saved-actions">'+alertBellHTML(r)+
         '<div class="saved-del" onclick="deleteSavedSearch(event,\''+r.id+'\')">✕</div></div>'+
+      '</div>';
+    }).join("")+
+    // Shared with me: tap to run; the ▾ menu's Edit Saved Searches shows them in full.
+    theirs.map(function(r){
+      return '<div class="saved-item" onclick="recallSearch(\''+r.id+'\')">'+
+        '<div><div class="saved-airports">'+escapeHTMLText(r.name)+'</div>'+
+        '<div class="saved-detail">From '+escapeHTMLText(ssShort(r.ownerName) || "someone")+' · '+savedSubtitle(r)+'</div></div>'+
       '</div>';
     }).join("")+
     (currentUserId ? '' : '<div class="saved-detail" style="padding-top:8px">On this device only — no account signed in.</div>')+
@@ -6523,7 +6547,7 @@ function openSavedManager() {
   smEdit = null;
   renderSavedManager();
   document.getElementById("savedMgrModal").style.display = "flex";
-  if (currentUserId) loadSavedSearches();
+  if (currentUserId) { loadSavedSearches(); ssPull(); }
 }
 function closeSavedManager() {
   smEdit = null;
@@ -6574,7 +6598,7 @@ function renderSavedManager() {
   if (!el) return;
   if (smEdit) { el.innerHTML = savedEditHTML(); return; }
   var html = '<div class="ssm-head"><h3>Saved searches</h3><button type="button" class="ssm-link" onclick="closeSavedManager()">Done</button></div>';
-  if (!savedSearches.length) {
+  if (!savedSearches.length && !sharedSearches.length) {
     html += '<div class="ssm-empty">Nothing saved yet. In UA Upgrades, run a search and tap ☆ Save.</div>';
   }
   SM_VIEWS.forEach(function(v){
@@ -6583,10 +6607,20 @@ function renderSavedManager() {
     html += '<div class="ssm-grp">UA Upgrades · ' + v[1] + '</div>' + mine.map(function(r){
       return '<button type="button" class="ssm-item" onclick="openSavedEdit(\'' + r.id + '\')"><div>' +
         '<div class="ssm-name">' + smEsc(r.name) + (r.alert ? ' 🔔' : '') + '</div>' +
+        (r.sharedWith && r.sharedWith.length ? '<div class="ssm-shared">Shared with ' + smEsc(ssPeople(r.sharedWith)) + '</div>' : '') +
         '<div class="ssm-tags">' + savedTags(r).map(function(x){ return '<span class="ssm-tag">' + smEsc(x) + '</span>'; }).join("") + '</div>' +
         '</div><span class="ssm-chev">›</span></button>';
     }).join("");
   });
+  if (sharedSearches.length) {
+    html += '<div class="ssm-grp">Shared with me · ' + sharedSearches.length + '</div>' + sharedSearches.map(function(r){
+      return '<button type="button" class="ssm-item" onclick="openSharedView(\'' + r.id + '\')"><div>' +
+        '<div class="ssm-name">' + smEsc(r.name) + '</div>' +
+        '<div class="ssm-shared">From ' + smEsc(ssShort(r.ownerName) || "someone") + ' · ' + smOptLabel(SM_VIEWS, r.view) + '</div>' +
+        '<div class="ssm-tags">' + savedTags(r).map(function(x){ return '<span class="ssm-tag">' + smEsc(x) + '</span>'; }).join("") + '</div>' +
+        '</div><span class="ssm-chev">›</span></button>';
+    }).join("");
+  }
   if (savedSearches.length && !currentUserId)
     html += '<div class="ssm-empty" style="padding-top:6px">On this device only — no account signed in.</div>';
   el.innerHTML = html;
@@ -6628,9 +6662,19 @@ function openSavedEdit(id) {
   var b = document.getElementById("savedMgrBody"); if (b) b.scrollTop = 0;
 }
 function closeSavedEdit() { smEdit = null; renderSavedManager(); }
+// Someone else's: every setting, view only, with Run and Remove from my list.
+function openSharedView(id) {
+  var r = sharedSearches.filter(function(x){ return x.id === id; })[0];
+  if (!r) return;
+  smEdit = { id:id, view:r.view, draft:savedDraft(r), ro:true, owner:r.ownerName };
+  renderSavedManager();
+  var b = document.getElementById("savedMgrBody"); if (b) b.scrollTop = 0;
+}
+function smRO() { return !!(smEdit && smEdit.ro); }
+function smDis() { return smRO() ? ' disabled' : ''; }
 
 function smSelect(id, list, v) {
-  return '<select class="control-select" id="' + id + '">' + list.map(function(o){
+  return '<select class="control-select" id="' + id + '"' + smDis() + '>' + list.map(function(o){
     return '<option value="' + o[0] + '"' + (String(v) === o[0] ? ' selected' : '') + '>' + smEsc(o[1]) + '</option>';
   }).join("") + '</select>';
 }
@@ -6638,21 +6682,21 @@ function smRegionSelect(id, v, blank) {
   return smSelect(id, [["", blank]].concat(HUB_SCAN_REGIONS.map(function(r){ return [r, regionLabel(r)]; })), v);
 }
 function smText(id, v, ph, keepCase) {
-  return '<input type="text" class="filter-input" id="' + id + '" value="' + escapeAttr(v) + '" placeholder="' + ph + '" autocomplete="off"' + (keepCase ? ' style="text-transform:none"' : '') + ' />';
+  return '<input type="text" class="filter-input" id="' + id + '" value="' + escapeAttr(v) + '" placeholder="' + ph + '" autocomplete="off"' + smDis() + (keepCase ? ' style="text-transform:none"' : '') + ' />';
 }
 function smDate(id, v, disabled) {
-  return '<input type="date" class="filter-input" id="' + id + '" value="' + escapeAttr(v) + '"' + (disabled ? ' disabled style="opacity:.5"' : '') + ' />';
+  return '<input type="date" class="filter-input" id="' + id + '" value="' + escapeAttr(v) + '"' + (disabled ? ' disabled style="opacity:.5"' : smDis()) + ' />';
 }
 function smField(label, inner) { return '<div><label>' + label + '</label>' + inner + '</div>'; }
 function smRow(a, b) { return '<div class="controls-row">' + a + (b || '') + '</div>'; }
 function smSeg(key, opts, v) {
   return '<div class="dir-toggle" style="margin:0 0 8px">' + opts.map(function(o){
-    return '<button type="button" class="dir-btn' + (v === o[0] ? ' on' : '') + '" onclick="smSetDraft(\'' + key + '\',\'' + o[0] + '\')">' + o[1] + '</button>';
+    return '<button type="button" class="dir-btn' + (v === o[0] ? ' on' : '') + '"' + (smRO() ? ' disabled' : ' onclick="smSetDraft(\'' + key + '\',\'' + o[0] + '\')"') + '>' + o[1] + '</button>';
   }).join("") + '</div>';
 }
 function smChips(key, all, on) {
   return '<div class="hub-chips" style="margin-bottom:8px">' + all.map(function(x){
-    return '<span class="hub-chip' + (on.indexOf(x) !== -1 ? ' on' : '') + '" onclick="smToggleChip(\'' + key + '\',\'' + x + '\')">' + x + '</span>';
+    return '<span class="hub-chip' + (on.indexOf(x) !== -1 ? ' on' : '') + '"' + (smRO() ? ' style="cursor:default"' : ' onclick="smToggleChip(\'' + key + '\',\'' + x + '\')"') + '>' + x + '</span>';
   }).join("") + '</div>';
 }
 var SM_TIMES = []; for (var smI = 0; smI <= 48; smI++) SM_TIMES.push([String(smI), smI === 48 ? "12:00 AM (end of day)" : csvTimeStepLabel(smI)]);
@@ -6661,8 +6705,9 @@ function savedEditHTML() {
   var d = smEdit.draft, v = smEdit.view, h = '';
   h += '<div class="ssm-head"><button type="button" class="ssm-link" onclick="closeSavedEdit()">‹ Saved searches</button>' +
        '<span style="font-size:12px;color:var(--grey-light)">' + smOptLabel(SM_VIEWS, v) + '</span></div>';
-  h += '<div class="ssm-form"><h3 style="margin:0 0 10px;font-size:17px">Edit saved search</h3>';
-  h += '<label>Name</label><input type="text" class="filter-input" id="smName" maxlength="40" value="' + escapeAttr(d.name) + '" style="text-transform:none;font-family:\'DM Sans\',sans-serif;font-size:14px" />';
+  h += '<div class="ssm-form"><h3 style="margin:0 0 10px;font-size:17px">' + (smRO() ? 'Shared saved search' : 'Edit saved search') + '</h3>';
+  if (smRO()) h += '<div class="ssm-banner">Shared by ' + smEsc(ssShort(smEdit.owner) || "someone") + ' · view only</div>';
+  h += '<label>Name</label><input type="text" class="filter-input" id="smName" maxlength="40" value="' + escapeAttr(d.name) + '"' + smDis() + ' style="text-transform:none;font-family:\'DM Sans\',sans-serif;font-size:14px" />';
 
   if (v === "search") {
     h += '<div class="ssm-sec">Route</div>' + smSeg("trip", [["one","One way"],["rt","Round trip"]], d.trip);
@@ -6684,26 +6729,37 @@ function savedEditHTML() {
     h += smRow(smField(d.dir === "out" ? "To city" : "From city", smText("smHubDest", d.dest, "e.g. NRT")), smField("or Region", smRegionSelect("smHubRegion", d.region, "—")));
     h += '<label>Hubs</label>' + smChips("hubs", UA_HUBS, d.hubs);
     h += '<div class="ssm-sec">Dates</div>';
-    h += '<label class="ssm-check"><input type="checkbox" id="smRolling"' + (d.rolling ? ' checked' : '') + ' onchange="smSetDraft(\'rolling\', this.checked)" /> Always start from today</label>';
+    h += '<label class="ssm-check"><input type="checkbox" id="smRolling"' + (d.rolling ? ' checked' : '') + ' onchange="smSetDraft(\'rolling\', this.checked)"' + smDis() + ' /> Always start from today</label>';
     h += smRow(smField("Date", smDate("smHubDate", d.rolling ? todayISO() : d.date, d.rolling)), smField("Date window", smSelect("smHubWindow", SM_WINDOW, d.window)));
     h += smRow(smField("Min seats", smSelect("smHubMin", SM_MIN, d.min)));
   } else {
     h += '<div class="ssm-sec">Route</div>';
     h += smRow(smField("From", smText("smOddsFrom", d.from, "e.g. EWR")), smField("To", smText("smOddsTo", d.to, "e.g. LHR")));
     h += '<div class="ssm-sec">Dates</div>';
-    h += '<label class="ssm-check"><input type="checkbox" id="smRolling"' + (d.rolling ? ' checked' : '') + ' onchange="smSetDraft(\'rolling\', this.checked)" /> Rolling window from today</label>';
-    if (d.rolling) h += smRow(smField("Number of days", '<input type="number" class="filter-input" id="smDays" min="1" max="400" value="' + escapeAttr(d.days) + '" />'));
+    h += '<label class="ssm-check"><input type="checkbox" id="smRolling"' + (d.rolling ? ' checked' : '') + ' onchange="smSetDraft(\'rolling\', this.checked)"' + smDis() + ' /> Rolling window from today</label>';
+    if (d.rolling) h += smRow(smField("Number of days", '<input type="number" class="filter-input" id="smDays" min="1" max="400" value="' + escapeAttr(d.days) + '"' + smDis() + ' />'));
     else h += smRow(smField("Start", smDate("smOddsStart", d.start)), smField("End", smDate("smOddsEnd", d.end)));
     h += smRow(smField("Nearby dates", smSelect("smOddsFlex", SM_FLEX, d.flex)), smField("Min seats", smSelect("smOddsMin", SM_MIN, d.min)));
     h += '<label>Upgrade class</label>' + smChips("cls", UPGRADE_CLASSES, [d.cls]);
   }
 
+  if (smRO()) {
+    return h + '<div class="ssm-btns"><button type="button" class="ssm-save" onclick="ssRun(\'' + smEdit.id + '\')">Run search</button></div>' +
+      '<button type="button" class="ssm-del" onclick="ssLeave(\'' + smEdit.id + '\')">Remove from my list</button></div>';
+  }
   if (smEdit.error) h += '<div class="ssm-err">' + smEsc(smEdit.error) + '</div>';
   h += '<div class="ssm-btns"><button type="button" class="ssm-cancel" onclick="closeSavedEdit()">Cancel</button>' +
        '<button type="button" class="ssm-save" onclick="submitSavedEdit()">Save</button></div>';
   var r = savedSearches.filter(function(x){ return x.id === smEdit.id; })[0];
+  // Sharing acts on the saved entry, so it's beside Save rather than inside the form.
+  if (r && currentUserId) {
+    h += r.sharedWith && r.sharedWith.length
+      ? '<button type="button" class="ssm-sharerow" onclick="smReadForm();ssShareOpen(\'' + r.id + '\')"><span class="cmp-avs">' + r.sharedWith.slice(0, 4).map(function(p){ return '<span>' + smEsc(ssInitials(p.name)) + '</span>'; }).join("") + '</span>Shared with ' + smEsc(ssPeople(r.sharedWith)) + ' · Edit</button>'
+      : '<button type="button" class="ssm-sharebtn" onclick="smReadForm();ssShareOpen(\'' + r.id + '\')">📤 Share with people who use the app</button>';
+  }
   if (smEdit.confirmDelete) {
     h += '<div class="ssm-confirm">Delete “' + smEsc(r ? r.name : d.name) + '”?' + (r && r.alert ? ' Its alert is removed too.' : '') +
+         (r && r.sharedWith && r.sharedWith.length ? ' It will also disappear for ' + smEsc(ssPeople(r.sharedWith)) + '.' : '') +
          '<div><button type="button" style="background:#fff;color:var(--grey-text)" onclick="smEdit.confirmDelete=false;renderSavedManager()">Keep</button>' +
          '<button type="button" style="background:#c53030;color:#fff" onclick="deleteSavedFromManager()">Delete</button></div></div>';
   } else {
@@ -6818,6 +6874,219 @@ function deleteSavedFromManager() {
   if (id && alertSeen[id]) { delete alertSeen[id]; persistAlertSeen(); }
   if (id) deleteSavedSearch(null, id);   // persists and redraws the drawers
   renderSavedManager();
+}
+
+// ── Sharing saved searches ──
+// Like sharing a comparison: pick people who use the app, and the search shows
+// for them under Shared with me (in the Saved drawer of its view and on Edit
+// Saved Searches), view only. Changes the owner saves later show for them too.
+//
+// The owner's list (field "searches" on saved_searches/<id>) stays the source
+// for the search itself; each shared one also gets its own record,
+// saved_searches/ssh_<shareId>: type "search", owner, ownerName, name, view,
+// rolling, params, updated, sharedWith (JSON [{id, name}]) and to_<account id>
+// = "1" for each person, so each person finds theirs with one query (the field
+// Compare uses too; each side keeps to its own type). shareId stays the same
+// when an edit gives the search a new id. Someone it's shared with can only
+// take themselves off it; the owner's next look picks that up from the record.
+var sharedSearches = [];   // others' searches shared with me: { id (= shareId), owner, ownerName, name, view, rolling, params, updated }
+var ssSent = {};           // shareId -> the record last sent this session, or "gone"
+var ssShare = null;        // the people picker: { id, users, picked, q, error, busy }
+
+function ssKey(scope) { return "afss_shared_searches_" + scope; }
+function ssToField(id) { return "to_" + String(id).replace(/[^A-Za-z0-9_]/g, "_"); }
+function ssShort(name) {
+  var p = String(name || "").trim().split(/\s+/);
+  return p.length > 1 ? p[0] + " " + p[p.length - 1].charAt(0).toUpperCase() + "." : (p[0] || "");
+}
+function ssInitials(name) {
+  var p = String(name || "").trim().split(/\s+/);
+  return ((p[0] || "").charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : "")).toUpperCase() || "?";
+}
+function ssPeople(list) {
+  var n = list.map(function(p){ return ssShort(p.name); });
+  return n.length <= 2 ? n.join(" and ") : n.slice(0, -1).join(", ") + " and " + n[n.length - 1];
+}
+function ssCacheShared() {
+  var scope = savedScope();
+  if (!scope) return;
+  try { localStorage.setItem(ssKey(scope), JSON.stringify(sharedSearches)); } catch(e) {}
+}
+function ssDocFields(r) {
+  var f = { type:"search", owner:currentUserId, ownerName:currentUserName || "", name:r.name, view:r.view,
+            rolling:JSON.stringify(r.rolling === undefined ? null : r.rolling), params:JSON.stringify(r.params || {}),
+            updated:Date.now(), sharedWith:JSON.stringify(r.sharedWith || []) };
+  (r.sharedWith || []).forEach(function(p){ f[ssToField(p.id)] = "1"; });
+  return f;
+}
+function ssFromDoc(d) {
+  var params = {}, rolling = null;
+  try { params = JSON.parse(d.params || "{}") || {}; } catch(e) {}
+  try { rolling = JSON.parse(d.rolling || "null"); } catch(e) {}
+  return { id:String(d._id).replace(/^ssh_/, ""), owner:d.owner, ownerName:d.ownerName || "", name:d.name || "",
+           view:d.view || "search", rolling:rolling, params:params, updated:+d.updated || 0 };
+}
+function ssDeleteDoc(shareId) {
+  ssSent[shareId] = "gone";
+  fbDelete("/saved_searches/ssh_" + shareId).catch(function(){});
+}
+
+// Send each shared search whose record changed; take down the ones shared with no one now.
+function ssSync() {
+  if (!currentUserId) return;
+  savedSearches.forEach(function(r){
+    if (!r.shareId) return;
+    if (!(r.sharedWith && r.sharedWith.length)) {
+      if (ssSent[r.shareId] !== "gone") ssDeleteDoc(r.shareId);
+      return;
+    }
+    var f = ssDocFields(r), cmp = JSON.stringify(Object.assign({}, f, { updated:0 }));
+    if (ssSent[r.shareId] === cmp) return;
+    ssSent[r.shareId] = cmp;
+    fbSet("/saved_searches/ssh_" + r.shareId, f).then(function(res){
+      if (!res || res.error) delete ssSent[r.shareId];   // try again on the next save
+    }).catch(function(){ delete ssSent[r.shareId]; });
+  });
+}
+
+// Fetch the searches shared with me, and who still has mine.
+var ssPulling = false;
+function ssPull() {
+  var me = currentUserId;
+  if (!me || ssPulling) return;
+  ssPulling = true;
+  Promise.all([fbQuery("saved_searches", "owner", me), fbQuery("saved_searches", ssToField(me), "1")]).then(function(got){
+    if (currentUserId !== me) return;
+    // Mine: someone may have taken themselves off one.
+    var docs = {}, changed = false;
+    got[0].forEach(function(d){ if (d.type === "search") docs[String(d._id).replace(/^ssh_/, "")] = d; });
+    savedSearches.forEach(function(r){
+      if (!r.shareId || !docs[r.shareId]) return;
+      var sw = [];
+      try { sw = JSON.parse(docs[r.shareId].sharedWith || "[]") || []; } catch(e) {}
+      if (JSON.stringify(sw) !== JSON.stringify(r.sharedWith || [])) { r.sharedWith = sw; changed = true; }
+    });
+    sharedSearches = got[1].filter(function(d){ return d.type === "search" && d.owner !== me; }).map(ssFromDoc)
+      .sort(function(a, b){ return (b.updated || 0) - (a.updated || 0); });
+    ssCacheShared();
+    if (changed) persistSavedSearches(); else renderSavedDrawers();
+  }).catch(function(){ /* offline: the device copy stands */ }).then(function(){ ssPulling = false; });
+}
+
+// Run a search from Edit Saved Searches: open it in UA Upgrades, in its own view.
+function ssRun(id) {
+  var r = savedSearches.concat(sharedSearches).filter(function(x){ return x.id === id; })[0];
+  if (!r) return;
+  closeSavedManager();
+  var view = r.view === "hub" || r.view === "odds" ? r.view : "search";
+  if (currentMode === "upgrades" && document.getElementById("csvFilterOrigin")) {
+    setUpgradeView(view); recallSearch(id); window.scrollTo(0, 0);
+    return;
+  }
+  pendingRecallId = id;        // filled in once the fresh panel is up, as from Home
+  upgradeView = view;
+  setMode("upgrades");
+}
+
+// Someone else's: take myself off it. Their copy keeps everyone else.
+function ssLeave(id) {
+  var r = sharedSearches.filter(function(x){ return x.id === id; })[0], me = currentUserId;
+  if (!r || !me) return;
+  if (!confirm("Remove “" + r.name + "” from your list? " + (ssShort(r.ownerName) || "The owner") + " can share it with you again.")) return;
+  sharedSearches = sharedSearches.filter(function(x){ return x.id !== id; });
+  ssCacheShared();
+  smEdit = null;
+  renderSavedDrawers(); renderSavedManager();
+  fbGet("/saved_searches/ssh_" + id).then(function(doc){
+    var sw = [];
+    try { sw = JSON.parse((doc && doc.fields && doc.fields.sharedWith || {}).stringValue || "[]") || []; } catch(e) {}
+    var patch = { sharedWith:JSON.stringify(sw.filter(function(p){ return p.id !== me; })) };
+    patch[ssToField(me)] = "";
+    return fbPatch("/saved_searches/ssh_" + id, patch);
+  }).catch(function(){});
+}
+
+// ── The people picker ──
+function ssShareOpen(id) {
+  var r = savedSearches.filter(function(x){ return x.id === id; })[0];
+  if (!r || !currentUserId) return;
+  ssShare = { id:id, users:null, picked:{}, q:"", error:"", busy:false };
+  ssShareRender();
+  // Names only: the user records also hold PINs, which this has no use for.
+  fbList("approved_users", "pageSize=300&mask.fieldPaths=firstName&mask.fieldPaths=lastName").then(function(list){
+    if (!ssShare) return;
+    ssShare.users = list.filter(function(u){ return u._id !== currentUserId; })
+      .map(function(u){ return { id:u._id, name:((u.firstName || "") + " " + (u.lastName || "")).trim() || "Unnamed" }; })
+      .sort(function(a, b){ return a.name.localeCompare(b.name); });
+    ssShareRender();
+  }).catch(function(){ if (ssShare) { ssShare.error = "Couldn't load the people who use the app. Check the connection and try again."; ssShareRender(); } });
+}
+function ssShareClose() {
+  ssShare = null;
+  var el = document.getElementById("ssShareWrap"); if (el) el.remove();
+}
+function ssShareRec() { return ssShare && savedSearches.filter(function(x){ return x.id === ssShare.id; })[0]; }
+function ssShareRender() {
+  var el = document.getElementById("ssShareWrap");
+  var sh = ssShare, r = ssShareRec();
+  if (!sh || !r) return ssShareClose();
+  if (!el) {
+    el = document.createElement("div"); el.id = "ssShareWrap";
+    // Above the Edit Saved Searches window (z-index 1000).
+    el.innerHTML = '<div class="cmp-dim" style="z-index:1010" onclick="ssShareClose()"></div>' +
+      '<div class="cmp-sheet" style="z-index:1011" role="dialog" aria-label="Share saved search"><div class="cmp-grab"></div>' +
+      '<div class="cmp-head" style="margin-bottom:2px"><h3>Share “' + smEsc(r.name) + '”</h3><button class="cmp-link" onclick="ssShareClose()">Cancel</button></div>' +
+      '<div class="cmp-sm" style="margin:0 2px 8px">It shows for them under Shared with me, in the Saved list of ' + smOptLabel(SM_VIEWS, r.view) + ' in UA Upgrades. Changes you save later show for them too.</div>' +
+      '<input class="cmp-in" type="search" placeholder="Search people" autocomplete="off" oninput="ssShare.q=this.value;ssShareRender()">' +
+      '<div class="cmp-people" id="ssSharePeople"></div><div id="ssShareFoot"></div></div>';
+    document.body.appendChild(el);
+  }
+  var shared = {}; (r.sharedWith || []).forEach(function(p){ shared[p.id] = 1; });
+  var h = "";
+  if (sh.error) h = '<div class="cmp-sm cmp-bad" style="margin:8px 2px">' + smEsc(sh.error) + '</div>';
+  else if (!sh.users) h = '<div class="loading"><div class="spinner"></div>Loading…</div>';
+  else {
+    var q = sh.q.trim().toLowerCase();
+    var list = sh.users.filter(function(u){ return !q || u.name.toLowerCase().indexOf(q) >= 0; });
+    list.sort(function(a, b){ return (shared[b.id] ? 1 : 0) - (shared[a.id] ? 1 : 0); });   // already shared first
+    if (!list.length) h = '<div class="cmp-sm" style="margin:8px 2px">' + (sh.users.length ? "No one matches." : "No one else uses the app yet.") + '</div>';
+    list.forEach(function(u){
+      h += '<div class="cmp-person"' + (shared[u.id] ? "" : ' data-id="' + escapeAttr(u.id) + '" onclick="ssSharePick(this.dataset.id)" role="checkbox" aria-checked="' + (sh.picked[u.id] ? "true" : "false") + '"') + '>' +
+        '<span class="cmp-ini">' + smEsc(ssInitials(u.name)) + '</span><span class="cmp-pn">' + smEsc(u.name) + (shared[u.id] ? '<span class="cmp-sub" style="display:block">Already shared</span>' : "") + '</span>' +
+        (shared[u.id] ? '<button class="cmp-link cmp-ok" data-id="' + escapeAttr(u.id) + '" onclick="ssUnshare(this.dataset.id)">✓ Shared · Remove</button>'
+                      : '<span class="cmp-box' + (sh.picked[u.id] ? " on" : "") + '">' + (sh.picked[u.id] ? "✓" : "") + '</span>') + '</div>';
+    });
+  }
+  document.getElementById("ssSharePeople").innerHTML = h;
+  var n = Object.keys(sh.picked).length;
+  document.getElementById("ssShareFoot").innerHTML = '<button class="search-btn" style="margin:12px 0 0" ' + (n ? "" : "disabled") + ' onclick="ssShareSend()">' +
+    (n ? "Share with " + n + (n === 1 ? " person" : " people") : "Pick people to share with") + '</button>';
+}
+function ssSharePick(id) {
+  if (!ssShare) return;
+  if (ssShare.picked[id]) delete ssShare.picked[id]; else ssShare.picked[id] = 1;
+  ssShareRender();
+}
+function ssShareSend() {
+  var sh = ssShare, r = ssShareRec();
+  if (!sh || !r) return;
+  var add = (sh.users || []).filter(function(u){ return sh.picked[u.id]; });
+  if (!add.length) return;
+  r.sharedWith = r.sharedWith || [];
+  add.forEach(function(u){ if (!r.sharedWith.some(function(p){ return p.id === u.id; })) r.sharedWith.push({ id:u.id, name:u.name }); });
+  if (!r.shareId) r.shareId = "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  ssShareClose();
+  persistSavedSearches();      // saves the list and sends the shared record
+  renderSavedManager();
+}
+function ssUnshare(id) {
+  var r = ssShareRec();
+  if (!r) return;
+  var p = (r.sharedWith || []).filter(function(x){ return x.id === id; })[0];
+  if (!p || !confirm("Stop sharing with " + p.name + "? It will disappear from their list.")) return;
+  r.sharedWith = r.sharedWith.filter(function(x){ return x.id !== id; });
+  persistSavedSearches();
+  ssShareRender(); renderSavedManager();
 }
 
 // ── Upgrade history ──
@@ -12079,7 +12348,8 @@ function cmpPull() {
       own.push(remote[id]);
     });
     cmpGone.forEach(function (id) { cmpDeleteRemote(id); });
-    var shared = got[1].map(cmpFromDoc).filter(function (r) { return r.owner !== me; });
+    // The same to_<id> field marks saved searches shared with me (ssh_ records).
+    var shared = got[1].filter(function (d) { return d.type === "comparison"; }).map(cmpFromDoc).filter(function (r) { return r.owner !== me; });
     cmpAll = { own: own, shared: shared };
     cmpSort(); cmpCache();
     // The open one: point it at the fresh copy, unless its flights are being edited.
