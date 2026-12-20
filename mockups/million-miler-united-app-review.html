@@ -1,0 +1,160 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Million Miler: trips from the United app (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#1b1b1d;--surface:#262628;--surface2:#303033;--border:#414145;--text:#ededed;--grey-text:#b4b4b8;--grey-light:#8c8c92;--blue:#4f8fdc;--blue-pale:#22324a;--blue-dark:#8bb8f0;--green:#5cc98a;--green-pale:#1c3328;--green-border:#2f6b4a;--amber:#e0a245;--amber-pale:#3a2e18;--red:#e57373}
+*{box-sizing:border-box}body{margin:0;background:#111113;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;margin:0 auto 22px;color:var(--grey-text);font-size:14px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:26px;justify-content:center}
+.opt{width:340px}.opt h2{font-size:15px;margin:0 0 4px}.opt p{font-size:12.5px;color:var(--grey-text);line-height:1.5;margin:0 0 12px;min-height:58px}
+.phone{background:var(--bg);border:9px solid #000;border-radius:36px;padding:18px 12px 20px;min-height:700px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.head{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 10px;font-size:17px;font-weight:700}
+.lnk{color:var(--blue-dark);font-size:13px;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px}
+.faded{opacity:.45}
+.big{font-family:'DM Mono',monospace;font-size:19px;font-weight:600}
+.lbl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-light)}
+.sm{font-size:11.5px;color:var(--grey-text);line-height:1.45}.sm b{color:var(--text)}
+.bar{height:8px;border-radius:5px;background:var(--surface2);overflow:hidden;display:flex;margin:8px 0 4px}.bar i{display:block;height:100%}
+.bk{background:repeating-linear-gradient(135deg,#e0a245 0 4px,#b9822f 4px 8px)}
+/* review card */
+.rv{border-color:#3d5a80}
+.rv-top{display:flex;align-items:center;gap:10px}
+.rv-ic{width:30px;height:30px;border-radius:8px;background:#1d2bb5;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}
+.rv-t{flex:1;min-width:0}.rv-t b{display:block;font-size:13.5px}.rv-t span{font-size:11px;color:var(--grey-light)}
+.cnt{display:flex;gap:6px;margin:10px 0 2px}
+.pill{display:inline-block;font-size:10px;font-weight:700;border-radius:10px;padding:2px 8px}
+.pill.g{background:var(--green-pale);color:var(--green)}.pill.a{background:var(--amber-pale);color:var(--amber)}.pill.b{background:var(--blue-pale);color:var(--blue-dark)}
+.sec{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--grey-light);margin:12px 0 2px;text-transform:uppercase;display:flex;justify-content:space-between}
+.item{border-top:1px solid var(--border);padding:10px 0}
+.item:first-of-type{border-top:none}
+.it-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.r{font-family:'DM Mono',monospace;font-size:13px;font-weight:600}
+.mi{font-family:'DM Mono',monospace;font-size:12.5px;font-weight:600;white-space:nowrap}
+.d{font-size:10.5px;color:var(--grey-light);margin-top:2px}
+.why{font-size:11.5px;color:var(--amber);margin-top:5px;line-height:1.4}
+.acts{display:flex;gap:8px;margin-top:8px}
+.btn{flex:1;text-align:center;border-radius:9px;padding:7px 0;font-size:12px;font-weight:700;background:var(--blue);color:#fff}
+.btn.ghost{background:var(--surface2);color:var(--grey-text)}
+.legs{margin-top:3px}
+.leg{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:11px;color:var(--grey-text);padding:1px 0}
+.leg.no{color:var(--grey-light);text-decoration:line-through}
+.leg.q{color:var(--amber)}
+.undo{font-size:10.5px;color:var(--blue-dark);font-weight:600}
+.ok{color:var(--green);font-size:11px;font-weight:700}
+/* fill-in sheet */
+.sheet-t{font-size:15px;font-weight:700;margin:2px 2px 4px}
+.sheet-s{font-size:11.5px;color:var(--grey-text);margin:0 2px 12px;line-height:1.45}
+.lg{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border)}.lg:first-child{border-top:none}
+.lg .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--surface2);color:var(--grey-text);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.lg .n.k{background:var(--green-pale);color:var(--green)}.lg .n.s{background:var(--amber-pale);color:var(--amber)}
+.lg .m{flex:1}
+.src{display:inline-block;font-size:9.5px;font-weight:700;border-radius:8px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.src.u{background:var(--blue-pale);color:var(--blue-dark)}.src.s{background:var(--amber-pale);color:var(--amber)}.src.x{background:#3a1f1f;color:var(--red)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--border);margin-top:4px;padding-top:9px;font-size:12px;color:var(--grey-text)}
+/* log */
+.lrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--border)}.lrow:first-child{border-top:none}
+.lrow .tag{display:inline-block;font-size:9px;font-weight:700;border-radius:6px;padding:0 5px;background:var(--blue-pale);color:var(--blue-dark);margin-left:5px;vertical-align:1px;font-family:'DM Sans',sans-serif}
+.lrow .bkd{color:var(--amber)}
+.toast{background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:12px;padding:9px 11px;font-size:12px;font-weight:600;line-height:1.4;margin-bottom:12px}
+.notes{max-width:1100px;margin:30px auto 0;font-size:13px;color:var(--grey-text);line-height:1.65}.notes b{color:var(--text)}.notes ul{margin:4px 0 12px;padding-left:18px}
+</style></head><body>
+<h1>Million Miler: trips from the United app</h1>
+<div class="intro">A daily shortcut runs United’s <b>Show My Trips</b> and sends each trip to the Worker. Nonstops and one-stop trips whose final arrival time matches a United flight go straight in as booked; anything else waits on this card. The trips here are your real bookings, with distances and connections worked out from the app’s schedule and airport data. Your lifetime total and the top card are left out; nothing in the app has changed.</div>
+<div class="row">
+
+<!-- 1: the review card -->
+<div class="opt"><h2>1 · The card on the Million Miler tab</h2><p>It sits under the top card after a sync brings something new. “Needs you” stays open until each trip is settled; “Added” can be collapsed, and each added trip can be undone.</p>
+<div class="phone">
+ <div class="head">Million Miler <span class="lnk">Settings</span></div>
+ <div class="card faded"><div class="lbl">Lifetime miles</div><div class="big">—</div><div class="bar"><i style="width:40%;background:var(--green)"></i><i class="bk" style="width:9%"></i></div><div class="sm">Top card as it is today</div></div>
+
+ <div class="card rv">
+  <div class="rv-top"><div class="rv-ic">✈︎</div><div class="rv-t"><b>From the United app</b><span>Checked today at 6:02 AM · 6 new trips</span></div></div>
+  <div class="cnt"><span class="pill a">2 need you</span><span class="pill g">4 added</span></div>
+
+  <div class="sec"><span>Needs you</span></div>
+  <div class="item">
+   <div class="it-h"><span class="r">STL → DEN</span><span class="mi">767 mi</span></div>
+   <div class="d">Sun, Feb 7 · UA1541</div>
+   <div class="why">Booked under another traveler’s name. Are you on this trip?</div>
+   <div class="acts"><span class="btn">I’m on it</span><span class="btn ghost">Not me</span></div>
+  </div>
+  <div class="item">
+   <div class="it-h"><span class="r">DEN → MDZ</span><span class="mi">862+ mi</span></div>
+   <div class="d">Wed, May 5 – Thu, May 6 · UA1829 first</div>
+   <div class="legs"><div class="leg"><span>UA1829 DEN → IAH</span><span>862</span></div><div class="leg q"><span>IAH → ? → MDZ</span><span>?</span></div></div>
+   <div class="why">More than one stop: the first flight lands in Houston, and no single United flight from there reaches Mendoza.</div>
+   <div class="acts"><span class="btn">Fill in</span><span class="btn ghost">Skip</span></div>
+  </div>
+
+  <div class="sec"><span>Added as booked</span><span>Hide</span></div>
+  <div class="item">
+   <div class="it-h"><span class="r">DEN → IAH → LHR</span><span class="mi">5,686 mi</span></div>
+   <div class="d">Tue, Dec 22 · <span class="undo">Undo</span></div>
+   <div class="legs"><div class="leg"><span>UA1720 DEN → IAH</span><span>862</span></div><div class="leg"><span>UA5 IAH → LHR</span><span>4,824</span></div></div>
+  </div>
+  <div class="item">
+   <div class="it-h"><span class="r">DEN → LAX → HKG</span><span class="mi">8,107 mi</span></div>
+   <div class="d">Thu, Feb 25 · <span class="undo">Undo</span></div>
+   <div class="legs"><div class="leg"><span>UA1638 DEN → LAX</span><span>860</span></div><div class="leg"><span>UA152 LAX → HKG</span><span>7,247</span></div></div>
+  </div>
+  <div class="item">
+   <div class="it-h"><span class="r">SFO → DEN</span><span class="mi">966 mi</span></div>
+   <div class="d">Thu, Mar 11 · UA2094 · <span class="undo">Undo</span></div>
+  </div>
+  <div class="item">
+   <div class="it-h"><span class="r">EZE → IAH → DEN</span><span class="mi">5,940 mi</span></div>
+   <div class="d">Tue, May 11 · <span class="undo">Undo</span></div>
+   <div class="legs"><div class="leg"><span>UA818 EZE → IAH</span><span>5,078</span></div><div class="leg"><span>UA2112 IAH → DEN</span><span>862</span></div></div>
+  </div>
+ </div>
+</div></div>
+
+<!-- 2: fill in -->
+<div class="opt"><h2>2 · “Fill in” on the Mendoza trip</h2><p>The first flight comes from the United app. The app suggests the rest from the schedule: the United flight to Buenos Aires that fits, then the last leg, which United doesn’t fly, so it’s crossed out and doesn’t count.</p>
+<div class="phone">
+ <div class="head"><span class="lnk">‹ Back</span><span style="font-size:15px">Fill in trip</span><span style="width:40px"></span></div>
+ <div class="sheet-t">Denver → Mendoza</div>
+ <div class="sheet-s">Leaves Wed, May 5 · arrives Thu, May 6 at 1:05 PM (from the United app)</div>
+ <div class="card">
+  <div class="lg"><span class="n k">1</span><div class="m"><div class="it-h"><span class="r">UA1829 DEN → IAH</span><span class="mi">862</span></div><div class="d">1:35 PM → 4:56 PM<span class="src u">United app</span></div></div></div>
+  <div class="lg"><span class="n s">2</span><div class="m"><div class="it-h"><span class="r">UA819 IAH → EZE</span><span class="mi">5,078</span></div><div class="d">8:20 PM → 8:00 AM +1<span class="src s">Suggested</span></div></div></div>
+  <div class="lg"><span class="n s">3</span><div class="m"><div class="it-h"><span class="r" style="color:var(--grey-light);text-decoration:line-through">EZE → MDZ</span><span class="mi" style="color:var(--grey-light);text-decoration:line-through">604</span></div><div class="d">Arrives 1:05 PM<span class="src x">Not United</span></div></div></div>
+  <div class="tot"><span>Counts toward lifetime</span><span class="mi" style="color:var(--text)">5,940 mi</span></div>
+ </div>
+ <div class="sm" style="margin:0 2px 10px">Tap a leg to change its flight number or airports.</div>
+ <div class="acts"><span class="btn">Add these legs</span></div>
+ <div class="acts"><span class="btn ghost">+ Add a leg</span></div>
+</div></div>
+
+<!-- 3: the result -->
+<div class="opt"><h2>3 · After it’s settled</h2><p>A short message when you open the tab, and the card goes away once nothing needs you. Trips from the United app carry a small tag in the log and count once their date passes, like any other booked flight.</p>
+<div class="phone">
+ <div class="head">Million Miler <span class="lnk">Settings</span></div>
+ <div class="toast">✈︎ 6 trips from the United app added · 27,406 mi booked</div>
+ <div class="card faded"><div class="lbl">Lifetime miles</div><div class="big">—</div><div class="bar"><i style="width:40%;background:var(--green)"></i><i class="bk" style="width:12%"></i></div><div class="sm">Booked part of the bar grows</div></div>
+ <div class="sec" style="margin:14px 2px 5px"><span>Booked</span><span>27,406 mi</span></div>
+ <div class="card" style="padding:2px 12px">
+  <div class="lrow"><div><div class="r">DEN → IAH<span class="tag">United app</span></div><div class="d">Dec 22 · UA1720</div></div><span class="mi bkd">862</span></div>
+  <div class="lrow"><div><div class="r">IAH → LHR<span class="tag">United app</span></div><div class="d">Dec 22 · UA5</div></div><span class="mi bkd">4,824</span></div>
+  <div class="lrow"><div><div class="r">STL → DEN<span class="tag">United app</span></div><div class="d">Feb 7 · UA1541</div></div><span class="mi bkd">767</span></div>
+  <div class="lrow"><div><div class="r">DEN → LAX<span class="tag">United app</span></div><div class="d">Feb 25 · UA1638</div></div><span class="mi bkd">860</span></div>
+  <div class="lrow"><div><div class="r">LAX → HKG<span class="tag">United app</span></div><div class="d">Feb 25 · UA152</div></div><span class="mi bkd">7,247</span></div>
+  <div class="lrow"><div><div class="r">SFO → DEN<span class="tag">United app</span></div><div class="d">Mar 11 · UA2094</div></div><span class="mi bkd">966</span></div>
+  <div class="lrow"><div><div class="r">DEN → IAH<span class="tag">United app</span></div><div class="d">May 5 · UA1829</div></div><span class="mi bkd">862</span></div>
+  <div class="lrow"><div><div class="r">IAH → EZE</div><div class="d">May 5 · UA819</div></div><span class="mi bkd">5,078</span></div>
+  <div class="lrow"><div><div class="r">EZE → IAH<span class="tag">United app</span></div><div class="d">May 11 · UA818</div></div><span class="mi bkd">5,078</span></div>
+  <div class="lrow"><div><div class="r">IAH → DEN<span class="tag">United app</span></div><div class="d">May 12 · UA2112</div></div><span class="mi bkd">862</span></div>
+ </div>
+</div></div>
+
+</div>
+<div class="notes">
+<b>How each trip was sorted</b>
+<ul>
+<li><b>Nonstop</b> (first flight lands at the destination): SFO → DEN.</li>
+<li><b>One stop, matched by arrival time:</b> UA1720 lands at IAH and UA5 reaches LHR at 10:15 AM, the trip’s last time; UA1638 lands at LAX and UA152 reaches HKG at 7:15 PM (UA820 arrives at 7:00 AM, so it’s ruled out); UA818 lands at IAH and UA2112 reaches DEN at 8:55 AM.</li>
+<li><b>Needs you:</b> a trip booked under someone else’s first name (the shortcut can’t see whether you’re the “+1”), and trips with two or more stops, a non-United leg, or no matching arrival.</li>
+</ul>
+Screen 3 assumes you tapped “I’m on it” for St. Louis and “Add these legs” for Mendoza. Award, Basic Economy and partner-operated flights are still marked by hand in the log, as today; the United app doesn’t say which tickets those are.
+</div>
+</body></html>
