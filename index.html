@@ -667,6 +667,8 @@
     .mm-big{font-family:'DM Mono',monospace;font-size:21px;font-weight:600;color:var(--text)}
     .mm-sm{font-size:11.5px;color:var(--grey-text);line-height:1.45}.mm-sm b{color:var(--text)}
     .mm-bar{height:8px;border-radius:5px;background:var(--surface2);overflow:hidden;display:flex;margin:10px 0 6px}.mm-bar i{display:block;height:100%}
+    .mm-bar i.mm-booked{min-width:3px;background:repeating-linear-gradient(135deg,#e0a245 0 4px,#b9822f 4px 8px)}
+    .mm-note{font-size:10.5px;color:var(--grey-light);margin-top:5px}
     .mm-legend{display:flex;gap:4px 10px;font-size:10.5px;color:var(--grey-text);flex-wrap:wrap}.mm-legend span{display:flex;align-items:center;gap:4px}.mm-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
     .mm-step{display:flex;align-items:center;gap:9px;font-size:12px;margin-top:6px}
     .mm-dot{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10.5px;color:#111;flex:none}
@@ -956,6 +958,17 @@
     .home-rec .when{flex:none;font-size:11px;color:var(--grey-light)}
     .home-pill{flex:none;font-size:10.5px;font-weight:700;border-radius:10px;padding:2px 7px;background:var(--green-pale);color:var(--green)}
     /* Home: the upgrade dashboard */
+    /* Home: the slim Million Miler card */
+    .hmm{display:flex;align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:9px 12px;margin-bottom:12px;font-family:'DM Sans',sans-serif;color:var(--text)}
+    .hmm-ring{position:relative;width:48px;height:48px;flex:none}.hmm-ring svg{transform:rotate(-90deg);display:block}
+    .hmm-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+    .hmm-mid{flex:1;min-width:0}
+    .hmm-lbl{display:flex;justify-content:space-between;gap:8px;font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light)}
+    .hmm-lbl span{letter-spacing:0;text-transform:none;font-weight:500;white-space:nowrap}
+    .hmm-big{font-family:'DM Mono',monospace;font-size:17px;font-weight:600;line-height:1.2}
+    .hmm-sm{font-size:11px;color:var(--grey-text)}.hmm-sm b{color:var(--text)}
+    .hmm .mm-bar{height:5px;margin:5px 0 4px}
+    .hmm-key{display:flex;gap:10px;font-size:9.5px;color:var(--grey-text)}.hmm-key span{display:flex;align-items:center;gap:3px}.hmm-key i{width:7px;height:7px;border-radius:2px;display:inline-block}
     .dash-label{display:flex;justify-content:space-between;align-items:baseline}
     .dash-label span{letter-spacing:0;text-transform:none;font-weight:500}
     .dash-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:4px}
@@ -10507,6 +10520,7 @@ function renderHome(){
   var first=(currentUserName||"").split(" ")[0];
   var html='<div class="home-hi">'+(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(first?", "+escapeHTMLText(first):"")+'</div>'+
            '<div class="home-sub">Where are we looking today?</div>';
+  html+=homeMillionMilerHTML();
   html+=homeDashboardHTML();
   var rows="";
   if(savedScope()) loadRecent().slice(0,4).forEach(function(r,i){
@@ -10853,6 +10867,7 @@ function mmLoad() {
     mmData = s;
     mmCache();
     if (currentMode === "miles" && !mmAdd && !mmPhoto) renderMillionMiler();
+    renderHomeSoon();
   }).catch(function(){ mmLoadedFor = ""; });
 }
 
@@ -10986,28 +11001,66 @@ function renderMillionMiler() {
   el.innerHTML = html;
 }
 
-function mmProgressHtml(t) {
-  var cur = mmCur(), levels = mmProg().levels, L = t.lifetime, next = null, prev = 0;
+// Where lifetime miles L sit between the levels: the next one (null once all
+// are earned), the one before it, the colour, and how far along (0–1).
+function mmLevel(L) {
+  var levels = mmProg().levels, next = null, prev = 0;
   for (var i = 0; i < levels.length; i++) { if (L < levels[i].m) { next = levels[i]; break; } prev = levels[i].m; }
-  var color = next ? next.color : levels[levels.length - 1].color;
-  var frac = next ? (L - prev) / (next.m - prev) : 1, fracB = next ? Math.min(t.booked / (next.m - prev), 1 - frac) : 0;
-  var C = 314.16, a = (frac * C).toFixed(1), b = (fracB * C).toFixed(1);
-  var ring = '<div class="mm-ring"><svg width="118" height="118" viewBox="0 0 118 118">' +
-    '<circle cx="59" cy="59" r="50" fill="none" stroke="var(--surface2)" stroke-width="11"/>' +
-    '<circle cx="59" cy="59" r="50" fill="none" stroke="' + color + '" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + a + ' ' + C + '"/>' +
-    (fracB > 0 ? '<circle cx="59" cy="59" r="50" fill="none" stroke="' + color + '" stroke-opacity=".35" stroke-width="11" stroke-dasharray="' + b + ' ' + C + '" stroke-dashoffset="-' + a + '"/>' : '') +
-    '</svg><div class="mm-ring-c"><b>' + (frac * 100).toFixed(1) + '%</b><span>' +
+  return { next:next, prev:prev, color:next ? next.color : levels[levels.length - 1].color,
+           frac:next ? (L - prev) / (next.m - prev) : 1, levels:levels };
+}
+// Lifetime (the airline's number plus flights flown since) and booked flights,
+// in clearly different colours. Booked is drawn to scale, but never thinner
+// than a sliver, so a few booked flights still show.
+var MM_BOOKED = "#e0a245";
+function mmBarHtml(t, lv) {
+  if (!lv.next) return '';
+  var span = lv.next.m - lv.prev, pct = function(n){ return Math.max(0, Math.min(100, n / span * 100)).toFixed(2) + "%"; };
+  var booked = Math.min(t.booked, lv.next.m - t.lifetime);
+  return '<div class="mm-bar"><i style="width:' + pct(t.lifetime - lv.prev) + ';background:' + lv.color + '"></i>' +
+    (booked > 0 ? '<i class="mm-booked" style="width:' + pct(booked) + '"></i>' : '') + '</div>';
+}
+function mmRingSvg(size, stroke, lv, t) {
+  var r = (size - stroke) / 2, C = 2 * Math.PI * r, c = size / 2;
+  var fracB = lv.next ? Math.min(t.booked / (lv.next.m - lv.prev), 1 - lv.frac) : 0;
+  var a = (lv.frac * C).toFixed(1), b = (fracB * C).toFixed(1);
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">' +
+    '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="var(--surface2)" stroke-width="' + stroke + '"/>' +
+    (fracB > 0 ? '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="' + MM_BOOKED + '" stroke-width="' + stroke + '" stroke-dasharray="' + b + ' ' + C.toFixed(1) + '" stroke-dashoffset="-' + a + '"/>' : '') +
+    '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="' + lv.color + '" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + a + ' ' + C.toFixed(1) + '"/></svg>';
+}
+
+function mmProgressHtml(t) {
+  var cur = mmCur(), L = t.lifetime, lv = mmLevel(L), next = lv.next, prev = lv.prev;
+  var ring = '<div class="mm-ring">' + mmRingSvg(118, 11, lv, t) +
+    '<div class="mm-ring-c"><b>' + (lv.frac * 100).toFixed(1) + '%</b><span>' +
     (next ? (prev ? mmShort(prev) + ' → ' : 'to ') + mmShort(next.m) : 'all levels earned') + '</span></div></div>';
   var right = '<div><div class="mm-lbl">Lifetime miles</div><div class="mm-big">' + mmNum(L) + '</div>' +
-    (next ? '<div class="mm-sm"><b>' + mmNum(next.m - L) + '</b> to ' + mmShort(next.m) + '</div>' : '<div class="mm-sm">' + levels[levels.length - 1].name + '</div>') +
+    (next ? '<div class="mm-sm"><b>' + mmNum(next.m - L) + '</b> to ' + mmShort(next.m) + '</div>' : '<div class="mm-sm">' + lv.levels[lv.levels.length - 1].name + '</div>') +
     (next && t.year > 0 && t.fullYear ? '<div class="mm-sm" style="margin-top:4px">At your pace: <b>~' + mmEta(next.m - L, t.year) + '</b></div>' : '') + '</div>';
-  var span = next ? next.m - prev : 1, pct = function(n){ return Math.max(0, Math.min(100, n / span * 100)).toFixed(2) + "%"; };
-  var bar = next ? '<div class="mm-bar"><i style="width:' + pct(cur.base.miles - prev) + ';background:' + color + '"></i>' +
-    '<i style="width:' + pct(t.flown) + ';background:var(--green)"></i><i style="width:' + pct(Math.min(t.booked, next.m - L)) + ';background:' + color + ';opacity:.35"></i></div>' : '';
-  return '<div class="card"><div class="mm-top">' + ring + right + '</div>' + bar +
-    '<div class="mm-legend"><span><i style="background:' + color + '"></i>' + mmProg().airline + ' says ' + mmNum(cur.base.miles) + ' (' + mmDay(cur.base.date) + ')</span>' +
-    '<span><i style="background:var(--green)"></i>+' + mmNum(t.flown) + ' flown since</span>' +
-    '<span><i style="background:' + color + ';opacity:.35"></i>+' + mmNum(t.booked) + ' booked</span></div></div>';
+  return '<div class="card"><div class="mm-top">' + ring + right + '</div>' + mmBarHtml(t, lv) +
+    '<div class="mm-legend"><span><i style="background:' + lv.color + '"></i>Lifetime ' + mmNum(L) + '</span>' +
+    '<span><i style="background:' + MM_BOOKED + '"></i>+' + mmNum(t.booked) + ' booked</span></div>' +
+    '<div class="mm-note">' + mmProg().airline + '’s number from ' + mmDay(cur.base.date) + ', plus flights flown since.</div></div>';
+}
+
+// The slim card at the top of Home: the same facts as the card above. Shown
+// once a program and a starting number are set; tapping it opens Million Miler.
+function homeMillionMilerHTML() {
+  mmHydrate(); mmLoad();
+  if (!mmScope || !mmProg() || !mmCur().base) return '';
+  var t = mmTotals(), L = t.lifetime, lv = mmLevel(L), next = lv.next;
+  var ring = '<div class="hmm-ring">' + mmRingSvg(48, 5, lv, t) + '<b>' + (lv.frac * 100).toFixed(1) + '%</b></div>';
+  return '<button type="button" class="hmm" onclick="setMode(\'miles\')">' + ring +
+    '<div class="hmm-mid"><div class="hmm-lbl">Million Miler<span>' + mmProg().airline +
+      (next ? ' · ' + (lv.prev ? mmShort(lv.prev) + ' → ' : 'to ') + mmShort(next.m) : '') + '</span></div>' +
+    '<div class="hmm-big">' + mmNum(L) + '</div>' +
+    '<div class="hmm-sm">' + (next ? '<b>' + mmNum(next.m - L) + '</b> to ' + mmShort(next.m) +
+      (t.year > 0 && t.fullYear ? ' · pace <b>~' + mmEta(next.m - L, t.year) + '</b>' : '') : lv.levels[lv.levels.length - 1].name) + '</div>' +
+    mmBarHtml(t, lv) +
+    '<div class="hmm-key"><span><i style="background:' + lv.color + '"></i>Lifetime</span>' +
+      (t.booked ? '<span><i style="background:' + MM_BOOKED + '"></i>+' + mmNum(t.booked) + ' booked</span>' : '') + '</div>' +
+    '</div></button>';
 }
 
 function mmEta(left, perYear, month) {
