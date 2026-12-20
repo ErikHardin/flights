@@ -1152,7 +1152,7 @@
         <input type="password" id="smConnPass" placeholder="Admin passcode" autocomplete="off" style="padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;background:var(--surface2);color:var(--text)" />
         <button class="admin-btn primary" style="flex:none" onclick="startSeatmapConnect()">Connect seat maps</button>
         <div id="smConnStep2" style="display:none;flex-direction:column;gap:8px">
-          <div class="admin-row-s" style="font-size:13px;margin:0">Sign in and approve on seats.aero. It then opens a page that <b>won't load</b> (its address starts with <b>localhost</b>). That's expected: copy that page's whole address and paste it here.</div>
+          <div class="admin-row-s" style="font-size:13px;margin:0">Sign in and approve on seats.aero (it opens in Safari). It then opens a page that <b>won't load</b> (its address starts with <b>localhost</b>). That's expected: copy that page's whole address, come back here, and paste it. Do it within 15 minutes of tapping Connect.</div>
           <input type="text" id="smConnUrl" placeholder="http://localhost:8765/seatmap-callback?code=…" autocomplete="off" style="padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;background:var(--surface2);color:var(--text);text-transform:none" />
           <button class="admin-btn primary" style="flex:none" onclick="finishSeatmapConnect()">Finish</button>
         </div>
@@ -10179,6 +10179,9 @@ async function loadSeatmapStatus() {
     var res = await fetch(WORKER + "/seatmap-status");
     var data = await res.json();
     el.textContent = data.connected ? "Connected" + (data.connected_at ? " · " + formatDate(data.connected_at.slice(0, 10)) : "") : "Not connected";
+    // Keep the paste box up while not connected, so it's there even if the app
+    // was closed and reopened between signing in and pasting.
+    if (!data.connected) document.getElementById("smConnStep2").style.display = "flex";
   } catch(e) {
     el.textContent = "Couldn't check";
   }
@@ -10187,15 +10190,20 @@ async function loadSeatmapStatus() {
 async function startSeatmapConnect() {
   var pass = document.getElementById("smConnPass").value;
   if (!pass) return smConnMsg("Enter the admin passcode first.", true);
-  // Open the window now, while the tap still counts, then point it at seats.aero.
-  var win = window.open("", "_blank");
+  // In the iPhone app a new window would replace the app's page with seats.aero,
+  // leaving no way back from the localhost page. Send the sign-in to Safari
+  // instead (x-safari-, which the app hands to Safari), so the app stays here.
+  // In a browser, open the window now, while the tap still counts.
+  var win = nativeApp ? null : window.open("", "_blank");
   smConnMsg("");
   try {
     var res = await fetch(WORKER + "/seatmap-connect", { method:"POST", headers:{ "Content-Type":"application/json" },
                                                          body: JSON.stringify({ passcode: pass }) });
     var data = await res.json();
     if (!res.ok || !data.url) throw new Error(data.error || ("HTTP " + res.status));
-    if (win) win.location.href = data.url; else window.location.href = data.url;
+    if (nativeApp) window.location.href = "x-safari-" + data.url;
+    else if (win) win.location.href = data.url;
+    else window.location.href = data.url;
     document.getElementById("smConnStep2").style.display = "flex";
   } catch(e) {
     if (win) win.close();
