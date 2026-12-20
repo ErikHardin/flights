@@ -45,6 +45,13 @@ h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;mar
 .morelink{font-size:11px;color:var(--blue-dark);font-weight:600;padding:5px 0 2px}
 .cls{font-size:10.5px;color:var(--grey-light);margin-top:5px}.cls b{color:var(--green)}.cls i{font-style:normal;color:#e57373}
 .phone{height:auto;min-height:760px}.phone:after{display:none}
+.tb{border-radius:8px;padding:8px 10px;font-size:12px;font-weight:600;margin:8px 0 7px}
+.tb.ok{background:var(--green-pale);color:var(--green);border:1px solid #2f6b4a}
+.tc{background:var(--bg);border:1px solid var(--border);border-radius:10px;margin-bottom:6px;overflow:hidden}
+.tc-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-left:4px solid var(--green)}
+.tc-h.wait{border-left-color:#f59e0b}
+.tc-code{font-family:'DM Mono',monospace;font-size:14px;font-weight:600}.tc-code span{font-family:'DM Sans';font-size:11.5px;font-weight:500;color:var(--grey-text);margin-left:7px}
+.tc-sub{font-size:11px;color:var(--grey-text);margin-top:1px}.tc-ok{color:var(--green)}.tc-one{color:#f0b44c}.tc-chev{color:var(--grey-light)}
 </style></head><body>
 <h1>Home screen: upgrade dashboard with your saved searches</h1>
 <div class="intro">Your two saved upgrade searches, run against the upgrade data saved at 7:41 AM today (Dec 20). The flights, seats and counts are real; only the layout is a mockup.</div>
@@ -58,10 +65,7 @@ h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;mar
     <div class="ds"><div class="dtop"><div><div class="dname">Southeast Asia 2027 PZ+IN</div><div class="dsub">North America → Asia · Feb 23 – Feb 24</div></div><div class="num"><b>11</b><small>flights</small></div></div>
       <div class="cls"><b>IN 11</b> · <i>PZ 0</i></div>
       <div class="fl2"><div class="fr"><span class="dd">Feb 23</span><span class="fn">UA32</span><span class="rt2">LAX→NRT<small>787-9</small></span><span class="sv">IN 1</span></div><div class="fr"><span class="dd">Feb 23</span><span class="fn">UA39</span><span class="rt2">LAX→HND<small>787-10</small></span><span class="sv">IN 1</span></div><div class="fr"><span class="dd">Feb 23</span><span class="fn">UA803</span><span class="rt2">IAD→HND<small>777</small></span><span class="sv">IN 4</span></div><div class="morelink">+8 more ›</div></div></div>
-    <div class="ds"><div class="dtop"><div><div class="dname">Mileage Run 1/2027</div><div class="dsub">USA ⇄ Europe · out Jan 14 – Jan 15 · back Jan 17</div></div><div class="num"><b>7 / 7</b><small>out / back</small></div></div>
-      <div class="cls"><b>PZ</b> both ways</div>
-      <div class="fl2"><div class="leg">Out · Jan 14–15 <span>7 flights</span></div><div class="fr"><span class="dd">Jan 14</span><span class="fn">UA122</span><span class="rt2">EWR→LHR<small>777</small></span><span class="sv">PZ 4</span></div><div class="fr"><span class="dd">Jan 14</span><span class="fn">UA70</span><span class="rt2">EWR→AMS<small>767-300</small></span><span class="sv">PZ 9</span></div><div class="fr"><span class="dd">Jan 14</span><span class="fn">UA934</span><span class="rt2">EWR→LHR<small>767-300</small></span><span class="sv">PZ 9</span></div>
-        <div class="leg">Back · Jan 17 <span>7 flights</span></div><div class="fr"><span class="dd">Jan 17</span><span class="fn">UA21</span><span class="rt2">AMS→IAH<small>767-300</small></span><span class="sv">PZ 9</span></div><div class="fr"><span class="dd">Jan 17</span><span class="fn">UA908</span><span class="rt2">AMS→ORD<small>767-300</small></span><span class="sv">PZ 9</span></div><div class="fr"><span class="dd">Jan 17</span><span class="fn">UA919</span><span class="rt2">LHR→IAD<small>777</small></span><span class="sv">PZ 9</span></div><div class="morelink">+8 more ›</div></div></div>
+    <div class="ds"><div class="dtop"><div><div class="dname">Mileage Run 1/2027</div><div class="dsub">USA ⇄ Europe · PZ · out Jan 14 – Jan 15 · back Jan 17</div></div></div><div class="tb ok">✓ 3 cities open both ways — 7 out, 7 back</div><div class="tc"><div class="tc-h ok"><div><div class="tc-code">LHR<span>London</span></div><div class="tc-sub"><b class="tc-ok">✓ Both ways</b> 3 out · 4 back</div></div><span class="tc-chev">▸</span></div></div><div class="tc"><div class="tc-h ok"><div><div class="tc-code">AMS<span>Amsterdam</span></div><div class="tc-sub"><b class="tc-ok">✓ Both ways</b> 2 out · 2 back</div></div><span class="tc-chev">▸</span></div></div><div class="tc"><div class="tc-h ok"><div><div class="tc-code">FRA<span>Frankfurt</span></div><div class="tc-sub"><b class="tc-ok">✓ Both ways</b> 1 out · 1 back</div></div><span class="tc-chev">▸</span></div></div><div class="tc"><div class="tc-h wait"><div><div class="tc-code">CDG<span>Paris</span></div><div class="tc-sub"><b class="tc-one">Out only</b> 1 out · 0 back</div></div><span class="tc-chev">▸</span></div></div></div>
   </div>
   <div class="card"><div class="lbl">Recent</div>
     <div class="rec"><div><b>…</b> <span class="what">· your recent award searches, as today</span></div></div>
@@ -70,7 +74,7 @@ h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;mar
 <div class="notes">
 <b>What the numbers are</b><br>
 • <b>Southeast Asia 2027 PZ+IN:</b> 11 flights from North America to Asia on Feb 23–24 have space. All 11 are IN (premium economy); <b>none have PZ</b> yet. Most seats: UA805 and UA893 SFO→ICN on Feb 23 (9 each) and UA837 SFO→NRT on Feb 23 (7).<br>
-• <b>Mileage Run 1/2027:</b> 7 USA→Europe flights on Jan 14–15 and 7 Europe→USA flights on Jan 17 have PZ space, so there's a round trip available either way. Most flights show 9 seats; UA122 EWR→LHR on Jan 14 shows 4.<br>
-• Rows are in date order, as your saves sort by date. Each search shows its first 3 flights (per direction for a round trip); “+8 more” opens the search in full.<br>
+• <b>Mileage Run 1/2027:</b> 7 out and 7 back with PZ. London (3 out, 4 back), Amsterdam (2/2) and Frankfurt (1/1) work both ways; Paris has an outbound only (UA915 IAD→CDG, Jan 15).<br>
+• Rows are in date order, as your saves sort by date. A one-way search shows its first 3 flights. A round trip shows the same collapsed By city list as its search: both-ways cities first, then the most flights. Tapping “+8 more”, a city or a search's name opens that search in the UA Upgrades tab.<br>
 • Neither save has an alert on, so there's no “new” count.
 </div></body></html>
