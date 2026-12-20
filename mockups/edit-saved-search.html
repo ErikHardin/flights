@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>UA Upgrades — edit a saved search (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f0f4f8; --surface:#fff; --surface2:#e8eef5; --border:#d1dce8;
+    --blue-primary:#3b82c4; --blue-pale:#dbeafe; --blue-dark:#1e5a9c;
+    --grey-text:#4a5568; --grey-light:#8899aa; --text:#1a2533;
+    --green:#059669; --green-pale:#d1fae5; --green-border:#6ee7b7;
+    --red:#c53030; --red-pale:#fee2e2; --red-border:#fca5a5;
+    --shadow:0 2px 12px rgba(59,130,196,.10); --radius:14px; --radius-sm:8px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#dfe6ee;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
+  h1{font-size:20px;margin:0 auto 4px;max-width:1180px}
+  .intro{max-width:1180px;margin:0 auto 22px;color:var(--grey-text);font-size:14px;line-height:1.5}
+  .row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start;max-width:1180px;margin:0 auto}
+  .opt{width:360px}
+  .opt-tag{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue-dark)}
+  .opt h2{font-size:17px;margin:4px 0 6px}
+  .opt p.what{font-size:13px;color:var(--grey-text);line-height:1.5;margin:0 0 12px;min-height:78px}
+  .phone{background:var(--bg);border:10px solid #1a2533;border-radius:38px;padding:14px 12px 18px;height:1040px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.18);position:relative}
+  .sub-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px;margin-bottom:10px}
+  .sub-tab{padding:8px 4px;font-size:12px;font-weight:500;color:var(--grey-text);text-align:center;border-radius:6px}
+  .sub-tab.active{background:var(--surface);color:var(--blue-primary);font-weight:600;box-shadow:var(--shadow)}
+  .drawer{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;box-shadow:var(--shadow)}
+  .dhead{display:flex;justify-content:space-between;padding:10px 12px;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light)}
+  .dbody{padding:0 12px 6px}
+  .item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+  .item:last-child{border-bottom:none}
+  .nm{font-family:'DM Mono',monospace;font-size:14px;font-weight:500}
+  .dt{font-size:11px;color:var(--grey-light);margin-top:2px}
+  .acts{display:flex;gap:6px;align-items:center}
+  .circ{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--grey-text)}
+  .circ.on{border-color:var(--blue-primary);background:var(--blue-pale)}
+  .x{padding:4px 2px;font-size:15px;color:var(--grey-light)}
+  .circ.hl{outline:2px dashed #f59e0b;outline-offset:2px}
+  .card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:12px;margin-bottom:10px}
+  .ghost{height:240px;opacity:.6}
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+  .sheet{background:var(--surface);border-radius:18px 18px 0 0;padding:14px 16px 16px;width:100%;max-height:100%;overflow:hidden}
+  .grab{width:36px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 10px}
+  .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .shead h3{margin:0;font-size:16px}
+  .shead span{font-size:13px;color:var(--grey-text)}
+  .sec{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue-dark);margin:12px 0 6px}
+  label{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-light);margin-bottom:3px}
+  .in{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:7px 9px;font-family:'DM Mono',monospace;font-size:13px;background:var(--surface);min-height:33px}
+  .in.empty{color:var(--grey-light);font-family:'DM Sans',sans-serif}
+  .in.sel::after{content:" ▾";color:var(--grey-light);float:right}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:7px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px;margin-bottom:7px}
+  .seg span{padding:6px 4px;font-size:12px;font-weight:500;color:var(--grey-text);text-align:center;border-radius:6px}
+  .seg span.on{background:var(--surface);color:var(--blue-primary);font-weight:600;box-shadow:var(--shadow)}
+  .chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+  .chip{font-family:'DM Mono',monospace;font-size:12px;padding:4px 9px;border-radius:20px;border:1.5px solid var(--border);color:var(--grey-text)}
+  .chip.on{border-color:var(--blue-primary);background:var(--blue-pale);color:var(--blue-dark);font-weight:600}
+  .roll{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--grey-text);margin-bottom:7px}
+  .tog{width:36px;height:20px;border-radius:10px;background:var(--blue-primary);position:relative}
+  .tog::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+  .tog.off{background:var(--border)} .tog.off::after{left:2px;right:auto}
+  .btns{display:flex;gap:8px;margin-top:12px}
+  .b{flex:1;padding:11px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;text-align:center;border:1.5px solid var(--border);background:var(--surface2)}
+  .b.pri{background:var(--blue-dark);color:#fff;border-color:var(--blue-dark)}
+  .del{margin-top:10px;padding:10px;border-radius:var(--radius-sm);text-align:center;font-size:14px;font-weight:600;color:var(--red);border:1.5px solid var(--red-border);background:var(--red-pale)}
+  .confirm{margin-top:10px;padding:10px;border-radius:var(--radius-sm);border:1.5px solid var(--red-border);background:var(--red-pale);font-size:12.5px;color:var(--red)}
+  .confirm .cb{display:flex;gap:8px;margin-top:8px}
+  .confirm .cb div{flex:1;padding:8px;border-radius:6px;text-align:center;font-weight:600;font-size:13px}
+  .note{font-size:11px;color:var(--grey-light);margin-top:4px}
+</style>
+</head>
+<body>
+<h1>Edit a saved search: every setting, the name, and delete</h1>
+<p class="intro">Each saved row in UA Upgrades gets a ✎ button next to the bell. It opens a sheet with <b>every</b> setting the save holds, including the ones the drawer's one-line summary leaves out (regions, flight #, aircraft, time window, sort, return dates). Change any of them, rename it, or delete it. Save keeps the same entry, so the bell stays on it. Tapping the row itself still just runs it.</p>
+
+<div class="row">
+
+  <!-- 1 drawer -->
+  <div class="opt">
+    <div class="opt-tag">Saved drawer</div>
+    <h2>✎ on each row</h2>
+    <p class="what">The row runs the search, the bell turns the alert on or off, ✕ deletes as it does now, and ✎ opens the edit sheet.</p>
+    <div class="phone" style="height:560px">
+      <div class="sub-tabs"><div class="sub-tab active">Search</div><div class="sub-tab">Hub Scan</div><div class="sub-tab">Odds</div></div>
+      <div class="drawer">
+        <div class="dhead"><span>Saved · 3</span><span>▴</span></div>
+        <div class="dbody">
+          <div class="item"><div><div class="nm">Asia from SFO</div><div class="dt">next 60 days</div></div><div class="acts"><div class="circ on">🔔</div><div class="circ hl">✎</div><div class="x">✕</div></div></div>
+          <div class="item"><div><div class="nm">Summer Europe</div><div class="dt">Jun 1 – Aug 31</div></div><div class="acts"><div class="circ">🔕</div><div class="circ">✎</div><div class="x">✕</div></div></div>
+          <div class="item"><div><div class="nm">IAH ⇄ LHR</div><div class="dt">out Mar 3 – Mar 10 · back Mar 17 – Mar 24</div></div><div class="acts"><div class="circ">🔕</div><div class="circ">✎</div><div class="x">✕</div></div></div>
+        </div>
+      </div>
+      <div class="card ghost"></div>
+    </div>
+  </div>
+
+  <!-- 2 search sheet -->
+  <div class="opt">
+    <div class="opt-tag">Edit sheet · Search</div>
+    <h2>Every field, editable</h2>
+    <p class="what">All the settings the Search view saves, laid out like the form. Blank ones say "Any" so you can see they're not set. Dates that started today show as a rolling window you can switch to fixed dates.</p>
+    <div class="phone">
+      <div class="scrim"><div class="sheet">
+        <div class="grab"></div>
+        <div class="shead"><h3>Edit saved search</h3><span>Search view</span></div>
+        <label>Name</label><div class="in" style="margin-bottom:4px">Asia from SFO</div>
+
+        <div class="sec">Route</div>
+        <div class="seg"><span class="on">One way</span><span>Round trip</span></div>
+        <div class="g2"><div><label>Origin airport</label><div class="in">SFO</div></div><div><label>Dest airport</label><div class="in empty">Any</div></div></div>
+        <div class="g2"><div><label>Origin region</label><div class="in sel empty">Any</div></div><div><label>Dest region</label><div class="in sel">Asia</div></div></div>
+
+        <div class="sec">Class</div>
+        <div class="chips"><span class="chip on">PZ</span><span class="chip on">PN</span><span class="chip">RN</span><span class="chip">IN</span></div>
+
+        <div class="sec">Dates</div>
+        <div class="roll"><span>Rolling: next <b>60</b> days from today</span><div class="tog"></div></div>
+        <div class="g2"><div><label>From</label><div class="in empty">today</div></div><div><label>To</label><div class="in empty">+60 days</div></div></div>
+        <div class="g2"><div><label>Return from</label><div class="in empty">— one way</div></div><div><label>Return to</label><div class="in empty">— one way</div></div></div>
+        <div class="seg"><span class="on">Departs</span><span>Arrives</span></div>
+        <div class="g2"><div><label>Time from</label><div class="in sel">6:00 AM</div></div><div><label>Time to</label><div class="in sel">2:00 PM</div></div></div>
+
+        <div class="sec">Flight</div>
+        <div class="g2"><div><label>Flight #</label><div class="in empty">Any</div></div><div><label>Aircraft</label><div class="in sel">787-9</div></div></div>
+        <div class="g2"><div><label>Min inventory</label><div class="in sel">2+ seats</div></div><div><label>Sort by</label><div class="in sel">Date</div></div></div>
+
+        <div class="btns"><div class="b">Cancel</div><div class="b pri">Save</div></div>
+        <div class="del">Delete saved search</div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- 3 hub + odds + delete -->
+  <div class="opt">
+    <div class="opt-tag">Edit sheet · Hub Scan &amp; Odds</div>
+    <h2>Same sheet, their own fields</h2>
+    <p class="what">Hub Scan and Odds saves open the same sheet with the settings those views keep. Delete asks once before removing the save, and the alert goes with it.</p>
+    <div class="phone">
+      <div class="card">
+        <div class="shead"><h3 style="font-size:14px">Edit · Hub Scan</h3></div>
+        <label>Name</label><div class="in" style="margin-bottom:7px">hubs → Europe</div>
+        <div class="seg"><span class="on">From hubs</span><span>To hubs</span></div>
+        <div class="g2"><div><label>To city</label><div class="in empty">Any</div></div><div><label>Or region</label><div class="in sel">Europe</div></div></div>
+        <label>Hubs</label>
+        <div class="chips"><span class="chip on">EWR</span><span class="chip on">ORD</span><span class="chip on">IAD</span><span class="chip">DEN</span><span class="chip on">IAH</span><span class="chip">LAX</span><span class="chip on">SFO</span><span class="chip">GUM</span></div>
+        <div class="roll"><span>Rolling: from today</span><div class="tog"></div></div>
+        <div class="g2"><div><label>Window</label><div class="in sel">± 3 days</div></div><div><label>Min seats</label><div class="in sel">1+</div></div></div>
+        <div class="btns"><div class="b">Cancel</div><div class="b pri">Save</div></div>
+      </div>
+
+      <div class="card">
+        <div class="shead"><h3 style="font-size:14px">Edit · Odds</h3></div>
+        <label>Name</label><div class="in" style="margin-bottom:7px">EWR → TLV · PZ</div>
+        <div class="g2"><div><label>From</label><div class="in">EWR</div></div><div><label>To</label><div class="in">TLV</div></div></div>
+        <div class="roll"><span>Rolling</span><div class="tog off"></div></div>
+        <div class="g2"><div><label>Start</label><div class="in">May 4</div></div><div><label>End</label><div class="in">May 18</div></div></div>
+        <div class="g2"><div><label>Nearby dates</label><div class="in sel">± 3 days</div></div><div><label>Min seats</label><div class="in sel">1+</div></div></div>
+        <label>Class</label>
+        <div class="chips"><span class="chip on">PZ</span><span class="chip">PN</span><span class="chip">RN</span><span class="chip">IN</span></div>
+        <div class="confirm">Delete “EWR → TLV · PZ”? Its alert is removed too.
+          <div class="cb"><div style="background:#fff;color:var(--grey-text)">Keep</div><div style="background:var(--red);color:#fff">Delete</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
