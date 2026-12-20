@@ -5,11 +5,11 @@
 :root{--bg:#f0f4f8;--surface:#fff;--surface2:#e8eef5;--border:#d1dce8;--blue-primary:#3b82c4;--blue-pale:#dbeafe;--blue-dark:#1e5a9c;--grey-text:#4a5568;--grey-light:#8899aa;--text:#1a2533;--green:#059669;--green-pale:#d1fae5;--green-border:#6ee7b7;--shadow:0 2px 12px rgba(59,130,196,.10);--radius:14px;--radius-sm:8px}
 *{box-sizing:border-box}
 body{margin:0;background:#dfe6ee;font-family:'DM Sans',sans-serif;color:var(--text);padding:28px 16px 48px}
-h1{font-size:20px;margin:0 auto 4px;max-width:1180px}
-.intro{max-width:1180px;margin:0 auto 22px;color:var(--grey-text);font-size:14px;line-height:1.5}
-.row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start;max-width:1180px;margin:0 auto}
-.opt{width:360px}.opt-tag{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue-dark)}
-.opt h2{font-size:17px;margin:4px 0 6px}.opt p.what{font-size:13px;color:var(--grey-text);line-height:1.5;margin:0 0 12px;min-height:96px}
+h1{font-size:20px;margin:0 auto 4px;max-width:1640px}
+.intro{max-width:1640px;margin:0 auto 22px;color:var(--grey-text);font-size:14px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start;max-width:1640px;margin:0 auto}
+.opt{width:370px}.opt-tag{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue-dark)}
+.opt h2{font-size:17px;margin:4px 0 6px}.opt p.what{font-size:13px;color:var(--grey-text);line-height:1.5;margin:0 0 12px;min-height:78px}
 .phone{background:var(--bg);border:10px solid #1a2533;border-radius:38px;padding:14px 12px 18px;height:1000px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.18)}
 .sub-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--surface2);border-radius:var(--radius-sm);padding:3px;margin-bottom:10px}
 .sub-tab{padding:8px 4px;font-size:12px;font-weight:500;color:var(--grey-text);text-align:center;border-radius:6px}.sub-tab.active{background:var(--surface);color:var(--blue-primary);font-weight:600;box-shadow:var(--shadow)}
@@ -40,46 +40,64 @@ label,.lbl{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;tex
 .dh{display:flex;justify-content:space-between;padding:10px 0;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light)}
 .di{padding:8px 0 10px;border-top:1px solid var(--border)}.dn{font-family:'DM Mono',monospace;font-size:13.5px;font-weight:500}.dd{font-size:11px;color:var(--grey-light);margin-top:2px}
 .new{outline:2px dashed #f59e0b;outline-offset:4px;border-radius:8px}
+.link{font-size:12.5px;font-weight:600;color:var(--blue-dark);padding:9px 0 2px}
+.in.set{color:var(--text)}
+.rest{margin-top:12px}
+.chips{display:flex;gap:5px}.chip{font-family:'DM Mono',monospace;font-size:12px;padding:4px 10px;border-radius:20px;border:1.5px solid var(--border);color:var(--grey-light)}.chip.on{border-color:var(--blue-primary);background:var(--blue-pale);color:var(--blue-dark);font-weight:600}
 </style></head><body>
-<h1>UA Upgrades: pick a region, then narrow it to countries</h1>
-<p class="intro">The Origin Region and Dest Region dropdowns become the same region buttons the Search tab uses. Tap a region to search all of it; tick countries underneath to narrow it. The country list for each region is the countries United actually flies to there, taken from the airport data the Route Map already loads, so places missing from the Search tab's short list (Guam, Micronesia, Iceland, Guyana…) are included. Saved searches keep the countries.</p>
+<h1>UA Upgrades: a region picker that collapses, like the Search tab</h1>
+<p class="intro">Closed by default: just the two airport boxes and a <b>Pick a region or country ›</b> link, as on the Search tab. Tapping it opens the region buttons; under a region, tick countries to narrow it (none ticked = the whole region). <b>Done picking regions ‹</b> closes it, and the link then sums up the pick while the airport boxes show the regions. Each region lists the countries United actually serves there (from the airport data the Route Map already loads), most-served first. Hub Scan and Edit Saved Searches get the same picker, and saved searches keep the countries.</p>
 <div class="row">
 
-<div class="opt"><div class="opt-tag">1 · Search view</div><h2>Tap a region: the whole region</h2>
-<p class="what">With no country ticked the search covers every airport in Asia, the same as today. The countries appear under the region, most-served first.</p>
-<div class="phone">
+<div class="opt"><div class="opt-tag">1 · Closed (default)</div><h2>Airports and a link</h2>
+<p class="what">Same as the Search tab: type airports, or tap the link to pick regions. The rest of the form sits right underneath.</p>
+<div class="phone" style="height:560px">
 <div class="sub-tabs"><div class="sub-tab active">Search</div><div class="sub-tab">Hub Scan</div><div class="sub-tab">Odds</div></div>
 <div class="card">
-<div class="pair"><div><label>Origin airport</label><div class="in">e.g. ORD</div></div><div class="swap">⇄</div><div><label>Dest airport</label><div class="in">e.g. LHR</div></div></div>
-<div class="new">
-<div class="region-pick-label">From region</div><div class="region-grid"><div class="region-btn">🌎 North America</div><div class="region-btn active">🇺🇸 USA</div><div class="region-btn">🌎 South America</div><div class="region-btn">🌍 Europe</div><div class="region-btn">🌍 Africa</div><div class="region-btn">🌏 Asia</div><div class="region-btn">🌏 Oceania</div></div>
-<div class="region-pick-label">To region</div><div class="region-grid"><div class="region-btn">🌎 North America</div><div class="region-btn">🇺🇸 USA</div><div class="region-btn">🌎 South America</div><div class="region-btn">🌍 Europe</div><div class="region-btn">🌍 Africa</div><div class="region-btn active">🌏 Asia</div><div class="region-btn">🌏 Oceania</div></div><div class="country-section"><div class="country-section-label">Filter by country <span class="hint">· none ticked = all of Asia</span></div><div class="country-grid"><div class="country-item"><input type="checkbox"><span>Japan</span></div><div class="country-item"><input type="checkbox"><span>South Korea</span></div><div class="country-item"><input type="checkbox"><span>Taiwan</span></div><div class="country-item"><input type="checkbox"><span>Hong Kong</span></div><div class="country-item"><input type="checkbox"><span>China</span></div><div class="country-item"><input type="checkbox"><span>Vietnam</span></div><div class="country-item"><input type="checkbox"><span>Philippines</span></div><div class="country-item"><input type="checkbox"><span>Singapore</span></div><div class="country-item"><input type="checkbox"><span>Thailand</span></div><div class="country-item"><input type="checkbox"><span>India</span></div></div></div>
-<div class="summary">USA → all of Asia</div>
-</div></div>
-</div></div>
-
-<div class="opt"><div class="opt-tag">2 · Narrowed to countries</div><h2>Tick countries: just those</h2>
-<p class="what">Tick Japan and South Korea and the search covers only their airports. Untick them all to go back to the whole region. Tapping the region again, or typing an airport, clears it, as on the Search tab.</p>
-<div class="phone">
-<div class="card">
-<div class="region-pick-label" style="margin-top:0">To region</div><div class="region-grid"><div class="region-btn">🌎 North America</div><div class="region-btn">🇺🇸 USA</div><div class="region-btn">🌎 South America</div><div class="region-btn">🌍 Europe</div><div class="region-btn">🌍 Africa</div><div class="region-btn active">🌏 Asia</div><div class="region-btn">🌏 Oceania</div></div><div class="country-section"><div class="country-section-label">Filter by country <span class="hint">· none ticked = all of Asia</span></div><div class="country-grid"><div class="country-item selected"><input type="checkbox" checked><span>Japan</span></div><div class="country-item selected"><input type="checkbox" checked><span>South Korea</span></div><div class="country-item"><input type="checkbox"><span>Taiwan</span></div><div class="country-item"><input type="checkbox"><span>Hong Kong</span></div><div class="country-item"><input type="checkbox"><span>China</span></div><div class="country-item"><input type="checkbox"><span>Vietnam</span></div><div class="country-item"><input type="checkbox"><span>Philippines</span></div><div class="country-item"><input type="checkbox"><span>Singapore</span></div><div class="country-item"><input type="checkbox"><span>Thailand</span></div><div class="country-item"><input type="checkbox"><span>India</span></div></div></div>
-<div class="summary">USA → Japan, South Korea</div>
+<div class="pair" style="margin-bottom:0"><div><label>Origin airport</label><div class="in">e.g. ORD</div></div><div class="swap">⇄</div><div><label>Dest airport</label><div class="in">e.g. LHR</div></div></div>
+<div class="link new">Pick a region or country ›</div>
+<div class="rest"><label>Dates</label><div class="in">Any dates</div></div>
+<div class="rest"><label>Upgrade class</label><div class="chips"><span class="chip on">PZ</span><span class="chip">PN</span><span class="chip">RN</span><span class="chip">IN</span></div></div>
 </div>
 <div class="btn">Search Upgrades</div>
-<div class="rh"><span>Upgrade availability</span><span>128</span></div><div class="res"><div><div class="route">SFO → NRT</div><div class="sub">UA837 · 787-9 · Sep 3</div></div><span class="seats">PZ 4</span></div><div class="res"><div><div class="route">IAH → NRT</div><div class="sub">UA7 · 787-9 · Sep 4</div></div><span class="seats">PZ 2</span></div><div class="res"><div><div class="route">SFO → ICN</div><div class="sub">UA893 · 787-9 · Sep 4</div></div><span class="seats">PZ 3</span></div><div class="res"><div><div class="route">EWR → HND</div><div class="sub">UA131 · 777-300ER · Sep 6</div></div><span class="seats">PZ 1</span></div><div class="res"><div><div class="route">SFO → KIX</div><div class="sub">UA33 · 787-9 · Sep 7</div></div><span class="seats">PZ 5</span></div>
 </div></div>
 
-<div class="opt"><div class="opt-tag">3 · Hub Scan and saved searches</div><h2>Same picker on Hub Scan</h2>
-<p class="what">Hub Scan's "or Region" dropdown becomes the same buttons and country list. A saved search keeps the countries, shows them in the Saved list, and Edit Saved Searches gets the same picker.</p>
+<div class="opt"><div class="opt-tag">2 · Open</div><h2>Pick regions, then countries</h2>
+<p class="what">The region buttons for each side. Picking a region shows its countries; tick some to narrow it. Tapping the region again, or typing an airport, clears that side.</p>
 <div class="phone">
+<div class="card">
+<div class="pair" style="margin-bottom:0"><div><label>Origin airport</label><div class="in set">USA</div></div><div class="swap">⇄</div><div><label>Dest airport</label><div class="in set">Asia</div></div></div>
+<div class="link">Done picking regions ‹</div>
+<div class="region-pick-label">From region</div><div class="region-grid"><div class="region-btn">🌎 North America</div><div class="region-btn active">🇺🇸 USA</div><div class="region-btn">🌎 South America</div><div class="region-btn">🌍 Europe</div><div class="region-btn">🌍 Africa</div><div class="region-btn">🌏 Asia</div><div class="region-btn">🌏 Oceania</div></div>
+<div class="region-pick-label">To region</div><div class="region-grid"><div class="region-btn">🌎 North America</div><div class="region-btn">🇺🇸 USA</div><div class="region-btn">🌎 South America</div><div class="region-btn">🌍 Europe</div><div class="region-btn">🌍 Africa</div><div class="region-btn active">🌏 Asia</div><div class="region-btn">🌏 Oceania</div></div><div class="country-section"><div class="country-section-label">Filter by country <span class="hint">· none ticked = all of Asia</span></div><div class="country-grid"><div class="country-item selected"><input type="checkbox" checked><span>Japan</span></div><div class="country-item selected"><input type="checkbox" checked><span>South Korea</span></div><div class="country-item"><input type="checkbox"><span>Taiwan</span></div><div class="country-item"><input type="checkbox"><span>Hong Kong</span></div><div class="country-item"><input type="checkbox"><span>China</span></div><div class="country-item"><input type="checkbox"><span>Vietnam</span></div><div class="country-item"><input type="checkbox"><span>Philippines</span></div><div class="country-item"><input type="checkbox"><span>Singapore</span></div><div class="country-item"><input type="checkbox"><span>Thailand</span></div><div class="country-item"><input type="checkbox"><span>India</span></div></div></div>
+</div></div></div>
+
+<div class="opt"><div class="opt-tag">3 · Closed with a pick</div><h2>The link sums it up</h2>
+<p class="what">Closed again, the link reads the pick and the airport boxes show the regions. Tap the link to change it.</p>
+<div class="phone" style="height:760px">
+<div class="sub-tabs"><div class="sub-tab active">Search</div><div class="sub-tab">Hub Scan</div><div class="sub-tab">Odds</div></div>
+<div class="card">
+<div class="pair" style="margin-bottom:0"><div><label>Origin airport</label><div class="in set">USA</div></div><div class="swap">⇄</div><div><label>Dest airport</label><div class="in set">Asia</div></div></div>
+<div class="link new">From USA · To Asia (Japan, South Korea) · change ›</div>
+<div class="rest"><label>Dates</label><div class="in" style="color:var(--text)">Sep 1 – Sep 30, 2027</div></div>
+</div>
+<div class="btn">Search Upgrades</div>
+<div class="rh"><span>Upgrade availability</span><span>128</span></div><div class="res"><div><div class="route">SFO → NRT</div><div class="sub">UA837 · 787-9 · Sep 3</div></div><span class="seats">PZ 4</span></div><div class="res"><div><div class="route">IAH → NRT</div><div class="sub">UA7 · 787-9 · Sep 4</div></div><span class="seats">PZ 2</span></div><div class="res"><div><div class="route">SFO → ICN</div><div class="sub">UA893 · 787-9 · Sep 4</div></div><span class="seats">PZ 3</span></div><div class="res"><div><div class="route">EWR → HND</div><div class="sub">UA131 · 777-300ER · Sep 6</div></div><span class="seats">PZ 1</span></div>
+</div></div>
+
+<div class="opt"><div class="opt-tag">4 · Hub Scan and saved searches</div><h2>Same link on Hub Scan</h2>
+<p class="what">Hub Scan's "or Region" dropdown becomes the same link under To city. Saved searches keep the countries and show them in the Saved list.</p>
+<div class="phone" style="height:560px">
 <div class="sub-tabs"><div class="sub-tab">Search</div><div class="sub-tab active">Hub Scan</div><div class="sub-tab">Odds</div></div>
 <div class="drawer"><div class="dh"><span>Saved · 2</span><span>▴</span></div>
-<div class="di new"><div class="dn">USA ⇄ Asia – Daniel/Jess</div><div class="dd">Japan, South Korea · out Sep 1 – Sep 30 · back Sep 1 – Sep 30</div></div>
+<div class="di"><div class="dn">USA ⇄ Asia – Daniel/Jess</div><div class="dd">Japan, South Korea · out Sep 1 – Sep 30 · back Sep 1 – Sep 30</div></div>
 <div class="di"><div class="dn">hubs → Europe</div><div class="dd">United Kingdom, Ireland · today ± 3 days</div></div></div>
 <div class="card">
-<label>To city</label><div class="in" style="margin-bottom:4px">e.g. NRT</div>
-<div class="region-pick-label">or Region</div><div class="region-grid"><div class="region-btn">🌎 North America</div><div class="region-btn">🇺🇸 USA</div><div class="region-btn">🌎 South America</div><div class="region-btn active">🌍 Europe</div><div class="region-btn">🌍 Africa</div><div class="region-btn">🌏 Asia</div><div class="region-btn">🌏 Oceania</div></div><div class="country-section"><div class="country-section-label">Filter by country <span class="hint">· none ticked = all of Europe</span></div><div class="country-grid"><div class="country-item selected"><input type="checkbox" checked><span>United Kingdom</span></div><div class="country-item"><input type="checkbox"><span>Germany</span></div><div class="country-item"><input type="checkbox"><span>Netherlands</span></div><div class="country-item"><input type="checkbox"><span>France</span></div><div class="country-item"><input type="checkbox"><span>Switzerland</span></div><div class="country-item selected"><input type="checkbox" checked><span>Ireland</span></div><div class="country-item"><input type="checkbox"><span>Portugal</span></div><div class="country-item"><input type="checkbox"><span>Italy</span></div><div class="country-item"><input type="checkbox"><span>Belgium</span></div><div class="country-item"><input type="checkbox"><span>Spain</span></div><div class="country-item"><input type="checkbox"><span>Iceland</span></div></div></div>
-<div class="summary">Hubs → United Kingdom, Ireland</div>
-</div></div></div>
+<label>To city</label><div class="in set">Europe</div>
+<div class="link new">To Europe (United Kingdom, Ireland) · change ›</div>
+<div class="rest"><label>Date</label><div class="in" style="color:var(--text)">Today ± 3 days</div></div>
+</div>
+<div class="btn">Scan Hubs</div>
+</div></div>
 
 </div></body></html>
