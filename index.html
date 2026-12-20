@@ -10012,7 +10012,8 @@ function closeSeatMap() {
 // layout above.
 var SEATMAP_CABINS = ["FIRST", "BUSINESS", "PREMIUM_ECONOMY", "COMFORT_PLUS", "ECONOMY"];
 var SEATMAP_CABIN_NAMES = { FIRST:"First", BUSINESS:"Business", PREMIUM_ECONOMY:"Premium Plus", COMFORT_PLUS:"Economy Plus", ECONOMY:"Economy" };
-var seatmapMemo = {};
+var seatmapMemo = {};   // ctx|cabin -> {data, at}; kept 15 minutes, like the proxy
+var SEATMAP_MEMO_MS = 15 * 60 * 1000;
 var liveSeats = {};   // seat number -> its group, for tap-for-details
 
 function seatFeeText(g) {
@@ -10047,14 +10048,14 @@ function liveSeatMapSheet(title, inner) {
 }
 
 async function fetchSeatmap(ctx, cabin) {
-  var k = ctx + "|" + cabin;
-  if (seatmapMemo[k]) return seatmapMemo[k];
+  var k = ctx + "|" + cabin, m = seatmapMemo[k];
+  if (m && Date.now() - m.at < SEATMAP_MEMO_MS) return m.data;
   var p = ctx.split("|");
   var res = await fetch(WORKER + "/seatmap?flight=" + p[0] + "&origin=" + p[1] + "&destination=" + p[2] +
                         "&date=" + p[3] + "&cabin=" + cabin);
   var data = await res.json().catch(function(){ return {}; });
   if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
-  seatmapMemo[k] = data;
+  seatmapMemo[k] = { data: data, at: Date.now() };
   return data;
 }
 
@@ -10082,6 +10083,20 @@ async function openLiveSeatMap(key, ctx, cabin) {
       : "Couldn't load the live seat map from seats.aero (" + adminEsc(e.message) + ").";
     liveSeatMapSheet(title, '<div class="sm-note">'+sub+'</div><div class="sm-note">'+why+'</div>'+typical);
   }
+}
+
+// How old the map is: seats.aero's own age when the proxy fetched it, plus the
+// time since (it may have come from the proxy's 15-minute cache).
+function seatmapAgeText(data) {
+  if (data.minutes_ago == null) return "";
+  var mins = Number(data.minutes_ago) || 0;
+  var at = Date.parse(data.fetched_at || "");
+  if (!isNaN(at)) mins += Math.max(0, (Date.now() - at) / 60000);
+  mins = Math.floor(mins);
+  if (mins < 1) return "just now";
+  if (mins < 60) return mins + " min ago";
+  var h = Math.floor(mins / 60), r = mins % 60;
+  return h + " hr" + (r ? " " + r + " min" : "") + " ago";
 }
 
 // Splits a cabin's seat letters into blocks between aisles. A block ends at an
@@ -10147,7 +10162,7 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
     return '<b>' + t + '</b> ' + feeSeats[t].seats.sort(seatOrder).join(", ");
   });
   var hasFee = feeList.length > 0;
-  var ago = data.minutes_ago === 0 ? "just now" : data.minutes_ago != null ? data.minutes_ago + " min ago" : "";
+  var ago = seatmapAgeText(data);
   liveSeatMapSheet(title + '<span class="sm-live">LIVE</span>',
     '<div class="sm-note">'+sub+(data.aircraft_name ? ' · '+adminEsc(data.aircraft_name) : '')+
       (ago ? ' · from seats.aero '+ago : '')+'</div>'+
