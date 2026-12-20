@@ -67,8 +67,8 @@ h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;mar
 .tag2{display:inline-block;font-size:10px;font-weight:700;color:#111;background:var(--amber);border-radius:6px;padding:1px 6px;margin:0 0 4px}
 
 .phone{padding-top:0;padding-bottom:140px}
-.hdr{display:flex;justify-content:space-between;align-items:center;margin:0 -12px 10px;padding:14px 16px 10px;border-bottom:1px solid var(--border);background:var(--surface)}
-.apt{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.hdr{display:grid;grid-template-columns:30px 1fr 30px;align-items:center;margin:0 -12px 10px;padding:14px 16px 10px;border-bottom:1px solid var(--border);background:var(--surface)}
+.apt{text-align:center;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
 .chv{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--grey-text);display:flex;align-items:center;justify-content:center;font-size:14px}
 .chv.open{background:var(--blue-pale);border-color:var(--blue);color:var(--blue-dark);transform:rotate(180deg)}
 .dim{position:absolute;inset:55px 0 0 0;background:rgba(0,0,0,.5);z-index:5}
@@ -86,7 +86,7 @@ h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;mar
 <h1>Home screen: ▾ menu and two-row tab bar</h1>
 <div class="intro">Builds on the dashboard mockup. The header buttons move into a ▾ menu, and the bottom bar becomes two rows holding all nine tools, so More goes away. The upgrade data is today's 7:41 AM (real); the Recent rows are placeholders.</div>
 <div class="row">
-<div class="opt" style="width:370px"><h2>Home</h2><p>The top bar keeps only the title and a ▾. The bottom bar has two rows with every tool and no More button.</p><div class="phone"><div class="hdr"><div class="apt">✈ Flight Seat Search</div><div class="chv">▾</div></div>
+<div class="opt" style="width:370px"><h2>Home</h2><p>The top bar keeps only the centered title and a ▾. The bottom bar has two rows with every tool and no More button.</p><div class="phone"><div class="hdr"><div></div><div class="apt">✈️ Hardin Flights ✈️</div><div class="chv">▾</div></div>
   <div class="hi">Good afternoon</div><div class="sub">Where are we looking today?</div>
   <div class="card"><div class="lbl">Upgrade dashboard <span>Data 7:41 AM</span></div>
     <div class="stats" style="grid-template-columns:1fr 1fr"><div class="st"><b>2/2</b><small>searches with space</small></div><div class="st"><b>25</b><small>flights open</small></div></div>
@@ -102,7 +102,7 @@ h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;mar
     <div class="rec"><div><b>USA → Europe</b> <span class="what">· Prem+Biz</span></div><span class="when">Dec 17</span></div>
   </div>
   <div class="tabbar2"><div class="r5"><div class="on"><i>🏠</i>Home</div><div><i>🔎</i>Search</div><div><i>⬆️</i>Upgrades</div><div><i>⚖️</i>Compare</div><div><i>🗺️</i>Route Map</div></div><div class="r4"><div><i>🤝</i>Alliances</div><div><i>💰</i>Points</div><div><i>🔁</i>Transfers</div><div><i>✈️</i>Million Miler</div></div></div></div></div>
-<div class="opt" style="width:370px"><h2>▾ tapped</h2><p>A menu with dark mode, Information, Admin, Change PIN and Sign out. Tap outside it to close.</p><div class="phone"><div class="hdr"><div class="apt">✈ Flight Seat Search</div><div class="chv open">▾</div></div><div class="dim"></div><div class="menu"><div class="mi"><i>🌙</i><div>Dark mode</div><span class="sw on"><b></b></span></div><div class="mi"><i>ℹ️</i><div>Information<small>How each tool works</small></div></div><div class="mi"><i>🛠️</i><div>Admin<small>Shown only for admins</small></div></div><div class="mi"><i>🔑</i><div>Change PIN</div></div><div class="mi out"><i>🚪</i><div>Sign out<small>Signed in on this device</small></div></div></div>
+<div class="opt" style="width:370px"><h2>▾ tapped</h2><p>A menu with dark mode, Information, Admin, Change PIN and Sign out. Tap outside it to close.</p><div class="phone"><div class="hdr"><div></div><div class="apt">✈️ Hardin Flights ✈️</div><div class="chv open">▾</div></div><div class="dim"></div><div class="menu"><div class="mi"><i>🌙</i><div>Dark mode</div><span class="sw on"><b></b></span></div><div class="mi"><i>ℹ️</i><div>Information<small>How each tool works</small></div></div><div class="mi"><i>🛠️</i><div>Admin<small>Shown only for admins</small></div></div><div class="mi"><i>🔑</i><div>Change PIN</div></div><div class="mi out"><i>🚪</i><div>Sign out<small>Signed in on this device</small></div></div></div>
   <div class="hi">Good afternoon</div><div class="sub">Where are we looking today?</div>
   <div class="card"><div class="lbl">Upgrade dashboard <span>Data 7:41 AM</span></div>
     <div class="stats" style="grid-template-columns:1fr 1fr"><div class="st"><b>2/2</b><small>searches with space</small></div><div class="st"><b>25</b><small>flights open</small></div></div>
@@ -120,7 +120,7 @@ h1{font-size:20px;margin:0 auto 4px;max-width:1100px}.intro{max-width:1100px;mar
   <div class="tabbar2"><div class="r5"><div class="on"><i>🏠</i>Home</div><div><i>🔎</i>Search</div><div><i>⬆️</i>Upgrades</div><div><i>⚖️</i>Compare</div><div><i>🗺️</i>Route Map</div></div><div class="r4"><div><i>🤝</i>Alliances</div><div><i>💰</i>Points</div><div><i>🔁</i>Transfers</div><div><i>✈️</i>Million Miler</div></div></div></div></div>
 </div>
 <div class="notes"><b>What changes</b><br>
-• <b>Top bar:</b> “✈ Flight Seat Search” on the left and a ▾ on the right. The 🌙, ℹ️, Admin and Change PIN buttons move into the ▾ menu, along with Sign out.<br>
+• <b>Top bar:</b> “✈️ Hardin Flights ✈️” centered, with a ▾ on the right. The 🌙, ℹ️, Admin and Change PIN buttons move into the ▾ menu, along with Sign out.<br>
 • <b>Menu:</b> Dark mode (a switch), Information, Admin (only for admins, as now), Change PIN, and Sign out (moved from the old More sheet).<br>
 • <b>Bottom bar:</b> two rows. Top: Home, Search, Upgrades, Compare, Route Map. Bottom: Alliances, Points, Transfers, Million Miler. The More button and its sheet are gone.<br>
 • The bar is about 45 points taller, so slightly less of each screen shows above it.<br>
