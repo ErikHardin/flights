@@ -997,9 +997,9 @@
     .home-hi{font-size:22px;font-weight:700;color:var(--text);margin:4px 4px 12px}
     .home-rec{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:none;border:none;border-top:1px solid var(--surface2);padding:9px 0;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text)}
     /* Swiped left, a recent search slides over its Delete button. */
-    .rec-row{position:relative;overflow:hidden;border-top:1px solid var(--surface2)}
+    .rec-row{position:relative;overflow:hidden;touch-action:pan-y;border-top:1px solid var(--surface2)}
     .card-label+.rec-row{border-top:none}
-    .rec-row .home-rec{position:relative;border-top:none;background:var(--surface);transition:transform .18s;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+    .rec-row .home-rec{position:relative;border-top:none;background:var(--surface);transition:transform .18s;-webkit-user-select:none;user-select:none}
     .rec-row.drag .home-rec{transition:none}
     .rec-row.open .home-rec{transform:translateX(-76px)}
     .rec-del{position:absolute;top:0;right:0;bottom:0;width:76px;border:none;background:#dc2626;color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;visibility:hidden}
@@ -11528,6 +11528,7 @@ function recallRecent(i){
   setMode("region");
 }
 function deleteRecent(i){
+  if(recSwiped){ recSwiped=false; return; }   // a swipe that began on Delete
   var list=loadRecent(); list.splice(i,1);
   try{ localStorage.setItem(recentKey(),JSON.stringify(list)); }catch(e){}
   renderHome();
@@ -11536,10 +11537,10 @@ function deleteRecent(i){
 // row, to hide it. A vertical drag stays a scroll (touch-action: pan-y).
 var recRedraw=false;   // a redraw is waiting for the swipe to end
 var REC_DEL_W=76, recSwiped=false;   // recSwiped: the last press moved or closed a row, so its click does nothing
-function recSwipeStart(e,btn){
+function recSwipeStart(e,row){
   recSwiped=false;
   if(e.button) return;
-  var row=btn.parentNode, x0=e.clientX, from=row.classList.contains("open")?-REC_DEL_W:0, x=from;
+  var btn=row.querySelector(".home-rec"), onDelete=e.target.className==="rec-del", x0=e.clientX, from=row.classList.contains("open")?-REC_DEL_W:0, x=from;
   document.querySelectorAll(".rec-row.open").forEach(function(o){ if(o!==row) o.classList.remove("open"); });
   var move=function(ev){
     if(ev.pointerId!==e.pointerId) return;
@@ -11557,7 +11558,7 @@ function recSwipeStart(e,btn){
     document.removeEventListener("pointercancel",end);
     row.classList.remove("drag");
     btn.style.transform="";
-    if(ev.type==="pointerup"&&!recSwiped&&from<0){ recSwiped=true; x=0; }   // a tap on an open row closes it
+    if(ev.type==="pointerup"&&!recSwiped&&!onDelete&&from<0){ recSwiped=true; x=0; }   // a tap on an open row closes it
     if(recSwiped) row.classList.toggle("open",ev.type==="pointerup"?x<-REC_DEL_W/2:from<0);
     if(recRedraw){ recRedraw=false; renderHome(); }
   };
@@ -11599,8 +11600,8 @@ function renderHome(){
   var rows="";
   if(savedScope()) loadRecent().slice(0,4).forEach(function(r,i){
     var cab=(r.cabins||[]).map(function(c){ return {economy:"Eco",premium:"Prem",business:"Biz",first:"First"}[c]||c; }).join("+")||"Any cabin";
-    rows+='<div class="rec-row'+(recentLabel(r)===recOpen?' open':'')+'"><button type="button" class="rec-del" onclick="deleteRecent('+i+')">Delete</button>'+
-      '<button type="button" class="home-rec" onpointerdown="recSwipeStart(event,this)" onclick="recTap('+i+')"><div><b>'+escapeHTMLText(recentLabel(r))+'</b> <span class="what">· '+cab+'</span></div><span class="when">'+homeWhen(r.at)+'</span></button></div>';
+    rows+='<div class="rec-row'+(recentLabel(r)===recOpen?' open':'')+'" onpointerdown="recSwipeStart(event,this)"><button type="button" class="rec-del" onclick="deleteRecent('+i+')">Delete</button>'+
+      '<button type="button" class="home-rec" onclick="recTap('+i+')"><div><b>'+escapeHTMLText(recentLabel(r))+'</b> <span class="what">· '+cab+'</span></div><span class="when">'+homeWhen(r.at)+'</span></button></div>';
   });
   html+='<div class="card"><div class="card-label">Recent</div>'+(rows||'<div class="home-rec" style="cursor:default"><span class="what">Your recent searches will show here.</span></div>')+'</div>';
   el.innerHTML=html;
@@ -11618,7 +11619,7 @@ function renderHomeSoon(){
 // ── Upgrade dashboard ──
 // Every saved upgrade search, run against the loaded upgrade data with the
 // same matcher the alerts use (AlertMatch.hitsFor), so Home shows what each
-// search would show. Opened, a one-way search lists its first flights; a round trip
+// search would show. Opened, a one-way search lists all its flights; a round trip
 // with a region end shows the search's collapsed By city list, whose cities
 // open here (csvTripOpen, shared with the Upgrades tab).
 var HOME_DASH_ROWS=3;
@@ -11665,7 +11666,7 @@ function homeFlightRow(f){
     '<span class="dash-fs">'+homeSeatsHTML(f)+'</span></div>';
 }
 
-// "+N more" opens the rest of a search's list on Home; "Show less" closes it.
+// "+N more" opens the rest of a Hub Scan's or airport-pair round trip's list; "Show less" closes it.
 // Only the search's name goes to UA Upgrades.
 var homeShowAll = {};       // saved search id -> showing every row
 function homeMoreHTML(r,n){
@@ -11778,7 +11779,7 @@ function homeDashSearch(r,data,today,newCount){
 
   var flights=homeFlights(AlertMatch.hitsFor(r,data,today,1));
   return row(flights.length,byClass(flights),
-    '<div class="dash-list">'+flights.slice(0,homeRows(r)).map(homeFlightRow).join("")+homeMoreHTML(r,flights.length-HOME_DASH_ROWS)+'</div>',
+    '<div class="dash-list">'+flights.map(homeFlightRow).join("")+'</div>',
     flights.length>0&&cls.length>1);
 }
 
