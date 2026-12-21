@@ -290,7 +290,7 @@ async function handleRequest(request, ctx) {
     catch (err) { return jsonResponse({ ok: false, error: err.message }, 502); }
   }
 
-  // -- POST /email-log {passcode, to?} - Admin → Emails sent, newest first --
+  // -- POST /email-log {passcode, to?} - Admin → Email history, newest first --
   if (path === "email-log" && request.method === "POST") {
     var el = {};
     try { el = await request.json(); } catch(e) {}

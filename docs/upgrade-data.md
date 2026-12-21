@@ -491,7 +491,7 @@ the time in their zone.
   demand and lists who got an email, who was skipped and any errors.
 - Every email the Worker sends (these, welcomes, temporary PINs, access and
   data update requests) is logged in `SEATMAP_KV` under `email-log:`, with who,
-  subject and time but never the body. **Admin → Emails sent** shows the last
+  subject and time but never the body. **Admin → Email history** shows the last
   200, and each user's page shows theirs.
 - The app sends no texts. Carriers are shutting down their email-to-text
   gateways (Verizon's `vtext.com` and `vzwpix.com` both bounced as "recipient

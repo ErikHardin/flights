@@ -6,7 +6,7 @@
 through `fbGet`, `fbSet`, `fbPatch`, `fbDelete`, `fbList` and `fbQuery`.
 Anything a test does while signed in (search logging, saved searches,
 shares, user activity) lands in real users' data and shows up in
-Admin → Recent searches.
+Admin → Search history.
 
 When you drive the app in Playwright or any other browser test:
 

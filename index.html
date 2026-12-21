@@ -10164,7 +10164,7 @@ function dateSpan(a, b){
 var ADMIN_VIEW_LABELS = { search:"Search", routemap:"Route Map", csv:"UA Upgrades", hub:"Hub Scan", odds:"Odds", pnpz:"Upgrade finder" };
 
 // ── Admin ──
-var adminView = "home";          // home | users | user | edit | emails | bonuses | data
+var adminView = "home";          // home | users | user | edit | bonuses | data
 var adminUserId = "";
 var adminData = null;            // { approved, pending, activity:{id:{…}}, recent }
 var adminError = "";
@@ -10172,6 +10172,7 @@ var adminUserLog = null;         // the open user's searches, newest first
 var adminUserSaved = null;       // the open user's saved searches
 var adminUserEmails = null;      // emails sent to the open user, newest first
 var adminEmails = null;          // emails sent to anyone, newest first
+var adminHistOpen = {};          // which histories are open on the admin home: { searches, emails }
 var adminLogAll = false;
 var adminBusy = {};
 
@@ -10215,7 +10216,7 @@ function refreshAdminButton(){
 
 function openAdmin(){
   if(!isAdmin) return;
-  adminView = "home";
+  adminView = "home"; adminHistOpen = {};
   document.getElementById("adminScreen").style.display = "block";
   document.body.style.overflow = "hidden";
   renderAdmin();
@@ -10236,7 +10237,6 @@ function adminShow(view){
   adminView = view;
   document.getElementById("adminScreen").scrollTop = 0;
   renderAdmin();
-  if(view === "emails") loadAdminEmails();
   if(view === "bonuses") loadTransferBonuses(true).then(renderBonusAdmin);
   if(view === "data") { loadAdminDataStatus(); renderAdminDataSummary(); }
 }
@@ -10347,7 +10347,7 @@ async function loadAdminData(){
 }
 
 function renderAdmin(){
-  var titles = { home:"Admin", users:"Users", user:"User", edit:(adminUserId ? "Edit user" : "Add user"), emails:"Emails sent", bonuses:"Transfer bonuses", data:"Upgrade data" };
+  var titles = { home:"Admin", users:"Users", user:"User", edit:(adminUserId ? "Edit user" : "Add user"), bonuses:"Transfer bonuses", data:"Upgrade data" };
   document.getElementById("adminTitle").textContent = titles[adminView] || "Admin";
   // These two pages are fixed markup, so a file picked or a form half filled survives a redraw.
   document.getElementById("adminBonusWrap").style.display = adminView === "bonuses" ? "flex" : "none";
@@ -10361,7 +10361,6 @@ function renderAdmin(){
   if(adminView === "users") return renderAdminUsers(body);
   if(adminView === "user")  return renderAdminUser(body);
   if(adminView === "edit")  return renderAdminEdit(body);
-  if(adminView === "emails"){ body.innerHTML = '<div class="admin-card">'+adminEmailList(adminEmails, true)+'</div>'; return; }
   renderAdminHome(body);
 }
 
@@ -10378,15 +10377,28 @@ function renderAdminHome(body){
     '</div>'+
     '<div class="admin-card">'+
       '<button class="admin-row" onclick="adminShow(\'users\')"><div class="grow"><div class="admin-row-t">Users</div><div class="admin-row-s">Add, edit and remove users, approve requests, see search history</div></div><span class="admin-chev">›</span></button>'+
-      '<button class="admin-row" onclick="adminShow(\'emails\')"><div class="grow"><div class="admin-row-t">Emails sent</div><div class="admin-row-s">Who was emailed, what and when</div></div><span class="admin-chev">›</span></button>'+
       '<button class="admin-row" onclick="adminShow(\'data\')"><div class="grow"><div class="admin-row-t">Upgrade data</div><div class="admin-row-s">Download and save new upgrade files</div></div><span class="admin-chev">›</span></button>'+
       '<button class="admin-row" onclick="adminShow(\'bonuses\')"><div class="grow"><div class="admin-row-t">Transfer bonuses</div><div class="admin-row-s">Post a bonus for everyone (moved here from the Transfers tab)</div></div><span class="admin-chev">›</span></button>'+
     '</div>'+
-    '<div><div class="admin-label">Recent searches</div><div class="admin-card">'+
-      (d.recent.length ? d.recent.map(adminLogRow.bind(null, true)).join("")
-                       : '<div class="admin-msg">No searches logged yet. They appear here as people search.</div>')+
-    '</div></div>';
+    adminHistory("searches", "Search history", "Who searched, what and when",
+      d.recent.length ? d.recent.map(adminLogRow.bind(null, true)).join("")
+                      : '<div class="admin-msg">No searches logged yet. They appear here as people search.</div>')+
+    adminHistory("emails", "Email history", "Who was emailed, what and when", adminEmailList(adminEmails, true));
   body.innerHTML = html;
+}
+
+// A history on the admin home: a row that opens its list below it.
+function adminHistory(key, title, sub, list){
+  var open = !!adminHistOpen[key];
+  return '<div class="admin-card">'+
+    '<button class="admin-row" aria-expanded="'+open+'" onclick="adminToggleHistory(\''+key+'\')"><div class="grow"><div class="admin-row-t">'+title+'</div><div class="admin-row-s">'+sub+'</div></div>'+
+    '<span class="admin-chev" style="transform:rotate('+(open ? -90 : 90)+'deg)">›</span></button>'+
+    (open ? list : '')+'</div>';
+}
+function adminToggleHistory(key){
+  adminHistOpen[key] = !adminHistOpen[key];
+  renderAdmin();
+  if(key === "emails" && adminHistOpen.emails) loadAdminEmails();
 }
 
 // withName: the cross-user list says who searched, and taps through to them.
@@ -10401,7 +10413,7 @@ function adminLogRow(withName, r){
   return '<div class="admin-log">'+top+'</div>';
 }
 
-// ── Emails sent ──
+// ── Email history ──
 // The Worker sends every email and keeps the log; it answers only to the admin passcode.
 var ADMIN_EMAIL_LABELS = { access:"Access request", welcome:"Welcome", pin:"Temporary PIN", upgrades:"UA Upgrades", data:"Data update" };
 
@@ -10417,7 +10429,7 @@ async function fetchEmailLog(to){
 async function loadAdminEmails(){
   try { adminEmails = await fetchEmailLog(); }
   catch(e){ console.error("Email log failed:", e); adminEmails = "error"; }
-  if(adminView === "emails") renderAdmin();
+  if(adminView === "home") renderAdmin();
 }
 
 // withName: the everyone list says who got it, and taps through to them.
@@ -10549,7 +10561,7 @@ function renderAdminUser(body){
   }
   html += '</div></div>';
 
-  html += '<div><div class="admin-label">Emails sent</div><div class="admin-card">'+adminEmailList(adminUserEmails, false)+'</div></div>';
+  html += '<div><div class="admin-label">Email history</div><div class="admin-card">'+adminEmailList(adminUserEmails, false)+'</div></div>';
 
   var busy = adminBusy[u._id];
   html += '<div style="display:flex;flex-direction:column;gap:8px">'+
