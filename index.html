@@ -75,7 +75,8 @@
     body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overscroll-behavior:none;touch-action:pan-x pan-y}
 
     /* Lock */
-    .lock-screen{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;padding:20px;padding-top:calc(20px + var(--safe-top));padding-bottom:calc(20px + var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .lock-screen{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;z-index:999;padding:20px;padding-top:calc(20px + var(--safe-top));padding-bottom:calc(20px + var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .lock-screen::before,.lock-screen::after{content:"";margin:auto}   /* centred, but scrolls from the top on small phones */
     .lock-icon{font-size:44px;margin-bottom:14px}
     .lock-title{font-size:19px;font-weight:600;color:var(--text);margin-bottom:4px}
     .lock-subtitle{font-size:13px;color:var(--grey-light);margin-bottom:24px}
@@ -88,6 +89,8 @@
     .pin-btn:active{transform:scale(.93);background:var(--surface2)}
     .pin-btn.delete{font-size:18px;color:var(--grey-light)}
     .pin-btn.empty{background:transparent;border-color:transparent;box-shadow:none;cursor:default}
+    .google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:220px;padding:11px 12px;margin:14px 0;flex:none;background:#fff;color:#1f1f1f;border:1px solid #747775;border-radius:22px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer}
+    .google-btn:disabled{opacity:.6;cursor:default}
     .lock-error{font-size:13px;color:#dc2626;margin-top:16px;min-height:20px}
 
     /* Header */
@@ -1090,7 +1093,11 @@
 <div class="lock-screen" id="lockScreen">
   <div class="lock-icon">✈️</div>
   <div class="lock-title">Advanced Flight Seat Search</div>
-  <div class="lock-subtitle">Enter your 4-digit passcode</div>
+  <button type="button" class="google-btn" id="googleBtn" onclick="startGoogleSignIn()">
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+    <span id="googleBtnText">Sign in with Google</span>
+  </button>
+  <div class="lock-subtitle" id="lockSubtitle">or enter your 4-digit passcode</div>
   <div class="pin-display">
     <div class="pin-dot" id="dot0"></div><div class="pin-dot" id="dot1"></div>
     <div class="pin-dot" id="dot2"></div><div class="pin-dot" id="dot3"></div>
@@ -2521,7 +2528,7 @@ function relock(){
 }
 function signOut(){
   closeHeaderMenu();
-  if(!confirm("Sign out? You'll need your PIN to get back in.")) return;
+  if(!confirm("Sign out? You'll need to sign in again to get back in.")) return;
   if(typeof closeAdmin==="function" && document.getElementById("adminScreen").style.display==="block") closeAdmin();
   relock();
   setMode("home");
@@ -2591,6 +2598,102 @@ function migrateAdminSaves(id){
 function pinPress(digit){if(pinEntry.length>=4)return;pinEntry+=digit;updatePinDots(false);if(pinEntry.length===4)verifyPin()}
 function pinDelete(){pinEntry=pinEntry.slice(0,-1);updatePinDots(false);document.getElementById("lockError").textContent=""}
 function updatePinDots(error){for(var i=0;i<4;i++){var d=document.getElementById("dot"+i);d.className="pin-dot";if(error)d.classList.add("error");else if(i<pinEntry.length)d.classList.add("filled")}}
+// Opens the app as this approved_users record, however it was signed in to.
+function unlockAs(user,pin){
+  isAdmin=false;
+  authStore.removeItem("afss_admin");
+  currentUserPin=pin;
+  currentUserId="";                    // force setCurrentUser to rebuild scope
+  // The document id, not the PIN: changing a PIN rewrites this same record,
+  // so anything keyed by PIN would orphan itself on the first change.
+  setCurrentUser(user._id);
+  refreshAdminButton();
+  currentUserName = adminUserName(user);
+  authStore.setItem("afss_uname", currentUserName);
+  recordSignIn(user._id, currentUserName);
+  authStore.setItem("afss_unlocked","1");
+  authStore.setItem("afss_pin",pin);
+  authStarted();
+  document.getElementById("lockScreen").style.display="none";if(currentMode==="home")renderHome();
+  fetchQuotaOnLogin();
+}
+
+// ── Sign in with Google ──
+// Firebase Auth runs the exchange over REST: createAuthUri gives Google's address,
+// Google returns to google-signin.html, which comes back here with ?gsignin=1, and
+// signInWithIdp turns that into a verified email. The approved_users record with
+// that email is then opened exactly as its PIN would. Setup: docs/google-sign-in.md.
+var IDENTITY_BASE = "https://identitytoolkit.googleapis.com/v1/accounts:";
+var GOOGLE_PENDING = "afss_google_pending";     // { sessionId, cont, state } while Google is open
+
+async function identityPost(method, body){
+  var res = await fetch(IDENTITY_BASE + method + "?key=" + FIREBASE_API_KEY,
+    { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) });
+  var data = await res.json();
+  if (!res.ok || data.error) throw new Error((data.error && data.error.message) || "HTTP " + res.status);
+  return data;
+}
+// Google refuses to open in the iPhone app's own web view. Builds that open it
+// outside set afssNativeGoogle; older ones keep the PIN only.
+function googleAvailable(){ return !nativeApp || !!window.afssNativeGoogle; }
+function googleBusy(text){
+  document.getElementById("googleBtn").disabled = !!text;
+  document.getElementById("googleBtnText").textContent = text || "Sign in with Google";
+}
+function googleFailed(msg){ googleBusy(""); document.getElementById("lockError").textContent = msg; }
+window.afssGoogleReset = function(){ googleBusy(""); };        // the app calls this when its Google sheet is closed
+window.addEventListener("pageshow", function(e){ if (e.persisted) googleBusy(""); });
+
+async function startGoogleSignIn(){
+  document.getElementById("lockError").textContent = "";
+  googleBusy("Opening Google…");
+  var cont = REDIRECT_URI + (nativeApp ? "google-signin-app.html" : "google-signin.html");
+  try {
+    var a = await identityPost("createAuthUri", { providerId:"google.com", continueUri:cont, authFlowType:"CODE_FLOW",
+                                                  customParameter:{ prompt:"select_account" } });
+    var to = new URL(a.authUri);
+    if (to.origin !== "https://accounts.google.com") throw new Error("Unexpected sign-in address");
+    localStorage.setItem(GOOGLE_PENDING, JSON.stringify({ sessionId:a.sessionId, cont:cont, state:to.searchParams.get("state") }));
+    window.location.href = to.href;
+  } catch(e) {
+    console.error("Google sign-in:", e);
+    googleFailed("Couldn't open Google sign-in. Use your PIN for now.");
+  }
+}
+
+// Back from Google. Returns true when this page load was that return.
+async function handleGoogleReturn(){
+  var raw = window.location.search.replace(/^\?/, ""), q = new URLSearchParams(raw);
+  if (q.get("gsignin") !== "1") return false;
+  window.history.replaceState({}, document.title, window.location.pathname);
+  var pending = null;
+  try { pending = JSON.parse(localStorage.getItem(GOOGLE_PENDING) || "null"); localStorage.removeItem(GOOGLE_PENDING); } catch(e) {}
+  if (authStore.getItem("afss_unlocked") === "1") return true;
+  if (q.get("error")) { if (q.get("error") !== "access_denied") googleFailed("Google sign-in didn't finish. Try again."); return true; }
+  // Only an answer to the sign-in this device started counts.
+  if (!pending || !pending.state || q.get("state") !== pending.state) { googleFailed("That Google sign-in expired. Try again."); return true; }
+  googleBusy("Signing in…");
+  try {
+    var g = await identityPost("signInWithIdp", { requestUri:pending.cont + "?" + raw.replace(/^gsignin=1&?/, ""),
+                                                  sessionId:pending.sessionId, returnSecureToken:true });
+    var email = String(g.email || "").trim().toLowerCase();
+    if (!email || g.emailVerified !== true) { googleFailed("Google didn't confirm an email address. Use your PIN."); return true; }
+    var users = await fbQuery("approved_users", "email", email);
+    if (users.length !== 1) {
+      googleFailed(users.length ? "More than one account uses " + email + ". Use your PIN." :
+        "No account uses " + email + ". Try another Google account, or use your PIN.");
+      return true;
+    }
+    googleBusy("");
+    unlockAs(users[0], users[0].pin || "");
+    fbPatch("/user_activity/" + users[0]._id, { lastGoogle:new Date().toISOString() }).catch(function(){});
+  } catch(e) {
+    console.error("Google sign-in:", e);
+    googleFailed("Google sign-in didn't work. Try again, or use your PIN.");
+  }
+  return true;
+}
+
 async function verifyPin(){
   try{
     // Check admin passcode via Worker
@@ -2614,25 +2717,7 @@ async function verifyPin(){
     }
     // Check Firebase approved_users
     var users=await fbQuery("approved_users","pin",pinEntry);
-    if(users.length>0){
-      isAdmin=false;
-      authStore.removeItem("afss_admin");
-      currentUserPin=pinEntry;
-      currentUserId="";                    // force setCurrentUser to rebuild scope
-      // The document id, not the PIN: changing a PIN rewrites this same record,
-      // so anything keyed by PIN would orphan itself on the first change.
-      setCurrentUser(users[0]._id);
-      refreshAdminButton();
-      currentUserName = adminUserName(users[0]);
-      authStore.setItem("afss_uname", currentUserName);
-      recordSignIn(users[0]._id, currentUserName);
-      authStore.setItem("afss_unlocked","1");
-      authStore.setItem("afss_pin",pinEntry);
-      authStarted();
-      document.getElementById("lockScreen").style.display="none";if(currentMode==="home")renderHome();
-      fetchQuotaOnLogin();
-      return;
-    }
+    if(users.length>0){ unlockAs(users[0],pinEntry); return; }
     // Invalid PIN
     updatePinDots(true);
     document.getElementById("lockError").textContent="Incorrect passcode";
@@ -2823,7 +2908,13 @@ function init(){
   buildRegionGrids();setDefaultDates();updateAuthUI();updateUpgradeDeepLink();
   renderProgramChips();
   setMode("home");
-  handleOAuthCallback();
+  if(!googleAvailable()){
+    document.getElementById("googleBtn").style.display="none";
+    document.getElementById("lockSubtitle").textContent="Enter your 4-digit passcode";
+  }
+  // Both returns carry ?code: Google's is marked, and anything else is seats.aero's.
+  if(new URLSearchParams(window.location.search).get("gsignin")==="1") handleGoogleReturn();
+  else handleOAuthCallback();
   loadThroughRoutes();
   fetchUpgradeCSV();
   loadAirportRegions();
@@ -10542,6 +10633,7 @@ function renderAdminUser(body){
   var month = new Date(Date.now()-30*864e5).toISOString();
   var info = [
     ["Sign-in", u.tempPin ? "Temporary PIN (reset sent)" : "PIN"],
+    ["Google sign-in", act.lastGoogle ? adminWhen(act.lastGoogle) : "Not used yet"],
     ["Approved", u.approvedAt ? formatDate(u.approvedAt) : "—"],
     ["Last sign-in", act.lastSignIn ? adminWhen(act.lastSignIn) : "Not logged yet"],
     ["Last search", act.lastSearch ? adminWhen(act.lastSearch) : "Not logged yet"],
