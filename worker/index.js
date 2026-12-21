@@ -9,11 +9,10 @@
 //   SEATS_CLIENT_ID      OAuth client ID
 //   SEATS_CLIENT_SECRET  OAuth client secret
 //   AFSS_PASSCODE        admin passcode
-//   ADMIN_GOOGLE_EMAIL   the Google account that is the admin when signed in with
-//                        Google; until it's set, only the passcode is
 //   GITHUB_TOKEN         commits the upgrade data (/update-csv)
 //   RESEND_API_KEY       sends the emails
-//   ADMIN_EMAIL          where access requests and update requests go
+//   ADMIN_EMAIL          where access requests and update requests go, and the
+//                        Google account that is the admin (isAdminRequest)
 //   ANTHROPIC_KEY        Claude API key (Compare tab lookups, Million Miler photos,
 //                        upgrade summary emails)
 //
@@ -520,12 +519,12 @@ var SEATMAP_REDIRECT = "http://localhost:8765/seatmap-callback";
 
 // ── Who is the admin ──
 // A request is the admin's if it carries the passcode, or a Firebase ID token
-// (from Sign in with Google) for the ADMIN_GOOGLE_EMAIL account. Nothing in
+// (from Sign in with Google) for the ADMIN_EMAIL account. Nothing in
 // Firestore counts: anyone could write it there.
 async function isAdminRequest(body) {
   body = body || {};
   if (body.passcode && body.passcode === AFSS_PASSCODE) return true;
-  var admin = typeof ADMIN_GOOGLE_EMAIL === "undefined" ? "" : String(ADMIN_GOOGLE_EMAIL).trim().toLowerCase();
+  var admin = typeof ADMIN_EMAIL === "undefined" ? "" : String(ADMIN_EMAIL).trim().toLowerCase();
   if (!admin || !body.idToken) return false;
   try { return (await googleEmail(body.idToken)) === admin; } catch(e) { return false; }
 }

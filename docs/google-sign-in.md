@@ -7,11 +7,12 @@ approved record is turned away.
 
 ## The admin
 
-The Google account in the Worker's `ADMIN_GOOGLE_EMAIL` variable gets the Admin tools
-when it signs in with Google. Set it in Cloudflare: **Workers & Pages → seats-proxy →
-Settings → Variables and Secrets → Add**, type **Text**, then **Deploy**. It must be the
-same address as on the admin's user record. Until it's set, only the admin passcode opens
-the tools, and the passcode keeps working after.
+The Google account whose address is in the Worker's `ADMIN_EMAIL` setting gets the
+Admin tools when it signs in with Google. It must be the same address as on the
+admin's user record. The admin passcode keeps working too.
+
+`ADMIN_EMAIL` is also where access and update requests are sent, so **changing it
+changes who the admin is**.
 
 The Worker checks Google's signed token itself on every admin request (`isAdminRequest`).
 It ignores anything stored in Firestore, which anyone could write.
