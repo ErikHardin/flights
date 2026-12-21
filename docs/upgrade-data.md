@@ -475,9 +475,11 @@ closed since that user's last email.
 
 - The email is HTML with a plain-text copy. Its subject is "UA Upgrade Update"
   with the date and time in `EMAIL_TIME_ZONE` (`worker/index.js`, Mountain
-  time). The Worker lays out the tables itself (at a glance, what changed, and
-  every search's flights); Claude writes only the two or three sentences at the
-  top, and the email still goes if that call fails.
+  time). The Worker lays out the email itself: an at-a-glance row, a box per
+  search with a sentence or two from Claude (counts instead, if that call
+  fails), what changed, and every search's flights. Flight times under each
+  route are the ones the app shows: the same `ua_schedule.json` lookup as
+  `getFlightTimes` in `index.html`.
 - **Admin → Upgrade data → Upgrade emails → Send emails now** runs it on
   demand and lists who got an email, who was skipped and any errors.
 - The app sends no texts. Carriers are shutting down their email-to-text
