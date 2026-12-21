@@ -483,3 +483,19 @@ not only the dates searched. The departures counted are the dates the flight
 has shown any class of space on, since the data has no schedule of the days it
 flies. A download only counts for as far ahead as its export reached, and a
 window with fewer than 10 downloads shows a dash.
+
+## Upgrade summary texts
+
+Every 4 hours the Worker (a Cron Trigger in `worker/wrangler.toml`) texts each
+approved user who has a mobile number on their record a summary of upgrade
+space on their saved searches that have an alert on. It asks seats.aero's
+upgrade tool live, using the seat map sign-in (Admin → Upgrade data → Live seat
+maps), so it doesn't wait for a new CSV. Claude writes the summary, leading
+with what opened or closed since that user's last text.
+
+- Set a number in **Admin → Users → (user) → Edit**: mobile number and carrier,
+  saved as `phone` and `carrier` on `approved_users/<id>`. Empty means no texts.
+- **Admin → Upgrade data → Upgrade texts → Send texts now** runs it on demand
+  and lists who got a text, who was skipped and any errors.
+- Texts go through each carrier's picture-message gateway (Verizon
+  `vzwpix.com`), which delivers long messages whole.
