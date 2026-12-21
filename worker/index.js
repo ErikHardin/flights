@@ -1165,7 +1165,8 @@ async function summaryForUser(user, token, countryOf) {
     try {
       for (var j = 0; j < legs.length; j++) {
         var r = await legFlights(token, legs[j], countryOf);
-        entry.legs[legs[j].name] = r;
+        entry.legs[legs[j].name] = Object.assign({ route: legRoute(legs[j]), from: legs[j].dateFrom,
+                                                   to: legs[j].dateTo || legs[j].dateFrom }, r);
         r.flights.forEach(function(f){ keys.push(f.key); });
       }
     } catch (err) {
@@ -1182,12 +1183,15 @@ async function summaryForUser(user, token, countryOf) {
     report.push(entry);
   }
 
-  var text = await claudeSummary(report);
+  var when = emailTime(new Date());
+  var overview = "";
+  try { overview = await claudeOverview(report); } catch (e) { console.error("Overview failed:", e.message); }
   var res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Authorization": "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: "support@ech-technicalsolutions.com", to: [user.to],
-                           subject: "Upgrade check " + new Date().toISOString().slice(5, 10).replace("-", "/"), text: text })
+    body: JSON.stringify({ from: "AFSS Upgrades <support@ech-technicalsolutions.com>", to: [user.to],
+                           subject: "UA Upgrade Update " + when,
+                           html: summaryHtml(report, overview, when), text: summaryText(report, overview, when) })
   });
   if (!res.ok) throw new Error("email failed: " + res.status + " " + (await res.text()).slice(0, 200));
   // Only remember this run once the email has gone, so a failed send is retried.
@@ -1195,22 +1199,199 @@ async function summaryForUser(user, token, countryOf) {
   return { sent: true, searches: report.length };
 }
 
-async function claudeSummary(report) {
-  var system = "You write a plain-text email summarising United upgrade space on a traveller's saved searches. " +
-    "Keys read class|date|flight|from|to. Lead with what changed since the last check (new_since_last, gone_since_last); " +
-    "say plainly when nothing changed. Then list each search: its name, then per leg the flights with seats, " +
-    "e.g. 'UA70 EWR-AMS 1/14 (9)'. Group flights compactly, use short dates like 2/24, and say when a leg has none. " +
-    "Mention errors or truncated results in a few words. No markdown, no emoji, no greeting or sign-off; " +
-    "start with the changes.";
+// ── The summary email ──
+// Laid out here from the data, so it looks the same every time; Claude writes
+// only the short overview at the top (and the email still goes without it).
+var EMAIL_TIME_ZONE = "America/Denver";
+var APP_URL = "https://ech-technicalsolutions.com/flights/";
+var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+function emailTime(d) {
+  try {
+    return new Intl.DateTimeFormat("en-US", { timeZone: EMAIL_TIME_ZONE, month: "short", day: "numeric", year: "numeric",
+                                              hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(d);
+  } catch (e) { return d.toISOString().slice(0, 16).replace("T", " ") + " UTC"; }
+}
+
+function niceDate(iso) {
+  var p = String(iso || "").split("-"); if (p.length !== 3) return iso || "";
+  var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+  return DAYS[d.getUTCDay()] + " " + MONTHS[d.getUTCMonth()] + " " + d.getUTCDate();
+}
+
+// The table form: the weekday drops out on a phone (class hide-sm).
+function niceDateHtml(iso) {
+  var d = niceDate(iso), i = d.indexOf(" ");
+  return i > 0 ? '<span class="hide-sm">' + esc(d.slice(0, i)) + ' </span>' + esc(d.slice(i + 1)) : esc(d);
+}
+
+function dateSpan(from, to) {
+  return !to || to === from ? niceDate(from) : niceDate(from) + " – " + niceDate(to);
+}
+
+function legRoute(leg) {
+  var end = function(code, region, countries) {
+    if (code) return code;
+    var r = region || "Anywhere";
+    return countries && countries.length ? r + " (" + countries.join(", ") + ")" : r;
+  };
+  return end(leg.origin, leg.originRegion, leg.originCountries) + " → " + end(leg.dest, leg.destRegion, leg.destCountries);
+}
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function keyParts(k) {
+  var p = k.split("|");
+  return { fc: p[0], date: p[1], flight: p[2], from: p[3], to: p[4] };
+}
+
+function sortFlights(list) {
+  return list.slice().sort(function(a, b) {
+    var x = keyParts(a.key), y = keyParts(b.key);
+    return x.date < y.date ? -1 : x.date > y.date ? 1 : (parseInt(x.flight.slice(2), 10) || 0) - (parseInt(y.flight.slice(2), 10) || 0);
+  });
+}
+
+function changeCounts(report) {
+  var n = 0, g = 0;
+  report.forEach(function(e){ n += (e.new_since_last || []).length; g += (e.gone_since_last || []).length; });
+  return { added: n, gone: g };
+}
+
+function summaryHtml(report, overview, when) {
+  var BLUE = "#1e5a9c", INK = "#1f2933", MUTED = "#6b7785", LINE = "#e3e8ef", FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+  var c = changeCounts(report);
+  var th = function(t, right, cls){ return '<th' + (cls ? ' class="' + cls + '"' : '') + ' align="' + (right ? "right" : "left") + '" style="padding:8px 10px;font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:' + MUTED + ';border-bottom:1px solid ' + LINE + '">' + t + '</th>'; };
+  var td = function(t, extra, cls){ return '<td' + (cls ? ' class="' + cls + '"' : '') + ' style="padding:8px 10px;font-size:14px;color:' + INK + ';border-bottom:1px solid ' + LINE + ';' + (extra || "") + '">' + t + '</td>'; };
+  var badge = function(t, bg, fg){ return '<span style="display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:700;background:' + bg + ';color:' + fg + '">' + t + '</span>'; };
+  var table = function(head, rows){ return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-top:8px"><tr>' + head + '</tr>' + rows + '</table>'; };
+
+  var h = '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<style>@media (max-width:540px){.hide-sm{display:none!important}.wrap-sm{white-space:normal!important}.pad{padding-left:14px!important;padding-right:14px!important}' +
+    '.outer{padding:0!important}.card{border-radius:0!important;border-left:0!important;border-right:0!important}' +
+    'td,th{padding-left:5px!important;padding-right:5px!important}td{font-size:13px!important}}</style></head><body style="margin:0;padding:0;background:#f3f5f8;font-family:' + FONT + '">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f8"><tr><td class="outer" align="center" style="padding:24px 12px">' +
+    '<table role="presentation" width="640" cellpadding="0" cellspacing="0" class="card" style="max-width:640px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid ' + LINE + '">' +
+    '<tr><td class="pad" style="background:' + BLUE + ';padding:22px 28px;color:#ffffff">' +
+      '<div style="font-size:12px;letter-spacing:.6px;text-transform:uppercase;opacity:.85">United upgrade space</div>' +
+      '<div style="font-size:22px;font-weight:700;margin-top:4px">UA Upgrade Update</div>' +
+      '<div style="font-size:13px;margin-top:4px;opacity:.9">' + esc(when) + '</div></td></tr>';
+
+  // At a glance
+  h += '<tr><td class="pad" style="padding:22px 28px 6px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' +
+      [["New since last update", c.added, c.added ? "#1b7f3b" : INK], ["No longer available", c.gone, c.gone ? "#b42318" : INK], ["Searches checked", report.length, INK]]
+        .map(function(k){ return '<td width="33%" style="padding:12px;background:#f7f9fc;border:1px solid ' + LINE + ';border-radius:8px;text-align:center">' +
+          '<div style="font-size:24px;font-weight:700;color:' + k[2] + '">' + k[1] + '</div><div style="font-size:12px;color:' + MUTED + ';margin-top:2px">' + k[0] + '</div></td>'; })
+        .join('<td width="8"></td>') +
+    '</tr></table>' +
+    (overview ? '<p style="font-size:15px;line-height:1.55;color:' + INK + ';margin:16px 0 0">' + esc(overview) + '</p>' : '') +
+    '</td></tr>';
+
+  // What changed
+  var changes = [];
+  report.forEach(function(e, order) {
+    var cur = {};
+    Object.keys(e.legs || {}).forEach(function(l){ e.legs[l].flights.forEach(function(f){ cur[f.key] = f; }); });
+    (e.new_since_last || []).forEach(function(k){ changes.push({ search: e.name, order: order, key: k, kind: "new", seats: cur[k] ? cur[k].seats : "" }); });
+    (e.gone_since_last || []).forEach(function(k){ changes.push({ search: e.name, order: order, key: k, kind: "gone", seats: "" }); });
+  });
+  if (changes.length) {
+    var rowsHtml = "", lastSearch = null;
+    changes.sort(function(x, y){ return x.order - y.order || (x.key.split("|")[1] < y.key.split("|")[1] ? -1 : x.key.split("|")[1] > y.key.split("|")[1] ? 1 : 0); })
+      .forEach(function(ch) {
+        if (ch.search !== lastSearch) {
+          lastSearch = ch.search;
+          rowsHtml += '<tr><td colspan="6" style="padding:12px 10px 4px;font-size:12px;font-weight:700;color:' + BLUE + '">' + esc(ch.search) + '</td></tr>';
+        }
+        var k = keyParts(ch.key), gone = ch.kind === "gone", st = gone ? "color:" + MUTED + ";text-decoration:line-through;" : "";
+        rowsHtml += '<tr>' + td(gone ? badge("GONE", "#fde8e7", "#b42318") : badge("NEW", "#e3f5e9", "#1b7f3b")) +
+          td(niceDateHtml(k.date), st + "white-space:nowrap") + td(esc(k.flight), st + "font-weight:600") + td(esc(k.from + " → " + k.to), st + "white-space:nowrap") +
+          td(esc(k.fc), st) + td(gone ? "—" : esc(ch.seats), st + "text-align:right;font-weight:600") + '</tr>';
+      });
+    h += '<tr><td class="pad" style="padding:18px 28px 0"><div style="font-size:16px;font-weight:700;color:' + INK + '">What changed</div>' +
+      table(th("") + th("Date") + th("Flight") + th("Route") + th("Class") + th("Seats", true), rowsHtml) + '</td></tr>';
+  }
+
+  // Each search
+  report.forEach(function(e) {
+    var fresh = {};
+    (e.new_since_last || []).forEach(function(k){ fresh[k] = true; });
+    h += '<tr><td class="pad" style="padding:24px 28px 0">' +
+      '<div style="font-size:16px;font-weight:700;color:' + INK + '">' + esc(e.name) + '</div>' +
+      '<div style="font-size:12px;color:' + MUTED + ';margin-top:3px">' + esc(e.classes.join(", ")) + ' · at least ' + e.min_seats + ' seat' + (e.min_seats === 1 ? '' : 's') + '</div>';
+    if (e.error) {
+      h += '<div style="margin-top:10px;padding:10px 12px;background:#fdf2f2;border:1px solid #f5c2c0;border-radius:8px;font-size:13px;color:#b42318">Couldn\'t check this search: ' + esc(e.error) + '</div>';
+    }
+    Object.keys(e.legs || {}).forEach(function(l) {
+      var leg = e.legs[l], rows = sortFlights(leg.flights);
+      h += '<div style="margin-top:14px;font-size:13px;font-weight:600;color:' + BLUE + '">' + (l === "back" ? "Return" : "Outbound") + ' · ' + esc(leg.route) +
+        ' <span style="font-weight:400;color:' + MUTED + '">· ' + esc(dateSpan(leg.from, leg.to)) + '</span></div>';
+      if (!rows.length) {
+        h += '<div style="margin-top:6px;padding:10px 12px;background:#f7f9fc;border-radius:8px;font-size:13px;color:' + MUTED + '">No flights with space yet.</div>';
+        return;
+      }
+      h += table(th("Date") + th("Flight") + th("Route") + th("Aircraft", false, "hide-sm") + th("Class") + th("Seats", true),
+        rows.map(function(f) {
+          var k = keyParts(f.key), bg = fresh[f.key] ? "background:#f0faf3;" : "";
+          return '<tr>' + td(niceDateHtml(k.date), bg + "white-space:nowrap") + td(esc(k.flight) + (fresh[f.key] ? " " + badge("NEW", "#e3f5e9", "#1b7f3b") : ""), bg + "font-weight:600;white-space:nowrap", "wrap-sm") +
+            td(esc(k.from + " → " + k.to), bg + "white-space:nowrap") + td(esc(f.aircraft || ""), bg + "color:" + MUTED + ";font-size:13px", "hide-sm") +
+            td(esc(k.fc), bg) + td(esc(f.seats), bg + "text-align:right;font-weight:600") + '</tr>';
+        }).join(""));
+      if (leg.truncated) h += '<div style="font-size:12px;color:' + MUTED + ';margin-top:6px">seats.aero cut this list short; open the app for the full results.</div>';
+    });
+    h += '</td></tr>';
+  });
+
+  h += '<tr><td class="pad" style="padding:28px">' +
+    '<a href="' + APP_URL + '" style="display:inline-block;background:' + BLUE + ';color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 20px;border-radius:8px">Open the app</a>' +
+    '<div style="font-size:12px;color:' + MUTED + ';line-height:1.6;margin-top:18px;border-top:1px solid ' + LINE + ';padding-top:14px">' +
+      'Live from seats.aero at the time above. Seat counts are cached and can lag United by a few hours. ' +
+      'You get this every 4 hours because you chose Email under UA Upgrades → Alert settings.</div>' +
+    '</td></tr></table></td></tr></table></body></html>';
+  return h;
+}
+
+function summaryText(report, overview, when) {
+  var c = changeCounts(report), lines = ["UA Upgrade Update " + when, ""];
+  lines.push(c.added + " new, " + c.gone + " no longer available, " + report.length + " searches checked.");
+  if (overview) lines.push("", overview);
+  report.forEach(function(e) {
+    lines.push("", e.name + " (" + e.classes.join(", ") + ", " + e.min_seats + "+ seats)");
+    if (e.error) lines.push("  Couldn't check: " + e.error);
+    (e.new_since_last || []).forEach(function(k){ var p = keyParts(k); lines.push("  NEW  " + niceDate(p.date) + "  " + p.flight + "  " + p.from + "-" + p.to + "  " + p.fc); });
+    (e.gone_since_last || []).forEach(function(k){ var p = keyParts(k); lines.push("  GONE " + niceDate(p.date) + "  " + p.flight + "  " + p.from + "-" + p.to + "  " + p.fc); });
+    Object.keys(e.legs || {}).forEach(function(l) {
+      var leg = e.legs[l];
+      lines.push("  " + (l === "back" ? "Return" : "Outbound") + ": " + leg.route + ", " + dateSpan(leg.from, leg.to));
+      if (!leg.flights.length) lines.push("    No flights with space yet.");
+      sortFlights(leg.flights).forEach(function(f) {
+        var p = keyParts(f.key);
+        lines.push("    " + niceDate(p.date) + "  " + p.flight + "  " + p.from + "-" + p.to + "  " + p.fc + " " + f.seats);
+      });
+    });
+  });
+  lines.push("", APP_URL);
+  return lines.join("\n");
+}
+
+// Two or three plain sentences for the top of the email.
+async function claudeOverview(report) {
+  var system = "You write the opening lines of an email about United upgrade space on a traveller's saved searches. " +
+    "Keys read class|date|flight|from|to. In two or three plain sentences, say what opened (new_since_last) or closed " +
+    "(gone_since_last) since the last update, or plainly that nothing changed, then the most useful availability to know " +
+    "about. Name flights like UA70 EWR-AMS on Jan 14. Mention any search that couldn't be checked. " +
+    "No lists, no markdown, no emoji, no greeting or sign-off. The email shows full tables below, so don't repeat them.";
   var r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_KEY, "anthropic-version": "2026-10-21" },
-    body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 2000,
+    body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 400,
                            system: system, messages: [{ role: "user", content: JSON.stringify(report) }] })
   });
   if (!r.ok) throw new Error("Claude API " + r.status + ": " + (await r.text()).slice(0, 300));
   var resp = await r.json();
-  var text = (resp.content || []).filter(function(b){ return b.type === "text"; }).map(function(b){ return b.text; }).join("").trim();
-  if (!text) throw new Error("Claude wrote no summary");
-  return text;
+  return (resp.content || []).filter(function(b){ return b.type === "text"; }).map(function(b){ return b.text; }).join("").trim();
 }
