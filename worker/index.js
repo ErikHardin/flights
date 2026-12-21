@@ -302,6 +302,31 @@ async function handleRequest(request, ctx) {
     }
   }
 
+  // -- POST /send-text {passcode, phone, text} - text any message, admin only --
+  // Goes to Verizon's picture-message gateway (vzwpix.com), which takes long
+  // messages whole; the vtext.com SMS gateway cuts them off at ~160 characters.
+  if (path === "send-text" && request.method === "POST") {
+    var st = {};
+    try { st = await request.json(); } catch(e) {}
+    if (!st.passcode || st.passcode !== AFSS_PASSCODE) return jsonResponse({ error: "Wrong passcode" }, 401);
+    var digits = String(st.phone || "").replace(/\D/g, "");
+    if (digits.length === 11 && digits.charAt(0) === "1") digits = digits.slice(1);
+    if (digits.length !== 10) return jsonResponse({ error: "phone must be a 10-digit US number" }, 400);
+    if (!st.text || typeof st.text !== "string") return jsonResponse({ error: "text is required" }, 400);
+    try {
+      var stRes = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: "support@ech-technicalsolutions.com", to: [digits + "@vzwpix.com"],
+                               subject: st.subject || "Upgrade check", text: st.text.slice(0, 4000) })
+      });
+      var stData = await stRes.json().catch(function(){ return {}; });
+      return jsonResponse(stRes.ok ? { ok: true } : { ok: false, error: stData }, stRes.ok ? 200 : 502);
+    } catch(err) {
+      return jsonResponse({ ok: false, error: err.message }, 502);
+    }
+  }
+
   // -- POST /send-notification - send SMS via Resend + Verizon gateway --
   if (path === "send-notification" && request.method === "POST") {
     try {
