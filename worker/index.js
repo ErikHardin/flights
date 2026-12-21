@@ -467,6 +467,24 @@ async function handleRequest(request, ctx) {
 // back; the app maps them to its airlines.
 var BONUS_ISSUERS = ["amexus", "chaseus", "capitalone", "citius", "bilt", "wellsfargo"];
 
+// The JSON-RPC answer to request `id`, from a plain JSON body or an event
+// stream. In a stream each event's data may span several data: lines (joined
+// with newlines), and other events (progress, logs) can come before or after.
+function mcpMessage(text, id) {
+  try { return JSON.parse(text); } catch (e) {}
+  var found = null;
+  text.replace(/\r/g, "").split(/\n\n+/).forEach(function(event) {
+    var data = event.split("\n").filter(function(l){ return l.indexOf("data:") === 0; })
+      .map(function(l){ return l.slice(5).replace(/^ /, ""); }).join("\n");
+    if (!data) return;
+    try {
+      var m = JSON.parse(data);
+      if (m && (m.id === id || (!found && (m.result || m.error)))) found = m;
+    } catch (e) {}
+  });
+  return found;
+}
+
 async function seatsMcpCall(id, name, args, token) {
   var headers = {
     "Content-Type": "application/json",
@@ -482,12 +500,9 @@ async function seatsMcpCall(id, name, args, token) {
   var text = await res.text();
   if (res.status === 401 || res.status === 403) { var e = new Error("seats.aero " + res.status); e.auth = true; throw e; }
   if (!res.ok) throw new Error("seats.aero " + res.status);
-  // The server may answer as an event stream; the JSON-RPC message is on a data: line.
-  if (!/^\s*\{/.test(text)) {
-    var line = text.split("\n").filter(function(l){ return l.indexOf("data:") === 0; }).pop() || "";
-    text = line.slice(5);
-  }
-  var msg = JSON.parse(text);
+  var msg = mcpMessage(text, id);
+  if (!msg) throw new Error("seats.aero sent no readable answer to " + name + " (" +
+    (res.headers.get("content-type") || "no type") + "): " + text.slice(0, 160).replace(/\s+/g, " "));
   if (msg.error) throw new Error(msg.error.message || "seats.aero error");
   var content = (msg.result && msg.result.content) || [];
   if (msg.result && msg.result.isError) throw new Error((content[0] && content[0].text) || "seats.aero tool error");
