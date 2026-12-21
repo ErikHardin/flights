@@ -24,7 +24,7 @@ cleanly while some are absent.
 
 ## Refreshing by hand (works today)
 
-Sign in with the admin passcode and open **Admin → Upgrade data**.
+Sign in as the admin and open **Admin → Upgrade data**.
 
 1. Tap **⬇ PZ**, **⬇ PN**, **⬇ RN**, **⬇ IN** in turn. Each jumps to Safari and
    downloads that class using your logged-in Seat Aero session. Four taps,
@@ -79,7 +79,9 @@ the whole file.
 6. Between **Otherwise** and **End If**:
    1. **Get Contents of URL**: `https://seats-proxy.erikchardin.workers.dev/update-csv`.
       Expand it, set **Method** to `POST`, **Request Body** to `JSON`, and
-      add one **Text** field named `content` whose value is *JavaScript Result*.
+      add two **Text** fields: `content`, whose value is *JavaScript Result*, and
+      `key`, whose value is the key from **Admin → Upgrade data → With the
+      Shortcut → Copy Shortcut key**.
    2. **Show Notification**: `Upgrades saved` followed by *Contents of URL*,
       which is the Worker's reply and should contain `"ok":true`.
 7. The first run asks permission for the shortcut to run JavaScript on
@@ -91,8 +93,7 @@ The script returns plain text, the CSV or a message starting `ERROR`, so the
 Shortcut needs no dictionaries or variables.
 
 The combined export is about 12 MB and roughly 210,000 rows, the same size the
-manual import already sends, so the Worker handles it today. Nothing on the
-Worker or in the app changes.
+manual import already sends, so the Worker handles it today.
 
 ### Why not fully automatic
 
@@ -121,6 +122,17 @@ through. It is the Shortcut's script, all-or-nothing included
   says so in the card (and once with an alert when you open the app), and
   **Refresh now** shows the seats.aero page so you can sign in or pass the
   check.
+
+- The app saves with the upload key (below), which the page hands it whenever the
+  admin is signed in. An app that never had the admin signed in doesn't refresh.
+
+## Who may save
+
+`POST /update-csv` takes either the admin's Google sign-in (the manual import) or
+the upload key (the app and the Shortcut, which run with no sign-in at hand). The
+Worker makes the key once, keeps it in `SEATMAP_KV` as `upload-key`, and gives it only
+to the admin. It can do nothing but save upgrade data. To replace it, delete
+`upload-key` in Cloudflare, open the app once, and update the Shortcut.
 
 ## How the phone import persists
 
@@ -345,19 +357,17 @@ other than what it displayed.
 
 ### Where they live
 
-Keyed by your Firestore **document id**, not your PIN: changing a PIN rewrites that
-same record, so a PIN-keyed store would orphan itself on the first change.
+Keyed by your Firestore **document id**, so changing the email on a record keeps its
+saves.
 
-**The local mirror is namespaced per account** — `afss_searches_<userDocId>`, or
-`afss_searches_admin` for an admin session. An earlier version used one shared
+**The local mirror is namespaced per account** — `afss_searches_<userDocId>`. An earlier version used one shared
 `afss_searches` key, which showed one person's searches to the next person who
 unlocked on the same device, and then wrote them into that second account when they
-saved. The shared key is deleted on load, and four rules keep accounts apart:
+saved. The shared key is deleted on load, and three rules keep accounts apart:
 
 - switching account clears the in-memory list before anything is painted;
 - with no account resolved, nothing is shown and nothing can be saved;
-- a cloud answer that arrives after a different account has signed in is discarded;
-- an admin session that isn't linked to a user record has its own namespace and never writes to the cloud.
+- a cloud answer that arrives after a different account has signed in is discarded.
 
 If you saved anything while the bug was live, that account's document may contain
 entries belonging to someone else. Delete them with the ✕ in the drawer; the fix
@@ -369,28 +379,21 @@ stops new cross-account writes but cannot know which existing rows were misfiled
 | Local | `afss_searches`, the offline mirror |
 
 `fbSet` only encodes strings, numbers and booleans, which is why the list is
-stringified. It also PATCHes without an `updateMask`, so this gets its own
-collection rather than a field on `approved_users`, where a stale-read write from
-the change-PIN flow could clobber it.
+stringified. It gets its own collection because `approved_users` is the admin's to write.
 
 Saves are written locally first and pushed to Firestore fire-and-forget, so saving
-never blocks on the network and works offline. The **admin passcode** does not go
-through `approved_users`. Until a user record is marked as the admin's own, it has
-no account and its saves stay on the device. To mark one, open **Admin → Users**, open
-the user and tap **This is me**: that sets `adminLink: "1"` on the record (and clears
-it on any other), the admin passcode then signs in as that user, and the passcode's
-device saves, recent searches and comparisons move to the account.
+never blocks on the network and works offline.
 
 ## Compare tab: saved and shared comparisons
 
 Every comparison is kept, each in its own document `saved_searches/cmp_<id>`. It
-lives in `saved_searches` because the Firestore rules already open that
-collection; a new collection would need new rules.
+lives in `saved_searches`, where the Worker's `dbAllowed` lets only its owner and the
+people it's shared with at it.
 
 | Field | |
 |---|---|
 | `type` | `"comparison"` |
-| `owner`, `ownerName` | the account that made it (`_admin` for an unlinked admin passcode) |
+| `owner`, `ownerName` | the account that made it |
 | `name` | what the owner called it; empty means "use the route" |
 | `data` | JSON: `slots` (flights A, B, C) and the finished layover `lookups` |
 | `created`, `updated` | ms; sharing doesn't change `updated` |
@@ -399,9 +402,8 @@ collection; a new collection would need new rules.
 
 The owner's list is a query on `owner`; "Shared with me" is a query on
 `to_<my id> == "1"`. Only the owner writes the document. Someone it's shared with
-can view it, and **Remove from my list** blanks their `to_` field and takes them out
-of `sharedWith`. The share sheet reads only `firstName` and `lastName` from
-`approved_users`.
+can view it, and **Remove from my list** (`leave` on `/db`) blanks their `to_` field and takes them out
+of `sharedWith`. The share sheet gets only first and last names.
 
 The device keeps a mirror (`afss_compares_<scope>`), which also notes which shared
 ones were opened (the orange dot) and deletions still to send. A change made offline
@@ -451,8 +453,7 @@ searches: `alertSeen`, `alertDelivery` (`app` or `email`), `alertMin` and
 `alertTz` (the device's time zone when the settings were last saved), each
 written on its own field mask. Older records may still hold `alertPhone`,
 `alertCarrier`, `alertDaily` and `alertTexted` from when alerts were texted;
-nothing reads them now. The admin passcode has no account record, so its
-alerts stay on that device and can't email.
+nothing reads them now.
 
 ## When space opens
 
@@ -489,7 +490,7 @@ the time in their zone.
   `getFlightTimes` in `index.html`.
 - **Admin → Upgrade data → Upgrade emails → Send emails now** runs it on
   demand and lists who got an email, who was skipped and any errors.
-- Every email the Worker sends (these, welcomes, temporary PINs, access and
+- Every email the Worker sends (these, welcomes, access and
   data update requests) is logged in `SEATMAP_KV` under `email-log:`, with who,
   subject and time but never the body. **Admin → Email history** shows the last
   200, and each user's page shows theirs.

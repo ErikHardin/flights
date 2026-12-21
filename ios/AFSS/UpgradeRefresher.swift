@@ -48,6 +48,14 @@ final class UpgradeRefresher: ObservableObject {
         /// its own for someone who has signed in to seats.aero in it.
         static let autoEnabled = "refresh.autoEnabled"
         static let alertedSignedOut = "refresh.alertedSignedOut"
+        static let uploadKey = "refresh.uploadKey"
+    }
+
+    /// What the Worker asks for before it saves upgrade data. The page sends it
+    /// when the admin is signed in; kept here for refreshes with no page open.
+    var uploadKey: String? {
+        get { defaults.string(forKey: Key.uploadKey) }
+        set { defaults.set(newValue, forKey: Key.uploadKey) }
     }
 
     private init() {
@@ -64,7 +72,7 @@ final class UpgradeRefresher: ObservableObject {
     /// Refreshes if this app has refreshed before and the data is over
     /// `Config.staleAfter` old, however it was last saved.
     func refreshIfStale(trigger: Trigger) async {
-        guard defaults.bool(forKey: Key.autoEnabled), !running else { return }
+        guard defaults.bool(forKey: Key.autoEnabled), uploadKey != nil, !running else { return }
         if let lastAttempt = defaults.object(forKey: Key.lastAttempt) as? Date,
            Date().timeIntervalSince(lastAttempt) < Config.minRetryGap { return }
         let dataTime = await latestDataTime() ?? status.lastSuccess
@@ -87,6 +95,9 @@ final class UpgradeRefresher: ObservableObject {
 
     func refresh(trigger: Trigger) async {
         guard !running else { return }
+        guard uploadKey != nil else {
+            return fail("Sign in to the app as the admin, then try again.")
+        }
         running = true
         defer { running = false }
         defaults.set(Date(), forKey: Key.lastAttempt)
@@ -186,7 +197,7 @@ final class UpgradeRefresher: ObservableObject {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.timeoutInterval = 120
-        request.httpBody = try JSONSerialization.data(withJSONObject: ["content": csv])
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["content": csv, "key": uploadKey ?? ""])
         let (data, response) = try await URLSession.shared.data(for: request)
         let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
         if json?["ok"] as? Bool == true { return }

@@ -58,6 +58,8 @@ final class SiteController: NSObject, ObservableObject {
         switch action {
         case "refresh":
             Task { await refresher.refresh(trigger: .user) }
+        case "uploadKey":
+            if let key = dict["key"] as? String, !key.isEmpty { refresher.uploadKey = key }
         case "status":
             sendStatus(refresher.status)
         default:
