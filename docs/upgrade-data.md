@@ -442,37 +442,16 @@ the flights those searches show now that they didn't when you last tapped
 **Mark all seen**. A search starts from what it shows when its bell is turned
 on, so only space that opens later counts as new. Past dates never count.
 
-**Alert settings** in that card choose between texts and the app only, and set
-a minimum number of seats for every alert. Texts go to a US mobile number
-through its carrier's email-to-text address, and can be held to one a day per
-search.
+**Alert settings** in that card choose between email and the app only, and set
+a minimum number of seats for every alert. Email sends the 4-hourly summary
+described under [Upgrade summary emails](#upgrade-summary-emails).
 
 Everything is stored on the person's `saved_searches` record, beside their
-searches: `alertSeen` (the app's), `alertDelivery`, `alertPhone`,
-`alertCarrier`, `alertMin`, `alertDaily`, and `alertTexted` (the texting job's).
-Each is written on its own field mask, so the app and the job never erase each
-other. The admin passcode has no account record, so its alerts stay on that
-device and can't text.
-
-### Turning texts on
-
-Texts are sent by `.github/scripts/check-upgrade-alerts.js`, the last step of
-**Update upgrade history**, so they go out after every new download. It needs
-two repository secrets (Settings → Secrets and variables → Actions):
-
-| Secret | Where it comes from |
-|---|---|
-| `FIREBASE_SERVICE_ACCOUNT` | Firebase console → Project settings → Service accounts → Generate new private key. Paste the whole JSON file. The app's public key can't list everyone's saved searches. |
-| `RESEND_API_KEY` | The same Resend key the Worker sends its texts with. |
-
-Without them the step logs that texts are off and the history update carries
-on. Run it by hand with `--dry-run` to print the texts it would send without
-sending or saving anything.
-
-The matching is the `AlertMatch` block in `index.html`, between the
-`// <alert-match>` comments. The script cuts that block out and runs it, so a
-text and the in-app card always agree. Keep that block free of the DOM and of
-other app globals.
+searches: `alertSeen`, `alertDelivery` (`app` or `email`) and `alertMin`, each
+written on its own field mask. Older records may still hold `alertPhone`,
+`alertCarrier`, `alertDaily` and `alertTexted` from when alerts were texted;
+nothing reads them now. The admin passcode has no account record, so its
+alerts stay on that device and can't email.
 
 ## When space opens
 
@@ -484,20 +463,19 @@ has shown any class of space on, since the data has no schedule of the days it
 flies. A download only counts for as far ahead as its export reached, and a
 window with fewer than 10 downloads shows a dash.
 
-## Upgrade summary texts
+## Upgrade summary emails
 
-Every 4 hours the Worker (a Cron Trigger in `worker/wrangler.toml`) texts each
-approved user who has a mobile number on their record a summary of upgrade
-space on their saved searches that have an alert on. It asks seats.aero's
-upgrade tool live, using the seat map sign-in (Admin → Upgrade data → Live seat
-maps), so it doesn't wait for a new CSV. Claude writes the summary, leading
-with what opened or closed since that user's last text.
+Every 4 hours the Worker (a Cron Trigger in `worker/wrangler.toml`) emails each
+approved user who chose **Email** under Alert settings a summary of upgrade
+space on their saved searches that have an alert on, to the email address on
+their `approved_users` record. It asks seats.aero's upgrade tool live, using
+the seat map sign-in (Admin → Upgrade data → Live seat maps), so it doesn't
+wait for a new CSV. Claude writes the summary, leading with what opened or
+closed since that user's last email.
 
-- Set a number in **Admin → Users → (user) → Edit**: mobile number and carrier,
-  saved as `phone` and `carrier` on `approved_users/<id>`. Empty means no texts.
-- **Admin → Upgrade data → Upgrade texts → Send texts now** runs it on demand
-  and lists who got a text, who was skipped and any errors.
-- Texts go through each carrier's email-to-text gateway as one message.
-  Verizon uses `vtext.com`: its picture-message gateway, `vzwpix.com`, bounced
-  as "recipient not found" on 2026-12-21, and Resend now suppresses that
-  address. `vtext.com` may cut a long summary short or split it.
+- **Admin → Upgrade data → Upgrade emails → Send emails now** runs it on
+  demand and lists who got an email, who was skipped and any errors.
+- The app sends no texts. Carriers are shutting down their email-to-text
+  gateways (Verizon's `vtext.com` and `vzwpix.com` both bounced as "recipient
+  not found" on 2026-12-21), so real texts would need a texting service such as
+  Twilio, with toll-free verification.

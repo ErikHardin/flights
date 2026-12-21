@@ -1144,7 +1144,7 @@
       <strong>Saved searches.</strong> Any of the three views can be saved: tap &starf; Save, name it, and it appears in the Saved drawer above the controls &mdash; tap a saved row to refill the form and re-run it. To check every setting of a save, rename it, change it or delete it, open the &#9662; menu and choose Edit Saved Searches. From there you can also share a save with other people who use the app: it shows for them under Shared with me, view only, and they can run it. Saves sync to your PIN, so they follow you between devices. A date range that starts on the day you saved it is kept as a rolling window and moves with you; a specific range is kept exactly.
     </p>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      <strong>Alerts.</strong> Tap the bell on a saved search to be told when new space turns up for it. New flights show in a New since your last visit card at the top of UA Upgrades and on Home; tap one to open its search, or Mark all seen. Under Alert settings choose in-app only or a text message to your US mobile, the minimum number of seats worth telling you about, and whether to get at most one text a day per search.
+      <strong>Alerts.</strong> Tap the bell on a saved search to be told when new space turns up for it. New flights show in a New since your last visit card at the top of UA Upgrades and on Home; tap one to open its search, or Mark all seen. Under Alert settings choose in-app only or email, which sends a summary of your alerted searches to the email address on your account every 4 hours, and the minimum number of seats worth telling you about.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Compare</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
@@ -1279,11 +1279,11 @@
       </div>
     </div>
     <div>
-      <div class="admin-label">Upgrade texts</div>
+      <div class="admin-label">Upgrade emails</div>
       <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
-        <div class="admin-row-s" style="font-size:13px;margin:0">Every 4 hours, each user with a mobile number on their record gets a text summing up upgrade space on their saved searches that have an alert on. It uses the seat map sign-in below. This sends them all now.</div>
-        <button class="admin-btn primary" style="flex:none" id="upgradeTextsBtn" onclick="sendUpgradeTextsNow()">Send texts now</button>
-        <div id="upgradeTextsMsg" style="font-size:12px;line-height:1.6"></div>
+        <div class="admin-row-s" style="font-size:13px;margin:0">Every 4 hours, each user who chose Email under Alert settings gets an email summing up upgrade space on their saved searches that have an alert on, sent to the address on their record. It uses the seat map sign-in below. This sends them all now.</div>
+        <button class="admin-btn primary" style="flex:none" id="upgradeEmailsBtn" onclick="sendUpgradeEmailsNow()">Send emails now</button>
+        <div id="upgradeEmailsMsg" style="font-size:12px;line-height:1.6"></div>
       </div>
     </div>
     <div>
@@ -1728,21 +1728,6 @@ async function fbQuery(collection, field, value) {
 
 function generateTempPin() {
   return String(Math.floor(1000 + Math.random() * 9000));
-}
-
-function getCarrierEmail(phone, carrier) {
-  var gateways = {
-    "verizon": "@vtext.com",
-    "att": "@txt.att.net",
-    "tmobile": "@tmomail.net",
-    "sprint": "@messaging.sprintpcs.com",
-    "boost": "@sms.myboostmobile.com",
-    "cricket": "@sms.cricketwireless.net",
-    "metro": "@mymetropcs.com",
-    "uscellular": "@email.uscc.net"
-  };
-  var gateway = gateways[carrier] || "@vtext.com";
-  return phone.replace(/\D/g, "") + gateway;
 }
 
 var CLIENT_ID    = "seats:cid:3Cqzkq2dWuvPdYEhrNOsooSleJo";
@@ -5954,11 +5939,9 @@ function rmSearchAwards(from, to) {
 // <alert-match>
 // ── Upgrade alert matching ──
 // Which flights a saved upgrade search would show right now, as one list of
-// hits. Both ends of the alert feature use this block, so they agree on what
-// "new" means: the app's "New since your last visit" card, and the job that
-// texts people after each data refresh, .github/scripts/check-upgrade-alerts.js,
-// which cuts this block out of index.html by its marker comments and runs it
-// under Node. So: no DOM, no app globals. Everything it needs comes in `data`:
+// hits, for the app's "New since your last visit" card. It once also ran under
+// Node for a texting job, so it still takes no DOM and no app globals.
+// Everything it needs comes in `data`:
 //   byClass  { PZ:[rows], PN:[...], ... } rows as parseUpgradeCSV makes them,
 //            through-route legs already added (withThroughLegs, for Node)
 //   regionOf code -> "Europe" etc., or null when unknown
@@ -5976,16 +5959,6 @@ var AlertMatch = (function(){
     return !!data.countryOf && countries.indexOf(data.countryOf(code)) !== -1;
   }
   var HUBS = ["EWR","ORD","IAD","DEN","IAH","LAX","SFO","GUM"];
-  // Email-to-text addresses, as getCarrierEmail has them.
-  var GATEWAYS = {
-    verizon:"@vtext.com", att:"@txt.att.net", tmobile:"@tmomail.net",
-    sprint:"@messaging.sprintpcs.com", boost:"@sms.myboostmobile.com",
-    cricket:"@sms.cricketwireless.net", metro:"@mymetropcs.com", uscellular:"@email.uscc.net"
-  };
-  var CARRIER_NAMES = {
-    verizon:"Verizon", att:"AT&T", tmobile:"T-Mobile", sprint:"Sprint", boost:"Boost",
-    cricket:"Cricket", metro:"Metro", uscellular:"US Cellular"
-  };
 
   function seats(v) { return parseInt(String(v || "").replace(/[^0-9]/g, ""), 10) || 0; }
   function shift(iso, n) {
@@ -6163,15 +6136,8 @@ var AlertMatch = (function(){
            ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()] + " " + d.getUTCDate();
   }
 
-  function textAddress(phone, carrier) {
-    var digits = String(phone || "").replace(/\D/g, "");
-    if (digits.length === 11 && digits.charAt(0) === "1") digits = digits.slice(1);
-    if (digits.length !== 10 || !GATEWAYS[carrier]) return "";
-    return digits + GATEWAYS[carrier];
-  }
-
-  return { CLASSES:CLASSES, CARRIER_NAMES:CARRIER_NAMES, hitsFor:hitsFor, withThroughLegs:withThroughLegs,
-           shortDate:shortDate, textAddress:textAddress, shift:shift };
+  return { CLASSES:CLASSES, hitsFor:hitsFor, withThroughLegs:withThroughLegs,
+           shortDate:shortDate, shift:shift };
 })();
 // </alert-match>
 
@@ -6179,14 +6145,15 @@ var AlertMatch = (function(){
 // ── Upgrade alerts ──
 // A bell on a saved upgrade search turns on its alert. The card at the top of
 // UA Upgrades then lists the flights that search shows now and didn't the last
-// time you marked them seen; with texts on, the job that runs after each data
-// refresh (.github/scripts/check-upgrade-alerts.js) texts the same thing.
+// time you marked them seen. With Email chosen under Alert settings, the
+// Worker's 4-hourly job (worker/index.js, upgradeSummary) also emails a summary
+// of the alerted searches to the address on the user's account.
 //
 // All of it lives on the saved_searches record beside the searches, written
-// field by field (fbPatch) so the app and the texting job never erase each
-// other: alertSeen is the app's, alertTexted the job's.
+// field by field (fbPatch): alertSeen, alertDelivery ("app" or "email"),
+// alertMin. The Worker keeps its own last-run state in KV.
 var alertSeen  = {};       // saved search id -> [hit keys] already seen in the app
-var alertPrefs = { delivery:"app", phone:"", carrier:"", min:1, daily:true };
+var alertPrefs = { delivery:"app", min:1 };
 var alertSettingsOpen = false;
 var alertShowAll = false;  // the card lists 5 until asked for more
 var alertDraftDelivery = null;   // the choice on screen until Save
@@ -6206,7 +6173,7 @@ function cacheAlertState() {
 
 function hydrateAlertState() {
   alertSeen = {};
-  alertPrefs = { delivery:"app", phone:"", carrier:"", min:1, daily:true };
+  alertPrefs = { delivery:"app", min:1 };
   var scope = savedScope();
   if (!scope) return;
   try {
@@ -6221,10 +6188,7 @@ function alertStateFromDoc(fields) {
   var str = function(k){ return (fields[k] || {}).stringValue; };
   try { if (str("alertSeen")) alertSeen = JSON.parse(str("alertSeen")) || {}; } catch(e) {}
   if (str("alertDelivery")) alertPrefs.delivery = str("alertDelivery");
-  if (str("alertPhone") !== undefined) alertPrefs.phone = str("alertPhone");
-  if (str("alertCarrier") !== undefined) alertPrefs.carrier = str("alertCarrier");
   if (fields.alertMin) alertPrefs.min = parseInt(fields.alertMin.integerValue, 10) || 1;
-  if (fields.alertDaily) alertPrefs.daily = !!fields.alertDaily.booleanValue;
   cacheAlertState();
 }
 
@@ -6238,8 +6202,7 @@ function persistAlertPrefs() {
   cacheAlertState();
   if (!currentUserId) return Promise.resolve(false);
   return fbPatch("/saved_searches/" + currentUserId, {
-    alertDelivery: alertPrefs.delivery, alertPhone: alertPrefs.phone, alertCarrier: alertPrefs.carrier,
-    alertMin: alertPrefs.min, alertDaily: alertPrefs.daily
+    alertDelivery: alertPrefs.delivery, alertMin: alertPrefs.min
   }).then(function(res){ return !(res && res.error); }).catch(function(){ return false; });
 }
 
@@ -6323,26 +6286,18 @@ function toggleAlertSettings() {
 }
 
 function setAlertDelivery(d) {
-  alertDraftDelivery = d === "text" ? "text" : "app";
+  alertDraftDelivery = d === "email" ? "email" : "app";
   renderAlertsCard();
 }
 
 function saveAlertSettings() {
   var msg = document.getElementById("alertSettingsMsg");
   var say = function(t, cls){ if (msg) { msg.textContent = t; msg.className = "alert-msg " + (cls || ""); } };
-  var phone = ((document.getElementById("alertPhone") || {}).value || "").trim();
-  var carrier = (document.getElementById("alertCarrier") || {}).value || "";
   var min = parseInt((document.getElementById("alertMin") || {}).value || "1", 10) || 1;
-  var dailyEl = document.getElementById("alertDaily");
-  var daily = dailyEl ? !!dailyEl.checked : alertPrefs.daily;
   var delivery = alertDraftDelivery || alertPrefs.delivery;
-  if (delivery === "text") {
-    if (!currentUserId) return say("Texts need a signed-in account. This passcode has none.", "err");
-    if (!AlertMatch.textAddress(phone, carrier)) return say("Enter a 10-digit US mobile number and pick its carrier.", "err");
-  }
+  if (delivery === "email" && !currentUserId) return say("Emails need a signed-in account. This passcode has none.", "err");
   var minChanged = min !== alertPrefs.min;
-  alertPrefs.delivery = delivery; alertPrefs.min = min; alertPrefs.daily = daily;
-  if (delivery === "text") { alertPrefs.phone = phone; alertPrefs.carrier = carrier; }
+  alertPrefs.delivery = delivery; alertPrefs.min = min;
   alertDraftDelivery = null;
   // A new minimum changes which flights count, so start the list over from now.
   if (minChanged) alertingSearches().forEach(function(r){ delete alertSeen[r.id]; });
@@ -6371,33 +6326,23 @@ function escapeAttr(s) {
 }
 
 function alertDeliverySummary() {
-  if (alertPrefs.delivery !== "text" || !alertPrefs.phone) return "In the app only";
-  var d = String(alertPrefs.phone || "").replace(/\D/g, "").slice(-10);
-  var shown = d.length === 10 ? "("+d.slice(0,3)+") "+d.slice(3,6)+"-"+d.slice(6) : alertPrefs.phone;
-  return "Texts to " + shown;
+  return alertPrefs.delivery === "email" ? "Email every 4 hours" : "In the app only";
 }
 
 function alertSettingsHTML() {
-  var text = (alertDraftDelivery || alertPrefs.delivery) === "text";
-  var carriers = Object.keys(AlertMatch.CARRIER_NAMES).map(function(k){
-    return '<option value="'+k+'"'+(alertPrefs.carrier === k ? ' selected' : '')+'>'+AlertMatch.CARRIER_NAMES[k]+'</option>';
-  }).join("");
+  var email = (alertDraftDelivery || alertPrefs.delivery) === "email";
   var mins = [1,2,4,6].map(function(n){
     return '<option value="'+n+'"'+(alertPrefs.min === n ? ' selected' : '')+'>'+(n === 1 ? 'Any (1+)' : n+'+')+'</option>';
   }).join("");
   return '<div class="alert-settings">'+
     '<div class="alert-choice" role="group" aria-label="How to tell you">'+
-      '<button type="button" class="'+(text ? 'on' : '')+'" aria-pressed="'+text+'" onclick="setAlertDelivery(\'text\')">Text message</button>'+
-      '<button type="button" class="'+(text ? '' : 'on')+'" aria-pressed="'+!text+'" onclick="setAlertDelivery(\'app\')">In-app only</button>'+
+      '<button type="button" class="'+(email ? 'on' : '')+'" aria-pressed="'+email+'" onclick="setAlertDelivery(\'email\')">Email</button>'+
+      '<button type="button" class="'+(email ? '' : 'on')+'" aria-pressed="'+!email+'" onclick="setAlertDelivery(\'app\')">In-app only</button>'+
     '</div>'+
-    (text ? '<div class="controls-row" style="margin-top:10px">'+
-      '<div class="control-wrap"><label for="alertPhone">Mobile number</label><input type="tel" class="filter-input" id="alertPhone" inputmode="tel" autocomplete="tel" placeholder="555 123 4567" value="'+escapeAttr(alertPrefs.phone)+'" /></div>'+
-      '<div class="control-wrap"><label for="alertCarrier">Carrier</label><select class="control-select" id="alertCarrier"><option value="">Pick one</option>'+carriers+'</select></div>'+
-    '</div>' : '')+
+    (email ? '<div class="alert-msg" style="margin-top:8px">Every 4 hours, a summary of your alerted searches, leading with what opened or closed, goes to the email address on your account.</div>' : '')+
     '<div class="controls-row" style="margin-top:10px;grid-template-columns:1fr">'+
       '<div class="control-wrap"><label for="alertMin">Only when at least</label><select class="control-select" id="alertMin">'+mins+'</select></div>'+
     '</div>'+
-    (text ? '<label class="alert-check"><input type="checkbox" id="alertDaily"'+(alertPrefs.daily ? ' checked' : '')+' /> At most one text a day for each search</label>' : '')+
     '<button type="button" class="alert-btn primary" onclick="saveAlertSettings()">Save settings</button>'+
     '<div id="alertSettingsMsg" class="alert-msg"></div>'+
   '</div>';
@@ -10503,7 +10448,6 @@ function renderAdminUser(body){
   var info = [
     ["Sign-in", u.tempPin ? "Temporary PIN (reset sent)" : "PIN"],
     ["Approved", u.approvedAt ? formatDate(u.approvedAt) : "—"],
-    ["Upgrade texts", u.phone ? u.phone.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3") + " · " + (AlertMatch.CARRIER_NAMES[u.carrier] || "Verizon") : "No mobile number"],
     ["Last sign-in", act.lastSignIn ? adminWhen(act.lastSignIn) : "Not logged yet"],
     ["Last search", act.lastSearch ? adminWhen(act.lastSearch) : "Not logged yet"],
     ["Searches, last 30 days", log ? String(log.filter(function(r){ return (r.at||"") >= month; }).length) : "…"]
@@ -10656,12 +10600,6 @@ function renderAdminEdit(body){
       field("adminEditFirst", "First name", u.firstName, 'autocomplete="off"')+
       field("adminEditLast", "Last name", u.lastName, 'autocomplete="off"')+
       field("adminEditEmail", "Email", u.email, 'type="email" autocomplete="off" autocapitalize="off"')+
-      field("adminEditPhone", "Mobile number (for upgrade texts)", u.phone, 'type="tel" inputmode="tel" autocomplete="off"')+
-      '<label class="admin-field">Carrier<select class="admin-search" id="adminEditCarrier">'+
-        Object.keys(AlertMatch.CARRIER_NAMES).map(function(k){
-          return '<option value="'+k+'"'+((u.carrier||"verizon")===k ? ' selected' : '')+'>'+AlertMatch.CARRIER_NAMES[k]+'</option>';
-        }).join("")+
-      '</select></label>'+
       field("adminEditPin", "PIN (4 digits)", isNew ? generateTempPin() : u.pin, 'inputmode="numeric" maxlength="4" autocomplete="off"')+
       (isNew
         ? '<label class="admin-check"><input type="checkbox" id="adminEditWelcome" checked /> Email them a welcome with their PIN</label>'
@@ -10687,8 +10625,6 @@ async function adminSaveUser(){
   var val = function(id){ return document.getElementById(id).value.trim(); };
   var first = val("adminEditFirst"), last = val("adminEditLast");
   var email = val("adminEditEmail").toLowerCase(), pin = val("adminEditPin");
-  var phone = val("adminEditPhone").replace(/\D/g, ""), carrier = document.getElementById("adminEditCarrier").value;
-  if(phone.length === 11 && phone.charAt(0) === "1") phone = phone.slice(1);
   var err = document.getElementById("adminEditErr"), btn = document.getElementById("adminEditSave");
   var fail = function(msg){ err.textContent = msg; err.style.display = "block"; btn.disabled = false; btn.textContent = adminUserId ? "Save" : "Add user"; };
   if(btn.disabled) return;
@@ -10696,7 +10632,6 @@ async function adminSaveUser(){
   if(!first || !last) return fail("Enter a first and last name.");
   if(email && email.indexOf("@") === -1) return fail("That email address doesn't look right.");
   if(!/^\d{4}$/.test(pin)) return fail("The PIN must be exactly 4 digits.");
-  if(phone && phone.length !== 10) return fail("Enter a 10-digit mobile number, or leave it empty.");
   var id = adminUserId;
   var u = id ? adminData.approved.filter(function(x){ return x._id === id; })[0] : null;
   if(id && !u) return fail("This user is no longer approved.");
@@ -10707,7 +10642,7 @@ async function adminSaveUser(){
     if((!u || u.pin !== pin) && await adminPinTaken(pin, id)) return fail("That PIN is already in use. Pick another.");
     var r;
     if(u){
-      var changes = { firstName:first, lastName:last, email:email, phone:phone, carrier:phone ? carrier : "" };
+      var changes = { firstName:first, lastName:last, email:email };
       if(u.pin !== pin){ changes.pin = pin; changes.tempPin = false; }
       r = await fbPatch("/approved_users/" + id, changes);
     } else {
@@ -10719,8 +10654,7 @@ async function adminSaveUser(){
         if(!(r && r.error))
           await fetch(WORKER + "/approve-user?id=" + encodeURIComponent(id) + "&token=" + encodeURIComponent(currentUserPin), { mode:"no-cors" });
       } else {
-        r = await fbSet("/approved_users/" + id, { firstName:first, lastName:last, email:email, pin:pin, approvedAt:new Date().toISOString(), tempPin:false,
-                                                   phone:phone, carrier:phone ? carrier : "" });
+        r = await fbSet("/approved_users/" + id, { firstName:first, lastName:last, email:email, pin:pin, approvedAt:new Date().toISOString(), tempPin:false });
       }
     }
     if(r && r.error) throw new Error(r.error.message);
@@ -10733,9 +10667,6 @@ async function adminSaveUser(){
     if(welcome) fbDelete("/pending_users/" + id).catch(function(){});
     return fail("That didn't save. Try again.");
   }
-  // The Worker's approval copies only the sign-in fields, so a welcomed user's
-  // number is added once their record exists.
-  if(welcome && phone) await fbPatch("/approved_users/" + id, { phone:phone, carrier:carrier }).catch(function(){});
   adminOpenUser(id);
 }
 
@@ -11295,20 +11226,20 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
     (body ? '<div class="sm-detail" id="smDetail">Tap a seat for details.</div>' : ''));
 }
 
-// ── Admin → Upgrade data → Upgrade texts ──
-// Runs the Worker's 4-hourly summary texts now, with the admin passcode the
+// ── Admin → Upgrade data → Upgrade emails ──
+// Runs the Worker's 4-hourly summary emails now, with the admin passcode the
 // admin signed in with, and lists who got one.
-async function sendUpgradeTextsNow() {
-  var btn = document.getElementById("upgradeTextsBtn"), msg = document.getElementById("upgradeTextsMsg");
+async function sendUpgradeEmailsNow() {
+  var btn = document.getElementById("upgradeEmailsBtn"), msg = document.getElementById("upgradeEmailsMsg");
   var show = function(html, err){ msg.innerHTML = html; msg.style.color = err ? "#c0392b" : "var(--text)"; };
-  if (!isAdmin || !currentUserPin) return show("Sign in with the admin passcode to send texts.", true);
+  if (!isAdmin || !currentUserPin) return show("Sign in with the admin passcode to send emails.", true);
   btn.disabled = true; btn.textContent = "Sending…"; show("Checking every saved search. This can take a minute.");
   try {
     var res = await fetch(WORKER + "/upgrade-summary-run", { method:"POST", headers:{ "Content-Type":"application/json" },
                                                             body: JSON.stringify({ passcode: currentUserPin }) });
     var data = await res.json();
     if (!res.ok || !data.ok) throw new Error(data.error || ("HTTP " + res.status));
-    if (!data.results.length) show("Nobody has a mobile number on their record yet. Add one in Users → Edit.", true);
+    if (!data.results.length) show("Nobody has chosen Email under Alert settings yet, or their record has no email address.", true);
     else show(data.results.map(function(r){
       return adminEsc(r.name || "Unnamed") + ": " + (r.sent ? "sent (" + r.searches + " search" + (r.searches === 1 ? "" : "es") + ")"
              : r.skipped ? adminEsc(r.skipped) : '<span style="color:#c0392b">' + adminEsc(r.error) + '</span>');
@@ -11316,7 +11247,7 @@ async function sendUpgradeTextsNow() {
   } catch(e) {
     show("Couldn't send: " + adminEsc(e.message), true);
   }
-  btn.disabled = false; btn.textContent = "Send texts now";
+  btn.disabled = false; btn.textContent = "Send emails now";
 }
 
 // ── Admin → Upgrade data → Live seat maps ──
