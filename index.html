@@ -1279,6 +1279,14 @@
       </div>
     </div>
     <div>
+      <div class="admin-label">Upgrade texts</div>
+      <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div class="admin-row-s" style="font-size:13px;margin:0">Every 4 hours, each user with a mobile number on their record gets a text summing up upgrade space on their saved searches that have an alert on. It uses the seat map sign-in below. This sends them all now.</div>
+        <button class="admin-btn primary" style="flex:none" id="upgradeTextsBtn" onclick="sendUpgradeTextsNow()">Send texts now</button>
+        <div id="upgradeTextsMsg" style="font-size:12px;line-height:1.6"></div>
+      </div>
+    </div>
+    <div>
       <div class="admin-label">Live seat maps</div>
       <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
         <div class="admin-row-s" style="font-size:13px;margin:0">Tapping a plane type on an upgrade result shows that flight's real seat map from seats.aero. It needs your seats.aero PRO sign-in once; after that it works for everyone.</div>
@@ -10495,6 +10503,7 @@ function renderAdminUser(body){
   var info = [
     ["Sign-in", u.tempPin ? "Temporary PIN (reset sent)" : "PIN"],
     ["Approved", u.approvedAt ? formatDate(u.approvedAt) : "—"],
+    ["Upgrade texts", u.phone ? u.phone.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3") + " · " + (AlertMatch.CARRIER_NAMES[u.carrier] || "Verizon") : "No mobile number"],
     ["Last sign-in", act.lastSignIn ? adminWhen(act.lastSignIn) : "Not logged yet"],
     ["Last search", act.lastSearch ? adminWhen(act.lastSearch) : "Not logged yet"],
     ["Searches, last 30 days", log ? String(log.filter(function(r){ return (r.at||"") >= month; }).length) : "…"]
@@ -10647,6 +10656,12 @@ function renderAdminEdit(body){
       field("adminEditFirst", "First name", u.firstName, 'autocomplete="off"')+
       field("adminEditLast", "Last name", u.lastName, 'autocomplete="off"')+
       field("adminEditEmail", "Email", u.email, 'type="email" autocomplete="off" autocapitalize="off"')+
+      field("adminEditPhone", "Mobile number (for upgrade texts)", u.phone, 'type="tel" inputmode="tel" autocomplete="off"')+
+      '<label class="admin-field">Carrier<select class="admin-search" id="adminEditCarrier">'+
+        Object.keys(AlertMatch.CARRIER_NAMES).map(function(k){
+          return '<option value="'+k+'"'+((u.carrier||"verizon")===k ? ' selected' : '')+'>'+AlertMatch.CARRIER_NAMES[k]+'</option>';
+        }).join("")+
+      '</select></label>'+
       field("adminEditPin", "PIN (4 digits)", isNew ? generateTempPin() : u.pin, 'inputmode="numeric" maxlength="4" autocomplete="off"')+
       (isNew
         ? '<label class="admin-check"><input type="checkbox" id="adminEditWelcome" checked /> Email them a welcome with their PIN</label>'
@@ -10672,6 +10687,8 @@ async function adminSaveUser(){
   var val = function(id){ return document.getElementById(id).value.trim(); };
   var first = val("adminEditFirst"), last = val("adminEditLast");
   var email = val("adminEditEmail").toLowerCase(), pin = val("adminEditPin");
+  var phone = val("adminEditPhone").replace(/\D/g, ""), carrier = document.getElementById("adminEditCarrier").value;
+  if(phone.length === 11 && phone.charAt(0) === "1") phone = phone.slice(1);
   var err = document.getElementById("adminEditErr"), btn = document.getElementById("adminEditSave");
   var fail = function(msg){ err.textContent = msg; err.style.display = "block"; btn.disabled = false; btn.textContent = adminUserId ? "Save" : "Add user"; };
   if(btn.disabled) return;
@@ -10679,6 +10696,7 @@ async function adminSaveUser(){
   if(!first || !last) return fail("Enter a first and last name.");
   if(email && email.indexOf("@") === -1) return fail("That email address doesn't look right.");
   if(!/^\d{4}$/.test(pin)) return fail("The PIN must be exactly 4 digits.");
+  if(phone && phone.length !== 10) return fail("Enter a 10-digit mobile number, or leave it empty.");
   var id = adminUserId;
   var u = id ? adminData.approved.filter(function(x){ return x._id === id; })[0] : null;
   if(id && !u) return fail("This user is no longer approved.");
@@ -10689,7 +10707,7 @@ async function adminSaveUser(){
     if((!u || u.pin !== pin) && await adminPinTaken(pin, id)) return fail("That PIN is already in use. Pick another.");
     var r;
     if(u){
-      var changes = { firstName:first, lastName:last, email:email };
+      var changes = { firstName:first, lastName:last, email:email, phone:phone, carrier:phone ? carrier : "" };
       if(u.pin !== pin){ changes.pin = pin; changes.tempPin = false; }
       r = await fbPatch("/approved_users/" + id, changes);
     } else {
@@ -10701,7 +10719,8 @@ async function adminSaveUser(){
         if(!(r && r.error))
           await fetch(WORKER + "/approve-user?id=" + encodeURIComponent(id) + "&token=" + encodeURIComponent(currentUserPin), { mode:"no-cors" });
       } else {
-        r = await fbSet("/approved_users/" + id, { firstName:first, lastName:last, email:email, pin:pin, approvedAt:new Date().toISOString(), tempPin:false });
+        r = await fbSet("/approved_users/" + id, { firstName:first, lastName:last, email:email, pin:pin, approvedAt:new Date().toISOString(), tempPin:false,
+                                                   phone:phone, carrier:phone ? carrier : "" });
       }
     }
     if(r && r.error) throw new Error(r.error.message);
@@ -10714,6 +10733,9 @@ async function adminSaveUser(){
     if(welcome) fbDelete("/pending_users/" + id).catch(function(){});
     return fail("That didn't save. Try again.");
   }
+  // The Worker's approval copies only the sign-in fields, so a welcomed user's
+  // number is added once their record exists.
+  if(welcome && phone) await fbPatch("/approved_users/" + id, { phone:phone, carrier:carrier }).catch(function(){});
   adminOpenUser(id);
 }
 
@@ -11271,6 +11293,30 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
           : '<div class="sm-note">seats.aero has no seats for this cabin.</div>')+
     (typical ? '<div style="margin-top:10px">'+typical+'</div>' : '')+
     (body ? '<div class="sm-detail" id="smDetail">Tap a seat for details.</div>' : ''));
+}
+
+// ── Admin → Upgrade data → Upgrade texts ──
+// Runs the Worker's 4-hourly summary texts now, with the admin passcode the
+// admin signed in with, and lists who got one.
+async function sendUpgradeTextsNow() {
+  var btn = document.getElementById("upgradeTextsBtn"), msg = document.getElementById("upgradeTextsMsg");
+  var show = function(html, err){ msg.innerHTML = html; msg.style.color = err ? "#c0392b" : "var(--text)"; };
+  if (!isAdmin || !currentUserPin) return show("Sign in with the admin passcode to send texts.", true);
+  btn.disabled = true; btn.textContent = "Sending…"; show("Checking every saved search. This can take a minute.");
+  try {
+    var res = await fetch(WORKER + "/upgrade-summary-run", { method:"POST", headers:{ "Content-Type":"application/json" },
+                                                            body: JSON.stringify({ passcode: currentUserPin }) });
+    var data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || ("HTTP " + res.status));
+    if (!data.results.length) show("Nobody has a mobile number on their record yet. Add one in Users → Edit.", true);
+    else show(data.results.map(function(r){
+      return adminEsc(r.name || "Unnamed") + ": " + (r.sent ? "sent (" + r.searches + " search" + (r.searches === 1 ? "" : "es") + ")"
+             : r.skipped ? adminEsc(r.skipped) : '<span style="color:#c0392b">' + adminEsc(r.error) + '</span>');
+    }).join("<br>"));
+  } catch(e) {
+    show("Couldn't send: " + adminEsc(e.message), true);
+  }
+  btn.disabled = false; btn.textContent = "Send texts now";
 }
 
 // ── Admin → Upgrade data → Live seat maps ──

@@ -13,7 +13,8 @@
 //   RESEND_API_KEY       sends the emails and texts
 //   NOTIFY_PHONE         number for the email-to-text gateway
 //   ADMIN_EMAIL          where access requests and update requests go
-//   ANTHROPIC_KEY        Claude API key (Compare tab lookups, Million Miler photos)
+//   ANTHROPIC_KEY        Claude API key (Compare tab lookups, Million Miler photos,
+//                        upgrade summary texts)
 //
 // SEATMAP_KV (a KV namespace bound in wrangler.toml) keeps the seats.aero seat
 // map sign-in and a short cache of seat maps.
@@ -300,6 +301,15 @@ async function handleRequest(request, ctx) {
     } catch(err) {
       return new Response(JSON.stringify({ ok: false, error: err.message }), { status: 502, headers: CORS_HEADERS });
     }
+  }
+
+  // -- POST /upgrade-summary-run {passcode} - Admin → Send texts now --
+  if (path === "upgrade-summary-run" && request.method === "POST") {
+    var us = {};
+    try { us = await request.json(); } catch(e) {}
+    if (!us.passcode || us.passcode !== AFSS_PASSCODE) return jsonResponse({ error: "Wrong passcode" }, 401);
+    try { return jsonResponse({ ok: true, results: await upgradeSummary() }); }
+    catch (err) { return jsonResponse({ ok: false, error: err.message }, 502); }
   }
 
   // -- POST /send-notification - send SMS via Resend + Verizon gateway --
@@ -1017,4 +1027,183 @@ async function readFlights(images) {
       f.month >= 1 && f.month <= 12 && f.day >= 1 && f.day <= 31;
   }).slice(0, 40);
   return { flights: flights, note: String(parsed.note || "").slice(0, 300) };
+}
+
+// -- Upgrade summary texts, every 4 hours (Cron Trigger in wrangler.toml) --
+// For every approved user with a phone number on their record (phone, carrier
+// on approved_users/<id>, set in Admin → Users → Edit) and saved searches with
+// an alert on, asks seats.aero's upgrade tool (with the seat map sign-in) what
+// each search shows now, has Claude write a summary of what changed since the
+// last run, and texts it through the carrier's picture-message gateway, which
+// takes long messages whole (the SMS gateways cut them off near 160 characters).
+// Each user's last run is kept in SEATMAP_KV; their first run compares against
+// what the app last showed them (alertSeen). Admin → Upgrade data → Send texts
+// now runs the same job on demand (POST /upgrade-summary-run {passcode}).
+addEventListener("scheduled", function(event) {
+  event.waitUntil(upgradeSummary().then(function(results) {
+    results.forEach(function(r){ console.log("Upgrade summary " + r.name + ": " + (r.sent ? "sent" : r.skipped || r.error)); });
+  }).catch(function(err){ console.error("Upgrade summary failed:", err.message); }));
+});
+
+var REGION_URL = "https://raw.githubusercontent.com/ErikHardin/flights/main/airport_regions.json";
+var MMS_GATEWAYS = {
+  verizon:"@vzwpix.com", att:"@mms.att.net", tmobile:"@tmomail.net", sprint:"@pm.sprint.com",
+  boost:"@myboostmobile.com", cricket:"@mms.cricketwireless.net", metro:"@mymetropcs.com", uscellular:"@mms.uscc.net"
+};
+
+function fsValue(f) {
+  if (!f) return undefined;
+  if (f.stringValue !== undefined) return f.stringValue;
+  if (f.integerValue !== undefined) return parseInt(f.integerValue, 10);
+  if (f.booleanValue !== undefined) return f.booleanValue;
+  return undefined;
+}
+
+function textAddressFor(phone, carrier) {
+  var digits = String(phone || "").replace(/\D/g, "");
+  if (digits.length === 11 && digits.charAt(0) === "1") digits = digits.slice(1);
+  var gw = MMS_GATEWAYS[carrier || "verizon"];
+  return digits.length === 10 && gw ? digits + gw : "";
+}
+
+async function savedSearchesFor(userId) {
+  var rec = await (await fetch(FIRESTORE + "saved_searches/" + encodeURIComponent(userId) + "?key=" + FIREBASE_KEY)).json();
+  var f = rec.fields || {};
+  var searches = [], seen = {};
+  try { searches = JSON.parse(fsValue(f.searches) || "[]"); } catch (e) {}
+  try { seen = JSON.parse(fsValue(f.alertSeen) || "{}"); } catch (e) {}
+  return { searches: searches.filter(function(s){ return s && s.alert && s.params; }), seen: seen, min: fsValue(f.alertMin) || 1 };
+}
+
+function addDays(iso, n) {
+  var p = iso.split("-");
+  return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)).toISOString().slice(0, 10);
+}
+
+// One leg of a saved search (out, or back on a round trip) as seats.aero calls,
+// split into 31-day windows, then filtered to the search's countries and seats.
+async function legFlights(token, leg, countryOf) {
+  var from = leg.dateFrom, to = leg.dateTo || leg.dateFrom, out = [], truncated = false, id = 100;
+  var today = new Date().toISOString().slice(0, 10);
+  if (from < today) from = today;
+  while (from && from <= to) {
+    var end = addDays(from, 30); if (end > to) end = to;
+    var args = { start_date: from, end_date: end, fare_classes: leg.classes };
+    if (leg.origin) args.origins = [leg.origin]; else if (leg.originRegion) args.origin_regions = [leg.originRegion];
+    if (leg.dest) args.destinations = [leg.dest]; else if (leg.destRegion) args.destination_regions = [leg.destRegion];
+    if (leg.flight) args.flight_number = /^UA/i.test(leg.flight) ? leg.flight.toUpperCase() : "UA" + leg.flight;
+    if (!args.origins && !args.origin_regions && !args.destinations && !args.destination_regions && !args.flight_number) break;
+    var data = await seatsMcpCall(id++, "united_upgrade_space", args, token);
+    if (data.truncated) truncated = true;
+    (data.flights || []).forEach(function(fl) {
+      if (leg.originCountries && leg.originCountries.length && leg.originCountries.indexOf(countryOf(fl.origin)) < 0) return;
+      if (leg.destCountries && leg.destCountries.length && leg.destCountries.indexOf(countryOf(fl.destination)) < 0) return;
+      Object.keys(fl.fare_classes || {}).forEach(function(fc) {
+        var n = fl.fare_classes[fc];
+        if (leg.classes.indexOf(fc) < 0 || n < leg.min) return;
+        out.push({ key: [fc, fl.departure_date, fl.flight_number, fl.origin, fl.destination].join("|"),
+                   seats: n, aircraft: fl.aircraft, last_seen: fl.last_seen });
+      });
+    });
+    from = addDays(end, 1);
+  }
+  return { flights: out, truncated: truncated };
+}
+
+// Runs the job for every user with a phone and alerted searches. Returns one
+// line per user: { name, sent } or { name, skipped } or { name, error }.
+async function upgradeSummary() {
+  var token = await seatmapAccessToken(false);
+  if (!token) throw new Error("seats.aero is not connected (Admin → Upgrade data → Connect seat maps)");
+  var res = await fetch(FIRESTORE + "approved_users?pageSize=300&key=" + FIREBASE_KEY);
+  var users = ((await res.json()).documents || []).map(function(d) {
+    var f = d.fields || {};
+    return { id: d.name.split("/").pop(), name: ((fsValue(f.firstName) || "") + " " + (fsValue(f.lastName) || "")).trim(),
+             to: textAddressFor(fsValue(f.phone), fsValue(f.carrier)) };
+  }).filter(function(u){ return u.to; });
+
+  var regions = {};
+  try { regions = await (await fetch(REGION_URL)).json(); } catch (e) {}
+  var country = {};
+  Object.keys(regions.countries || {}).forEach(function(iso){ regions.countries[iso].split(" ").forEach(function(c){ country[c] = iso; }); });
+  var countryOf = function(c){ return country[c] || null; };
+
+  var results = [];
+  for (var u = 0; u < users.length; u++) {
+    try { results.push(Object.assign({ name: users[u].name }, await summaryForUser(users[u], token, countryOf))); }
+    catch (err) { results.push({ name: users[u].name, error: err.message }); }
+  }
+  return results;
+}
+
+async function summaryForUser(user, token, countryOf) {
+  var saved = await savedSearchesFor(user.id);
+  if (!saved.searches.length) return { skipped: "no saved searches with an alert on" };
+  var kvKey = "upgrade-summary:last:" + user.id;
+  var last = (await SEATMAP_KV.get(kvKey, "json")) || null;
+  var now = {}, report = [];
+  for (var i = 0; i < saved.searches.length; i++) {
+    var s = saved.searches[i], p = s.params;
+    var min = Math.max(parseInt(p.inv, 10) || 0, saved.min, 1);
+    var classes = (p.classes && p.classes.length) ? p.classes : ["PZ"];
+    var legs = [{ name: "out", origin: p.origin, dest: p.dest, originRegion: p.originRegion, destRegion: p.destRegion,
+                  originCountries: p.originCountries, destCountries: p.destCountries,
+                  dateFrom: p.dateFrom, dateTo: p.dateTo, flight: p.flight, classes: classes, min: min }];
+    if (p.trip === "rt" && p.backFrom) {
+      legs.push({ name: "back", origin: p.dest, dest: p.origin, originRegion: p.destRegion, destRegion: p.originRegion,
+                  originCountries: p.destCountries, destCountries: p.originCountries,
+                  dateFrom: p.backFrom, dateTo: p.backTo, flight: "", classes: classes, min: min });
+    }
+    var entry = { name: s.name, classes: classes, min_seats: min, legs: {} }, keys = [];
+    try {
+      for (var j = 0; j < legs.length; j++) {
+        var r = await legFlights(token, legs[j], countryOf);
+        entry.legs[legs[j].name] = r;
+        r.flights.forEach(function(f){ keys.push(f.key); });
+      }
+    } catch (err) {
+      entry.error = err.message;
+    }
+    var before = last ? last[s.id] : saved.seen[s.id];
+    if (!entry.error) {
+      now[s.id] = keys;
+      if (before) {
+        entry.new_since_last = keys.filter(function(k){ return before.indexOf(k) < 0; });
+        entry.gone_since_last = before.filter(function(k){ return keys.indexOf(k) < 0; });
+      }
+    } else if (before) now[s.id] = before;
+    report.push(entry);
+  }
+
+  var text = await claudeSummary(report);
+  var res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: "support@ech-technicalsolutions.com", to: [user.to],
+                           subject: "Upgrade check", text: text.slice(0, 4000) })
+  });
+  if (!res.ok) throw new Error("text failed: " + res.status + " " + (await res.text()).slice(0, 200));
+  // Only remember this run once the text has gone, so a failed send is retried.
+  await SEATMAP_KV.put(kvKey, JSON.stringify(now));
+  return { sent: true, searches: report.length };
+}
+
+async function claudeSummary(report) {
+  var system = "You write a plain-text phone text summarising United upgrade space on a traveller's saved searches. " +
+    "Keys read class|date|flight|from|to. Lead with what changed since the last check (new_since_last, gone_since_last); " +
+    "say plainly when nothing changed. Then list each search: its name, then per leg the flights with seats, " +
+    "e.g. 'UA70 EWR-AMS 1/14 (9)'. Group flights compactly, use short dates like 2/24, and say when a leg has none. " +
+    "Mention errors or truncated results in a few words. No markdown, no emoji, under 1200 characters. " +
+    "Start with 'Upgrade check " + new Date().toISOString().slice(5, 10).replace("-", "/") + "'.";
+  var r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_KEY, "anthropic-version": "2026-10-21" },
+    body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 2000,
+                           system: system, messages: [{ role: "user", content: JSON.stringify(report) }] })
+  });
+  if (!r.ok) throw new Error("Claude API " + r.status + ": " + (await r.text()).slice(0, 300));
+  var resp = await r.json();
+  var text = (resp.content || []).filter(function(b){ return b.type === "text"; }).map(function(b){ return b.text; }).join("").trim();
+  if (!text) throw new Error("Claude wrote no summary");
+  return text;
 }
