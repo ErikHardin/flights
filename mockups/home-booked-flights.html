@@ -1,0 +1,123 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home: My booked flights (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet"><style>
+    :root {
+      --bg:#f0f4f8; --surface:#fff; --surface2:#e8eef5; --border:#d1dce8;
+      --blue-primary:#3b82c4; --blue-light:#6aaee8; --blue-pale:#dbeafe; --blue-dark:#1e5a9c;
+      --grey-text:#4a5568; --grey-light:#8899aa; --text:#1a2533;
+      --green:#059669; --green-pale:#d1fae5; --green-border:#6ee7b7;
+      --shadow:0 2px 12px rgba(59,130,196,.10); --radius:14px; --radius-sm:8px;
+      --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+    }
+    [data-theme="dark"] {
+      --bg:#1b1b1d; --surface:#262628; --surface2:#303033; --border:#414145;
+      --text:#ededed; --grey-text:#b4b4b8; --grey-light:#8c8c92;
+      --blue-pale:#22324a; --blue-dark:#8bb8f0; --blue-primary:#4f8fdc; --blue-light:#79aae8;
+      --green-pale:#1c3328; --green:#5cc98a; --green-border:#2f6b4a;
+      --shadow:0 2px 12px rgba(0,0,0,.3);
+    }
+    [data-theme="dark"] .search-btn{background:linear-gradient(135deg,#3d7fd0,#2c66b3)}
+    [data-theme="dark"] .direct-badge{background:#1c3328;color:#6fd69b}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overscroll-behavior:none;touch-action:pan-x pan-y}
+
+    .card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+    .card-label{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light);margin-bottom:10px}
+    .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -2px 12px rgba(0,0,0,.06);padding:6px 4px calc(8px + var(--safe-bottom))}
+    /* Home is one tall button on the left; the other eight tools are a 4 × 2 grid */
+    .tabbar-in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:20% 1fr;align-items:stretch}
+    .tabbar-grid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:5px}
+    .tabbar .tabbar-home{justify-content:center;border-right:1px solid var(--surface2);margin-right:2px;font-size:11px}
+    .tabbar .tabbar-home i{font-size:26px}
+    @media (max-width:360px){ .tabbar button{font-size:8.5px;letter-spacing:-.01em} }
+    .tabbar button{flex:1;min-width:0;white-space:nowrap;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;color:var(--grey-light);cursor:pointer;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:1px}
+    .tabbar button i{font-style:normal;font-size:18px;line-height:1.1;filter:grayscale(1);opacity:.55}
+    .tabbar button.on{color:var(--blue-primary)}
+    .tabbar button.on i{filter:none;opacity:1}
+    .home-hi{font-size:22px;font-weight:700;color:var(--text);margin:4px 4px 12px}
+    .home-rec{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:none;border:none;border-top:1px solid var(--surface2);padding:9px 0;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text)}
+    /* Swiped left, a recent search slides over its Delete button. */
+    .rec-row{position:relative;overflow:hidden;touch-action:pan-y;border-top:1px solid var(--surface2)}
+    .card-label+.rec-row{border-top:none}
+    .rec-row .home-rec{position:relative;border-top:none;background:var(--surface);transition:transform .18s;-webkit-user-select:none;user-select:none}
+    .rec-row.drag .home-rec{transition:none}
+    .rec-row.open .home-rec{transform:translateX(-76px)}
+    .rec-del{position:absolute;top:0;right:0;bottom:0;width:76px;border:none;background:#dc2626;color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;visibility:hidden}
+    .rec-row.drag .rec-del,.rec-row.open .rec-del{visibility:visible}
+    .home-rec b{font-size:13.5px;font-weight:600}
+    .home-rec .what{font-size:12px;color:var(--grey-text)}
+    .home-rec .when{flex:none;font-size:11px;color:var(--grey-light)}
+    .home-pill{flex:none;font-size:10.5px;font-weight:700;border-radius:10px;padding:2px 7px;background:var(--green-pale);color:var(--green)}
+    /* Home: the upgrade dashboard */
+    /* Home: the slim Million Miler card */
+    .hmm{display:flex;align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:9px 12px;margin-bottom:12px;font-family:'DM Sans',sans-serif;color:var(--text)}
+    .hmm-ring{position:relative;width:48px;height:48px;flex:none}.hmm-ring svg{transform:rotate(-90deg);display:block}
+    .hmm-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+    .hmm-mid{flex:1;min-width:0}
+    .hmm-lbl{display:flex;justify-content:space-between;gap:8px;font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light)}
+    .hmm-lbl span{letter-spacing:0;text-transform:none;font-weight:500;white-space:nowrap}
+    .hmm-lbl>div{white-space:nowrap;display:flex;align-items:center}
+    .hmm-coins{display:inline-flex;gap:3px;margin-left:6px}
+    .hmm-coins{gap:4px}
+    .hmm-coins em{position:relative;width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:6px;font-weight:700;letter-spacing:0;color:#111}
+    .hmm-coins em i{position:absolute;right:-3px;bottom:-3px;width:8px;height:8px;border-radius:50%;background:var(--green);color:#111;font-style:normal;font-size:5.5px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px var(--surface)}
+    .hmm-big{font-family:'DM Mono',monospace;font-size:17px;font-weight:600;line-height:1.2}
+    .hmm-sm{font-size:11px;color:var(--grey-text)}.hmm-sm b{color:var(--text)}
+    .hmm .mm-bar{height:5px;margin:5px 0 4px}
+    .hmm-key{display:flex;gap:10px;font-size:9.5px;color:var(--grey-text)}.hmm-key span{display:flex;align-items:center;gap:3px}.hmm-key i{width:7px;height:7px;border-radius:2px;display:inline-block}
+    .dash-label{display:flex;justify-content:space-between;align-items:baseline}
+    .dash-label span{letter-spacing:0;text-transform:none;font-weight:500}
+    .dash-sum{font-size:13px;color:var(--grey-text);padding-bottom:9px}
+    .dash-sum b{color:var(--text);font-weight:600}.dash-sum .new{color:var(--green)}
+    .dash-s{border-top:1px solid var(--border)}
+    .dash-top{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;padding:11px 0;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text)}
+    .dash-tl{flex:1;min-width:0}
+    .dash-name{font-size:14.5px;font-weight:600;color:var(--text)}
+    .dash-tag{font-size:9.5px;font-weight:700;color:var(--blue-dark);background:var(--blue-pale);border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+    .dash-new{font-size:10.5px;font-weight:700;color:var(--green);margin-left:6px;white-space:nowrap}
+    .dash-sub{font-size:11px;color:var(--grey-light);margin-top:2px}
+    .dash-num{flex:none;font-family:'DM Mono',monospace;font-size:18px;font-weight:500;color:var(--text)}
+    .dash-num.zero{color:var(--grey-light)}
+    .dash-chev{flex:none;font-size:12px;color:var(--grey-light)}
+    .dash-res{font-size:12.5px;color:var(--grey-text);margin-top:4px}
+    .dash-res b{font-weight:600}
+    .dash-body{padding-bottom:10px}
+    .dash-cls{font-size:12px;color:var(--grey-text);margin-bottom:7px}
+    .dash-cls b,.dash-res .ok{color:var(--green)}
+    .dash-list{background:var(--bg);border-radius:9px;padding:3px 9px}
+    .dash-fr{display:grid;grid-template-columns:34px 40px 1fr auto;gap:4px;align-items:center;font-size:10.5px;padding:5px 0;border-top:1px dashed var(--surface2)}
+    .dash-fr:first-child,.dash-leg+.dash-fr{border-top:none}
+    .dash-fr.dash-hub{grid-template-columns:1fr auto auto}
+    .dash-fd{color:var(--grey-text)}
+    .dash-fn{font-family:'DM Mono',monospace;color:var(--text)}
+    .dash-frt{display:flex;align-items:baseline;font-family:'DM Mono',monospace;font-size:10.5px;color:var(--text);min-width:0;white-space:nowrap}
+    .dash-frt small{font-family:'DM Sans',sans-serif;color:var(--grey-light);font-size:9px;margin-left:3px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+    /* a taller tap area for the seat map link, with no change to the row */
+    .dash-frt small.dash-craft{padding:8px 0;margin-top:-8px;margin-bottom:-8px}
+    .dash-craft .craft-link{padding:8px 0}
+    /* the time always shows whole; the plane type gives way first */
+    .dash-frt small.dash-ft{flex:none;font-size:8.5px;color:var(--grey-text);letter-spacing:-.01em}
+    .dash-fs{display:flex;gap:3px}
+    .dash-seats{font-family:'DM Mono',monospace;font-size:10px;font-weight:700;color:var(--green);background:var(--green-pale);border-radius:7px;padding:2px 5px;white-space:nowrap}
+    .dash-leg{display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--grey-light);margin:7px 0 1px}
+    .dash-leg span{color:var(--green)}
+    .dash-more{display:block;background:none;border:none;padding:6px 0 4px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:600;color:var(--blue-dark)}
+    .dash-none{font-size:12px;color:var(--grey-text);padding:6px 0}
+    .dash-city{background:var(--bg);margin-bottom:6px}
+    .dash-city .trip-city-h{padding:7px 10px}
+    .dash-city .trip-city-code{font-size:14px}
+    .mm-bar{height:8px;border-radius:5px;background:var(--surface2);overflow:hidden;display:flex;margin:10px 0 6px}.mm-bar i{display:block;height:100%}
+    .mm-bar i.mm-booked{min-width:3px;background:repeating-linear-gradient(135deg,#e0a245 0 4px,#b9822f 4px 8px)}
+/* new for this section */
+.bk-r{display:grid;grid-template-columns:48px 1fr 26px 26px 26px;gap:6px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.bk-r.bk-h{border-top:none;padding:0 0 5px;font-size:10.5px;font-weight:700;color:var(--grey-text);text-align:center}
+.bk-r small{display:block;font-size:11px;line-height:1.4;color:var(--grey-text)}
+.bk-d b{font-size:13px;font-weight:600;white-space:nowrap}
+.bk-f{font-family:'DM Mono',monospace;font-size:13px;font-weight:600;white-space:nowrap}.bk-f span{font-weight:400;margin-left:3px}
+.bk-n{font-family:'DM Mono',monospace;font-size:13px;font-weight:700;text-align:center;color:var(--green);background:var(--green-pale);border-radius:7px;padding:4px 0}
+.bk-n.zero{background:none;color:var(--grey-light);font-weight:400}
+/* mockup page */
+body{background:#cfd6de;padding:28px 16px}.row{display:flex;flex-wrap:wrap;gap:32px;justify-content:center}.opt{width:393px;max-width:100%}.opt h2{font-size:15px;margin-bottom:10px;color:#1a2533}
+.phone{position:relative;background:var(--bg);color:var(--text);border:8px solid #000;border-radius:36px;padding:18px 12px 0;height:852px;overflow:hidden}
+.phone .tabbar{position:absolute}button{color:inherit}
+</style></head><body><div class="row"><div class="opt"><h2>Light: three booked United flights</h2><div class="phone" data-theme="light"><div class="home-hi">Good afternoon</div><button class="hmm"><div class="hmm-mid"><div class="hmm-lbl"><div>Million Miler</div><span>to 1M</span></div><div class="hmm-big">412,300</div><div class="hmm-sm"><b>587,700</b> to 1M</div><div class="mm-bar"><i style="width:41.2%;background:#c9ced6"></i></div></div></button><div class="card dash"><div class="card-label dash-label">My booked flights<span>Updated 2:26 PM</span></div><div class="dash-sum"><b>2 of 3</b> have upgrade space</div><div class="bk-r bk-h"><span></span><span></span><span>PZ</span><span>PN</span><span>RN</span></div><div class="bk-r"><div class="bk-d"><b>Jan 14</b><small>24 days</small></div><div class="bk-m"><div class="bk-f">UA182 <span>DEN→FRA</span></div><small>Boeing 787-9<br>3:45 PM → 9:20 AM</small></div><span class="bk-n">4</span><span class="bk-n">2</span><span class="bk-n zero">–</span></div><div class="bk-r"><div class="bk-d"><b>Jan 22</b><small>32 days</small></div><div class="bk-m"><div class="bk-f">UA181 <span>FRA→DEN</span></div><small>11:10 AM → 1:40 PM</small></div><span class="bk-n zero">–</span><span class="bk-n zero">–</span><span class="bk-n zero">–</span></div><div class="bk-r"><div class="bk-d"><b>Feb 9</b><small>50 days</small></div><div class="bk-m"><div class="bk-f">UA837 <span>SFO→NRT</span></div><small>Boeing 777-300ER<br>10:45 AM → 3:05 PM</small></div><span class="bk-n">9</span><span class="bk-n">9</span><span class="bk-n">6</span></div><button class="dash-more">Add a flight in Million Miler ›</button></div><div class="card dash"><div class="card-label dash-label">Upgrade dashboard<span>Updated 2:26 PM</span></div><div class="dash-sum"><b>14 flights open</b></div><div class="dash-s"><button class="dash-top"><div class="dash-tl"><div class="dash-name">Denver to Tokyo</div><div class="dash-sub">DEN → NRT · PZ · Mar 1 – 14</div><div class="dash-res"><b class="ok">PZ 14</b></div></div><span class="dash-num">14</span><span class="dash-chev">▸</span></button></div><div class="dash-s"><button class="dash-top"><div class="dash-tl"><div class="dash-name">Spring in Munich</div><div class="dash-sub">DEN → MUC · PZ · Apr 3 – 10</div><div class="dash-res">No upgrade space yet</div></div><span class="dash-num zero">0</span><span class="dash-chev">▸</span></button></div></div><nav class="tabbar"><div class="tabbar-in"><button class="tabbar-home on"><i>🏠</i>Home</button><div class="tabbar-grid"><button><i>🔎</i>Search</button><button><i>⬆️</i>UA Upgrades</button><button><i>⚖️</i>Compare</button><button><i>🗺️</i>Route Map</button><button><i>🤝</i>Alliances</button><button><i>💰</i>Points</button><button><i>🔁</i>Transfers</button><button><i>✈️</i>Million Miler</button></div></div></nav></div></div><div class="opt"><h2>Dark: same flights</h2><div class="phone" data-theme="dark"><div class="home-hi">Good afternoon</div><button class="hmm"><div class="hmm-mid"><div class="hmm-lbl"><div>Million Miler</div><span>to 1M</span></div><div class="hmm-big">412,300</div><div class="hmm-sm"><b>587,700</b> to 1M</div><div class="mm-bar"><i style="width:41.2%;background:#c9ced6"></i></div></div></button><div class="card dash"><div class="card-label dash-label">My booked flights<span>Updated 2:26 PM</span></div><div class="dash-sum"><b>2 of 3</b> have upgrade space</div><div class="bk-r bk-h"><span></span><span></span><span>PZ</span><span>PN</span><span>RN</span></div><div class="bk-r"><div class="bk-d"><b>Jan 14</b><small>24 days</small></div><div class="bk-m"><div class="bk-f">UA182 <span>DEN→FRA</span></div><small>Boeing 787-9<br>3:45 PM → 9:20 AM</small></div><span class="bk-n">4</span><span class="bk-n">2</span><span class="bk-n zero">–</span></div><div class="bk-r"><div class="bk-d"><b>Jan 22</b><small>32 days</small></div><div class="bk-m"><div class="bk-f">UA181 <span>FRA→DEN</span></div><small>11:10 AM → 1:40 PM</small></div><span class="bk-n zero">–</span><span class="bk-n zero">–</span><span class="bk-n zero">–</span></div><div class="bk-r"><div class="bk-d"><b>Feb 9</b><small>50 days</small></div><div class="bk-m"><div class="bk-f">UA837 <span>SFO→NRT</span></div><small>Boeing 777-300ER<br>10:45 AM → 3:05 PM</small></div><span class="bk-n">9</span><span class="bk-n">9</span><span class="bk-n">6</span></div><button class="dash-more">Add a flight in Million Miler ›</button></div><div class="card dash"><div class="card-label dash-label">Upgrade dashboard<span>Updated 2:26 PM</span></div><div class="dash-sum"><b>14 flights open</b></div><div class="dash-s"><button class="dash-top"><div class="dash-tl"><div class="dash-name">Denver to Tokyo</div><div class="dash-sub">DEN → NRT · PZ · Mar 1 – 14</div><div class="dash-res"><b class="ok">PZ 14</b></div></div><span class="dash-num">14</span><span class="dash-chev">▸</span></button></div><div class="dash-s"><button class="dash-top"><div class="dash-tl"><div class="dash-name">Spring in Munich</div><div class="dash-sub">DEN → MUC · PZ · Apr 3 – 10</div><div class="dash-res">No upgrade space yet</div></div><span class="dash-num zero">0</span><span class="dash-chev">▸</span></button></div></div><nav class="tabbar"><div class="tabbar-in"><button class="tabbar-home on"><i>🏠</i>Home</button><div class="tabbar-grid"><button><i>🔎</i>Search</button><button><i>⬆️</i>UA Upgrades</button><button><i>⚖️</i>Compare</button><button><i>🗺️</i>Route Map</button><button><i>🤝</i>Alliances</button><button><i>💰</i>Points</button><button><i>🔁</i>Transfers</button><button><i>✈️</i>Million Miler</button></div></div></nav></div></div><div class="opt"><h2>One flight, nothing open</h2><div class="phone" data-theme="light"><div class="home-hi">Good afternoon</div><button class="hmm"><div class="hmm-mid"><div class="hmm-lbl"><div>Million Miler</div><span>to 1M</span></div><div class="hmm-big">412,300</div><div class="hmm-sm"><b>587,700</b> to 1M</div><div class="mm-bar"><i style="width:41.2%;background:#c9ced6"></i></div></div></button><div class="card dash"><div class="card-label dash-label">My booked flights<span>Updated 2:26 PM</span></div><div class="dash-sum">No upgrade space yet</div><div class="bk-r bk-h"><span></span><span></span><span>PZ</span><span>PN</span><span>RN</span></div><div class="bk-r"><div class="bk-d"><b>Jan 22</b><small>32 days</small></div><div class="bk-m"><div class="bk-f">UA181 <span>FRA→DEN</span></div><small>11:10 AM → 1:40 PM</small></div><span class="bk-n zero">–</span><span class="bk-n zero">–</span><span class="bk-n zero">–</span></div><button class="dash-more">Add a flight in Million Miler ›</button></div><div class="card dash"><div class="card-label dash-label">Upgrade dashboard<span>Updated 2:26 PM</span></div><div class="dash-sum"><b>14 flights open</b></div><div class="dash-s"><button class="dash-top"><div class="dash-tl"><div class="dash-name">Denver to Tokyo</div><div class="dash-sub">DEN → NRT · PZ · Mar 1 – 14</div><div class="dash-res"><b class="ok">PZ 14</b></div></div><span class="dash-num">14</span><span class="dash-chev">▸</span></button></div><div class="dash-s"><button class="dash-top"><div class="dash-tl"><div class="dash-name">Spring in Munich</div><div class="dash-sub">DEN → MUC · PZ · Apr 3 – 10</div><div class="dash-res">No upgrade space yet</div></div><span class="dash-num zero">0</span><span class="dash-chev">▸</span></button></div></div><nav class="tabbar"><div class="tabbar-in"><button class="tabbar-home on"><i>🏠</i>Home</button><div class="tabbar-grid"><button><i>🔎</i>Search</button><button><i>⬆️</i>UA Upgrades</button><button><i>⚖️</i>Compare</button><button><i>🗺️</i>Route Map</button><button><i>🤝</i>Alliances</button><button><i>💰</i>Points</button><button><i>🔁</i>Transfers</button><button><i>✈️</i>Million Miler</button></div></div></nav></div></div></div></body></html>

@@ -1063,6 +1063,14 @@
     .dash-leg span{color:var(--green)}
     .dash-more{display:block;background:none;border:none;padding:6px 0 4px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:600;color:var(--blue-dark)}
     .dash-none{font-size:12px;color:var(--grey-text);padding:6px 0}
+    .bk-r{display:grid;grid-template-columns:48px 1fr 26px 26px 26px;gap:6px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+    .bk-r.bk-h{border-top:none;padding:0 0 5px;font-size:10.5px;font-weight:700;color:var(--grey-text);text-align:center}
+    .bk-r small{display:block;font-size:11px;line-height:1.4;color:var(--grey-text)}
+    .bk-d b{font-size:13px;font-weight:600;white-space:nowrap}
+    .bk-f{font-family:'DM Mono',monospace;font-size:13px;font-weight:600;white-space:nowrap}
+    .bk-f span{font-weight:400;margin-left:3px}
+    .bk-n{font-family:'DM Mono',monospace;font-size:13px;font-weight:700;text-align:center;color:var(--green);background:var(--green-pale);border-radius:7px;padding:4px 0}
+    .bk-n.zero{background:none;color:var(--grey-light);font-weight:400}
     .dash-city{background:var(--bg);margin-bottom:6px}
     .dash-city .trip-city-h{padding:7px 10px}
     .dash-city .trip-city-code{font-size:14px}
@@ -11596,6 +11604,7 @@ function renderHome(){
   var first=(currentUserName||"").split(" ")[0];
   var html='<div class="home-hi">'+(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(first?", "+escapeHTMLText(first):"")+'</div>';
   html+=homeMillionMilerHTML();
+  html+=homeBookedHTML();
   html+=homeDashboardHTML();
   var rows="";
   if(savedScope()) loadRecent().slice(0,4).forEach(function(r,i){
@@ -11614,6 +11623,41 @@ function renderHomeSoon(){
   if(homeRenderQueued||currentMode!=="home") return;
   homeRenderQueued=true;
   setTimeout(function(){ homeRenderQueued=false; if(currentMode==="home") renderHome(); },0);
+}
+
+// ── My booked flights ──
+// Upgrade seats on the upcoming UA-numbered flights in the Million Miler log,
+// for United Million Miler users only. Flights with no space aren't listed.
+var BOOKED_CLASSES=["PZ","PN","RN"];
+function homeBookedHTML(){
+  mmHydrate();
+  if(!mmScope||mmData.program!=="UA") return "";
+  var today=todayISO(), booked={}, total=0;
+  mmCur().flights.forEach(function(f){
+    var n=mmParseFlight(f.fn);
+    if(!n||n.al!=="UA"||mmFlown(f,today)) return;
+    var k=f.date+"|UA"+n.num+"|"+f.from+"|"+f.to;
+    if(!booked[k]){ booked[k]=1; total++; }
+  });
+  if(!total) return "";
+  var card=function(at,body){ return '<div class="card dash"><div class="card-label dash-label">My booked flights<span>'+at+'</span></div>'+body+'</div>'; };
+  if(!alertReady()) return card("",'<div class="dash-none">Loading upgrade data…</div>');
+  var hits=AlertMatch.hitsFor({ view:"csv", params:{ classes:BOOKED_CLASSES } }, alertData(), today, 1);
+  var open=homeFlights(hits.filter(function(h){ return booked[h.date+"|"+h.flight+"|"+h.o+"|"+h.d]; }));
+  if(!open.length) return card(homeDataAtText(),'<div class="dash-none">No upgrade availability on future flights</div>');
+  return card(homeDataAtText(),
+    '<div class="dash-sum"><b>'+open.length+' of '+total+'</b> '+(open.length===1?'has':'have')+' upgrade space</div>'+
+    '<div class="bk-r bk-h"><span></span><span></span>'+BOOKED_CLASSES.map(function(fc){ return '<span>'+fc+'</span>'; }).join("")+'</div>'+
+    open.map(function(f){ return homeBookedRow(f,today); }).join("")+
+    '<button type="button" class="dash-more" onclick="setMode(\'miles\')">Add a flight in Million Miler ›</button>');
+}
+function homeBookedRow(f,today){
+  var t=getFlightTimes(f.flight,f.o,f.d,f.date), days=isoDayNumber(f.date)-isoDayNumber(today);
+  return '<div class="bk-r"><div class="bk-d"><b>'+mmDay(f.date)+'</b><small>'+(days?days+' day'+(days===1?'':'s'):'Today')+'</small></div>'+
+    '<div><div class="bk-f">'+escapeHTMLText(f.flight)+' <span>'+escapeHTMLText(f.o+'→'+f.d)+'</span></div>'+
+      '<small>'+tileCraftHtml(escapeHTMLText(f.aircraft||""), homeSeatMapCtx(f))+'</small>'+
+      (t?'<small>'+fmt12(t.dep)+' → '+fmt12(t.arr)+'</small>':'')+'</div>'+
+    BOOKED_CLASSES.map(function(fc){ var n=f.cls[fc]; return '<span class="bk-n'+(n?'':' zero')+'">'+(n||'–')+'</span>'; }).join("")+'</div>';
 }
 
 // ── Upgrade dashboard ──
