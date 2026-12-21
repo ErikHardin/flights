@@ -1,3 +1,4 @@
+import AuthenticationServices
 import UIKit
 import WebKit
 import Combine
@@ -11,6 +12,7 @@ final class SiteController: NSObject, ObservableObject {
     private weak var refresher: UpgradeRefresher?
     private var statusSub: AnyCancellable?
     private var downloadDestinations: [ObjectIdentifier: URL] = [:]
+    private var googleSession: ASWebAuthenticationSession?
 
     override init() {
         let config = WKWebViewConfiguration()
@@ -21,6 +23,9 @@ final class SiteController: NSObject, ObservableObject {
         super.init()
 
         config.userContentController.add(WeakMessageHandler(self), name: "afssNative")
+        // Tells the page this build can sign in with Google (see signInWithGoogle).
+        config.userContentController.addUserScript(WKUserScript(
+            source: "window.afssNativeGoogle = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.isOpaque = false
@@ -58,6 +63,31 @@ final class SiteController: NSObject, ObservableObject {
         default:
             break
         }
+    }
+
+    /// Google refuses to run in a web view, so its page opens in the system
+    /// sign-in sheet. google-signin-app.html ends it with a hardinflights://
+    /// address, whose answer goes back to the page to finish.
+    private func signInWithGoogle(_ url: URL) {
+        guard googleSession == nil else { return }
+        let session = ASWebAuthenticationSession(url: url, callbackURLScheme: Config.googleCallbackScheme) { [weak self] callback, _ in
+            Task { @MainActor in self?.googleFinished(callback) }
+        }
+        session.presentationContextProvider = self
+        googleSession = session
+        if !session.start() { googleFinished(nil) }
+    }
+
+    private func googleFinished(_ callback: URL?) {
+        googleSession = nil
+        guard let callback,
+              let query = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.percentEncodedQuery,
+              var site = URLComponents(url: Config.siteURL, resolvingAgainstBaseURL: false) else {
+            webView.evaluateJavaScript("window.afssGoogleReset && window.afssGoogleReset(); 0")
+            return
+        }
+        site.percentEncodedQuery = "gsignin=1&" + query
+        if let url = site.url { webView.load(URLRequest(url: url)) }
     }
 
     private func openOutside(_ url: URL) {
@@ -104,6 +134,10 @@ extension SiteController: WKNavigationDelegate {
             // target="_blank" arrives with no target frame; createWebViewWith
             // below decides where it goes.
             guard let frame = action.targetFrame else { return decisionHandler(.allow) }
+            if frame.isMainFrame, url.host?.lowercased() == Config.googleSignInHost {
+                signInWithGoogle(url)
+                return decisionHandler(.cancel)
+            }
             if !frame.isMainFrame || Config.opensInApp(url) {
                 decisionHandler(.allow)
             } else {
@@ -141,6 +175,14 @@ extension SiteController: WKNavigationDelegate {
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         webView.reload()
+    }
+}
+
+// MARK: - Google sign-in
+
+extension SiteController: ASWebAuthenticationPresentationContextProviding {
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        Presenter.keyWindow ?? ASPresentationAnchor()
     }
 }
 

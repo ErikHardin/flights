@@ -14,6 +14,11 @@ enum Config {
         "www.seats.aero",
     ]
 
+    /// Google's sign-in page, opened in the system sign-in sheet, and the scheme
+    /// google-signin-app.html uses to hand the answer back.
+    static let googleSignInHost = "accounts.google.com"
+    static let googleCallbackScheme = "hardinflights"
+
     /// The page the refresher opens before pulling the exports, so its requests
     /// are same-origin and carry the app's seats.aero login.
     static let seatsPageURL = URL(string: "https://seats.aero/pnpz")!
