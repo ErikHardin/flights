@@ -793,7 +793,7 @@
     .mm-prog b{display:block;font-size:14px}.mm-prog span{font-size:11px;color:var(--grey-light);font-family:'DM Mono',monospace}
     .mm-prog.on{background:var(--blue-pale);border-color:var(--blue-primary)}.mm-prog.on b{color:var(--blue-dark)}
 
-    /* Admin: a full screen over the app, opened from the header (admin passcode only) */
+    /* Admin: a full screen over the app, opened from the header (admin only) */
     .admin-screen{position:fixed;inset:0;background:var(--bg);z-index:990;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + var(--safe-bottom))}
     .admin-head{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--border);padding:calc(10px + var(--safe-top)) 12px 10px;display:flex;align-items:center;gap:6px}
     .admin-head-btn{background:none;border:none;width:44px;height:44px;font-size:20px;color:var(--text);cursor:pointer;flex-shrink:0}
@@ -1247,7 +1247,7 @@
   </div>
 </div>
 
-<!-- Admin: opened from the header's Admin button, which only the admin passcode shows -->
+<!-- Admin: opened from the header's Admin button, which only the admin sees -->
 <div id="adminScreen" class="admin-screen" style="display:none">
   <div class="admin-head">
     <button class="admin-head-btn" id="adminBack" onclick="adminGoBack()" aria-label="Back">&#8249;</button>
@@ -2301,7 +2301,7 @@ function transferPartnerLabel(p){ return p.label || allianceAirlineName(p.code);
 var TRANSFER_BONUSES = {};
 var bonusesLoaded = false;      // fetch once per session unless an admin writes
 var bonusesUpdated = "";        // newest `updated` stamp, for the footer
-var isAdmin = false;            // set by verifyPin when the admin passcode is used
+var isAdmin = false;            // the admin passcode, or the admin's Google account
 
 function bonusKey(cardId, code){ return cardId + ":" + code; }
 function todayISO(){
@@ -2461,7 +2461,7 @@ var BOOKING_URLS = {
 // live in sessionStorage, which forgot it on every close. Each open still checks
 // the PIN in the background and goes back to the lock screen if it no longer works.
 var AUTH_DAYS = 30;
-var AUTH_KEYS = ["afss_unlocked","afss_pin","afss_uid","afss_uname","afss_admin","afss_signed_in_at"];
+var AUTH_KEYS = ["afss_unlocked","afss_pin","afss_uid","afss_uname","afss_admin","afss_signed_in_at","afss_google_refresh"];
 var authStore = {
   getItem: function(k){ try { return localStorage.getItem(k); } catch(e) { return null; } },
   setItem: function(k,v){ try { localStorage.setItem(k,v); } catch(e) {} },
@@ -2492,6 +2492,13 @@ function checkUnlocked(){
     currentUserName = authStore.getItem("afss_uname")||"";
     currentUserId = authStore.getItem("afss_uid")||"";
     hydrateSavedSearches(); renderSavedDrawers();
+    if (googleAdmin()) {
+      // Signed in with Google: its own account, and the Worker says if it's still the admin.
+      loadSavedSearches();
+      adminCreds().then(function(c){ return fetch(WORKER+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)}); })
+        .then(function(r){ if (r.status === 401) relock(); }).catch(function(e){ if (e.signedOut) relock(); /* else offline: stay signed in */ });
+      return;
+    }
     linkAdminAccount();
     // A changed admin passcode signs out every device that remembered the old one.
     fetch(WORKER+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({passcode:pin})})
@@ -2521,7 +2528,7 @@ function checkUnlocked(){
 // Back to the lock screen, forgetting this session's account.
 function relock(){
   authClear();
-  isAdmin = false; currentUserId = ""; currentUserPin = ""; currentUserName = "";
+  isAdmin = false; currentUserId = ""; currentUserPin = ""; currentUserName = ""; googleIdToken = null;
   savedSearches = []; renderSavedDrawers(); refreshAdminButton();
   pinEntry = ""; updatePinDots(false);
   document.getElementById("lockScreen").style.display = "";
@@ -2601,7 +2608,8 @@ function updatePinDots(error){for(var i=0;i<4;i++){var d=document.getElementById
 // Opens the app as this approved_users record, however it was signed in to.
 function unlockAs(user,pin){
   isAdmin=false;
-  authStore.removeItem("afss_admin");
+  authStore.removeItem("afss_admin"); authStore.removeItem("afss_google_refresh");
+  googleIdToken=null;
   currentUserPin=pin;
   currentUserId="";                    // force setCurrentUser to rebuild scope
   // The document id, not the PIN: changing a PIN rewrites this same record,
@@ -2661,6 +2669,35 @@ async function startGoogleSignIn(){
   }
 }
 
+// The admin can sign in with Google too. The Worker decides, from Google's own
+// signed token, and only that account keeps a refresh token here, to get a new
+// ID token (they last an hour) for the Admin tools.
+var googleIdToken = null;                       // { token, until }
+function googleAdmin(){ return isAdmin && !!authStore.getItem("afss_google_refresh"); }
+async function googleIsAdmin(g){
+  if (!g.idToken || !g.refreshToken) return false;
+  try {
+    return (await fetch(WORKER+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:g.idToken})})).ok;
+  } catch(e) { return false; }
+}
+// What proves to the Worker that this is the admin: { idToken } or { passcode }.
+async function adminCreds(){
+  if (!googleAdmin()) return { passcode:currentUserPin };
+  if (googleIdToken && googleIdToken.until > Date.now()) return { idToken:googleIdToken.token };
+  var res = await fetch("https://securetoken.googleapis.com/v1/token?key=" + FIREBASE_API_KEY, { method:"POST",
+    headers:{ "Content-Type":"application/x-www-form-urlencoded" },
+    body:"grant_type=refresh_token&refresh_token=" + encodeURIComponent(authStore.getItem("afss_google_refresh")) });
+  var data = await res.json();
+  if (!res.ok || !data.id_token) {
+    var err = new Error("Your Google sign-in has ended. Sign out and sign in again.");
+    err.signedOut = res.status === 400;
+    throw err;
+  }
+  if (data.refresh_token) authStore.setItem("afss_google_refresh", data.refresh_token);
+  googleIdToken = { token:data.id_token, until:Date.now() + (+data.expires_in - 120)*1000 };
+  return { idToken:data.id_token };
+}
+
 // Back from Google. Returns true when this page load was that return.
 async function handleGoogleReturn(){
   var raw = window.location.search.replace(/^\?/, ""), q = new URLSearchParams(raw);
@@ -2684,8 +2721,16 @@ async function handleGoogleReturn(){
         "No account uses " + email + ". Try another Google account, or use your PIN.");
       return true;
     }
+    var admin = await googleIsAdmin(g);
     googleBusy("");
     unlockAs(users[0], users[0].pin || "");
+    if (admin) {
+      isAdmin = true;
+      authStore.setItem("afss_admin", "1");
+      authStore.setItem("afss_google_refresh", g.refreshToken);
+      googleIdToken = { token:g.idToken, until:Date.now() + ((+g.expiresIn || 3600) - 120)*1000 };
+      refreshAdminButton();
+    }
     fbPatch("/user_activity/" + users[0]._id, { lastGoogle:new Date().toISOString() }).catch(function(){});
   } catch(e) {
     console.error("Google sign-in:", e);
@@ -2703,6 +2748,7 @@ async function verifyPin(){
       // A UI gate, not a security boundary: the Firestore key is client-side either way.
       isAdmin=true;
       authStore.setItem("afss_admin","1");
+      authStore.removeItem("afss_google_refresh");
       currentUserPin=pinEntry;
       currentUserId="";                    // set by linkAdminAccount once the linked record is found
       hydrateSavedSearches(); renderSavedDrawers();
@@ -10316,6 +10362,8 @@ function refreshAdminButton(){
   if(b) b.style.display = isAdmin ? "" : "none";
   var u = document.getElementById("upgradeRefreshBtn");
   if(u) u.style.display = isAdmin ? "" : "none";
+  var p = document.getElementById("smConnPass");      // Google already proves who this is
+  if(p) p.style.display = googleAdmin() ? "none" : "";
 }
 
 function openAdmin(){
@@ -10518,13 +10566,13 @@ function adminLogRow(withName, r){
 }
 
 // ── Email history ──
-// The Worker sends every email and keeps the log; it answers only to the admin passcode.
+// The Worker sends every email and keeps the log; it answers only to the admin (adminCreds).
 var ADMIN_EMAIL_LABELS = { access:"Access request", welcome:"Welcome", pin:"Temporary PIN", upgrades:"UA Upgrades", data:"Data update" };
 
 // to: one address, or empty for everyone's. Newest first, the last 200.
 async function fetchEmailLog(to){
   var res = await fetch(WORKER + "/email-log", { method:"POST", headers:{ "Content-Type":"application/json" },
-                                                 body: JSON.stringify({ passcode:currentUserPin, to:to||"" }) });
+                                                 body: JSON.stringify(Object.assign({ to:to||"" }, await adminCreds())) });
   var data = await res.json();
   if(!res.ok || !data.ok) throw new Error(data.error || ("HTTP " + res.status));
   return data.emails;
@@ -10722,11 +10770,15 @@ async function adminUnlinkSelf(id){
 // email carries: it moves the record into approved_users and sends the welcome
 // email with their PIN. That endpoint answers without CORS headers, so the
 // reply can't be read here; reloading the lists shows whether it worked.
+async function workerApprove(id){
+  await fetch(WORKER + "/approve-user", { method:"POST", headers:{ "Content-Type":"application/json" },
+                                          body:JSON.stringify(Object.assign({ id:id }, await adminCreds())) });
+}
 async function adminApprove(id){
   if(adminBusy[id]) return;
   adminBusy[id] = "approve"; renderAdmin();
   try {
-    await fetch(WORKER + "/approve-user?id=" + encodeURIComponent(id) + "&token=" + encodeURIComponent(currentUserPin), { mode:"no-cors" });
+    await workerApprove(id);
   } catch(e) { console.error("Approve failed:", e); }
   delete adminBusy[id];
   await loadAdminData();
@@ -10841,7 +10893,7 @@ async function adminSaveUser(){
         // it as a request would: a pending record it moves into approved_users.
         r = await fbSet("/pending_users/" + id, { firstName:first, lastName:last, email:email, pin:pin, requestedAt:new Date().toISOString(), status:"pending" });
         if(!(r && r.error))
-          await fetch(WORKER + "/approve-user?id=" + encodeURIComponent(id) + "&token=" + encodeURIComponent(currentUserPin), { mode:"no-cors" });
+          await workerApprove(id);
       } else {
         r = await fbSet("/approved_users/" + id, { firstName:first, lastName:last, email:email, pin:pin, approvedAt:new Date().toISOString(), tempPin:false });
       }
@@ -11421,11 +11473,11 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
 async function sendUpgradeEmailsNow() {
   var btn = document.getElementById("upgradeEmailsBtn"), msg = document.getElementById("upgradeEmailsMsg");
   var show = function(html, err){ msg.innerHTML = html; msg.style.color = err ? "#c0392b" : "var(--text)"; };
-  if (!isAdmin || !currentUserPin) return show("Sign in with the admin passcode to send emails.", true);
+  if (!isAdmin) return show("Sign in as the admin to send emails.", true);
   btn.disabled = true; btn.textContent = "Sending…"; show("Checking every saved search. This can take a minute.");
   try {
     var res = await fetch(WORKER + "/upgrade-summary-run", { method:"POST", headers:{ "Content-Type":"application/json" },
-                                                            body: JSON.stringify({ passcode: currentUserPin }) });
+                                                            body: JSON.stringify(await adminCreds()) });
     var data = await res.json();
     if (!res.ok || !data.ok) throw new Error(data.error || ("HTTP " + res.status));
     if (!data.results.length) show("Nobody has chosen Email under Alert settings yet, or their record has no email address.", true);
@@ -11461,8 +11513,8 @@ async function loadSeatmapStatus() {
 }
 
 async function startSeatmapConnect() {
-  var pass = document.getElementById("smConnPass").value;
-  if (!pass) return smConnMsg("Enter the admin passcode first.", true);
+  var pass = document.getElementById("smConnPass").value, google = googleAdmin();
+  if (!pass && !google) return smConnMsg("Enter the admin passcode first.", true);
   // In the iPhone app a new window would replace the app's page with seats.aero,
   // leaving no way back from the localhost page. Send the sign-in to Safari
   // instead (x-safari-, which the app hands to Safari), so the app stays here.
@@ -11471,7 +11523,7 @@ async function startSeatmapConnect() {
   smConnMsg("");
   try {
     var res = await fetch(WORKER + "/seatmap-connect", { method:"POST", headers:{ "Content-Type":"application/json" },
-                                                         body: JSON.stringify({ passcode: pass }) });
+                                                         body: JSON.stringify(google ? await adminCreds() : { passcode: pass }) });
     var data = await res.json();
     if (!res.ok || !data.url) throw new Error(data.error || ("HTTP " + res.status));
     if (nativeApp) window.location.href = "x-safari-" + data.url;
@@ -11485,14 +11537,14 @@ async function startSeatmapConnect() {
 }
 
 async function finishSeatmapConnect() {
-  var pass = document.getElementById("smConnPass").value;
+  var pass = document.getElementById("smConnPass").value, google = googleAdmin();
   var back = document.getElementById("smConnUrl").value.trim();
-  if (!pass) return smConnMsg("Enter the admin passcode first.", true);
+  if (!pass && !google) return smConnMsg("Enter the admin passcode first.", true);
   if (back.indexOf("code=") < 0) return smConnMsg("Paste the whole address of the page that didn't load. It contains code=.", true);
   smConnMsg("Connecting…");
   try {
     var res = await fetch(WORKER + "/seatmap-finish", { method:"POST", headers:{ "Content-Type":"application/json" },
-                                                        body: JSON.stringify({ passcode: pass, redirect: back }) });
+                                                        body: JSON.stringify(Object.assign({ redirect: back }, google ? await adminCreds() : { passcode: pass })) });
     var data = await res.json();
     if (!res.ok || !data.connected) throw new Error(data.error || ("HTTP " + res.status));
     document.getElementById("smConnStep2").style.display = "none";

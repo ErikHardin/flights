@@ -5,8 +5,17 @@ confirms the Google email, and the `approved_users` record with that email opens
 exactly as its PIN would, so saves stay with the account. An email with no
 approved record is turned away.
 
-The admin passcode is separate: Google opens the admin's own user account, without
-the Admin tools.
+## The admin
+
+The Google account whose address is in the Worker's `ADMIN_EMAIL` setting gets the
+Admin tools when it signs in with Google. It must be the same address as on the
+admin's user record. The admin passcode keeps working too.
+
+`ADMIN_EMAIL` is also where access and update requests are sent, so **changing it
+changes who the admin is**.
+
+The Worker checks Google's signed token itself on every admin request (`isAdminRequest`).
+It ignores anything stored in Firestore, which anyone could write.
 
 This does not secure the database by itself. The Firestore rules still have to
 allow requests with no sign-in for the PIN to work.
