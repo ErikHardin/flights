@@ -9,6 +9,8 @@
 //   SEATS_CLIENT_ID      OAuth client ID
 //   SEATS_CLIENT_SECRET  OAuth client secret
 //   AFSS_PASSCODE        admin passcode
+//   ADMIN_GOOGLE_EMAIL   the Google account that is the admin when signed in with
+//                        Google; until it's set, only the passcode is
 //   GITHUB_TOKEN         commits the upgrade data (/update-csv)
 //   RESEND_API_KEY       sends the emails
 //   ADMIN_EMAIL          where access requests and update requests go
@@ -87,13 +89,13 @@ async function handleRequest(request, ctx) {
     }
   }
 
-  // -- POST /verify - passcode check --
+  // -- POST /verify {passcode} or {idToken} - is this the admin? --
   if (path === "verify" && request.method === "POST") {
     var body;
     try { body = await request.json(); } catch(e) {
       return new Response(JSON.stringify({ ok: false }), { status: 400, headers: CORS_HEADERS });
     }
-    var ok = (body.passcode === AFSS_PASSCODE);
+    var ok = await isAdminRequest(body);
     return new Response(JSON.stringify({ ok: ok }), {
       status: ok ? 200 : 401,
       headers: CORS_HEADERS
@@ -191,72 +193,17 @@ async function handleRequest(request, ctx) {
     }
   }
 
-  // -- GET /approve-user - approve a pending user --
+  // -- Approve a pending user: GET is the link in the request email, POST {id} is Admin --
   if (path === "approve-user" && request.method === "GET") {
-    try {
-      var token = url.searchParams.get("token");
-      var userId = url.searchParams.get("id") || url.searchParams.get("userId");
-      if (token !== AFSS_PASSCODE) return new Response("Unauthorized", { status: 401 });
-
-      // Get pending user from Firebase
-      var fbRes = await fetch(FIRESTORE + "pending_users/" + userId + "?key=" + FIREBASE_KEY);
-      var fbData = await fbRes.json();
-      if (!fbData.fields) return new Response("User not found", { status: 404, headers: { "Content-Type": "text/html" } });
-
-      var fields = fbData.fields;
-      var firstName = fields.firstName.stringValue;
-      var lastName = fields.lastName.stringValue;
-      var email = fields.email ? fields.email.stringValue : null;
-      var pin = fields.pin.stringValue;
-
-      // Move to approved_users
-      await fetch(FIRESTORE + "approved_users/" + userId + "?key=" + FIREBASE_KEY, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fields: {
-          firstName: { stringValue: firstName }, lastName: { stringValue: lastName },
-          email: { stringValue: email || "" },
-          pin: { stringValue: pin }, approvedAt: { stringValue: new Date().toISOString() },
-          tempPin: { booleanValue: false }
-        }})
-      });
-
-      // Delete from pending
-      await fetch(FIRESTORE + "pending_users/" + userId + "?key=" + FIREBASE_KEY, { method: "DELETE" });
-
-      // Get user email from Firebase data
-      var userEmail = fields.email ? fields.email.stringValue : null;
-      if (userEmail) {
-        var welcomeHtml = "<div style='font-family:sans-serif;max-width:500px;margin:0 auto;padding:24px;'>" +
-          "<h2 style='color:#1a1a2e;'>Welcome to Advanced Flight Seat Search! ✈</h2>" +
-          "<p>Hi " + firstName + ",</p>" +
-          "<p>Your account has been approved. Here's your PIN:</p>" +
-          "<div style='background:#f0f4ff;border-radius:12px;padding:20px;text-align:center;margin:20px 0;'>" +
-            "<div style='font-size:32px;font-weight:700;letter-spacing:8px;color:#1e5a9c;'>" + pin + "</div>" +
-          "</div>" +
-          "<p><strong>What you can do:</strong></p>" +
-          "<ul>" +
-            "<li><strong>Region Search</strong> - Search award availability across entire regions (e.g. US to Europe) across all major programs</li>" +
-            "<li><strong>Route Search</strong> - Search a specific origin and destination with date range</li>" +
-            "<li><strong>United Upgrades</strong> - Browse PlusPoints upgrade availability across United's network</li>" +
-          "</ul>" +
-          "<p><strong>Tips:</strong></p>" +
-          "<ul>" +
-            "<li>Select your cabin class (Economy, Business, First) before searching</li>" +
-            "<li>Tap a result to see all routing options at that price</li>" +
-            "<li>Use the Share button to send a great find to someone</li>" +
-            "<li>You can change your PIN anytime from the app header</li>" +
-          "</ul>" +
-          "<a href='https://ech-technicalsolutions.com/flights/' style='display:inline-block;background:#1e5a9c;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;margin-top:8px;'>Open the App</a>" +
-          "<p style='color:#999;font-size:12px;margin-top:24px;'>Advanced Flight Seat Search &bull; ech-technicalsolutions.com</p>" +
-          "</div>";
-        await sendEmail("welcome", { from: "support@ech-technicalsolutions.com", to: [userEmail], subject: "Welcome to Advanced Flight Seat Search!", html: welcomeHtml });
-      }
-
-      return new Response("<html><body style='font-family:sans-serif;text-align:center;padding:40px'><h2>✅ User Approved!</h2><p>" + firstName + " " + lastName + " has been approved and notified.</p></body></html>", { status: 200, headers: { "Content-Type": "text/html" } });
-    } catch(err) {
-      return new Response("Error: " + err.message, { status: 500 });
-    }
+    if (!(await isAdminRequest({ passcode: url.searchParams.get("token") }))) return new Response("Unauthorized", { status: 401 });
+    return await approveUser(url.searchParams.get("id") || url.searchParams.get("userId"));
+  }
+  if (path === "approve-user" && request.method === "POST") {
+    var au = {};
+    try { au = await request.json(); } catch(e) {}
+    if (!(await isAdminRequest(au))) return jsonResponse({ error: "Not signed in as the admin" }, 401);
+    var approved = await approveUser(au.id);
+    return jsonResponse({ ok: approved.ok }, approved.status);
   }
 
   // -- POST /notify-user - send email to a user (forgot PIN) --
@@ -285,16 +232,16 @@ async function handleRequest(request, ctx) {
   if (path === "upgrade-summary-run" && request.method === "POST") {
     var us = {};
     try { us = await request.json(); } catch(e) {}
-    if (!us.passcode || us.passcode !== AFSS_PASSCODE) return jsonResponse({ error: "Wrong passcode" }, 401);
+    if (!(await isAdminRequest(us))) return jsonResponse({ error: "Not signed in as the admin" }, 401);
     try { return jsonResponse({ ok: true, results: await upgradeSummary() }); }
     catch (err) { return jsonResponse({ ok: false, error: err.message }, 502); }
   }
 
-  // -- POST /email-log {passcode, to?} - Admin → Email history, newest first --
+  // -- POST /email-log {passcode or idToken, to?} - Admin → Email history, newest first --
   if (path === "email-log" && request.method === "POST") {
     var el = {};
     try { el = await request.json(); } catch(e) {}
-    if (!el.passcode || el.passcode !== AFSS_PASSCODE) return jsonResponse({ error: "Wrong passcode" }, 401);
+    if (!(await isAdminRequest(el))) return jsonResponse({ error: "Not signed in as the admin" }, 401);
     try { return jsonResponse({ ok: true, emails: await emailLog(el.to) }); }
     catch (err) { return jsonResponse({ ok: false, error: err.message }, 502); }
   }
@@ -571,6 +518,121 @@ var SEATMAP_SCOPES = "seats.profile.read seats.reference.read seats.awards.read"
 var SEATMAP_CACHE_SECONDS = 900;
 var SEATMAP_REDIRECT = "http://localhost:8765/seatmap-callback";
 
+// ── Who is the admin ──
+// A request is the admin's if it carries the passcode, or a Firebase ID token
+// (from Sign in with Google) for the ADMIN_GOOGLE_EMAIL account. Nothing in
+// Firestore counts: anyone could write it there.
+async function isAdminRequest(body) {
+  body = body || {};
+  if (body.passcode && body.passcode === AFSS_PASSCODE) return true;
+  var admin = typeof ADMIN_GOOGLE_EMAIL === "undefined" ? "" : String(ADMIN_GOOGLE_EMAIL).trim().toLowerCase();
+  if (!admin || !body.idToken) return false;
+  try { return (await googleEmail(body.idToken)) === admin; } catch(e) { return false; }
+}
+
+var FIREBASE_PROJECT = "afss-df164";
+var FIREBASE_CERTS = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
+var firebaseKeys = { at: 0, keys: [] };
+
+async function firebaseKey(kid) {
+  var find = function(){ return firebaseKeys.keys.filter(function(k){ return k.kid === kid; })[0]; };
+  var old = Date.now() - firebaseKeys.at;
+  if (old > 3600e3 || (!find() && old > 60e3)) {           // Google changes these every so often
+    var res = await fetch(FIREBASE_CERTS);
+    if (!res.ok) throw new Error("certs " + res.status);
+    firebaseKeys = { at: Date.now(), keys: (await res.json()).keys || [] };
+  }
+  return find();
+}
+
+function fromBase64url(s) {
+  return Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), function(c){ return c.charCodeAt(0); });
+}
+
+// The confirmed Google email in a Firebase ID token, or an error if any part of
+// the token isn't right (signature, project, expiry, sign-in method).
+async function googleEmail(token) {
+  var parts = String(token).split(".");
+  if (parts.length !== 3) throw new Error("not a token");
+  var read = function(p){ return JSON.parse(new TextDecoder().decode(fromBase64url(p))); };
+  var head = read(parts[0]), claims = read(parts[1]), now = Date.now() / 1000;
+  if (head.alg !== "RS256") throw new Error("wrong algorithm");
+  var jwk = await firebaseKey(head.kid);
+  if (!jwk) throw new Error("unknown key");
+  var key = await crypto.subtle.importKey("jwk", { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: "RS256", ext: true },
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  if (!(await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, fromBase64url(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]))))
+    throw new Error("bad signature");
+  if (claims.aud !== FIREBASE_PROJECT || claims.iss !== "https://securetoken.google.com/" + FIREBASE_PROJECT) throw new Error("wrong project");
+  if (!(claims.exp > now) || !(claims.iat <= now + 60) || !claims.sub) throw new Error("expired");
+  if (claims.email_verified !== true || !claims.firebase || claims.firebase.sign_in_provider !== "google.com") throw new Error("not a Google sign-in");
+  return String(claims.email || "").toLowerCase();
+}
+
+// Moves a pending user to approved_users and emails them their PIN.
+async function approveUser(userId) {
+  try {
+    // Get pending user from Firebase
+    var fbRes = await fetch(FIRESTORE + "pending_users/" + userId + "?key=" + FIREBASE_KEY);
+    var fbData = await fbRes.json();
+    if (!fbData.fields) return new Response("User not found", { status: 404, headers: { "Content-Type": "text/html" } });
+
+    var fields = fbData.fields;
+    var firstName = fields.firstName.stringValue;
+    var lastName = fields.lastName.stringValue;
+    var email = fields.email ? fields.email.stringValue : null;
+    var pin = fields.pin.stringValue;
+
+    // Move to approved_users
+    await fetch(FIRESTORE + "approved_users/" + userId + "?key=" + FIREBASE_KEY, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: {
+        firstName: { stringValue: firstName }, lastName: { stringValue: lastName },
+        email: { stringValue: email || "" },
+        pin: { stringValue: pin }, approvedAt: { stringValue: new Date().toISOString() },
+        tempPin: { booleanValue: false }
+      }})
+    });
+
+    // Delete from pending
+    await fetch(FIRESTORE + "pending_users/" + userId + "?key=" + FIREBASE_KEY, { method: "DELETE" });
+
+    // Get user email from Firebase data
+    var userEmail = fields.email ? fields.email.stringValue : null;
+    if (userEmail) {
+      var welcomeHtml = "<div style='font-family:sans-serif;max-width:500px;margin:0 auto;padding:24px;'>" +
+        "<h2 style='color:#1a1a2e;'>Welcome to Advanced Flight Seat Search! ✈</h2>" +
+        "<p>Hi " + firstName + ",</p>" +
+        "<p>Your account has been approved. Here's your PIN:</p>" +
+        "<div style='background:#f0f4ff;border-radius:12px;padding:20px;text-align:center;margin:20px 0;'>" +
+          "<div style='font-size:32px;font-weight:700;letter-spacing:8px;color:#1e5a9c;'>" + pin + "</div>" +
+        "</div>" +
+        "<p><strong>What you can do:</strong></p>" +
+        "<ul>" +
+          "<li><strong>Region Search</strong> - Search award availability across entire regions (e.g. US to Europe) across all major programs</li>" +
+          "<li><strong>Route Search</strong> - Search a specific origin and destination with date range</li>" +
+          "<li><strong>United Upgrades</strong> - Browse PlusPoints upgrade availability across United's network</li>" +
+        "</ul>" +
+        "<p><strong>Tips:</strong></p>" +
+        "<ul>" +
+          "<li>Select your cabin class (Economy, Business, First) before searching</li>" +
+          "<li>Tap a result to see all routing options at that price</li>" +
+          "<li>Use the Share button to send a great find to someone</li>" +
+          "<li>You can change your PIN anytime from the app header</li>" +
+        "</ul>" +
+        "<a href='https://ech-technicalsolutions.com/flights/' style='display:inline-block;background:#1e5a9c;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;margin-top:8px;'>Open the App</a>" +
+        "<p style='color:#999;font-size:12px;margin-top:24px;'>Advanced Flight Seat Search &bull; ech-technicalsolutions.com</p>" +
+        "</div>";
+      await sendEmail("welcome", { from: "support@ech-technicalsolutions.com", to: [userEmail], subject: "Welcome to Advanced Flight Seat Search!", html: welcomeHtml });
+    }
+
+    return new Response("<html><body style='font-family:sans-serif;text-align:center;padding:40px'><h2>✅ User Approved!</h2><p>" + firstName + " " + lastName + " has been approved and notified.</p></body></html>", { status: 200, headers: { "Content-Type": "text/html" } });
+  } catch(err) {
+    return new Response("Error: " + err.message, { status: 500 });
+  }
+}
+
 function jsonResponse(obj, status) {
   return new Response(JSON.stringify(obj), { status: status || 200, headers: CORS_HEADERS });
 }
@@ -645,11 +707,11 @@ async function seatmapClient(redirectUri) {
   return data.client_id;
 }
 
-// POST /seatmap-connect {passcode} -> {url}: the seats.aero sign-in page to open.
+// POST /seatmap-connect {passcode or idToken} -> {url}: the seats.aero sign-in page to open.
 async function seatmapConnect(request, url) {
   var body = {};
   try { body = await request.json(); } catch(e) {}
-  if (!body.passcode || body.passcode !== AFSS_PASSCODE) return jsonResponse({ error: "Wrong passcode" }, 401);
+  if (!(await isAdminRequest(body))) return jsonResponse({ error: "Not signed in as the admin" }, 401);
   try {
     var redirectUri = SEATMAP_REDIRECT;
     var clientId = await seatmapClient(redirectUri);
@@ -695,12 +757,12 @@ async function saveSeatmapTokens(data, clientId, oldRefresh) {
   }));
 }
 
-// POST /seatmap-finish {passcode, redirect} - the localhost address the sign-in
+// POST /seatmap-finish {passcode or idToken, redirect} - the localhost address the sign-in
 // ended on, pasted into the app. Swaps its code for tokens.
 async function seatmapFinish(request) {
   var body = {};
   try { body = await request.json(); } catch(e) {}
-  if (!body.passcode || body.passcode !== AFSS_PASSCODE) return jsonResponse({ error: "Wrong passcode" }, 401);
+  if (!(await isAdminRequest(body))) return jsonResponse({ error: "Not signed in as the admin" }, 401);
   var back;
   try { back = new URL(String(body.redirect || "").trim()); } catch(e) {
     return jsonResponse({ error: "That isn't the address the sign-in ended on." }, 400);
