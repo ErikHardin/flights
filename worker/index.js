@@ -16,7 +16,7 @@
 //                        upgrade summary emails)
 //
 // SEATMAP_KV (a KV namespace bound in wrangler.toml) keeps the seats.aero seat
-// map sign-in and a short cache of seat maps.
+// map sign-in, a short cache of seat maps and the log of emails sent.
 
 var CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -184,11 +184,7 @@ async function handleRequest(request, ctx) {
       var body = await request.json();
       var approveUrl = url.origin + "/approve-user?id=" + encodeURIComponent(body.userId) + "&token=" + AFSS_PASSCODE;
       var emailBody = "New access request:\n\nName: " + body.firstName + " " + body.lastName + "\nEmail: " + body.email + "\nRequested PIN: " + body.pin + "\n\nApprove: " + approveUrl;
-      var res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { "Authorization": "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: "support@ech-technicalsolutions.com", to: [ADMIN_EMAIL], subject: "AFSS Access Request: " + body.firstName + " " + body.lastName, text: emailBody })
-      });
+      var res = await sendEmail("access", { from: "support@ech-technicalsolutions.com", to: [ADMIN_EMAIL], subject: "AFSS Access Request: " + body.firstName + " " + body.lastName, text: emailBody });
       return new Response(JSON.stringify({ ok: res.ok }), { headers: CORS_HEADERS });
     } catch(err) {
       return new Response(JSON.stringify({ ok: false, error: err.message }), { status: 502, headers: CORS_HEADERS });
@@ -254,11 +250,7 @@ async function handleRequest(request, ctx) {
           "<a href='https://ech-technicalsolutions.com/flights/' style='display:inline-block;background:#1e5a9c;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;margin-top:8px;'>Open the App</a>" +
           "<p style='color:#999;font-size:12px;margin-top:24px;'>Advanced Flight Seat Search &bull; ech-technicalsolutions.com</p>" +
           "</div>";
-        await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({ from: "support@ech-technicalsolutions.com", to: [userEmail], subject: "Welcome to Advanced Flight Seat Search!", html: welcomeHtml })
-        });
+        await sendEmail("welcome", { from: "support@ech-technicalsolutions.com", to: [userEmail], subject: "Welcome to Advanced Flight Seat Search!", html: welcomeHtml });
       }
 
       return new Response("<html><body style='font-family:sans-serif;text-align:center;padding:40px'><h2>✅ User Approved!</h2><p>" + firstName + " " + lastName + " has been approved and notified.</p></body></html>", { status: 200, headers: { "Content-Type": "text/html" } });
@@ -282,11 +274,7 @@ async function handleRequest(request, ctx) {
         "<a href='https://ech-technicalsolutions.com/flights/' style='display:inline-block;background:#1e5a9c;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;margin-top:8px;'>Open the App</a>" +
         "<p style='color:#999;font-size:12px;margin-top:24px;'>Advanced Flight Seat Search &bull; ech-technicalsolutions.com</p>" +
         "</div>";
-      var res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { "Authorization": "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: "support@ech-technicalsolutions.com", to: [body.email], subject: "Your Temporary PIN - Advanced Flight Seat Search", html: forgotHtml })
-      });
+      var res = await sendEmail("pin", { from: "support@ech-technicalsolutions.com", to: [body.email], subject: "Your Temporary PIN - Advanced Flight Seat Search", html: forgotHtml });
       return new Response(JSON.stringify({ ok: res.ok }), { headers: CORS_HEADERS });
     } catch(err) {
       return new Response(JSON.stringify({ ok: false, error: err.message }), { status: 502, headers: CORS_HEADERS });
@@ -302,6 +290,15 @@ async function handleRequest(request, ctx) {
     catch (err) { return jsonResponse({ ok: false, error: err.message }, 502); }
   }
 
+  // -- POST /email-log {passcode, to?} - Admin → Emails sent, newest first --
+  if (path === "email-log" && request.method === "POST") {
+    var el = {};
+    try { el = await request.json(); } catch(e) {}
+    if (!el.passcode || el.passcode !== AFSS_PASSCODE) return jsonResponse({ error: "Wrong passcode" }, 401);
+    try { return jsonResponse({ ok: true, emails: await emailLog(el.to) }); }
+    catch (err) { return jsonResponse({ ok: false, error: err.message }, 502); }
+  }
+
   // -- POST /send-notification - email the admin that a data update is needed --
   if (path === "send-notification" && request.method === "POST") {
     try {
@@ -311,18 +308,11 @@ async function handleRequest(request, ctx) {
       var location = body.location || "Unknown location";
       var lastUpdate = body.lastUpdate || "Unknown";
       var message = "Update requested " + requestTime + " from " + location + ". Last update: " + lastUpdate;
-      var res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          "Authorization": "Bearer " + RESEND_API_KEY,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          from: "support@ech-technicalsolutions.com",
-          to: [ADMIN_EMAIL],
-          subject: "Flight data update needed",
-          text: message
-        })
+      var res = await sendEmail("data", {
+        from: "support@ech-technicalsolutions.com",
+        to: [ADMIN_EMAIL],
+        subject: "Flight data update needed",
+        text: message
       });
       var data = await res.json();
       if (res.ok) {
@@ -583,6 +573,47 @@ var SEATMAP_REDIRECT = "http://localhost:8765/seatmap-callback";
 
 function jsonResponse(obj, status) {
   return new Response(JSON.stringify(obj), { status: status || 200, headers: CORS_HEADERS });
+}
+
+// ── Emails ──
+// Every email goes out through sendEmail, which logs the ones Resend accepted:
+// one KV key each, with who, what and when in its metadata, so listing the keys
+// reads the log. The number in the key counts down, so keys list newest first.
+// The body is never logged: it can hold a PIN or the approval link.
+var EMAIL_LOG_PREFIX = "email-log:";
+var EMAIL_LOG_SHOWN = 200;
+
+// kind: access, welcome, pin, upgrades or data. Returns Resend's response.
+async function sendEmail(kind, message) {
+  var res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(message)
+  });
+  if (res.ok) {
+    try {
+      var now = Date.now();
+      await SEATMAP_KV.put(EMAIL_LOG_PREFIX + String(1e13 - now).padStart(13, "0") + ":" + randomToken().slice(0, 8), "", {
+        // KV allows 1024 bytes of metadata.
+        metadata: { kind: kind, to: String(message.to[0]).slice(0, 120), subject: String(message.subject).slice(0, 150), at: new Date(now).toISOString() }
+      });
+    } catch (e) { console.error("Email log failed:", e.message); }   // the email itself has gone
+  }
+  return res;
+}
+
+// The newest emails, or the newest to one address.
+async function emailLog(to) {
+  var want = String(to || "").trim().toLowerCase(), out = [], cursor;
+  do {
+    var page = await SEATMAP_KV.list({ prefix: EMAIL_LOG_PREFIX, cursor: cursor });
+    page.keys.forEach(function(k) {
+      var m = k.metadata;
+      if (m && (!want || m.to.toLowerCase() === want)) out.push(m);
+    });
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor && out.length < EMAIL_LOG_SHOWN);
+  return out.slice(0, EMAIL_LOG_SHOWN);
 }
 
 function base64url(bytes) {
@@ -1222,12 +1253,10 @@ async function summaryForUser(user, saved, token, countryOf, times) {
     var written = await claudeOverview(report);
     overview = overview.map(function(o, i){ return written[i] || o; });
   } catch (e) { console.error("Overview failed:", e.message); }
-  var res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { "Authorization": "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: "Hardin Flights UA Upgrades <support@ech-technicalsolutions.com>", to: [user.to],
-                           subject: "UA Upgrade Update " + when,
-                           html: summaryHtml(report, overview, when), text: summaryText(report, overview, when) })
+  var res = await sendEmail("upgrades", {
+    from: "Hardin Flights UA Upgrades <support@ech-technicalsolutions.com>", to: [user.to],
+    subject: "UA Upgrade Update " + when,
+    html: summaryHtml(report, overview, when), text: summaryText(report, overview, when)
   });
   if (!res.ok) throw new Error("email failed: " + res.status + " " + (await res.text()).slice(0, 200));
   // Only remember this run once the email has gone, so a failed send is retried.
