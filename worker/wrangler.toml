@@ -14,3 +14,7 @@ keep_vars = true
 [[kv_namespaces]]
 binding = "SEATMAP_KV"
 id = "4a7685967ce54f5797efff3f4317d99a"
+
+# Texts the admin a summary of upgrade space on their alerted saved searches.
+[triggers]
+crons = ["0 */4 * * *"]
