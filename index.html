@@ -11448,7 +11448,7 @@ function homeWhen(ms){
   return d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
 }
 function openSavedFromHome(id){
-  var r=savedSearches.filter(function(x){ return x.id===id; })[0]; if(!r) return;
+  var r=savedSearches.concat(sharedSearches).filter(function(x){ return x.id===id; })[0]; if(!r) return;
   // Opening the tab re-downloads the export and rebuilds the Search panel, which
   // would wipe fields filled in now: recall once the fresh panel is up.
   pendingRecallId=id;
@@ -11586,6 +11586,7 @@ function homeDashSearch(r,data,today,newCount){
   var p=r.params||{}, cls=homeClasses(r);
   var name='<button type="button" class="dash-name" onclick="openSavedFromHome(\''+escapeHTMLText(r.id)+'\')">'+escapeHTMLText(r.name||"Search")+' ›</button>'+
     (r.view==="hub"?'<span class="dash-tag">Hub Scan</span>':r.view==="odds"?'<span class="dash-tag">Odds</span>':'')+
+    (r.owner&&r.owner!==currentUserId?'<span class="dash-tag">From '+escapeHTMLText(ssShort(r.ownerName)||"someone")+'</span>':'')+
     (newCount?'<span class="dash-new">● '+newCount+' new</span>':'');
   var sub=escapeHTMLText(homeEnds(r))+(cls.length?' · '+cls.join("+"):'')+' · '+escapeHTMLText(homeDates(r));
   var head=function(num,label){
@@ -11702,7 +11703,8 @@ function toggleHomeTripCity(key){
 }
 
 function homeDashboardHTML(){
-  var saved=(savedSearches||[]);
+  // Mine, then the ones shared with me (as the Saved drawer lists them).
+  var saved=(savedSearches||[]).concat(sharedSearches||[]);
   var label='<div class="card-label dash-label">Upgrade dashboard<span>'+(saved.length?homeDataAtText():'')+'</span></div>';
   if(!saved.length)
     return '<div class="card">'+label+'<div class="dash-none">Save a search in UA Upgrades (☆ Save) and what it finds shows here.</div></div>';
