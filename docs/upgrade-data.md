@@ -473,6 +473,11 @@ the seat map sign-in (Admin → Upgrade data → Live seat maps), so it doesn't
 wait for a new CSV. Claude writes the summary, leading with what opened or
 closed since that user's last email.
 
+- The email is HTML with a plain-text copy. Its subject is "UA Upgrade Update"
+  with the date and time in `EMAIL_TIME_ZONE` (`worker/index.js`, Mountain
+  time). The Worker lays out the tables itself (at a glance, what changed, and
+  every search's flights); Claude writes only the two or three sentences at the
+  top, and the email still goes if that call fails.
 - **Admin → Upgrade data → Upgrade emails → Send emails now** runs it on
   demand and lists who got an email, who was skipped and any errors.
 - The app sends no texts. Carriers are shutting down their email-to-text
