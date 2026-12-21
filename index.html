@@ -1144,7 +1144,7 @@
       <strong>Saved searches.</strong> Any of the three views can be saved: tap &starf; Save, name it, and it appears in the Saved drawer above the controls &mdash; tap a saved row to refill the form and re-run it. To check every setting of a save, rename it, change it or delete it, open the &#9662; menu and choose Edit Saved Searches. From there you can also share a save with other people who use the app: it shows for them under Shared with me, view only, and they can run it. Saves sync to your PIN, so they follow you between devices. A date range that starts on the day you saved it is kept as a rolling window and moves with you; a specific range is kept exactly.
     </p>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      <strong>Alerts.</strong> Tap the bell on a saved search to be told when new space turns up for it. New flights show in a New since your last visit card at the top of UA Upgrades and on Home; tap one to open its search, or Mark all seen. Under Alert settings choose in-app only or email, which sends a summary of your alerted searches to the email address on your account every 4 hours, and the minimum number of seats worth telling you about.
+      <strong>Alerts.</strong> Tap the bell on a saved search to be told when new space turns up for it. New flights show in a New since your last visit card at the top of UA Upgrades and on Home; tap one to open its search, or Mark all seen. Under Alert settings choose in-app only or email, which sends a summary of your alerted searches to the email address on your account at 8 AM, 12 PM, 4 PM and 8 PM in your time zone, and the minimum number of seats worth telling you about.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Compare</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
@@ -1281,7 +1281,7 @@
     <div>
       <div class="admin-label">Upgrade emails</div>
       <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
-        <div class="admin-row-s" style="font-size:13px;margin:0">Every 4 hours, each user who chose Email under Alert settings gets an email summing up upgrade space on their saved searches that have an alert on, sent to the address on their record. It uses the seat map sign-in below. This sends them all now.</div>
+        <div class="admin-row-s" style="font-size:13px;margin:0">At 8 AM, 12 PM, 4 PM and 8 PM in their own time zone, each user who chose Email under Alert settings gets an email summing up upgrade space on their saved searches that have an alert on, sent to the address on their record. It uses the seat map sign-in below. This sends them all now.</div>
         <button class="admin-btn primary" style="flex:none" id="upgradeEmailsBtn" onclick="sendUpgradeEmailsNow()">Send emails now</button>
         <div id="upgradeEmailsMsg" style="font-size:12px;line-height:1.6"></div>
       </div>
@@ -6146,14 +6146,14 @@ var AlertMatch = (function(){
 // A bell on a saved upgrade search turns on its alert. The card at the top of
 // UA Upgrades then lists the flights that search shows now and didn't the last
 // time you marked them seen. With Email chosen under Alert settings, the
-// Worker's 4-hourly job (worker/index.js, upgradeSummary) also emails a summary
+// Worker's scheduled job (worker/index.js, upgradeSummary: 8 AM, 12 PM, 4 PM, 8 PM in the user's alertTz) also emails a summary
 // of the alerted searches to the address on the user's account.
 //
 // All of it lives on the saved_searches record beside the searches, written
 // field by field (fbPatch): alertSeen, alertDelivery ("app" or "email"),
-// alertMin. The Worker keeps its own last-run state in KV.
+// alertMin, alertTz (the device's time zone when settings were saved). The Worker keeps its own last-run state in KV.
 var alertSeen  = {};       // saved search id -> [hit keys] already seen in the app
-var alertPrefs = { delivery:"app", min:1 };
+var alertPrefs = { delivery:"app", min:1, tz:"" };
 var alertSettingsOpen = false;
 var alertShowAll = false;  // the card lists 5 until asked for more
 var alertDraftDelivery = null;   // the choice on screen until Save
@@ -6173,7 +6173,7 @@ function cacheAlertState() {
 
 function hydrateAlertState() {
   alertSeen = {};
-  alertPrefs = { delivery:"app", min:1 };
+  alertPrefs = { delivery:"app", min:1, tz:"" };
   var scope = savedScope();
   if (!scope) return;
   try {
@@ -6188,6 +6188,7 @@ function alertStateFromDoc(fields) {
   var str = function(k){ return (fields[k] || {}).stringValue; };
   try { if (str("alertSeen")) alertSeen = JSON.parse(str("alertSeen")) || {}; } catch(e) {}
   if (str("alertDelivery")) alertPrefs.delivery = str("alertDelivery");
+  if (str("alertTz")) alertPrefs.tz = str("alertTz");
   if (fields.alertMin) alertPrefs.min = parseInt(fields.alertMin.integerValue, 10) || 1;
   cacheAlertState();
 }
@@ -6202,7 +6203,7 @@ function persistAlertPrefs() {
   cacheAlertState();
   if (!currentUserId) return Promise.resolve(false);
   return fbPatch("/saved_searches/" + currentUserId, {
-    alertDelivery: alertPrefs.delivery, alertMin: alertPrefs.min
+    alertDelivery: alertPrefs.delivery, alertMin: alertPrefs.min, alertTz: alertPrefs.tz
   }).then(function(res){ return !(res && res.error); }).catch(function(){ return false; });
 }
 
@@ -6298,6 +6299,8 @@ function saveAlertSettings() {
   if (delivery === "email" && !currentUserId) return say("Emails need a signed-in account. This passcode has none.", "err");
   var minChanged = min !== alertPrefs.min;
   alertPrefs.delivery = delivery; alertPrefs.min = min;
+  // The emails go at 8, 12, 4 and 8 in this device's time zone (the Worker reads alertTz).
+  alertPrefs.tz = deviceTimeZone() || alertPrefs.tz;
   alertDraftDelivery = null;
   // A new minimum changes which flights count, so start the list over from now.
   if (minChanged) alertingSearches().forEach(function(r){ delete alertSeen[r.id]; });
@@ -6325,8 +6328,24 @@ function escapeAttr(s) {
   return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 
+function deviceTimeZone() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch(e) { return ""; }
+}
+
+// "Eastern Time" for America/New_York, or the zone's own name where the
+// browser has no friendlier one. Mountain time until a zone is saved, as the Worker does.
+function alertZoneName(zone) {
+  zone = zone || "America/Denver";
+  try {
+    var part = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "longGeneric" }).formatToParts(new Date())
+      .filter(function(p){ return p.type === "timeZoneName"; })[0];
+    if (part && part.value) return part.value;
+  } catch(e) {}
+  return zone.replace(/_/g, " ");
+}
+
 function alertDeliverySummary() {
-  return alertPrefs.delivery === "email" ? "Email every 4 hours" : "In the app only";
+  return alertPrefs.delivery === "email" ? "Email at 8, 12, 4 and 8" : "In the app only";
 }
 
 function alertSettingsHTML() {
@@ -6339,7 +6358,7 @@ function alertSettingsHTML() {
       '<button type="button" class="'+(email ? 'on' : '')+'" aria-pressed="'+email+'" onclick="setAlertDelivery(\'email\')">Email</button>'+
       '<button type="button" class="'+(email ? '' : 'on')+'" aria-pressed="'+!email+'" onclick="setAlertDelivery(\'app\')">In-app only</button>'+
     '</div>'+
-    (email ? '<div class="alert-msg" style="margin-top:8px">Every 4 hours, a summary of your alerted searches, leading with what opened or closed, goes to the email address on your account.</div>' : '')+
+    (email ? '<div class="alert-msg" style="margin-top:8px">At 8 AM, 12 PM, 4 PM and 8 PM '+escapeAttr(alertZoneName(deviceTimeZone() || alertPrefs.tz))+', a summary of your alerted searches, leading with what opened or closed, goes to the email address on your account. The time zone is this device\'s, saved when you save these settings.</div>' : '')+
     '<div class="controls-row" style="margin-top:10px;grid-template-columns:1fr">'+
       '<div class="control-wrap"><label for="alertMin">Only when at least</label><select class="control-select" id="alertMin">'+mins+'</select></div>'+
     '</div>'+
@@ -11227,7 +11246,7 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
 }
 
 // ── Admin → Upgrade data → Upgrade emails ──
-// Runs the Worker's 4-hourly summary emails now, with the admin passcode the
+// Runs the Worker's scheduled summary emails now, with the admin passcode the
 // admin signed in with, and lists who got one.
 async function sendUpgradeEmailsNow() {
   var btn = document.getElementById("upgradeEmailsBtn"), msg = document.getElementById("upgradeEmailsMsg");
