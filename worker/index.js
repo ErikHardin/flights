@@ -1130,11 +1130,12 @@ async function upgradeSummary() {
   var country = {};
   Object.keys(regions.countries || {}).forEach(function(iso){ regions.countries[iso].split(" ").forEach(function(c){ country[c] = iso; }); });
   var countryOf = function(c){ return country[c] || null; };
+  var times = await flightTimesSource();
 
   var results = [];
   for (var u = 0; u < users.length; u++) {
     try {
-      var r = await summaryForUser(users[u], token, countryOf);
+      var r = await summaryForUser(users[u], token, countryOf, times);
       if (r) results.push(Object.assign({ name: users[u].name }, r));
     }
     catch (err) { results.push({ name: users[u].name, error: err.message }); }
@@ -1142,7 +1143,7 @@ async function upgradeSummary() {
   return results;
 }
 
-async function summaryForUser(user, token, countryOf) {
+async function summaryForUser(user, token, countryOf, times) {
   var saved = await savedSearchesFor(user.id);
   if (!saved.email) return null;            // emails are off for them
   if (!saved.searches.length) return { skipped: "no saved searches with an alert on" };
@@ -1183,9 +1184,19 @@ async function summaryForUser(user, token, countryOf) {
     report.push(entry);
   }
 
+  // Times for every flight the email names, current or gone.
+  report.forEach(function(e) {
+    e.times = {};
+    var keys = (e.new_since_last || []).concat(e.gone_since_last || []);
+    Object.keys(e.legs).forEach(function(l){ e.legs[l].flights.forEach(function(f){ keys.push(f.key); }); });
+    keys.forEach(function(k){ var t = times(k); if (t) e.times[k] = t; });
+  });
   var when = emailTime(new Date());
-  var overview = "";
-  try { overview = await claudeOverview(report); } catch (e) { console.error("Overview failed:", e.message); }
+  var overview = report.map(fallbackOverview);
+  try {
+    var written = await claudeOverview(report);
+    overview = overview.map(function(o, i){ return written[i] || o; });
+  } catch (e) { console.error("Overview failed:", e.message); }
   var res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Authorization": "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" },
@@ -1201,7 +1212,7 @@ async function summaryForUser(user, token, countryOf) {
 
 // ── The summary email ──
 // Laid out here from the data, so it looks the same every time; Claude writes
-// only the short overview at the top (and the email still goes without it).
+// a sentence or two per search for the boxes at the top (with a plain fallback).
 var EMAIL_TIME_ZONE = "America/Denver";
 var APP_URL = "https://ech-technicalsolutions.com/flights/";
 var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -1239,6 +1250,52 @@ function legRoute(leg) {
   return end(leg.origin, leg.originRegion, leg.originCountries) + " → " + end(leg.dest, leg.destRegion, leg.destCountries);
 }
 
+// ── Flight times ──
+// The same times the app shows on upgrade rows: getFlightTimes in index.html,
+// over ua_schedule.json (local times, keyed "UA70 EWR-AMS"; a time per sampled
+// date when it varies, where the nearest sample on the same weekday wins).
+// The file is about 2 MB, so only the flights an email names are pulled out
+// of its text instead of parsing it whole. Returns timesFor(key).
+var SCHEDULE_URL = "https://raw.githubusercontent.com/ErikHardin/flights/main/ua_schedule.json";
+
+async function flightTimesSource() {
+  var text = "";
+  try { text = await (await fetch(SCHEDULE_URL)).text(); } catch (e) { console.error("Schedule fetch failed:", e.message); }
+  return function(key) {
+    var p = keyParts(key), name = p.flight + " " + p.from + "-" + p.to;
+    var at = text.indexOf('"' + name + '":');
+    if (at < 0) return null;
+    var i = at + name.length + 3, val;
+    try { val = JSON.parse(text.slice(i, text.charAt(i) === "{" ? text.indexOf("}", i) + 1 : text.indexOf('"', i + 1) + 1)); }
+    catch (e) { return null; }
+    if (val && typeof val === "object") val = nearestScheduleTime(val, p.date);
+    if (typeof val !== "string") return null;
+    var parts = val.split("/");
+    return parts[0] && parts[1] ? { dep: parts[0], arr: parts[1] } : null;
+  };
+}
+
+// nearestScheduleTime in index.html: the same weekday first, then the closest date.
+function nearestScheduleTime(datesByTime, date) {
+  var target = Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)) / 86400000, best = null, bestScore = Infinity;
+  Object.keys(datesByTime).forEach(function(time) {
+    String(datesByTime[time]).split(" ").forEach(function(d) {
+      var days = Math.abs(Date.UTC(2000 + +d.slice(0, 2), +d.slice(2, 4) - 1, +d.slice(4, 6)) / 86400000 - target);
+      var score = (days % 7 === 0 ? 0 : 100000) + days;
+      if (score < bestScore) { bestScore = score; best = time; }
+    });
+  });
+  return best;
+}
+
+// fmt12 in index.html.
+function fmt12(t) {
+  var h = parseInt(t.split(":")[0], 10), m = t.split(":")[1];
+  return (h % 12 || 12) + ":" + m + " " + (h >= 12 ? "PM" : "AM");
+}
+
+function timesLabel(t) { return t ? fmt12(t.dep) + " → " + fmt12(t.arr) : ""; }
+
 function esc(s) {
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -1265,8 +1322,12 @@ function summaryHtml(report, overview, when) {
   var BLUE = "#1e5a9c", INK = "#1f2933", MUTED = "#6b7785", LINE = "#e3e8ef", FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
   var c = changeCounts(report);
   var th = function(t, right, cls){ return '<th' + (cls ? ' class="' + cls + '"' : '') + ' align="' + (right ? "right" : "left") + '" style="padding:8px 10px;font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:' + MUTED + ';border-bottom:1px solid ' + LINE + '">' + t + '</th>'; };
-  var td = function(t, extra, cls){ return '<td' + (cls ? ' class="' + cls + '"' : '') + ' style="padding:8px 10px;font-size:14px;color:' + INK + ';border-bottom:1px solid ' + LINE + ';' + (extra || "") + '">' + t + '</td>'; };
+  var td = function(t, extra, cls){ return '<td' + (cls ? ' class="' + cls + '"' : '') + ' style="padding:10px 10px;vertical-align:top;font-size:14px;color:' + INK + ';border-bottom:1px solid ' + LINE + ';' + (extra || "") + '">' + t + '</td>'; };
   var badge = function(t, bg, fg){ return '<span style="display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:700;background:' + bg + ';color:' + fg + '">' + t + '</span>'; };
+  var route = function(k, t){
+    var tl = timesLabel(t);
+    return esc(k.from + " → " + k.to) + (tl ? '<div class="wrap-sm" style="font-size:12px;font-weight:400;color:' + MUTED + ';margin-top:3px;white-space:nowrap">' + esc(tl) + '</div>' : '');
+  };
   var table = function(head, rows){ return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-top:8px"><tr>' + head + '</tr>' + rows + '</table>'; };
 
   var h = '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -1288,16 +1349,29 @@ function summaryHtml(report, overview, when) {
           '<div style="font-size:24px;font-weight:700;color:' + k[2] + '">' + k[1] + '</div><div style="font-size:12px;color:' + MUTED + ';margin-top:2px">' + k[0] + '</div></td>'; })
         .join('<td width="8"></td>') +
     '</tr></table>' +
-    (overview ? '<p style="font-size:15px;line-height:1.55;color:' + INK + ';margin:16px 0 0">' + esc(overview) + '</p>' : '') +
     '</td></tr>';
+
+  // A box per search: what changed and what's worth knowing, in a sentence or two
+  h += '<tr><td class="pad" style="padding:14px 28px 0">' + report.map(function(e, i) {
+    var added = (e.new_since_last || []).length, gone = (e.gone_since_last || []).length;
+    var edge = e.error ? "#b42318" : added ? "#1b7f3b" : gone ? "#d97706" : "#c3ccd8";
+    var tag = e.error ? badge("NOT CHECKED", "#fde8e7", "#b42318")
+            : added || gone ? (added ? badge(added + " NEW", "#e3f5e9", "#1b7f3b") + " " : "") + (gone ? badge(gone + " GONE", "#fde8e7", "#b42318") : "")
+            : badge("NO CHANGE", "#eef1f5", MUTED);
+    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;border-collapse:separate"><tr>' +
+      '<td style="background:#f7f9fc;border:1px solid ' + LINE + ';border-left:4px solid ' + edge + ';border-radius:8px;padding:12px 14px">' +
+        '<div style="font-size:14px;font-weight:700;color:' + INK + '">' + esc(e.name) + ' <span style="white-space:nowrap">' + tag + '</span></div>' +
+        '<div style="font-size:14px;line-height:1.5;color:' + INK + ';margin-top:5px">' + esc(overview[i] || "") + '</div>' +
+      '</td></tr></table>';
+  }).join("") + '</td></tr>';
 
   // What changed
   var changes = [];
   report.forEach(function(e, order) {
     var cur = {};
     Object.keys(e.legs || {}).forEach(function(l){ e.legs[l].flights.forEach(function(f){ cur[f.key] = f; }); });
-    (e.new_since_last || []).forEach(function(k){ changes.push({ search: e.name, order: order, key: k, kind: "new", seats: cur[k] ? cur[k].seats : "" }); });
-    (e.gone_since_last || []).forEach(function(k){ changes.push({ search: e.name, order: order, key: k, kind: "gone", seats: "" }); });
+    (e.new_since_last || []).forEach(function(k){ changes.push({ search: e.name, order: order, key: k, kind: "new", seats: cur[k] ? cur[k].seats : "", times: e.times[k] }); });
+    (e.gone_since_last || []).forEach(function(k){ changes.push({ search: e.name, order: order, key: k, kind: "gone", seats: "", times: e.times[k] }); });
   });
   if (changes.length) {
     var rowsHtml = "", lastSearch = null;
@@ -1309,7 +1383,7 @@ function summaryHtml(report, overview, when) {
         }
         var k = keyParts(ch.key), gone = ch.kind === "gone", st = gone ? "color:" + MUTED + ";text-decoration:line-through;" : "";
         rowsHtml += '<tr>' + td(gone ? badge("GONE", "#fde8e7", "#b42318") : badge("NEW", "#e3f5e9", "#1b7f3b")) +
-          td(niceDateHtml(k.date), st + "white-space:nowrap") + td(esc(k.flight), st + "font-weight:600") + td(esc(k.from + " → " + k.to), st + "white-space:nowrap") +
+          td(niceDateHtml(k.date), st + "white-space:nowrap") + td(esc(k.flight), st + "font-weight:600") + td(route(k, ch.times), st + "white-space:nowrap") +
           td(esc(k.fc), st) + td(gone ? "—" : esc(ch.seats), st + "text-align:right;font-weight:600") + '</tr>';
       });
     h += '<tr><td class="pad" style="padding:18px 28px 0"><div style="font-size:16px;font-weight:700;color:' + INK + '">What changed</div>' +
@@ -1338,7 +1412,7 @@ function summaryHtml(report, overview, when) {
         rows.map(function(f) {
           var k = keyParts(f.key), bg = fresh[f.key] ? "background:#f0faf3;" : "";
           return '<tr>' + td(niceDateHtml(k.date), bg + "white-space:nowrap") + td(esc(k.flight) + (fresh[f.key] ? " " + badge("NEW", "#e3f5e9", "#1b7f3b") : ""), bg + "font-weight:600;white-space:nowrap", "wrap-sm") +
-            td(esc(k.from + " → " + k.to), bg + "white-space:nowrap") + td(esc(f.aircraft || ""), bg + "color:" + MUTED + ";font-size:13px", "hide-sm") +
+            td(route(k, e.times[f.key]), bg + "white-space:nowrap") + td(esc(f.aircraft || ""), bg + "color:" + MUTED + ";font-size:13px", "hide-sm") +
             td(esc(k.fc), bg) + td(esc(f.seats), bg + "text-align:right;font-weight:600") + '</tr>';
         }).join(""));
       if (leg.truncated) h += '<div style="font-size:12px;color:' + MUTED + ';margin-top:6px">seats.aero cut this list short; open the app for the full results.</div>';
@@ -1358,9 +1432,9 @@ function summaryHtml(report, overview, when) {
 function summaryText(report, overview, when) {
   var c = changeCounts(report), lines = ["UA Upgrade Update " + when, ""];
   lines.push(c.added + " new, " + c.gone + " no longer available, " + report.length + " searches checked.");
-  if (overview) lines.push("", overview);
-  report.forEach(function(e) {
+  report.forEach(function(e, i) {
     lines.push("", e.name + " (" + e.classes.join(", ") + ", " + e.min_seats + "+ seats)");
+    if (overview[i]) lines.push("  " + overview[i]);
     if (e.error) lines.push("  Couldn't check: " + e.error);
     (e.new_since_last || []).forEach(function(k){ var p = keyParts(k); lines.push("  NEW  " + niceDate(p.date) + "  " + p.flight + "  " + p.from + "-" + p.to + "  " + p.fc); });
     (e.gone_since_last || []).forEach(function(k){ var p = keyParts(k); lines.push("  GONE " + niceDate(p.date) + "  " + p.flight + "  " + p.from + "-" + p.to + "  " + p.fc); });
@@ -1370,7 +1444,8 @@ function summaryText(report, overview, when) {
       if (!leg.flights.length) lines.push("    No flights with space yet.");
       sortFlights(leg.flights).forEach(function(f) {
         var p = keyParts(f.key);
-        lines.push("    " + niceDate(p.date) + "  " + p.flight + "  " + p.from + "-" + p.to + "  " + p.fc + " " + f.seats);
+        var tl = timesLabel(e.times[f.key]);
+        lines.push("    " + niceDate(p.date) + "  " + p.flight + "  " + p.from + "-" + p.to + (tl ? "  " + tl : "") + "  " + p.fc + " " + f.seats);
       });
     });
   });
@@ -1378,20 +1453,34 @@ function summaryText(report, overview, when) {
   return lines.join("\n");
 }
 
-// Two or three plain sentences for the top of the email.
+// When Claude can't be reached: the counts, plainly.
+function fallbackOverview(e) {
+  if (e.error) return "Couldn't be checked this time.";
+  var added = (e.new_since_last || []).length, gone = (e.gone_since_last || []).length, n = 0;
+  Object.keys(e.legs).forEach(function(l){ n += e.legs[l].flights.length; });
+  var change = added || gone ? [added ? added + " new" : "", gone ? gone + " no longer available" : ""].filter(Boolean).join(", ") + "." : "No change since the last update.";
+  return change + " " + n + " flight" + (n === 1 ? "" : "s") + " with space.";
+}
+
+// A sentence or two per search, in the report's order.
 async function claudeOverview(report) {
-  var system = "You write the opening lines of an email about United upgrade space on a traveller's saved searches. " +
-    "Keys read class|date|flight|from|to. In two or three plain sentences, say what opened (new_since_last) or closed " +
-    "(gone_since_last) since the last update, or plainly that nothing changed, then the most useful availability to know " +
-    "about. Name flights like UA70 EWR-AMS on Jan 14. Mention any search that couldn't be checked. " +
-    "No lists, no markdown, no emoji, no greeting or sign-off. The email shows full tables below, so don't repeat them.";
+  var system = "You write short summaries for an email about United upgrade space on a traveller's saved searches. " +
+    "Keys read class|date|flight|from|to. For each search, in order, write one or two plain sentences: what opened " +
+    "(new_since_last) or closed (gone_since_last) since the last update, or plainly that nothing changed, then the most " +
+    "useful availability to know about. Name flights like UA70 EWR-AMS on Jan 14. Say so if a search couldn't be checked. " +
+    "The email shows full tables below, so don't list every flight. No markdown, no emoji. " +
+    "Answer with only a JSON array of strings, one per search, in the same order.";
+  var slim = report.map(function(e){ var c = Object.assign({}, e); delete c.times; return c; });
   var r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_KEY, "anthropic-version": "2026-10-21" },
-    body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 400,
-                           system: system, messages: [{ role: "user", content: JSON.stringify(report) }] })
+    body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 1200,
+                           system: system, messages: [{ role: "user", content: JSON.stringify(slim) }] })
   });
   if (!r.ok) throw new Error("Claude API " + r.status + ": " + (await r.text()).slice(0, 300));
   var resp = await r.json();
-  return (resp.content || []).filter(function(b){ return b.type === "text"; }).map(function(b){ return b.text; }).join("").trim();
+  var text = (resp.content || []).filter(function(b){ return b.type === "text"; }).map(function(b){ return b.text; }).join("");
+  var a = text.indexOf("["), z = text.lastIndexOf("]");
+  var list = a >= 0 && z > a ? JSON.parse(text.slice(a, z + 1)) : [];
+  return Array.isArray(list) ? list.map(function(x){ return typeof x === "string" ? x.trim() : ""; }) : [];
 }
