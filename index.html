@@ -581,6 +581,8 @@
     .alert-main{flex:1;min-width:0;display:block}
     .alert-route{font-family:'DM Mono',monospace;font-size:14px;font-weight:500}
     .alert-flight{font-size:12px;color:var(--grey-text)}
+    .alert-time{display:block;font-size:12.5px;font-weight:600;margin-top:3px}
+    .alert-sub .craft-link{padding:6px 0}
     .alert-sub{display:block;font-size:12px;color:var(--grey-text);margin-top:3px}
     .alert-from{display:block;font-size:11px;color:var(--grey-text);margin-top:2px}
     .alert-seats{flex:none;font-family:'DM Mono',monospace;font-size:13px;font-weight:600;background:var(--green-pale);color:var(--green);border:1px solid var(--green-border);border-radius:8px;padding:3px 8px}
@@ -989,6 +991,7 @@
     .tabbar button.on{color:var(--blue-primary)}
     .tabbar button.on i{filter:none;opacity:1}
     .home-hi{font-size:22px;font-weight:700;color:var(--text);margin:4px 4px 12px}
+    .home-asof{font-size:12.5px;color:var(--grey-text);margin:-10px 4px 12px}
     .home-rec{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:none;border:none;border-top:1px solid var(--surface2);padding:9px 0;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text)}
     /* Swiped left, a recent search slides over its Delete button. */
     .rec-row{position:relative;overflow:hidden;touch-action:pan-y;border-top:1px solid var(--surface2)}
@@ -1019,8 +1022,6 @@
     .hmm-sm{font-size:11px;color:var(--grey-text)}.hmm-sm b{color:var(--text)}
     .hmm .mm-bar{height:5px;margin:5px 0 4px}
     .hmm-key{display:flex;gap:10px;font-size:9.5px;color:var(--grey-text)}.hmm-key span{display:flex;align-items:center;gap:3px}.hmm-key i{width:7px;height:7px;border-radius:2px;display:inline-block}
-    .dash-label{display:flex;justify-content:space-between;align-items:baseline}
-    .dash-label span{letter-spacing:0;text-transform:none;font-weight:500}
     .dash-sum{font-size:13px;color:var(--grey-text);padding-bottom:9px}
     .dash-sum b{color:var(--text);font-weight:600}.dash-sum .new{color:var(--green)}
     .dash-s{border-top:1px solid var(--border)}
@@ -6342,10 +6343,13 @@ function renderAlertsCard() {
     var SHOW = alertShowAll ? 100 : 5;
     body = items.slice(0, SHOW).map(function(x){
       var h = x.hit;
+      // A leg copied from a whole trip: the flight's listed times are for the trip.
+      var t = h.via ? null : getFlightTimes(h.flight, h.o, h.d, h.date);
       return '<button type="button" class="alert-item" onclick="openAlertSearch(\''+x.search.id+'\')">'+
         '<span class="alert-main">'+
           '<span class="alert-route">'+h.o+' → '+h.d+'</span> <span class="alert-flight">'+h.flight+'</span>'+
-          '<span class="alert-sub">'+AlertMatch.shortDate(h.date)+(h.aircraft ? ' · '+h.aircraft : '')+'</span>'+
+          (t ? '<span class="alert-time">'+fmt12(t.dep)+' → '+fmt12(t.arr)+'</span>' : '')+
+          '<span class="alert-sub">'+AlertMatch.shortDate(h.date)+(h.aircraft ? ' · '+craftHtml(h.aircraft, h.via ? "" : seatmapCtx(h.flight, h.o, h.d, h.date)) : '')+'</span>'+
           '<span class="alert-from">From “'+escapeAttr(x.search.name)+'”</span>'+
         '</span>'+
         '<span class="alert-seats">'+h.fc+' '+h.seats+'</span>'+
@@ -11372,8 +11376,11 @@ function renderHome(){
   var h=new Date().getHours();
   var first=(currentUserName||"").split(" ")[0];
   var html='<div class="home-hi">'+(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(first?", "+escapeHTMLText(first):"")+'</div>';
+  // How old the upgrade data in the two sections below is.
+  var booked=homeBookedHTML();
+  if(booked||(savedSearches||[]).length||(sharedSearches||[]).length) html+='<div class="home-asof">'+(homeDataAtText()||'&nbsp;')+'</div>';
   html+=homeMillionMilerHTML();
-  html+=homeBookedHTML();
+  html+=booked;
   html+=homeDashboardHTML();
   var rows="";
   if(savedScope()) loadRecent().slice(0,4).forEach(function(r,i){
@@ -11409,16 +11416,15 @@ function homeBookedHTML(){
     if(!booked[k]){ booked[k]=1; total++; }
   });
   if(!total) return "";
-  var card=function(at,body){ return '<div class="card dash"><div class="card-label dash-label">My booked flights<span>'+at+'</span></div>'+body+'</div>'; };
-  if(!alertReady()) return card("",'<div class="dash-none">Loading upgrade data…</div>');
+  var card=function(body){ return '<div class="card dash"><div class="card-label">My booked flights</div>'+body+'</div>'; };
+  if(!alertReady()) return card('<div class="dash-none">Loading upgrade data…</div>');
   var hits=AlertMatch.hitsFor({ view:"csv", params:{ classes:BOOKED_CLASSES } }, alertData(), today, 1);
   var open=homeFlights(hits.filter(function(h){ return booked[h.date+"|"+h.flight+"|"+h.o+"|"+h.d]; }));
-  if(!open.length) return card(homeDataAtText(),'<div class="dash-none">No upgrade availability on future flights</div>');
-  return card(homeDataAtText(),
+  if(!open.length) return card('<div class="dash-none">No upgrade availability on future flights</div>');
+  return card(
     '<div class="dash-sum"><b>'+open.length+' of '+total+'</b> '+(open.length===1?'has':'have')+' upgrade space</div>'+
     '<div class="bk-r bk-h"><span></span><span></span>'+BOOKED_CLASSES.map(function(fc){ return '<span>'+fc+'</span>'; }).join("")+'</div>'+
-    open.map(function(f){ return homeBookedRow(f,today); }).join("")+
-    '<button type="button" class="dash-more" onclick="setMode(\'miles\')">Add a flight in Million Miler ›</button>');
+    open.map(function(f){ return homeBookedRow(f,today); }).join(""));
 }
 function homeBookedRow(f,today){
   var t=getFlightTimes(f.flight,f.o,f.d,f.date), days=isoDayNumber(f.date)-isoDayNumber(today);
@@ -11446,7 +11452,7 @@ function homeDataAtText(){
   }
   if(!homeDataAt) return "";
   var d=new Date(homeDataAt), t=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
-  return "Data "+(d.toDateString()===new Date().toDateString()?t:d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+t);
+  return "As of "+(d.toDateString()===new Date().toDateString()?t:d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+t);
 }
 
 // Hits (one per flight and class) → one flight each with its classes' seats.
@@ -11668,7 +11674,7 @@ function toggleHomeTripCity(key){
 function homeDashboardHTML(){
   // Mine, then the ones shared with me (as the Saved drawer lists them).
   var saved=(savedSearches||[]).concat(sharedSearches||[]);
-  var label='<div class="card-label dash-label">Upgrade dashboard<span>'+(saved.length?homeDataAtText():'')+'</span></div>';
+  var label='<div class="card-label">Upgrade dashboard</div>';
   if(!saved.length)
     return '<div class="card">'+label+'<div class="dash-none">Save a search in UA Upgrades (☆ Save) and what it finds shows here.</div></div>';
   if(!alertReady())
