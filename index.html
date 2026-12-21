@@ -11534,6 +11534,7 @@ function deleteRecent(i){
 }
 // Swipe a recent search left to show its Delete button; swipe right, or tap the
 // row, to hide it. A vertical drag stays a scroll (touch-action: pan-y).
+var recRedraw=false;   // a redraw is waiting for the swipe to end
 var REC_DEL_W=76, recSwiped=false;   // recSwiped: the last press moved or closed a row, so its click does nothing
 function recSwipeStart(e,btn){
   recSwiped=false;
@@ -11558,6 +11559,7 @@ function recSwipeStart(e,btn){
     btn.style.transform="";
     if(ev.type==="pointerup"&&!recSwiped&&from<0){ recSwiped=true; x=0; }   // a tap on an open row closes it
     if(recSwiped) row.classList.toggle("open",ev.type==="pointerup"?x<-REC_DEL_W/2:from<0);
+    if(recRedraw){ recRedraw=false; renderHome(); }
   };
   document.addEventListener("pointermove",move);
   document.addEventListener("pointerup",end);
@@ -11586,6 +11588,9 @@ function openSavedFromHome(id){
 
 function renderHome(){
   var el=document.getElementById("mode-home"); if(!el) return;
+  // Data can land at any time: wait out a swipe, and keep a swiped-open row open.
+  if(el.querySelector(".rec-row.drag")){ recRedraw=true; return; }
+  var recOpen=el.querySelector(".rec-row.open b"); recOpen=recOpen&&recOpen.textContent;
   var h=new Date().getHours();
   var first=(currentUserName||"").split(" ")[0];
   var html='<div class="home-hi">'+(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+(first?", "+escapeHTMLText(first):"")+'</div>';
@@ -11594,7 +11599,7 @@ function renderHome(){
   var rows="";
   if(savedScope()) loadRecent().slice(0,4).forEach(function(r,i){
     var cab=(r.cabins||[]).map(function(c){ return {economy:"Eco",premium:"Prem",business:"Biz",first:"First"}[c]||c; }).join("+")||"Any cabin";
-    rows+='<div class="rec-row"><button type="button" class="rec-del" onclick="deleteRecent('+i+')">Delete</button>'+
+    rows+='<div class="rec-row'+(recentLabel(r)===recOpen?' open':'')+'"><button type="button" class="rec-del" onclick="deleteRecent('+i+')">Delete</button>'+
       '<button type="button" class="home-rec" onpointerdown="recSwipeStart(event,this)" onclick="recTap('+i+')"><div><b>'+escapeHTMLText(recentLabel(r))+'</b> <span class="what">· '+cab+'</span></div><span class="when">'+homeWhen(r.at)+'</span></button></div>';
   });
   html+='<div class="card"><div class="card-label">Recent</div>'+(rows||'<div class="home-rec" style="cursor:default"><span class="what">Your recent searches will show here.</span></div>')+'</div>';
