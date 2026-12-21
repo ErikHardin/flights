@@ -8,8 +8,10 @@
 //   SEATS_API_KEY        Partner-Authorization key (award search, trips)
 //   SEATS_CLIENT_ID      OAuth client ID
 //   SEATS_CLIENT_SECRET  OAuth client secret
-//   AFSS_PASSCODE        admin passcode
 //   GITHUB_TOKEN         commits the upgrade data (/update-csv)
+//   FIREBASE_SERVICE_ACCOUNT  the Worker's own key to Firestore: the whole JSON
+//                        file from Firebase → Project settings → Service accounts.
+//                        The Firestore rules refuse everyone else.
 //   RESEND_API_KEY       sends the emails
 //   ADMIN_EMAIL          where access requests and update requests go, and the
 //                        Google account that is the admin (isAdminRequest)
@@ -29,7 +31,8 @@ var CORS_HEADERS = {
 
 var PARTNER_PATHS = ["availability", "search", "routes", "trips"];
 
-// The Firebase web key. Not a secret: the same key is in index.html.
+// The Firebase web key. Not a secret: the same key is in index.html. Only
+// /db-status uses it, to see whether the public is shut out of the database.
 var FIREBASE_KEY = "AIzaSyD9lN9LHSsofgb7iyanon6DIJ06L898Ews";
 var FIRESTORE = "https://firestore.googleapis.com/v1/projects/afss-df164/databases/(default)/documents/";
 
@@ -88,7 +91,7 @@ async function handleRequest(request, ctx) {
     }
   }
 
-  // -- POST /verify {passcode} or {idToken} - is this the admin? --
+  // -- POST /verify {idToken} - is this the admin? --
   if (path === "verify" && request.method === "POST") {
     var body;
     try { body = await request.json(); } catch(e) {
@@ -99,6 +102,24 @@ async function handleRequest(request, ctx) {
       status: ok ? 200 : 401,
       headers: CORS_HEADERS
     });
+  }
+
+  // -- POST /db {idToken, op, ...} - the site's only way to the database --
+  if (path === "db" && request.method === "POST") {
+    var db;
+    try { db = await request.json(); } catch(e) { return jsonResponse({ error: "Invalid JSON" }, 400); }
+    try { return await dbRequest(db || {}); }
+    catch(err) { return jsonResponse({ error: err.message }, err.status || 502); }
+  }
+  // -- GET /db-status - does the Worker's database key work, and is the public shut out? --
+  if (path === "db-status" && request.method === "GET") return await dbStatus();
+
+  // -- POST /upload-key {idToken} - the key the iPhone app and the Shortcut save upgrade data with --
+  if (path === "upload-key" && request.method === "POST") {
+    var uk = {};
+    try { uk = await request.json(); } catch(e) {}
+    if (!(await isAdminRequest(uk))) return jsonResponse({ error: "Not signed in as the admin" }, 401);
+    return jsonResponse({ key: await uploadKey() });
   }
 
   // -- POST /refresh - refresh access token --
@@ -133,10 +154,12 @@ async function handleRequest(request, ctx) {
     }
   }
 
-  // -- POST /update-csv - commit fresh CSV to GitHub --
+  // -- POST /update-csv {content, idToken or key} - commit fresh CSV to GitHub --
   if (path === "update-csv" && request.method === "POST") {
     try {
       var body = await request.json();
+      if (!(await uploadKeyOk(body.key)) && !(await isAdminRequest(body)))
+        return jsonResponse({ ok: false, error: "Not allowed to save upgrade data. Sign in as the admin, or update the app or Shortcut." }, 401);
       var csvContent = body.content || "";
 
       // Get current file SHA (required for update)
@@ -179,23 +202,33 @@ async function handleRequest(request, ctx) {
     }
   }
 
-  // -- POST /notify-registration - notify admin of new registration request --
+  // -- POST /notify-registration - save an access request and email the admin --
   if (path === "notify-registration" && request.method === "POST") {
     try {
       var body = await request.json();
-      var approveUrl = url.origin + "/approve-user?id=" + encodeURIComponent(body.userId) + "&token=" + AFSS_PASSCODE;
-      var emailBody = "New access request:\n\nName: " + body.firstName + " " + body.lastName + "\nEmail: " + body.email + "\nRequested PIN: " + body.pin + "\n\nApprove: " + approveUrl;
-      var res = await sendEmail("access", { from: "support@ech-technicalsolutions.com", to: [ADMIN_EMAIL], subject: "AFSS Access Request: " + body.firstName + " " + body.lastName, text: emailBody });
-      return new Response(JSON.stringify({ ok: res.ok }), { headers: CORS_HEADERS });
+      var tidy = function(v, max){ return String(v || "").replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, max); };
+      var first = tidy(body.firstName, 60), last = tidy(body.lastName, 60), email = tidy(body.email, 200).toLowerCase();
+      if (!first || !last || !/^[^\s@]+@[^\s@]+$/.test(email)) return jsonResponse({ ok: false, error: "Enter your name and email address." }, 400);
+      if ((await approvedUsers()).some(function(u){ return u.email === email; }))
+        return jsonResponse({ ok: false, error: "That email already has access. Sign in with Google." }, 409);
+      // Asking twice doesn't make a second request or a second email.
+      if ((await dbList("pending_users")).some(function(p){ return String(p.email || "").toLowerCase() === email; })) return jsonResponse({ ok: true });
+      var reqId = email.replace(/[^a-z0-9]/g, "_") + "_" + Date.now(), approveKey = randomToken();
+      await dbWrite("pending_users/" + reqId, { firstName: first, lastName: last, email: email, approveKey: approveKey,
+                                                requestedAt: new Date().toISOString(), status: "pending" });
+      var approveUrl = url.origin + "/approve-user?id=" + encodeURIComponent(reqId) + "&token=" + approveKey;
+      var emailBody = "New access request:\n\nName: " + first + " " + last + "\nEmail: " + email + "\n\nApprove: " + approveUrl;
+      var res = await sendEmail("access", { from: "support@ech-technicalsolutions.com", to: [ADMIN_EMAIL], subject: "AFSS Access Request: " + first + " " + last, text: emailBody });
+      return jsonResponse({ ok: true, emailed: res.ok });
     } catch(err) {
-      return new Response(JSON.stringify({ ok: false, error: err.message }), { status: 502, headers: CORS_HEADERS });
+      return jsonResponse({ ok: false, error: err.message }, 502);
     }
   }
 
   // -- Approve a pending user: GET is the link in the request email, POST {id} is Admin --
   if (path === "approve-user" && request.method === "GET") {
-    if (!(await isAdminRequest({ passcode: url.searchParams.get("token") }))) return new Response("Unauthorized", { status: 401 });
-    return await approveUser(url.searchParams.get("id") || url.searchParams.get("userId"));
+    // The token in the link opens this one request and nothing else.
+    return await approveUser(url.searchParams.get("id"), url.searchParams.get("token") || "");
   }
   if (path === "approve-user" && request.method === "POST") {
     var au = {};
@@ -205,29 +238,7 @@ async function handleRequest(request, ctx) {
     return jsonResponse({ ok: approved.ok }, approved.status);
   }
 
-  // -- POST /notify-user - send email to a user (forgot PIN) --
-  if (path === "notify-user" && request.method === "POST") {
-    try {
-      var body = await request.json();
-      var forgotHtml = "<div style='font-family:sans-serif;max-width:500px;margin:0 auto;padding:24px;'>" +
-        "<h2 style='color:#1a1a2e;'>Your Temporary PIN ✈</h2>" +
-        "<p>Hi " + (body.firstName || "there") + ",</p>" +
-        "<p>Here is your temporary PIN for Advanced Flight Seat Search:</p>" +
-        "<div style='background:#f0f4ff;border-radius:12px;padding:20px;text-align:center;margin:20px 0;'>" +
-          "<div style='font-size:32px;font-weight:700;letter-spacing:8px;color:#1e5a9c;'>" + body.tempPin + "</div>" +
-        "</div>" +
-        "<p>Please log in and change your PIN right away using the <strong>Change PIN</strong> option in the app header.</p>" +
-        "<a href='https://ech-technicalsolutions.com/flights/' style='display:inline-block;background:#1e5a9c;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;margin-top:8px;'>Open the App</a>" +
-        "<p style='color:#999;font-size:12px;margin-top:24px;'>Advanced Flight Seat Search &bull; ech-technicalsolutions.com</p>" +
-        "</div>";
-      var res = await sendEmail("pin", { from: "support@ech-technicalsolutions.com", to: [body.email], subject: "Your Temporary PIN - Advanced Flight Seat Search", html: forgotHtml });
-      return new Response(JSON.stringify({ ok: res.ok }), { headers: CORS_HEADERS });
-    } catch(err) {
-      return new Response(JSON.stringify({ ok: false, error: err.message }), { status: 502, headers: CORS_HEADERS });
-    }
-  }
-
-  // -- POST /upgrade-summary-run {passcode} - Admin → Send emails now --
+  // -- POST /upgrade-summary-run {idToken} - Admin → Send emails now --
   if (path === "upgrade-summary-run" && request.method === "POST") {
     var us = {};
     try { us = await request.json(); } catch(e) {}
@@ -236,7 +247,7 @@ async function handleRequest(request, ctx) {
     catch (err) { return jsonResponse({ ok: false, error: err.message }, 502); }
   }
 
-  // -- POST /email-log {passcode or idToken, to?} - Admin → Email history, newest first --
+  // -- POST /email-log {idToken, to?} - Admin → Email history, newest first --
   if (path === "email-log" && request.method === "POST") {
     var el = {};
     try { el = await request.json(); } catch(e) {}
@@ -277,9 +288,7 @@ async function handleRequest(request, ctx) {
     try { lb = await request.json(); } catch(e) {
       return new Response(JSON.stringify({ error: "Invalid JSON" }), { status: 400, headers: CORS_HEADERS });
     }
-    var pinOk = false;
-    try { pinOk = await layoverPinOk(lb.pin); } catch(e) {}
-    if (!pinOk) {
+    if (!(await isUserRequest(lb))) {
       return new Response(JSON.stringify({ error: "Not signed in" }), { status: 401, headers: CORS_HEADERS });
     }
     if (typeof ANTHROPIC_KEY === "undefined" || !ANTHROPIC_KEY) {
@@ -299,9 +308,7 @@ async function handleRequest(request, ctx) {
     try { fb = await request.json(); } catch(e) {
       return new Response(JSON.stringify({ error: "Invalid JSON" }), { status: 400, headers: CORS_HEADERS });
     }
-    var fPinOk = false;
-    try { fPinOk = await layoverPinOk(fb.pin); } catch(e) {}
-    if (!fPinOk) {
+    if (!(await isUserRequest(fb))) {
       return new Response(JSON.stringify({ error: "Not signed in" }), { status: 401, headers: CORS_HEADERS });
     }
     if (typeof ANTHROPIC_KEY === "undefined" || !ANTHROPIC_KEY) {
@@ -324,9 +331,7 @@ async function handleRequest(request, ctx) {
     try { rb = await request.json(); } catch(e) {
       return new Response(JSON.stringify({ error: "Invalid JSON" }), { status: 400, headers: CORS_HEADERS });
     }
-    var rPinOk = false;
-    try { rPinOk = await layoverPinOk(rb.pin); } catch(e) {}
-    if (!rPinOk) {
+    if (!(await isUserRequest(rb))) {
       return new Response(JSON.stringify({ error: "Not signed in" }), { status: 401, headers: CORS_HEADERS });
     }
     if (typeof ANTHROPIC_KEY === "undefined" || !ANTHROPIC_KEY) {
@@ -517,16 +522,208 @@ var SEATMAP_SCOPES = "seats.profile.read seats.reference.read seats.awards.read"
 var SEATMAP_CACHE_SECONDS = 900;
 var SEATMAP_REDIRECT = "http://localhost:8765/seatmap-callback";
 
-// ── Who is the admin ──
-// A request is the admin's if it carries the passcode, or a Firebase ID token
-// (from Sign in with Google) for the ADMIN_EMAIL account. Nothing in
-// Firestore counts: anyone could write it there.
+// ── Who is asking ──
+// Every request that matters carries a Firebase ID token from Sign in with
+// Google. The admin is the ADMIN_EMAIL account. Nothing in Firestore says so.
+function adminEmail() { return typeof ADMIN_EMAIL === "undefined" ? "" : String(ADMIN_EMAIL).trim().toLowerCase(); }
 async function isAdminRequest(body) {
-  body = body || {};
-  if (body.passcode && body.passcode === AFSS_PASSCODE) return true;
-  var admin = typeof ADMIN_EMAIL === "undefined" ? "" : String(ADMIN_EMAIL).trim().toLowerCase();
-  if (!admin || !body.idToken) return false;
-  try { return (await googleEmail(body.idToken)) === admin; } catch(e) { return false; }
+  if (!body || !body.idToken || !adminEmail()) return false;
+  try { return (await googleEmail(body.idToken)) === adminEmail(); } catch(e) { return false; }
+}
+
+// Everyone approved, read at most once a minute, so removing someone takes
+// effect within a minute.
+var approvedCache = { at: 0, users: null };
+async function approvedUsers() {
+  if (!approvedCache.users || Date.now() - approvedCache.at > 60e3) {
+    var list = await dbList("approved_users");
+    approvedCache = { at: Date.now(), users: list.map(function(u) {
+      return { id: u._id, firstName: u.firstName || "", lastName: u.lastName || "", email: String(u.email || "").trim().toLowerCase() };
+    }) };
+  }
+  return approvedCache.users;
+}
+
+function httpError(status, message) { var e = new Error(message); e.status = status; return e; }
+
+// The approved user a request comes from: { id, firstName, lastName, email, admin }.
+// 401: not a valid Google sign-in. 403: valid, but nobody's account.
+async function requestUser(body) {
+  var email;
+  if (!body || !body.idToken) throw httpError(401, "Not signed in");
+  try { email = await googleEmail(body.idToken); }
+  catch(e) { throw /^certs /.test(e.message) ? e : httpError(401, "Not signed in"); }
+  var find = async function(){ return email ? (await approvedUsers()).filter(function(u){ return u.email === email; }) : []; };
+  var found = await find();
+  if (!found.length && Date.now() - approvedCache.at > 5e3) { approvedCache.users = null; found = await find(); }   // approved just now?
+  if (!found.length) throw httpError(403, "No account uses " + email + ". Try another Google account, or request access.");
+  if (found.length > 1) throw httpError(403, "More than one account uses " + email + ". Ask the admin to fix it.");
+  return Object.assign({ admin: email === adminEmail() }, found[0]);
+}
+async function isUserRequest(body) {
+  try { return !!(await requestUser(body)); } catch(e) { return false; }
+}
+
+// The iPhone app saves upgrade data in the background, and the Shortcut runs in
+// Safari, with nobody's Google sign-in at hand. Both send this key instead, which
+// only the admin can read and which does nothing but save upgrade data.
+async function uploadKey() {
+  var key = await SEATMAP_KV.get("upload-key");
+  if (!key) { key = randomToken(); await SEATMAP_KV.put("upload-key", key); }
+  return key;
+}
+async function uploadKeyOk(key) {
+  var want = key ? await SEATMAP_KV.get("upload-key") : null;
+  return !!want && String(key).trim() === want;
+}
+
+// ── The database ──
+// The Firestore rules refuse everyone (docs/google-sign-in.md), so all of it goes
+// through here with the Worker's own service account key.
+var dbToken = { token: "", until: 0 };
+
+async function dbAccessToken() {
+  if (dbToken.until > Date.now()) return dbToken.token;
+  if (typeof FIREBASE_SERVICE_ACCOUNT === "undefined" || !FIREBASE_SERVICE_ACCOUNT) throw new Error("FIREBASE_SERVICE_ACCOUNT is not set on the Worker");
+  var acct;
+  try { acct = JSON.parse(FIREBASE_SERVICE_ACCOUNT); } catch(e) {}
+  if (!acct || !acct.private_key || !acct.client_email) throw new Error("FIREBASE_SERVICE_ACCOUNT isn't the whole JSON key file");
+  var text = function(o){ return base64url(new TextEncoder().encode(JSON.stringify(o))); }, now = Math.floor(Date.now() / 1000);
+  var jwt = text({ alg: "RS256", typ: "JWT" }) + "." + text({ iss: acct.client_email, aud: "https://oauth2.googleapis.com/token",
+    scope: "https://www.googleapis.com/auth/datastore", iat: now, exp: now + 3600 });
+  var der = fromBase64url(acct.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""));
+  var key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  var sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(jwt));
+  var res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "grant_type=" + encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer") + "&assertion=" + jwt + "." + base64url(new Uint8Array(sig))
+  });
+  var data = await res.json();
+  if (!res.ok || !data.access_token) throw new Error("Google refused the database key: " + (data.error_description || data.error || res.status));
+  dbToken = { token: data.access_token, until: Date.now() + ((data.expires_in || 3600) - 300) * 1000 };
+  return dbToken.token;
+}
+
+// One Firestore REST call. `path` is what follows /documents.
+async function dbFetch(path, method, body) {
+  var init = { method: method || "GET", headers: { "Authorization": "Bearer " + (await dbAccessToken()) } };
+  if (body) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(body); }
+  return fetch(FIRESTORE.replace(/\/$/, "") + path, init);
+}
+async function dbOk(res) {
+  if (!res.ok) throw new Error("Database error " + res.status);
+  return res.json();
+}
+async function dbList(collection) {
+  return ((await dbOk(await dbFetch("/" + collection + "?pageSize=300"))).documents || []).map(dbDecode);
+}
+// The document, decoded, or null if there isn't one.
+async function dbRead(path) {
+  var res = await dbFetch("/" + path);
+  return res.status === 404 ? null : dbDecode(await dbOk(res));
+}
+// Replaces the document with these text fields.
+async function dbWrite(path, data) {
+  var fields = {};
+  Object.keys(data).forEach(function(k){ fields[k] = { stringValue: String(data[k]) }; });
+  return dbOk(await dbFetch("/" + path, "PATCH", { fields: fields }));
+}
+function dbDecode(doc) {
+  var out = { _id: doc.name.split("/").pop() };
+  Object.keys(doc.fields || {}).forEach(function(k){ out[k] = fsValue(doc.fields[k]); });
+  return out;
+}
+
+function shareField(userId) { return "to_" + String(userId).replace(/[^A-Za-z0-9_]/g, "_"); }   // as ssToField in index.html
+
+// POST /db. The answer is Firestore's own, so the site reads it as it always has.
+//   me                             who is signed in
+//   get    {path, params}          a document, or a collection's
+//   set    {path, fields}          replace a document
+//   patch  {path, fields}          write only these fields
+//   delete {path}
+//   query  {collection, field, value}
+//   leave  {path}                  take myself off something shared with me
+// The admin may do any of these. Everyone else gets what dbAllowed says.
+async function dbRequest(b) {
+  var op = String(b.op || ""), path = String(b.path || "");
+  var m = /^\/([a-z_]+)(?:\/([^\/?#]+))?$/.exec(path), coll = m ? m[1] : "", id = m && m[2] || "";
+  if (op === "query") { coll = String(b.collection || ""); id = ""; }
+  // Bonuses are on screen before anyone signs in, and hold nothing private.
+  var open = op === "get" && coll === "transfer_bonuses";
+  var user = open ? null : await requestUser(b);
+  if (op === "me") return jsonResponse({ id: user.id, firstName: user.firstName, lastName: user.lastName, admin: user.admin });
+  if (["transfer_bonuses", "approved_users", "pending_users", "saved_searches", "user_activity", "search_log"].indexOf(coll) < 0 || id === "." || id === "..")
+    throw httpError(400, "Bad path");
+  var at = "/" + coll + (id ? "/" + encodeURIComponent(id) : "");
+
+  if (op === "leave") {
+    var shared = coll === "saved_searches" && id ? await dbRead(at.slice(1)) : null, mine = shareField(user.id);
+    if (!shared || shared[mine] !== "1") throw httpError(403, "Not shared with you");
+    var people = [];
+    try { people = JSON.parse(shared.sharedWith || "[]") || []; } catch(e) {}
+    var left = { sharedWith: { stringValue: JSON.stringify(people.filter(function(p){ return p && p.id !== user.id; })) } };
+    left[mine] = { stringValue: "" };
+    return dbAnswer(await dbFetch(at + "?updateMask.fieldPaths=sharedWith&updateMask.fieldPaths=" + mine, "PATCH", { fields: left }));
+  }
+
+  var fields = b.fields && typeof b.fields === "object" ? b.fields : {}, keys = Object.keys(fields);
+  if ((op === "set" || op === "patch") && (!id || !keys.length || keys.some(function(k){ return !/^[A-Za-z_][A-Za-z0-9_]*$/.test(k); }))) throw httpError(400, "Bad fields");
+  if (op === "delete" && !id) throw httpError(400, "Bad path");
+  var namesOnly = false;
+  if (!open && !user.admin) {
+    if (op === "get" && coll === "approved_users" && !id) namesOnly = true;       // the share pickers
+    else if (!(await dbAllowed(user, op, coll, id, at, b, fields))) throw httpError(403, "Not allowed");
+  }
+
+  if (op === "get") {
+    var given = new URLSearchParams(String(b.params || "")), params = new URLSearchParams();
+    ["pageSize", "orderBy", "mask.fieldPaths"].forEach(function(k){ given.getAll(k).forEach(function(v){ params.append(k, v); }); });
+    if (namesOnly) { params.delete("mask.fieldPaths"); params.append("mask.fieldPaths", "firstName"); params.append("mask.fieldPaths", "lastName"); }
+    return dbAnswer(await dbFetch(at + "?" + params, "GET"));
+  }
+  if (op === "query") {
+    return dbAnswer(await dbFetch(":runQuery", "POST", { structuredQuery: { from: [{ collectionId: coll }],
+      where: { fieldFilter: { field: { fieldPath: String(b.field) }, op: "EQUAL", value: { stringValue: String(b.value) } } } } }));
+  }
+  var res;
+  if (op === "set") res = await dbFetch(at, "PATCH", { fields: fields });
+  else if (op === "patch") res = await dbFetch(at + "?" + keys.map(function(k){ return "updateMask.fieldPaths=" + k; }).join("&"), "PATCH", { fields: fields });
+  else if (op === "delete") res = await dbFetch(at, "DELETE");
+  else throw httpError(400, "Unknown op");
+  if (coll === "approved_users") approvedCache.users = null;
+  return dbAnswer(res);
+}
+
+async function dbAnswer(res) { return new Response(await res.text(), { status: res.status, headers: CORS_HEADERS }); }
+
+// What an ordinary user may touch: their own record, activity and search log, and
+// saved searches (ssh_) and comparisons (cmp_) they own or that are shared with them.
+async function dbAllowed(user, op, coll, id, at, b, fields) {
+  if (coll === "saved_searches") {
+    if (op === "query") return (b.field === "owner" && b.value === user.id) || (b.field === shareField(user.id) && b.value === "1");
+    if (id === user.id) return op === "get" || op === "set" || op === "patch";
+    if (!/^(ssh|cmp)_/.test(id)) return false;
+    var doc = await dbRead(at.slice(1));
+    if (op === "get") return !doc || doc.owner === user.id || doc[shareField(user.id)] === "1";
+    if (op === "set") return (!doc || doc.owner === user.id) && fsValue(fields.owner) === user.id;
+    if (op === "delete") return !doc || doc.owner === user.id;
+    return false;
+  }
+  if (coll === "user_activity") return op === "patch" && id === user.id;
+  if (coll === "search_log") return op === "set" && id.indexOf(user.id + "_") === 0 && /^\d+$/.test(id.slice(user.id.length + 1)) && fsValue(fields.userId) === user.id;
+  return false;
+}
+
+// Plain words, to read on a phone while setting this up. Gives away no data.
+async function dbStatus() {
+  var lines = [], open = null;
+  try { await dbOk(await dbFetch("/approved_users?pageSize=1")); lines.push("Worker's own database key: working"); }
+  catch(e) { lines.push("Worker's own database key: NOT working (" + e.message + ")"); }
+  try { open = (await fetch(FIRESTORE + "approved_users?pageSize=1&key=" + FIREBASE_KEY)).status; } catch(e) {}
+  lines.push("Public access to the database: " + (open === 200 ? "OPEN (publish the new Firestore rules)" : open === 403 ? "closed" : "couldn't check (" + open + ")"));
+  return new Response(lines.join("\n") + "\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
 var FIREBASE_PROJECT = "afss-df164";
@@ -568,45 +765,28 @@ async function googleEmail(token) {
   return String(claims.email || "").toLowerCase();
 }
 
-// Moves a pending user to approved_users and emails them their PIN.
-async function approveUser(userId) {
+// Moves a pending user to approved_users and emails them that they're in.
+// linkToken: given when it comes from the emailed link, and must be that request's own.
+async function approveUser(userId, linkToken) {
   try {
-    // Get pending user from Firebase
-    var fbRes = await fetch(FIRESTORE + "pending_users/" + userId + "?key=" + FIREBASE_KEY);
-    var fbData = await fbRes.json();
-    if (!fbData.fields) return new Response("User not found", { status: 404, headers: { "Content-Type": "text/html" } });
+    var at = "pending_users/" + encodeURIComponent(userId || "-");
+    var pending = await dbRead(at);
+    if (linkToken !== undefined && (!pending || !pending.approveKey || linkToken !== pending.approveKey))
+      return new Response("This link has been used already or isn't valid. Check Admin in the app.", { status: 401 });
+    if (!pending) return new Response("User not found", { status: 404, headers: { "Content-Type": "text/html" } });
+    var firstName = String(pending.firstName || "").replace(/[<>&]/g, ""), lastName = String(pending.lastName || "").replace(/[<>&]/g, "");
+    var userEmail = String(pending.email || "").trim();
 
-    var fields = fbData.fields;
-    var firstName = fields.firstName.stringValue;
-    var lastName = fields.lastName.stringValue;
-    var email = fields.email ? fields.email.stringValue : null;
-    var pin = fields.pin.stringValue;
+    await dbWrite("approved_users/" + encodeURIComponent(userId), { firstName: firstName, lastName: lastName, email: userEmail,
+                                                                    approvedAt: new Date().toISOString() });
+    approvedCache.users = null;
+    await dbOk(await dbFetch("/" + at, "DELETE"));
 
-    // Move to approved_users
-    await fetch(FIRESTORE + "approved_users/" + userId + "?key=" + FIREBASE_KEY, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fields: {
-        firstName: { stringValue: firstName }, lastName: { stringValue: lastName },
-        email: { stringValue: email || "" },
-        pin: { stringValue: pin }, approvedAt: { stringValue: new Date().toISOString() },
-        tempPin: { booleanValue: false }
-      }})
-    });
-
-    // Delete from pending
-    await fetch(FIRESTORE + "pending_users/" + userId + "?key=" + FIREBASE_KEY, { method: "DELETE" });
-
-    // Get user email from Firebase data
-    var userEmail = fields.email ? fields.email.stringValue : null;
     if (userEmail) {
       var welcomeHtml = "<div style='font-family:sans-serif;max-width:500px;margin:0 auto;padding:24px;'>" +
         "<h2 style='color:#1a1a2e;'>Welcome to Advanced Flight Seat Search! ✈</h2>" +
         "<p>Hi " + firstName + ",</p>" +
-        "<p>Your account has been approved. Here's your PIN:</p>" +
-        "<div style='background:#f0f4ff;border-radius:12px;padding:20px;text-align:center;margin:20px 0;'>" +
-          "<div style='font-size:32px;font-weight:700;letter-spacing:8px;color:#1e5a9c;'>" + pin + "</div>" +
-        "</div>" +
+        "<p>Your account has been approved. Open the app and tap <strong>Sign in with Google</strong>, using this email address.</p>" +
         "<p><strong>What you can do:</strong></p>" +
         "<ul>" +
           "<li><strong>Region Search</strong> - Search award availability across entire regions (e.g. US to Europe) across all major programs</li>" +
@@ -618,7 +798,6 @@ async function approveUser(userId) {
           "<li>Select your cabin class (Economy, Business, First) before searching</li>" +
           "<li>Tap a result to see all routing options at that price</li>" +
           "<li>Use the Share button to send a great find to someone</li>" +
-          "<li>You can change your PIN anytime from the app header</li>" +
         "</ul>" +
         "<a href='https://ech-technicalsolutions.com/flights/' style='display:inline-block;background:#1e5a9c;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;margin-top:8px;'>Open the App</a>" +
         "<p style='color:#999;font-size:12px;margin-top:24px;'>Advanced Flight Seat Search &bull; ech-technicalsolutions.com</p>" +
@@ -640,11 +819,11 @@ function jsonResponse(obj, status) {
 // Every email goes out through sendEmail, which logs the ones Resend accepted:
 // one KV key each, with who, what and when in its metadata, so listing the keys
 // reads the log. The number in the key counts down, so keys list newest first.
-// The body is never logged: it can hold a PIN or the approval link.
+// The body is never logged: it can hold the approval link.
 var EMAIL_LOG_PREFIX = "email-log:";
 var EMAIL_LOG_SHOWN = 200;
 
-// kind: access, welcome, pin, upgrades or data. Returns Resend's response.
+// kind: access, welcome, upgrades or data (older entries can be pin). Returns Resend's response.
 async function sendEmail(kind, message) {
   var res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -706,7 +885,7 @@ async function seatmapClient(redirectUri) {
   return data.client_id;
 }
 
-// POST /seatmap-connect {passcode or idToken} -> {url}: the seats.aero sign-in page to open.
+// POST /seatmap-connect {idToken} -> {url}: the seats.aero sign-in page to open.
 async function seatmapConnect(request, url) {
   var body = {};
   try { body = await request.json(); } catch(e) {}
@@ -756,7 +935,7 @@ async function saveSeatmapTokens(data, clientId, oldRefresh) {
   }));
 }
 
-// POST /seatmap-finish {passcode or idToken, redirect} - the localhost address the sign-in
+// POST /seatmap-finish {idToken, redirect} - the localhost address the sign-in
 // ended on, pasted into the app. Swaps its code for tokens.
 async function seatmapFinish(request) {
   var body = {};
@@ -878,26 +1057,6 @@ async function seatmapLookup(url) {
 
 
 // -- Compare tab: layover lookup (terminals, switch time, usable lounges) --
-
-// The app's lock screen accepts the admin passcode or a PIN on an
-// approved_users record; this accepts the same two.
-async function layoverPinOk(pin) {
-  pin = String(pin || "");
-  if (!/^\d{4}$/.test(pin)) return false;
-  if (typeof AFSS_PASSCODE !== "undefined" && pin === AFSS_PASSCODE) return true;
-  var res = await fetch(FIRESTORE.replace(/\/$/, "") + ":runQuery?key=" + FIREBASE_KEY, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ structuredQuery: {
-      from: [{ collectionId: "approved_users" }],
-      where: { fieldFilter: { field: { fieldPath: "pin" }, op: "EQUAL", value: { stringValue: pin } } },
-      limit: 1
-    }})
-  });
-  if (!res.ok) return false;
-  var rows = await res.json();
-  return Array.isArray(rows) && rows.some(function(r){ return r.document; });
-}
 
 var LAYOVER_SYSTEM =
   "You research airport connections for a traveller comparing flights. Use web search to find current, " +
@@ -1143,7 +1302,7 @@ async function readFlights(images) {
 // emails it to the address on their approved_users record. Each user's last
 // run is kept in SEATMAP_KV; their first run compares against what the app
 // last showed them (alertSeen). Admin → Upgrade data → Send emails now runs
-// the same job on demand (POST /upgrade-summary-run {passcode}).
+// the same job on demand (POST /upgrade-summary-run {idToken}).
 // The Cron Trigger fires every hour (Cloudflare schedules in UTC). Each run
 // emails only the people for whom it is one of SEND_HOURS in their own time
 // zone (alertTz, saved from their device with Alert settings; Mountain time
@@ -1178,13 +1337,12 @@ function validZone(zone) {
 }
 
 async function savedSearchesFor(userId) {
-  var rec = await (await fetch(FIRESTORE + "saved_searches/" + encodeURIComponent(userId) + "?key=" + FIREBASE_KEY)).json();
-  var f = rec.fields || {};
+  var f = (await dbRead("saved_searches/" + encodeURIComponent(userId))) || {};
   var searches = [], seen = {};
-  try { searches = JSON.parse(fsValue(f.searches) || "[]"); } catch (e) {}
-  try { seen = JSON.parse(fsValue(f.alertSeen) || "{}"); } catch (e) {}
-  return { searches: searches.filter(function(s){ return s && s.alert && s.params; }), seen: seen, min: fsValue(f.alertMin) || 1,
-           email: fsValue(f.alertDelivery) === "email", tz: validZone(fsValue(f.alertTz)) };
+  try { searches = JSON.parse(f.searches || "[]"); } catch (e) {}
+  try { seen = JSON.parse(f.alertSeen || "{}"); } catch (e) {}
+  return { searches: searches.filter(function(s){ return s && s.alert && s.params; }), seen: seen, min: f.alertMin || 1,
+           email: f.alertDelivery === "email", tz: validZone(f.alertTz) };
 }
 
 function addDays(iso, n) {
@@ -1228,11 +1386,8 @@ async function legFlights(token, leg, countryOf) {
 // or { name, error }. Users are worked out first, so an hour when nobody is
 // due costs a couple of Firestore reads and nothing more.
 async function upgradeSummary(at) {
-  var res = await fetch(FIRESTORE + "approved_users?pageSize=300&key=" + FIREBASE_KEY);
-  var users = ((await res.json()).documents || []).map(function(d) {
-    var f = d.fields || {};
-    return { id: d.name.split("/").pop(), name: ((fsValue(f.firstName) || "") + " " + (fsValue(f.lastName) || "")).trim(),
-             to: String(fsValue(f.email) || "").trim() };
+  var users = (await approvedUsers()).map(function(u) {
+    return { id: u.id, name: (u.firstName + " " + u.lastName).trim(), to: u.email };
   }).filter(function(u){ return u.to.indexOf("@") > 0; });
 
   var due = [], results = [];

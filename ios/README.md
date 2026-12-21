@@ -10,7 +10,7 @@ under `ios/` need one.
 - Booking links (United, Delta, Aeroplan) and the `x-safari-https://` links open
   in Safari. The site and seats.aero sign-in stay in the app.
 - **Sign in with Google** opens in the system sign-in sheet, because Google
-  refuses to run in an app's own web view. Builds without this show only the PIN.
+  refuses to run in an app's own web view. Builds without this can't sign in and ask for an update.
 - The page's CSV exports open a share sheet.
 - **Admin → Upgrade data → In the app**: a **Refresh now** button and status
   line. After the first successful refresh, the app refreshes by itself when

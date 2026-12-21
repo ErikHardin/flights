@@ -80,15 +80,6 @@
     .lock-icon{font-size:44px;margin-bottom:14px}
     .lock-title{font-size:19px;font-weight:600;color:var(--text);margin-bottom:4px}
     .lock-subtitle{font-size:13px;color:var(--grey-light);margin-bottom:24px}
-    .pin-display{display:flex;gap:14px;margin-bottom:24px}
-    .pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);background:transparent;transition:all .15s}
-    .pin-dot.filled{background:var(--blue-primary);border-color:var(--blue-primary)}
-    .pin-dot.error{background:#dc2626;border-color:#dc2626}
-    .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:220px}
-    .pin-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:50%;width:64px;height:64px;font-family:'DM Sans',sans-serif;font-size:20px;font-weight:500;color:var(--text);cursor:pointer;transition:all .1s;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
-    .pin-btn:active{transform:scale(.93);background:var(--surface2)}
-    .pin-btn.delete{font-size:18px;color:var(--grey-light)}
-    .pin-btn.empty{background:transparent;border-color:transparent;box-shadow:none;cursor:default}
     .google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:220px;padding:11px 12px;margin:14px 0;flex:none;background:#fff;color:#1f1f1f;border:1px solid #747775;border-radius:22px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer}
     .google-btn:disabled{opacity:.6;cursor:default}
     .lock-error{font-size:13px;color:#dc2626;margin-top:16px;min-height:20px}
@@ -1097,35 +1088,9 @@
     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
     <span id="googleBtnText">Sign in with Google</span>
   </button>
-  <div class="lock-subtitle" id="lockSubtitle">or enter your 4-digit passcode</div>
-  <div class="pin-display">
-    <div class="pin-dot" id="dot0"></div><div class="pin-dot" id="dot1"></div>
-    <div class="pin-dot" id="dot2"></div><div class="pin-dot" id="dot3"></div>
-  </div>
-  <div class="pin-pad">
-    <button class="pin-btn" onclick="pinPress('1')">1</button>
-    <button class="pin-btn" onclick="pinPress('2')">2</button>
-    <button class="pin-btn" onclick="pinPress('3')">3</button>
-    <button class="pin-btn" onclick="pinPress('4')">4</button>
-    <button class="pin-btn" onclick="pinPress('5')">5</button>
-    <button class="pin-btn" onclick="pinPress('6')">6</button>
-    <button class="pin-btn" onclick="pinPress('7')">7</button>
-    <button class="pin-btn" onclick="pinPress('8')">8</button>
-    <button class="pin-btn" onclick="pinPress('9')">9</button>
-    <button class="pin-btn empty"></button>
-    <button class="pin-btn" onclick="pinPress('0')">0</button>
-    <button class="pin-btn delete" onclick="pinDelete()">&#x232B;</button>
-  </div>
   <div class="lock-error" id="lockError"></div>
   <div style="text-align:center;margin-top:16px;display:flex;justify-content:center;gap:24px;">
     <button onclick="showRegisterForm()" style="background:none;border:none;font-size:13px;color:var(--blue-dark);cursor:pointer;text-decoration:underline;">Request Access</button>
-    <button onclick="showForgotPin()" style="background:none;border:none;font-size:13px;color:var(--grey-light);cursor:pointer;text-decoration:underline;">Forgot PIN</button>
-  </div>
-  <div style="text-align:center;margin-top:10px;">
-    <button onclick="showInfoModal()" style="background:none;border:none;font-size:13px;color:var(--grey-light);cursor:pointer;text-decoration:underline;">About the App</button>
-  </div>
-  <div style="text-align:center;margin-top:12px;">
-    <button id="lockDarkModeBtn" onclick="toggleDarkMode()" style="background:none;border:none;font-size:22px;cursor:pointer;padding:4px;line-height:1;">🌙</button>
   </div>
 </div>
 
@@ -1141,7 +1106,7 @@
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Getting Around</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Every tool has a button in the bar at the bottom of the screen; Home is on the left. The &#9662; menu at the top right holds Dark mode, this Information page, Edit Saved Searches, Change PIN and Sign out.
+      Every tool has a button in the bar at the bottom of the screen; Home is on the left. The &#9662; menu at the top right holds Dark mode, this Information page, Edit Saved Searches and Sign out.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Home</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
@@ -1161,7 +1126,7 @@
       <li><strong>Odds</strong> &mdash; a forecast of whether upgrade space will open, for any dates, whether they are next week or two years out. Enter two airport codes and the dates you could travel, choose how many nearby dates to include (&plusmn;3 days unless you change it), pick a class, and you get the chance that class opens on at least one of those dates, plus the chance for any one date, per flight and per weekday, and all four classes side by side. Tap a flight number to see when space has shown up on it in the past. The number comes from how often space opened on that route in past periods of the same length, at the same time of year when there is enough history; a past departure only counts once a download was saved in the two weeks before it, since United loads most space close in. Any space already seen for your dates is listed under the number. When a pair forecasts nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region.</li>
     </ul>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:8px;">
-      <strong>Saved searches.</strong> Any of the three views can be saved: tap &starf; Save, name it, and it appears in the Saved drawer above the controls &mdash; tap a saved row to refill the form and re-run it. To check every setting of a save, rename it, change it or delete it, open the &#9662; menu and choose Edit Saved Searches. From there you can also share a save with other people who use the app: it shows for them under Shared with me, view only, and they can run it. Saves sync to your PIN, so they follow you between devices. A date range that starts on the day you saved it is kept as a rolling window and moves with you; a specific range is kept exactly.
+      <strong>Saved searches.</strong> Any of the three views can be saved: tap &starf; Save, name it, and it appears in the Saved drawer above the controls &mdash; tap a saved row to refill the form and re-run it. To check every setting of a save, rename it, change it or delete it, open the &#9662; menu and choose Edit Saved Searches. From there you can also share a save with other people who use the app: it shows for them under Shared with me, view only, and they can run it. Saves sync to your account, so they follow you between devices. A date range that starts on the day you saved it is kept as a rolling window and moves with you; a specific range is kept exactly.
     </p>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
       <strong>Alerts.</strong> Tap the bell on a saved search to be told when new space turns up for it. New flights show in a New since your last visit card at the top of UA Upgrades and on Home; tap one to open its search, or Mark all seen. Under Alert settings choose in-app only or email, which sends a summary of your alerted searches to the email address on your account at 8 AM, 12 PM, 4 PM and 8 PM in your time zone, and the minimum number of seats worth telling you about.
@@ -1198,7 +1163,7 @@
       <li>Use the &#128228; Share button to send a great find</li>
       <li>Tap &#10005; Stop to cancel a long search</li>
       <li>Tap Reset on Alliances, Points or Transfers to clear it</li>
-      <li>Turn on Dark mode or change your PIN from the &#9662; menu</li>
+      <li>Turn on Dark mode from the &#9662; menu</li>
     </ul>
     <button onclick="hideInfoModal()" style="width:100%;padding:12px;background:var(--blue-dark);border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;color:white;">Got it</button>
   </div>
@@ -1207,42 +1172,14 @@
 <div id="registerModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px;">
   <div style="background:var(--surface);border-radius:var(--radius);padding:24px;width:100%;max-width:360px;box-shadow:var(--shadow);">
     <div style="font-size:18px;font-weight:700;margin-bottom:4px;">Request Access</div>
-    <div style="font-size:13px;color:var(--grey-light);margin-bottom:20px;">Fill in your info to request a PIN</div>
+    <div style="font-size:13px;color:var(--grey-light);margin-bottom:20px;">Use the email of the Google account you'll sign in with</div>
     <input id="reg_first" placeholder="First name" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;margin-bottom:10px;box-sizing:border-box;background:var(--surface2);color:var(--text);">
     <input id="reg_last" placeholder="Last name" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;margin-bottom:10px;box-sizing:border-box;background:var(--surface2);color:var(--text);">
     <input id="reg_email" placeholder="Email address" type="email" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;margin-bottom:10px;box-sizing:border-box;background:var(--surface2);color:var(--text);">
-    <input id="reg_pin" placeholder="Desired 4-digit PIN" type="password" maxlength="4" inputmode="numeric" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;margin-bottom:16px;box-sizing:border-box;background:var(--surface2);color:var(--text);">
     <div id="reg_error" style="color:#e53e3e;font-size:12px;margin-bottom:10px;display:none;"></div>
     <div style="display:flex;gap:10px;">
       <button onclick="hideRegisterForm()" style="flex:1;padding:12px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;color:var(--text);">Cancel</button>
       <button onclick="submitRegistration()" id="reg_submit" style="flex:1;padding:12px;background:var(--blue-dark);border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;color:white;">Submit</button>
-    </div>
-  </div>
-</div>
-
-<div id="forgotModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px;">
-  <div style="background:var(--surface);border-radius:var(--radius);padding:24px;width:100%;max-width:360px;box-shadow:var(--shadow);">
-    <div style="font-size:18px;font-weight:700;margin-bottom:4px;">Forgot PIN</div>
-    <div style="font-size:13px;color:var(--grey-light);margin-bottom:20px;">Enter your email address to receive a temporary PIN</div>
-    <input id="forgot_email" placeholder="Email address" type="email" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;margin-bottom:16px;box-sizing:border-box;background:var(--surface2);color:var(--text);">
-    <div id="forgot_error" style="color:#e53e3e;font-size:12px;margin-bottom:10px;display:none;"></div>
-    <div style="display:flex;gap:10px;">
-      <button onclick="hideForgotPin()" style="flex:1;padding:12px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;color:var(--text);">Cancel</button>
-      <button onclick="submitForgotPin()" style="flex:1;padding:12px;background:var(--blue-dark);border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;color:white;">Send PIN</button>
-    </div>
-  </div>
-</div>
-
-<div id="changePinModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px;">
-  <div style="background:var(--surface);border-radius:var(--radius);padding:24px;width:100%;max-width:360px;box-shadow:var(--shadow);">
-    <div style="font-size:18px;font-weight:700;margin-bottom:20px;">Change PIN</div>
-    <input id="change_current" placeholder="Current PIN" type="password" maxlength="4" inputmode="numeric" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;margin-bottom:10px;box-sizing:border-box;background:var(--surface2);color:var(--text);">
-    <input id="change_new" placeholder="New 4-digit PIN" type="password" maxlength="4" inputmode="numeric" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;margin-bottom:10px;box-sizing:border-box;background:var(--surface2);color:var(--text);">
-    <input id="change_confirm" placeholder="Confirm new PIN" type="password" maxlength="4" inputmode="numeric" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;margin-bottom:16px;box-sizing:border-box;background:var(--surface2);color:var(--text);">
-    <div id="change_error" style="color:#e53e3e;font-size:12px;margin-bottom:10px;display:none;"></div>
-    <div style="display:flex;gap:10px;">
-      <button onclick="hideChangePin()" style="flex:1;padding:12px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;color:var(--text);">Cancel</button>
-      <button onclick="submitChangePin()" style="flex:1;padding:12px;background:var(--blue-dark);border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;color:white;">Update PIN</button>
     </div>
   </div>
 </div>
@@ -1282,6 +1219,8 @@
       <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
         <div class="admin-row-s" style="font-size:13px;margin:0">Opens seats.aero in Safari. Make sure you're logged in, then tap <b>Share</b> &rarr; <b>Refresh Upgrades</b>. It downloads all four classes and saves them for everyone.</div>
         <a class="admin-btn primary" href="x-safari-https://seats.aero/pnpz" style="display:flex;align-items:center;justify-content:center;text-decoration:none;flex:none">Open seats.aero in Safari</a>
+        <div class="admin-row-s" style="font-size:13px;margin:0">The Shortcut needs this key to save: in its <b>Get Contents of URL</b> step, add a second Text field named <b>key</b> and paste it there. Once is enough.</div>
+        <button class="admin-btn" style="flex:none" onclick="copyUploadKey(this)">Copy Shortcut key</button>
       </div>
     </div>
     <div>
@@ -1311,7 +1250,6 @@
       <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
         <div class="admin-row-s" style="font-size:13px;margin:0">Tapping a plane type on an upgrade result shows that flight's real seat map from seats.aero. It needs your seats.aero PRO sign-in once; after that it works for everyone.</div>
         <div class="admin-info" style="padding:0"><span>Status</span><span id="smConnStatus">Checking…</span></div>
-        <input type="password" id="smConnPass" placeholder="Admin passcode" autocomplete="off" style="padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;background:var(--surface2);color:var(--text)" />
         <button class="admin-btn primary" style="flex:none" onclick="startSeatmapConnect()">Connect seat maps</button>
         <div id="smConnStep2" style="display:none;flex-direction:column;gap:8px">
           <div class="admin-row-s" style="font-size:13px;margin:0">Sign in and approve on seats.aero (it opens in Safari). It then opens a page that <b>won't load</b> (its address starts with <b>localhost</b>). That's expected: copy that page's whole address, come back here, and paste it. Do it within 15 minutes of tapping Connect.</div>
@@ -1383,7 +1321,6 @@
   <button type="button" class="hdr-mi" role="menuitem" id="savedMgrBtn" onclick="closeHeaderMenu();openSavedManager()"><i>☆</i><div>Edit Saved Searches<span id="savedMgrSub">Rename, change, delete</span></div></button>
   <button type="button" class="hdr-mi" role="menuitem" id="adminBtn" style="display:none" onclick="closeHeaderMenu();openAdmin()"><i>🛠️</i><div>Admin</div></button>
   <button type="button" class="hdr-mi" role="menuitem" id="upgradeRefreshBtn" style="display:none" onclick="closeHeaderMenu();menuRefreshUpgrades()"><i>⬆️</i><div>UA Upgrade Data Refresh<span>Pull and save the latest upgrade files</span></div></button>
-  <button type="button" class="hdr-mi" role="menuitem" onclick="closeHeaderMenu();showChangePin()"><i>🔑</i><div>Change PIN</div></button>
   <button type="button" class="hdr-mi out" role="menuitem" onclick="signOut()"><i>🚪</i><div>Sign out<span id="hdrSignedIn">Signed in on this device</span></div></button>
 </div>
 
@@ -1660,13 +1597,23 @@ function loadFlightSchedule() {
 
 // Firebase config
 var FIREBASE_API_KEY = "AIzaSyD9lN9LHSsofgb7iyanon6DIJ06L898Ews";
-var FIREBASE_PROJECT = "afss-df164";
-var FB_BASE = "https://firestore.googleapis.com/v1/projects/" + FIREBASE_PROJECT + "/databases/(default)/documents";
+
+// The database only answers the Worker, which checks who is asking (their Google
+// sign-in) and what they may touch: dbRequest in worker/index.js.
+async function dbCall(op, args) {
+  var body = Object.assign({ op:op }, args);
+  // Bonuses can be read before signing in; everything else says who is asking.
+  if (authStore.getItem("afss_google_refresh")) {
+    try { body.idToken = await googleToken(); }
+    catch(e) { if (op !== "get" || args.path !== "/transfer_bonuses") throw e; }
+  }
+  return fetch(WORKER + "/db", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) });
+}
 
 async function fbGet(path, params) {
   // `params` is an optional query string ("pageSize=100") — collection listings need it,
   // since Firestore's documents.list pages at 20 by default and would silently truncate.
-  var res = await fetch(FB_BASE + path + "?key=" + FIREBASE_API_KEY + (params ? "&" + params : ""));
+  var res = await dbCall("get", { path:path, params:params || "" });
   if (!res.ok) return null;
   return await res.json();
 }
@@ -1681,7 +1628,7 @@ function fbDecodeDoc(doc) {
   return out;
 }
 
-async function fbSet(path, data) {
+function fbEncode(data) {
   var fields = {};
   Object.keys(data).forEach(function(k) {
     var v = data[k];
@@ -1689,32 +1636,18 @@ async function fbSet(path, data) {
     else if (typeof v === "number") fields[k] = { integerValue: String(v) };
     else if (typeof v === "boolean") fields[k] = { booleanValue: v };
   });
-  var res = await fetch(FB_BASE + path + "?key=" + FIREBASE_API_KEY, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ fields: fields })
-  });
-  return await res.json();
+  return fields;
 }
 
-// fbSet replaces the whole document. This writes only the fields given (an
-// updateMask), so two writers touching different fields don't erase each other —
-// sign-in times and search times share one user_activity record.
+async function fbSet(path, data) {
+  return await (await dbCall("set", { path:path, fields:fbEncode(data) })).json();
+}
+
+// fbSet replaces the whole document. This writes only the fields given, so two
+// writers touching different fields don't erase each other — sign-in times and
+// search times share one user_activity record.
 async function fbPatch(path, data) {
-  var fields = {}, mask = "";
-  Object.keys(data).forEach(function(k) {
-    var v = data[k];
-    if (typeof v === "string") fields[k] = { stringValue: v };
-    else if (typeof v === "number") fields[k] = { integerValue: String(v) };
-    else if (typeof v === "boolean") fields[k] = { booleanValue: v };
-    mask += "&updateMask.fieldPaths=" + encodeURIComponent(k);
-  });
-  var res = await fetch(FB_BASE + path + "?key=" + FIREBASE_API_KEY + mask, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ fields: fields })
-  });
-  return await res.json();
+  return await (await dbCall("patch", { path:path, fields:fbEncode(data) })).json();
 }
 
 // Every document in a collection, decoded. Throws when Firestore refuses, so a
@@ -1726,28 +1659,19 @@ async function fbList(collection, query) {
 }
 
 async function fbDelete(path) {
-  await fetch(FB_BASE + path + "?key=" + FIREBASE_API_KEY, { method: "DELETE" });
+  var res = await dbCall("delete", { path:path });
+  if (!res.ok) throw new Error("Couldn't delete (" + res.status + ")");
 }
+
+// Take myself off something shared with me. Its owner's copy keeps everyone else.
+async function fbLeave(path) { await dbCall("leave", { path:path }); }
 
 async function fbQuery(collection, field, value) {
-  var res = await fetch("https://firestore.googleapis.com/v1/projects/" + FIREBASE_PROJECT + "/databases/(default)/documents:runQuery?key=" + FIREBASE_API_KEY, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      structuredQuery: {
-        from: [{ collectionId: collection }],
-        where: { fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: { stringValue: String(value) } } }
-      }
-    })
-  });
-  var data = await res.json();
-  return data.filter(function(d) { return d.document; }).map(function(d) {
+  var res = await dbCall("query", { collection:collection, field:field, value:String(value) });
+  if (!res.ok) throw new Error("Could not read " + collection);
+  return (await res.json()).filter(function(d) { return d.document; }).map(function(d) {
     return fbDecodeDoc(d.document);
   });
-}
-
-function generateTempPin() {
-  return String(Math.floor(1000 + Math.random() * 9000));
 }
 
 var CLIENT_ID    = "seats:cid:3Cqzkq2dWuvPdYEhrNOsooSleJo";
@@ -1767,7 +1691,6 @@ var allResults            = [];
 var allUpgradeResults     = [];
 var accessToken           = localStorage.getItem("afss_access_token")||"";
 var refreshToken          = localStorage.getItem("afss_refresh_token")||"";
-var pinEntry              = "";
 var expandedCards         = new Set();
 var tripSortMode          = 'cheapest'; // 'cheapest' or 'fastest'
 
@@ -2301,7 +2224,7 @@ function transferPartnerLabel(p){ return p.label || allianceAirlineName(p.code);
 var TRANSFER_BONUSES = {};
 var bonusesLoaded = false;      // fetch once per session unless an admin writes
 var bonusesUpdated = "";        // newest `updated` stamp, for the footer
-var isAdmin = false;            // the admin passcode, or the admin's Google account
+var isAdmin = false;            // the admin's Google account; the Worker decides
 
 function bonusKey(cardId, code){ return cardId + ":" + code; }
 function todayISO(){
@@ -2456,81 +2379,61 @@ var BOOKING_URLS = {
 };
 
 // ── Lock screen ──
-// A sign-in is remembered on this device for AUTH_DAYS from when the PIN was
-// entered (afss_signed_in_at), surviving the app or tab being closed. It used to
-// live in sessionStorage, which forgot it on every close. Each open still checks
-// the PIN in the background and goes back to the lock screen if it no longer works.
+// A sign-in is remembered on this device for AUTH_DAYS (from afss_signed_in_at),
+// surviving the app or tab being closed. Each open still asks the Worker who this
+// is in the background, and goes back to the lock screen if the account is gone.
 var AUTH_DAYS = 30;
-var AUTH_KEYS = ["afss_unlocked","afss_pin","afss_uid","afss_uname","afss_admin","afss_signed_in_at","afss_google_refresh"];
+var AUTH_KEYS = ["afss_unlocked","afss_uid","afss_uname","afss_admin","afss_signed_in_at","afss_google_refresh"];
 var authStore = {
   getItem: function(k){ try { return localStorage.getItem(k); } catch(e) { return null; } },
   setItem: function(k,v){ try { localStorage.setItem(k,v); } catch(e) {} },
   removeItem: function(k){ try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch(e) {} }
 };
-function authClear(){ AUTH_KEYS.forEach(function(k){ authStore.removeItem(k); }); }
+function authClear(){ authStore.removeItem("afss_pin"); AUTH_KEYS.forEach(function(k){ authStore.removeItem(k); }); }
 function authStarted(){ authStore.setItem("afss_signed_in_at", String(Date.now())); }
 function checkUnlocked(){
-  try {
-    // A tab signed in before sign-ins were remembered: carry it over.
-    if (sessionStorage.getItem("afss_unlocked")==="1" && authStore.getItem("afss_unlocked")!=="1") {
-      AUTH_KEYS.forEach(function(k){ var v = sessionStorage.getItem(k); if (v != null) authStore.setItem(k, v); });
-      authStarted();
-    }
-  } catch(e) {}
+  authStore.removeItem("afss_pin");
   var at = +authStore.getItem("afss_signed_in_at") || 0;
-  if (authStore.getItem("afss_unlocked")==="1" && (!at || Date.now() - at > AUTH_DAYS*864e5)) authClear();
-  // Restore admin across a refresh — verifyPin only runs on a fresh unlock.
-  isAdmin = authStore.getItem("afss_admin")==="1";
+  // No Google session kept: signed in with a PIN, before those were retired.
+  if (authStore.getItem("afss_unlocked")==="1" && (!at || Date.now() - at > AUTH_DAYS*864e5 || !authStore.getItem("afss_google_refresh"))) authClear();
   if(authStore.getItem("afss_unlocked")!=="1") return;
-  document.getElementById("lockScreen").style.display="none";if(currentMode==="home")renderHome();
-  // The account is resolved on unlock and lost on refresh; afss_pin was already
-  // being stored here and never read, so re-resolve from it in the background.
-  var pin = authStore.getItem("afss_pin")||"";
-  currentUserPin = pin;
-  refreshAdminButton();
-  if (isAdmin) {
-    currentUserName = authStore.getItem("afss_uname")||"";
-    currentUserId = authStore.getItem("afss_uid")||"";
-    hydrateSavedSearches(); renderSavedDrawers();
-    if (googleAdmin()) {
-      // Signed in with Google: its own account, and the Worker says if it's still the admin.
-      loadSavedSearches();
-      adminCreds().then(function(c){ return fetch(WORKER+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)}); })
-        .then(function(r){ if (r.status === 401) relock(); }).catch(function(e){ if (e.signedOut) relock(); /* else offline: stay signed in */ });
-      return;
-    }
-    linkAdminAccount();
-    // A changed admin passcode signs out every device that remembered the old one.
-    fetch(WORKER+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({passcode:pin})})
-      .then(function(r){ if (r.status === 401) relock(); }).catch(function(){ /* offline: stay signed in */ });
-    return;
-  }
+  isAdmin = authStore.getItem("afss_admin")==="1";
   currentUserName = authStore.getItem("afss_uname")||"";
-  // The account id was stored alongside the PIN on unlock, so a refresh — or a
-  // refresh with no network — restores the right person's saves immediately.
-  var uid = authStore.getItem("afss_uid")||"";
-  if (uid) { currentUserId = uid; hydrateSavedSearches(); renderSavedDrawers(); }
-  if (pin) {
-    fbQuery("approved_users","pin",pin).then(function(users){
-      // An answer with nobody in it means this PIN no longer opens an account:
-      // the admin removed it, or the PIN was changed elsewhere. Ask again.
-      if (Array.isArray(users) && !users.length) { relock(); return; }
-      if (!users) return;
-      currentUserName = adminUserName(users[0]);
-      authStore.setItem("afss_uname", currentUserName);
-      // A different account than the cached id means the cached one is stale;
-      // setCurrentUser resets everything before loading the right list.
-      if (users[0]._id !== currentUserId) { currentUserId = ""; setCurrentUser(users[0]._id); }
-      else loadSavedSearches();
-    }).catch(function(){ /* offline — the local mirror still serves this account */ });
-  }
+  // The account id was stored on sign-in, so a refresh — or a refresh with no
+  // network — restores the right person's saves immediately.
+  currentUserId = authStore.getItem("afss_uid")||"";
+  document.getElementById("lockScreen").style.display="none";if(currentMode==="home")renderHome();
+  refreshAdminButton();
+  hydrateSavedSearches(); renderSavedDrawers();
+  whoAmI().then(function(me){
+    if (authStore.getItem("afss_unlocked")!=="1") return;      // signed out meanwhile
+    applyUser(me);
+    loadSavedSearches();
+  }).catch(function(e){ if (e.signedOut) relock(); /* else offline: stay signed in, on this device's copies */ });
+}
+// The account this Google sign-in opens: { id, firstName, lastName, admin }.
+// The error has signedOut set when the answer is a definite no.
+async function whoAmI(){
+  var res = await dbCall("me", {}), data = await res.json();
+  if (res.ok) return data;
+  var err = new Error(data.error || "HTTP " + res.status);
+  err.signedOut = res.status === 401 || res.status === 403;
+  throw err;
+}
+function applyUser(me){
+  isAdmin = !!me.admin;
+  if (isAdmin) authStore.setItem("afss_admin","1"); else authStore.removeItem("afss_admin");
+  currentUserName = adminUserName(me);
+  authStore.setItem("afss_uname", currentUserName);
+  if (me.id !== currentUserId) { currentUserId = ""; setCurrentUser(me.id); }
+  refreshAdminButton();
+  if (isAdmin) sendUploadKeyToApp();
 }
 // Back to the lock screen, forgetting this session's account.
 function relock(){
   authClear();
-  isAdmin = false; currentUserId = ""; currentUserPin = ""; currentUserName = ""; googleIdToken = null;
+  isAdmin = false; currentUserId = ""; currentUserName = ""; googleIdToken = null;
   savedSearches = []; renderSavedDrawers(); refreshAdminButton();
-  pinEntry = ""; updatePinDots(false);
   document.getElementById("lockScreen").style.display = "";
 }
 function signOut(){
@@ -2540,87 +2443,12 @@ function signOut(){
   relock();
   setMode("home");
 }
-// The admin passcode signs in as the user record marked adminLink "1" (set with
-// "This is me" on a user's page in the Users console), so the admin has a name,
-// saves sync, and other users can share with them. With no record marked, the
-// admin keeps the local-only "admin" saves as before.
-function linkAdminAccount(){
-  if (!isAdmin) return;
-  fbQuery("approved_users","adminLink","1").then(function(users){
-    if (!isAdmin || !Array.isArray(users)) return;
-    if (!users.length) {
-      // Unmarked since this session started: back to the passcode's own saves.
-      if (currentUserId) { currentUserId = ""; currentUserName = ""; authStore.removeItem("afss_uid"); authStore.removeItem("afss_uname"); hydrateSavedSearches(); renderSavedDrawers(); }
-      return;
-    }
-    var u = users[0];
-    currentUserName = adminUserName(u);
-    authStore.setItem("afss_uname", currentUserName);
-    if (u._id !== currentUserId) { currentUserId = ""; setCurrentUser(u._id); }
-    else loadSavedSearches();
-    migrateAdminSaves(u._id);
-  }).catch(function(){ /* offline: whatever this session already had stays */ });
-}
-// Once linked, the saves the admin passcode kept on its own move to the account:
-// saved searches from this device, and the comparison from the "_admin" record
-// (only when the account has none, so nothing is overwritten).
-function migrateAdminSaves(id){
-  // Recent searches live on this device only: hand them over if the account has none here.
-  try {
-    var rec = localStorage.getItem("afss_recent_admin");
-    if (rec && !localStorage.getItem("afss_recent_" + id)) localStorage.setItem("afss_recent_" + id, rec);
-    if (rec) localStorage.removeItem("afss_recent_admin");
-  } catch(e) {}
-  var local = [];
-  try { local = JSON.parse(localStorage.getItem(savedKey("admin"))||"[]"); } catch(e) {}
-  if (!Array.isArray(local)) local = [];
-  Promise.all([fbGet("/saved_searches/" + id).catch(function(){ return null; }),
-               fbGet("/saved_searches/_admin").catch(function(){ return null; })]).then(function(got){
-    if (currentUserId !== id) return;
-    var mine = got[0] && got[0].fields || null, adm = got[1] && got[1].fields || null;
-    var patch = {};
-    if (local.length) {
-      var list = [];
-      try { list = JSON.parse((mine && mine.searches || {}).stringValue || "[]"); } catch(e) {}
-      if (!Array.isArray(list)) list = [];
-      var have = {}; list.forEach(function(r){ have[r.id] = 1; });
-      local.forEach(function(r){ if (r && !have[r.id]) list.push(r); });
-      patch.searches = JSON.stringify(list);
-    }
-    var admCmp = adm && adm.compare && adm.compare.stringValue;
-    if (admCmp && !(mine && mine.compare && mine.compare.stringValue)) patch.compare = admCmp;
-    // Comparisons the admin passcode saved on its own ("_admin") change owner.
-    if (typeof cmpAdoptAdmin === "function") cmpAdoptAdmin(id, currentUserName);
-    if (!Object.keys(patch).length) return;
-    return fbPatch("/saved_searches/" + id, patch).then(function(r){
-      if (!r || r.error || currentUserId !== id) return;
-      if (local.length) { try { localStorage.removeItem(savedKey("admin")); } catch(e) {} }
-      if (patch.compare) fbPatch("/saved_searches/_admin", { compare: "" }).catch(function(){});
-      savedLoaded = false; loadSavedSearches();
-      if (patch.compare && typeof cmpPull === "function") { cmpLoadedScope = null; cmpLoad(); if (currentMode === "compare" && typeof cmpRender === "function") cmpRender(); }
-      if (currentMode === "home") renderHome();
-    });
-  }).catch(function(){});
-}
-function pinPress(digit){if(pinEntry.length>=4)return;pinEntry+=digit;updatePinDots(false);if(pinEntry.length===4)verifyPin()}
-function pinDelete(){pinEntry=pinEntry.slice(0,-1);updatePinDots(false);document.getElementById("lockError").textContent=""}
-function updatePinDots(error){for(var i=0;i<4;i++){var d=document.getElementById("dot"+i);d.className="pin-dot";if(error)d.classList.add("error");else if(i<pinEntry.length)d.classList.add("filled")}}
-// Opens the app as this approved_users record, however it was signed in to.
-function unlockAs(user,pin){
-  isAdmin=false;
-  authStore.removeItem("afss_admin"); authStore.removeItem("afss_google_refresh");
-  googleIdToken=null;
-  currentUserPin=pin;
+// Opens the app as this account.
+function unlockAs(me){
   currentUserId="";                    // force setCurrentUser to rebuild scope
-  // The document id, not the PIN: changing a PIN rewrites this same record,
-  // so anything keyed by PIN would orphan itself on the first change.
-  setCurrentUser(user._id);
-  refreshAdminButton();
-  currentUserName = adminUserName(user);
-  authStore.setItem("afss_uname", currentUserName);
-  recordSignIn(user._id, currentUserName);
+  applyUser(me);
+  recordSignIn(me.id, currentUserName);
   authStore.setItem("afss_unlocked","1");
-  authStore.setItem("afss_pin",pin);
   authStarted();
   document.getElementById("lockScreen").style.display="none";if(currentMode==="home")renderHome();
   fetchQuotaOnLogin();
@@ -2630,7 +2458,7 @@ function unlockAs(user,pin){
 // Firebase Auth runs the exchange over REST: createAuthUri gives Google's address,
 // Google returns to google-signin.html, which comes back here with ?gsignin=1, and
 // signInWithIdp turns that into a verified email. The approved_users record with
-// that email is then opened exactly as its PIN would. Setup: docs/google-sign-in.md.
+// that email is then opened. Setup: docs/google-sign-in.md.
 var IDENTITY_BASE = "https://identitytoolkit.googleapis.com/v1/accounts:";
 var GOOGLE_PENDING = "afss_google_pending";     // { sessionId, cont, state } while Google is open
 
@@ -2642,7 +2470,7 @@ async function identityPost(method, body){
   return data;
 }
 // Google refuses to open in the iPhone app's own web view. Builds that open it
-// outside set afssNativeGoogle; older ones keep the PIN only.
+// outside set afssNativeGoogle; older ones have to be updated.
 function googleAvailable(){ return !nativeApp || !!window.afssNativeGoogle; }
 function googleBusy(text){
   document.getElementById("googleBtn").disabled = !!text;
@@ -2665,38 +2493,38 @@ async function startGoogleSignIn(){
     window.location.href = to.href;
   } catch(e) {
     console.error("Google sign-in:", e);
-    googleFailed("Couldn't open Google sign-in. Use your PIN for now.");
+    googleFailed("Couldn't open Google sign-in. Check the connection and try again.");
   }
 }
 
-// The admin can sign in with Google too. The Worker decides, from Google's own
-// signed token, and only that account keeps a refresh token here, to get a new
-// ID token (they last an hour) for the Admin tools.
+// Each device keeps its Google session's refresh token, to get a new ID token
+// (they last an hour). The Worker reads who it is, and whether that's the admin,
+// from Google's own signature on the ID token.
 var googleIdToken = null;                       // { token, until }
-function googleAdmin(){ return isAdmin && !!authStore.getItem("afss_google_refresh"); }
-async function googleIsAdmin(g){
-  if (!g.idToken || !g.refreshToken) return false;
-  try {
-    return (await fetch(WORKER+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:g.idToken})})).ok;
-  } catch(e) { return false; }
+var googleTokenAsk = null;                      // one refresh at a time, shared
+async function googleToken(){
+  if (googleIdToken && googleIdToken.until > Date.now()) return googleIdToken.token;
+  if (!googleTokenAsk) googleTokenAsk = refreshGoogleToken().finally(function(){ googleTokenAsk = null; });
+  return googleTokenAsk;
 }
-// What proves to the Worker that this is the admin: { idToken } or { passcode }.
-async function adminCreds(){
-  if (!googleAdmin()) return { passcode:currentUserPin };
-  if (googleIdToken && googleIdToken.until > Date.now()) return { idToken:googleIdToken.token };
+async function refreshGoogleToken(){
+  var kept = authStore.getItem("afss_google_refresh");
+  var ended = function(){ var e = new Error("Your Google sign-in has ended. Sign out and sign in again."); e.signedOut = true; return e; };
+  if (!kept) throw ended();
   var res = await fetch("https://securetoken.googleapis.com/v1/token?key=" + FIREBASE_API_KEY, { method:"POST",
     headers:{ "Content-Type":"application/x-www-form-urlencoded" },
-    body:"grant_type=refresh_token&refresh_token=" + encodeURIComponent(authStore.getItem("afss_google_refresh")) });
+    body:"grant_type=refresh_token&refresh_token=" + encodeURIComponent(kept) });
   var data = await res.json();
-  if (!res.ok || !data.id_token) {
-    var err = new Error("Your Google sign-in has ended. Sign out and sign in again.");
-    err.signedOut = res.status === 400;
-    throw err;
-  }
+  if (res.status === 400) throw ended();
+  if (!res.ok || !data.id_token) throw new Error("Couldn't reach Google. Try again.");
+  // Signed out, or in as someone else, while this was on its way.
+  if (authStore.getItem("afss_google_refresh") !== kept) throw new Error("Signed out");
   if (data.refresh_token) authStore.setItem("afss_google_refresh", data.refresh_token);
-  googleIdToken = { token:data.id_token, until:Date.now() + (+data.expires_in - 120)*1000 };
-  return { idToken:data.id_token };
+  googleIdToken = { token:data.id_token, until:Date.now() + ((+data.expires_in || 3600) - 120)*1000 };
+  return data.id_token;
 }
+// What proves to the Worker who this is, to go in a request's body.
+async function googleCreds(){ return { idToken:await googleToken() }; }
 
 // Back from Google. Returns true when this page load was that return.
 async function handleGoogleReturn(){
@@ -2714,61 +2542,20 @@ async function handleGoogleReturn(){
     var g = await identityPost("signInWithIdp", { requestUri:pending.cont + "?" + raw.replace(/^gsignin=1&?/, ""),
                                                   sessionId:pending.sessionId, returnSecureToken:true });
     var email = String(g.email || "").trim().toLowerCase();
-    if (!email || g.emailVerified !== true) { googleFailed("Google didn't confirm an email address. Use your PIN."); return true; }
-    var users = await fbQuery("approved_users", "email", email);
-    if (users.length !== 1) {
-      googleFailed(users.length ? "More than one account uses " + email + ". Use your PIN." :
-        "No account uses " + email + ". Try another Google account, or use your PIN.");
-      return true;
-    }
-    var admin = await googleIsAdmin(g);
+    if (!email || g.emailVerified !== true) { googleFailed("Google didn't confirm an email address. Try another Google account."); return true; }
+    if (!g.idToken || !g.refreshToken) throw new Error("No session from Google");
+    authStore.setItem("afss_google_refresh", g.refreshToken);
+    googleIdToken = { token:g.idToken, until:Date.now() + ((+g.expiresIn || 3600) - 120)*1000 };
+    var me = await whoAmI();
     googleBusy("");
-    unlockAs(users[0], users[0].pin || "");
-    if (admin) {
-      isAdmin = true;
-      authStore.setItem("afss_admin", "1");
-      authStore.setItem("afss_google_refresh", g.refreshToken);
-      googleIdToken = { token:g.idToken, until:Date.now() + ((+g.expiresIn || 3600) - 120)*1000 };
-      refreshAdminButton();
-    }
-    fbPatch("/user_activity/" + users[0]._id, { lastGoogle:new Date().toISOString() }).catch(function(){});
+    unlockAs(me);
   } catch(e) {
     console.error("Google sign-in:", e);
-    googleFailed("Google sign-in didn't work. Try again, or use your PIN.");
+    authClear(); googleIdToken = null;
+    // The Worker's own words when the account is the problem.
+    googleFailed(e.signedOut ? e.message : "Google sign-in didn't work. Try again.");
   }
   return true;
-}
-
-async function verifyPin(){
-  try{
-    // Check admin passcode via Worker
-    var res=await fetch(WORKER+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({passcode:pinEntry})});
-    if(res.ok){
-      // The admin passcode — this is the only branch that unlocks bonus editing.
-      // A UI gate, not a security boundary: the Firestore key is client-side either way.
-      isAdmin=true;
-      authStore.setItem("afss_admin","1");
-      authStore.removeItem("afss_google_refresh");
-      currentUserPin=pinEntry;
-      currentUserId="";                    // set by linkAdminAccount once the linked record is found
-      hydrateSavedSearches(); renderSavedDrawers();
-      refreshAdminButton();
-      linkAdminAccount();
-      authStore.setItem("afss_unlocked","1");
-      authStore.setItem("afss_pin",pinEntry);
-      authStarted();
-      document.getElementById("lockScreen").style.display="none";if(currentMode==="home")renderHome();
-      fetchQuotaOnLogin();
-      return;
-    }
-    // Check Firebase approved_users
-    var users=await fbQuery("approved_users","pin",pinEntry);
-    if(users.length>0){ unlockAs(users[0],pinEntry); return; }
-    // Invalid PIN
-    updatePinDots(true);
-    document.getElementById("lockError").textContent="Incorrect passcode";
-    setTimeout(function(){pinEntry="";updatePinDots(false);document.getElementById("lockError").textContent=""},800);
-  }catch(e){document.getElementById("lockError").textContent="Connection error";pinEntry="";updatePinDots(false)}
 }
 
 // ── Init ──
@@ -2949,14 +2736,14 @@ async function fetchUpgradeCSV() {
 function init(){
   checkUnlocked();
   hydrateTransferBonuses();   // paint from the local mirror; Firestore refreshes on tab open
-  hydrateSavedSearches();     // same idea: the account copy arrives once the PIN resolves
+  hydrateSavedSearches();     // same idea: the account copy arrives once the sign-in is checked
   buildGrid("programGridRegion",selectedProgramsReg,toggleRegionProgram);
   buildRegionGrids();setDefaultDates();updateAuthUI();updateUpgradeDeepLink();
   renderProgramChips();
   setMode("home");
   if(!googleAvailable()){
     document.getElementById("googleBtn").style.display="none";
-    document.getElementById("lockSubtitle").textContent="Enter your 4-digit passcode";
+    document.getElementById("lockError").textContent="Update the app in TestFlight to sign in with Google.";
   }
   // Both returns carry ?code: Google's is marked, and anything else is seats.aero's.
   if(new URLSearchParams(window.location.search).get("gsignin")==="1") handleGoogleReturn();
@@ -4522,12 +4309,9 @@ function startUpgradeRefresh() {}
 function toggleDarkMode() {
   var isDark = document.documentElement.getAttribute("data-theme") === "dark";
   var newTheme = isDark ? "light" : "dark";
-  var newIcon = isDark ? "🌙" : "☀️";
   document.documentElement.setAttribute("data-theme", newTheme);
   var btn = document.getElementById("darkModeBtn");
   if (btn) btn.setAttribute("aria-checked", String(!isDark));
-  var lockBtn = document.getElementById("lockDarkModeBtn");
-  if (lockBtn) lockBtn.textContent = newIcon;
   localStorage.setItem("afss_theme", newTheme);
   syncRouteMapTheme();
 }
@@ -4540,8 +4324,6 @@ function toggleDarkMode() {
     window.addEventListener("DOMContentLoaded", function(){
       var btn = document.getElementById("darkModeBtn");
       if (btn) btn.setAttribute("aria-checked", "true");
-      var lockBtn = document.getElementById("lockDarkModeBtn");
-      if (lockBtn) lockBtn.textContent = "☀️";
     });
   }
 })();
@@ -4563,7 +4345,7 @@ var WORKER_FARE_CLASS_ROUTING = false;
 
 async function pushUpgradeCSV(text, fc) {
   try {
-    var body = { content: text };
+    var body = Object.assign({ content: text }, await googleCreds());
     if (fc) { body.fare_class = fc; body.path = "PNPZ_Data_" + fc + ".csv"; }
     var res = await fetch(WORKER + "/update-csv", {
       method: "POST",
@@ -4581,7 +4363,34 @@ async function pushUpgradeCSV(text, fc) {
 // from seats.aero itself, in its own browser view, which Cloudflare lets
 // through. The app answers through window.afssNativeStatus.
 var nativeApp = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.afssNative;
-function nativeRefreshUpgrades(){ if (nativeApp) nativeApp.postMessage({ action: "refresh" }); }
+async function nativeRefreshUpgrades(){
+  if (!nativeApp) return;
+  await sendUploadKeyToApp();
+  nativeApp.postMessage({ action: "refresh" });
+}
+// The app saves in the background, with no page open to say who's signed in, so
+// it keeps a key that can only save upgrade data. Only the admin can fetch it.
+async function fetchUploadKey(){
+  var res = await fetch(WORKER + "/upload-key", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(await googleCreds()) });
+  var data = await res.json();
+  if (!res.ok || !data.key) throw new Error(data.error || "HTTP " + res.status);
+  return data.key;
+}
+async function sendUploadKeyToApp(){
+  if (!nativeApp || !isAdmin) return;
+  try { nativeApp.postMessage({ action:"uploadKey", key:await fetchUploadKey() }); }
+  catch(e) { console.error("Upload key:", e); }      // it keeps the one it has
+}
+async function copyUploadKey(btn){
+  var was = btn.textContent;
+  try {
+    var key = await fetchUploadKey();
+    // Safari can refuse to copy once the tap has gone by; show it to copy instead.
+    try { await navigator.clipboard.writeText(key); btn.textContent = "Copied"; }
+    catch(e) { prompt("Copy this key:", key); }
+  } catch(e) { console.error("Upload key:", e); btn.textContent = "Couldn't get the key. Try again."; }
+  setTimeout(function(){ btn.textContent = was; }, 2500);
+}
 window.afssNativeStatus = function(s){
   menuRefreshStatus(s);
   var el = document.getElementById("nativeRefreshStatus");
@@ -6446,7 +6255,7 @@ function saveAlertSettings() {
   var say = function(t, cls){ if (msg) { msg.textContent = t; msg.className = "alert-msg " + (cls || ""); } };
   var min = parseInt((document.getElementById("alertMin") || {}).value || "1", 10) || 1;
   var delivery = alertDraftDelivery || alertPrefs.delivery;
-  if (delivery === "email" && !currentUserId) return say("Emails need a signed-in account. This passcode has none.", "err");
+  if (delivery === "email" && !currentUserId) return say("Sign in again to turn on emails.", "err");
   var minChanged = min !== alertPrefs.min;
   alertPrefs.delivery = delivery; alertPrefs.min = min;
   // The emails go at 8, 12, 4 and 8 in this device's time zone (the Worker reads alertTz).
@@ -6564,8 +6373,7 @@ function renderAlertsCard() {
 // first and carries the whole feature when Firestore is unreachable — the same
 // shape as the transfer-bonus cache above.
 //
-// Keyed by the user's Firestore document id rather than their PIN, because
-// changing a PIN rewrites that same record.
+// Keyed by the user's Firestore document id, so a changed email keeps them.
 var savedSearches = [];
 var currentUserId = "";
 var savedLoaded   = false;
@@ -6575,10 +6383,7 @@ var savedOpen     = {};   // which view's drawer is expanded
 // person's searches to the next person who unlocks on the same device, and then
 // writes them into that second account when they save.
 function savedScope() {
-  // The admin passcode signs in as the user record marked as the admin's own
-  // (adminLink); until one is marked it has no account and saves stay local.
-  if (currentUserId) return currentUserId;
-  return isAdmin ? "admin" : "";    // "" = nobody resolved yet; show nothing
+  return currentUserId;             // "" = nobody resolved yet; show nothing
 }
 function savedKey(scope) { return "afss_searches_" + scope; }
 
@@ -6629,8 +6434,8 @@ function hydrateSavedSearches() {
 }
 
 // fbSet only encodes scalars, so the list travels as one JSON string. Its own
-// collection rather than a field on approved_users: fbSet PATCHes without an
-// updateMask, and submitChangePin rewrites that document wholesale.
+// collection rather than a field on approved_users: approved_users is
+// the admin's to write.
 async function loadSavedSearches() {
   if (savedLoaded || !currentUserId) return;
   var forUser = currentUserId;
@@ -6664,7 +6469,7 @@ function persistSavedSearches() {
   if (!savedScope()) return;                      // no identity: refuse rather than misattribute
   cacheSavedSearches();
   renderSavedDrawers();
-  if (!currentUserId) return;                     // admin passcode has no account record
+  if (!currentUserId) return;                     // nobody signed in
   // Only this field: the same record holds the alert state and the texting job's notes.
   fbPatch("/saved_searches/" + currentUserId, { searches: JSON.stringify(savedSearches) })
     .catch(function(){ /* offline; the mirror already has it */ });
@@ -7441,13 +7246,7 @@ function ssLeave(id) {
   ssCacheShared();
   smEdit = null;
   renderSavedDrawers(); renderSavedManager();
-  fbGet("/saved_searches/ssh_" + id).then(function(doc){
-    var sw = [];
-    try { sw = JSON.parse((doc && doc.fields && doc.fields.sharedWith || {}).stringValue || "[]") || []; } catch(e) {}
-    var patch = { sharedWith:JSON.stringify(sw.filter(function(p){ return p.id !== me; })) };
-    patch[ssToField(me)] = "";
-    return fbPatch("/saved_searches/ssh_" + id, patch);
-  }).catch(function(){});
+  fbLeave("/saved_searches/ssh_" + id).catch(function(){});
 }
 
 // ── The people picker ──
@@ -7456,7 +7255,7 @@ function ssShareOpen(id) {
   if (!r || !currentUserId) return;
   ssShare = { id:id, users:null, picked:{}, q:"", error:"", busy:false };
   ssShareRender();
-  // Names only: the user records also hold PINs, which this has no use for.
+  // Names only; the Worker sends nothing else to anyone but the admin.
   fbList("approved_users", "pageSize=300&mask.fieldPaths=firstName&mask.fieldPaths=lastName").then(function(list){
     if (!ssShare) return;
     ssShare.users = list.filter(function(u){ return u._id !== currentUserId; })
@@ -8890,7 +8689,7 @@ function renderTransfers(){
 }
 
 // ── Transfer bonus admin ──
-// Only rendered for the admin passcode. Writes go straight to Firestore, so a bonus
+// Only rendered for the admin. Writes go to Firestore (through the Worker), so a bonus
 // posted here shows up for every user the next time they open the tab.
 function fillBonusPartners(){
   var cardSel = document.getElementById("xbCard");
@@ -10139,7 +9938,6 @@ function shareText(text) {
 
 
 // ── User Management ──
-var currentUserPin = "";
 
 function showInfoModal() {
   document.getElementById("infoModal").style.display = "flex";
@@ -10153,129 +9951,44 @@ function showRegisterForm() {
 }
 function hideRegisterForm() {
   document.getElementById("registerModal").style.display = "none";
-  ["reg_first","reg_last","reg_email","reg_pin"].forEach(function(id){ document.getElementById(id).value = ""; });
-  document.getElementById("reg_carrier").value = "";
+  ["reg_first","reg_last","reg_email"].forEach(function(id){ document.getElementById(id).value = ""; });
   document.getElementById("reg_error").style.display = "none";
-}
-
-function showForgotPin() {
-  document.getElementById("forgotModal").style.display = "flex";
-}
-function hideForgotPin() {
-  document.getElementById("forgotModal").style.display = "none";
-  document.getElementById("forgot_email").value = "";
-  document.getElementById("forgot_error").style.display = "none";
-}
-
-function showChangePin() {
-  document.getElementById("changePinModal").style.display = "flex";
-}
-function hideChangePin() {
-  document.getElementById("changePinModal").style.display = "none";
-  ["change_current","change_new","change_confirm"].forEach(function(id){ document.getElementById(id).value = ""; });
-  document.getElementById("change_error").style.display = "none";
 }
 
 async function submitRegistration() {
   var first = document.getElementById("reg_first").value.trim();
   var last = document.getElementById("reg_last").value.trim();
   var email = document.getElementById("reg_email").value.trim().toLowerCase();
-  var pin = document.getElementById("reg_pin").value.trim();
   var errEl = document.getElementById("reg_error");
 
   if (!first || !last) { errEl.textContent = "Please enter your full name."; errEl.style.display = "block"; return; }
   if (!email || !email.includes("@")) { errEl.textContent = "Please enter a valid email address."; errEl.style.display = "block"; return; }
-  if (pin.length !== 4 || !/^\d{4}$/.test(pin)) { errEl.textContent = "PIN must be exactly 4 digits."; errEl.style.display = "block"; return; }
-
-  // Check if PIN already taken
-  var existing = await fbQuery("approved_users", "pin", pin);
-  if (existing.length > 0) { errEl.textContent = "That PIN is already taken. Please choose another."; errEl.style.display = "block"; return; }
-  var pendingExisting = await fbQuery("pending_users", "pin", pin);
-  if (pendingExisting.length > 0) { errEl.textContent = "That PIN is already requested. Please choose another."; errEl.style.display = "block"; return; }
 
   var btn = document.getElementById("reg_submit");
   btn.textContent = "Submitting…"; btn.disabled = true;
 
-  // Save to Firebase pending_users
-  var userId = email.replace(/[^a-z0-9]/gi, "_") + "_" + Date.now();
-  await fbSet("/pending_users/" + userId, {
-    firstName: first, lastName: last, email: email, pin: pin,
-    requestedAt: new Date().toISOString(), status: "pending"
-  });
-
-  // Notify admin via Worker
-  await fetch(WORKER + "/notify-registration", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ firstName: first, lastName: last, email: email, pin: pin, userId: userId })
-  });
-
-  btn.textContent = "Submit"; btn.disabled = false;
-  hideRegisterForm();
-  alert("Request submitted! You will receive a text when your account is approved.");
-}
-
-async function submitForgotPin() {
-  var email = document.getElementById("forgot_email").value.trim().toLowerCase();
-  var errEl = document.getElementById("forgot_error");
-  if (!email || !email.includes("@")) { errEl.textContent = "Please enter a valid email address."; errEl.style.display = "block"; return; }
-
-  var btn = document.getElementById("forgot_submit");
-  btn.textContent = "Sending…"; btn.disabled = true;
-
-  var users = await fbQuery("approved_users", "email", email);
-  if (!users.length) {
-    errEl.textContent = "No account found for that email address.";
-    errEl.style.display = "block";
-    btn.textContent = "Send PIN"; btn.disabled = false;
-    return;
+  // The Worker saves the request and emails the admin.
+  try {
+    var res = await fetch(WORKER + "/notify-registration", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ firstName: first, lastName: last, email: email })
+    });
+    var data = await res.json();
+    if (!data.ok) { errEl.textContent = res.status < 500 && data.error || "That didn't send. Try again."; errEl.style.display = "block"; return; }
+  } catch(e) {
+    errEl.textContent = "That didn't send. Check the connection and try again."; errEl.style.display = "block"; return;
+  } finally {
+    btn.textContent = "Submit"; btn.disabled = false;
   }
-
-  var user = users[0];
-  var tempPin = generateTempPin();
-  await fbSet("/approved_users/" + user._id, Object.assign({}, user, { pin: tempPin, tempPin: true }));
-
-  await fetch(WORKER + "/notify-user", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: user.email, firstName: user.firstName, tempPin: tempPin })
-  });
-
-  btn.textContent = "Send PIN"; btn.disabled = false;
-  hideForgotPin();
-  alert("A temporary PIN has been sent to your email.");
-}
-
-async function submitChangePin() {
-  var current = document.getElementById("change_current").value.trim();
-  var newPin = document.getElementById("change_new").value.trim();
-  var confirm = document.getElementById("change_confirm").value.trim();
-  var errEl = document.getElementById("change_error");
-
-  if (current !== currentUserPin) { errEl.textContent = "Current PIN is incorrect."; errEl.style.display = "block"; return; }
-  if (newPin.length !== 4 || !/^\d{4}$/.test(newPin)) { errEl.textContent = "New PIN must be exactly 4 digits."; errEl.style.display = "block"; return; }
-  if (newPin !== confirm) { errEl.textContent = "PINs do not match."; errEl.style.display = "block"; return; }
-
-  // Check if new PIN taken
-  var existing = await fbQuery("approved_users", "pin", newPin);
-  if (existing.length > 0) { errEl.textContent = "That PIN is already in use."; errEl.style.display = "block"; return; }
-
-  // Find current user by pin and update
-  var users = await fbQuery("approved_users", "pin", current);
-  if (!users.length) { errEl.textContent = "Could not find your account."; errEl.style.display = "block"; return; }
-  var user = users[0];
-  await fbSet("/approved_users/" + user._id, Object.assign({}, user, { pin: newPin, tempPin: false }));
-  currentUserPin = newPin;
-  authStore.setItem("afss_pin", newPin);
-
-  hideChangePin();
-  alert("PIN updated successfully!");
+  hideRegisterForm();
+  alert("Request submitted! You'll get an email when your account is approved.");
 }
 
 // ── Activity log ──
 // Each signed-in user's searches go to search_log, one document per search, and
 // their last sign-in and last search to user_activity/<id>. Admin reads both.
-// The admin passcode has no account, so its own searches aren't logged.
+// The admin's own searches aren't logged.
 var currentUserName = "";
 var lastLoggedSearch = { key:"", t:0 };
 
@@ -10285,7 +9998,7 @@ function adminUserName(u){
 }
 
 function recordSignIn(id, name){
-  fbPatch("/user_activity/" + id, { lastSignIn:new Date().toISOString(), name:name||"" })
+  fbPatch("/user_activity/" + id, { lastSignIn:new Date().toISOString(), lastGoogle:new Date().toISOString(), name:name||"" })
     .catch(function(){ /* logging must never get in the way of signing in */ });
 }
 
@@ -10362,8 +10075,6 @@ function refreshAdminButton(){
   if(b) b.style.display = isAdmin ? "" : "none";
   var u = document.getElementById("upgradeRefreshBtn");
   if(u) u.style.display = isAdmin ? "" : "none";
-  var p = document.getElementById("smConnPass");      // Google already proves who this is
-  if(p) p.style.display = googleAdmin() ? "none" : "";
 }
 
 function openAdmin(){
@@ -10493,7 +10204,7 @@ async function loadAdminData(){
     adminData = { approved:got[0], pending:got[1], activity:activity, recent:got[3] };
   } catch(e) {
     console.error("Admin load failed:", e);
-    adminError = "Couldn't load users. Check the connection and the Firestore rules.";
+    adminError = "Couldn't load users. Check the connection and try again.";
   }
   renderAdmin();
 }
@@ -10566,13 +10277,13 @@ function adminLogRow(withName, r){
 }
 
 // ── Email history ──
-// The Worker sends every email and keeps the log; it answers only to the admin (adminCreds).
+// The Worker sends every email and keeps the log; it answers only to the admin.
 var ADMIN_EMAIL_LABELS = { access:"Access request", welcome:"Welcome", pin:"Temporary PIN", upgrades:"UA Upgrades", data:"Data update" };
 
 // to: one address, or empty for everyone's. Newest first, the last 200.
 async function fetchEmailLog(to){
   var res = await fetch(WORKER + "/email-log", { method:"POST", headers:{ "Content-Type":"application/json" },
-                                                 body: JSON.stringify(Object.assign({ to:to||"" }, await adminCreds())) });
+                                                 body: JSON.stringify(Object.assign({ to:to||"" }, await googleCreds())) });
   var data = await res.json();
   if(!res.ok || !data.ok) throw new Error(data.error || ("HTTP " + res.status));
   return data.emails;
@@ -10680,7 +10391,6 @@ function renderAdminUser(body){
   var log = Array.isArray(adminUserLog) ? adminUserLog : null;
   var month = new Date(Date.now()-30*864e5).toISOString();
   var info = [
-    ["Sign-in", u.tempPin ? "Temporary PIN (reset sent)" : "PIN"],
     ["Google sign-in", act.lastGoogle ? adminWhen(act.lastGoogle) : "Not used yet"],
     ["Approved", u.approvedAt ? formatDate(u.approvedAt) : "—"],
     ["Last sign-in", act.lastSignIn ? adminWhen(act.lastSignIn) : "Not logged yet"],
@@ -10703,7 +10413,7 @@ function renderAdminUser(body){
   }
 
   html += '<div><div class="admin-label">Search history'+(log ? ' · '+log.length : '')+'</div><div class="admin-card">';
-  if(adminUserLog === "error") html += '<div class="admin-msg err">Couldn\'t load the history. Check the search_log rules in Firestore.</div>';
+  if(adminUserLog === "error") html += '<div class="admin-msg err">Couldn\'t load the history. Try again.</div>';
   else if(!log) html += '<div class="admin-msg">Loading…</div>';
   else if(!log.length) html += '<div class="admin-msg">No searches logged yet. Logging started with this update.</div>';
   else {
@@ -10718,61 +10428,19 @@ function renderAdminUser(body){
 
   var busy = adminBusy[u._id];
   html += '<div style="display:flex;flex-direction:column;gap:8px">'+
-    // Once a record is marked as the admin's, only that record offers a choice
-    // ("Not me"); the others offer "This is me" again once it's unmarked.
-    (u.adminLink === "1"
-      ? '<div class="admin-msg">This is you: the admin passcode signs in as '+adminEsc(name)+'.</div>'+
-        '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminUnlinkSelf(this.dataset.id)"'+(busy?' disabled':'')+'>'+(busy==="unlink"?"Saving…":"Not me")+'</button>'
-      : adminData.approved.some(function(x){ return x.adminLink === "1"; }) ? ''
-      : '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminLinkSelf(this.dataset.id)"'+(busy?' disabled':'')+'>'+(busy==="link"?"Saving…":"This is me (admin passcode signs in as this user)")+'</button>')+
     '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminEditUser(this.dataset.id)"'+(busy?' disabled':'')+'>Edit details</button>'+
-    '<button class="admin-btn" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminResetPin(this.dataset.id)"'+(busy?' disabled':'')+'>'+(busy==="reset"?"Sending…":"Send PIN reset")+'</button>'+
     '<button class="admin-btn danger" style="flex:none" data-id="'+adminEsc(u._id)+'" onclick="adminRemove(this.dataset.id)"'+(busy?' disabled':'')+'>Remove access</button>'+
   '</div>';
   body.innerHTML = html;
 }
 
-// Marks this record as the admin's own (adminLink "1") and unmarks any other, so
-// the admin passcode signs in as this user from now on.
-async function adminLinkSelf(id){
-  var u = adminData.approved.filter(function(x){ return x._id === id; })[0];
-  if(!u || adminBusy[id]) return;
-  if(!confirm("Sign in as " + adminUserName(u) + " whenever the admin passcode is used? Your admin saved searches and comparison move to this account.")) return;
-  adminBusy[id] = "link"; renderAdmin();
-  try {
-    var others = adminData.approved.filter(function(x){ return x._id !== id && x.adminLink === "1"; });
-    for (var i = 0; i < others.length; i++) await fbPatch("/approved_users/" + others[i]._id, { adminLink:"" });
-    var r = await fbPatch("/approved_users/" + id, { adminLink:"1" });
-    if(!r || r.error) throw new Error((r && r.error && r.error.message) || "refused");
-  } catch(e) { console.error("Link failed:", e); alert("That didn't save. Check the connection and try again."); }
-  delete adminBusy[id];
-  await loadAdminData();
-  linkAdminAccount();
-}
-
-// Unmarks the admin's own record, so "This is me" shows on every user again.
-// Saves already moved to this account stay with it.
-async function adminUnlinkSelf(id){
-  var u = adminData.approved.filter(function(x){ return x._id === id; })[0];
-  if(!u || adminBusy[id]) return;
-  if(!confirm("Stop signing in as " + adminUserName(u) + " with the admin passcode? Saved searches stay with this account.")) return;
-  adminBusy[id] = "unlink"; renderAdmin();
-  try {
-    var r = await fbPatch("/approved_users/" + id, { adminLink:"" });
-    if(!r || r.error) throw new Error((r && r.error && r.error.message) || "refused");
-  } catch(e) { console.error("Unlink failed:", e); alert("That didn't save. Check the connection and try again."); }
-  delete adminBusy[id];
-  await loadAdminData();
-  linkAdminAccount();
-}
-
 // Approval goes through the Worker's /approve-user, the same link the request
 // email carries: it moves the record into approved_users and sends the welcome
-// email with their PIN. That endpoint answers without CORS headers, so the
+// email. That endpoint answers without CORS headers, so the
 // reply can't be read here; reloading the lists shows whether it worked.
 async function workerApprove(id){
   await fetch(WORKER + "/approve-user", { method:"POST", headers:{ "Content-Type":"application/json" },
-                                          body:JSON.stringify(Object.assign({ id:id }, await adminCreds())) });
+                                          body:JSON.stringify(Object.assign({ id:id }, await googleCreds())) });
 }
 async function adminApprove(id){
   if(adminBusy[id]) return;
@@ -10791,30 +10459,6 @@ async function adminDeny(id){
   if(!p || !confirm("Deny the request from " + adminUserName(p) + "? They won't be notified.")) return;
   adminBusy[id] = "deny"; renderAdmin();
   try { await fbDelete("/pending_users/" + id); } catch(e) { console.error("Deny failed:", e); }
-  delete adminBusy[id];
-  await loadAdminData();
-}
-
-// The same reset as Forgot PIN: a temporary PIN on their record, emailed to them.
-async function adminResetPin(id){
-  var u = adminData.approved.filter(function(x){ return x._id === id; })[0];
-  if(!u || !u.email){ alert("This user has no email address on file."); return; }
-  if(!confirm("Email " + adminUserName(u) + " a temporary PIN? Their current PIN stops working.")) return;
-  adminBusy[id] = "reset"; renderAdmin();
-  try {
-    var tempPin;
-    do { tempPin = generateTempPin(); } while ((await fbQuery("approved_users", "pin", tempPin)).length);
-    var rec = Object.assign({}, u, { pin:tempPin, tempPin:true }); delete rec._id;
-    await fbSet("/approved_users/" + id, rec);
-    await fetch(WORKER + "/notify-user", {
-      method:"POST", headers:{ "Content-Type":"application/json" },
-      body: JSON.stringify({ email:u.email, firstName:u.firstName, tempPin:tempPin })
-    });
-    alert("Temporary PIN sent to " + u.email + ".");
-  } catch(e) {
-    console.error("PIN reset failed:", e);
-    alert("The reset didn't go through. Check the connection and try again.");
-  }
   delete adminBusy[id];
   await loadAdminData();
 }
@@ -10841,10 +10485,9 @@ function renderAdminEdit(body){
       field("adminEditFirst", "First name", u.firstName, 'autocomplete="off"')+
       field("adminEditLast", "Last name", u.lastName, 'autocomplete="off"')+
       field("adminEditEmail", "Email", u.email, 'type="email" autocomplete="off" autocapitalize="off"')+
-      field("adminEditPin", "PIN (4 digits)", isNew ? generateTempPin() : u.pin, 'inputmode="numeric" maxlength="4" autocomplete="off"')+
       (isNew
-        ? '<label class="admin-check"><input type="checkbox" id="adminEditWelcome" checked /> Email them a welcome with their PIN</label>'
-        : '<div class="admin-row-s">Changing the PIN doesn\'t email them. Use Send PIN reset for that.</div>')+
+        ? '<label class="admin-check"><input type="checkbox" id="adminEditWelcome" checked /> Email them a welcome</label>'
+        : '<div class="admin-row-s">They sign in with the Google account that has this email.</div>')+
       '<div class="admin-msg err" id="adminEditErr" style="display:none;padding:0"></div>'+
       '<div class="admin-btns">'+
         '<button type="button" class="admin-btn" onclick="adminGoBack()">Cancel</button>'+
@@ -10853,49 +10496,37 @@ function renderAdminEdit(body){
     '</form></div>';
 }
 
-// A PIN is free if no other approved user, no pending request and not the
-// admin passcode uses it.
-async function adminPinTaken(pin, exceptId){
-  var got = await Promise.all([fbQuery("approved_users", "pin", pin), fbQuery("pending_users", "pin", pin)]);
-  if(got[0].some(function(x){ return x._id !== exceptId; }) || got[1].length) return true;
-  var res = await fetch(WORKER + "/verify", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ passcode:pin }) });
-  return res.ok;
-}
-
 async function adminSaveUser(){
   var val = function(id){ return document.getElementById(id).value.trim(); };
   var first = val("adminEditFirst"), last = val("adminEditLast");
-  var email = val("adminEditEmail").toLowerCase(), pin = val("adminEditPin");
+  var email = val("adminEditEmail").toLowerCase();
   var err = document.getElementById("adminEditErr"), btn = document.getElementById("adminEditSave");
   var fail = function(msg){ err.textContent = msg; err.style.display = "block"; btn.disabled = false; btn.textContent = adminUserId ? "Save" : "Add user"; };
   if(btn.disabled) return;
   err.style.display = "none";
   if(!first || !last) return fail("Enter a first and last name.");
-  if(email && email.indexOf("@") === -1) return fail("That email address doesn't look right.");
-  if(!/^\d{4}$/.test(pin)) return fail("The PIN must be exactly 4 digits.");
+  if(email.indexOf("@") < 1) return fail("Enter the email of the Google account they'll sign in with.");
   var id = adminUserId;
   var u = id ? adminData.approved.filter(function(x){ return x._id === id; })[0] : null;
   if(id && !u) return fail("This user is no longer approved.");
   var welcome = !u && document.getElementById("adminEditWelcome").checked;
-  if(welcome && !email) return fail("Add an email address to send the welcome, or untick it.");
+  // Two accounts on one email would open neither.
+  if(adminData.approved.some(function(x){ return x._id !== id && (x.email||"").trim().toLowerCase() === email; })) return fail("Another user already has that email.");
   btn.disabled = true; btn.textContent = "Saving…";
   try {
-    if((!u || u.pin !== pin) && await adminPinTaken(pin, id)) return fail("That PIN is already in use. Pick another.");
     var r;
     if(u){
-      var changes = { firstName:first, lastName:last, email:email };
-      if(u.pin !== pin){ changes.pin = pin; changes.tempPin = false; }
-      r = await fbPatch("/approved_users/" + id, changes);
+      r = await fbPatch("/approved_users/" + id, { firstName:first, lastName:last, email:email });
     } else {
       id = (email || first + "_" + last).toLowerCase().replace(/[^a-z0-9]/g, "_") + "_" + Date.now();
       if(welcome){
         // The Worker's approval is what sends the welcome email, so go through
         // it as a request would: a pending record it moves into approved_users.
-        r = await fbSet("/pending_users/" + id, { firstName:first, lastName:last, email:email, pin:pin, requestedAt:new Date().toISOString(), status:"pending" });
+        r = await fbSet("/pending_users/" + id, { firstName:first, lastName:last, email:email, requestedAt:new Date().toISOString(), status:"pending" });
         if(!(r && r.error))
           await workerApprove(id);
       } else {
-        r = await fbSet("/approved_users/" + id, { firstName:first, lastName:last, email:email, pin:pin, approvedAt:new Date().toISOString(), tempPin:false });
+        r = await fbSet("/approved_users/" + id, { firstName:first, lastName:last, email:email, approvedAt:new Date().toISOString() });
       }
     }
     if(r && r.error) throw new Error(r.error.message);
@@ -10911,12 +10542,12 @@ async function adminSaveUser(){
   adminOpenUser(id);
 }
 
-// Deletes their approved_users record. Their PIN stops working, and an open
+// Deletes their approved_users record. They can't sign in, and an open
 // session is sent back to the lock screen the next time the page loads.
 // Search history and saved searches are kept.
 async function adminRemove(id){
   var u = adminData.approved.filter(function(x){ return x._id === id; })[0];
-  if(!u || !confirm("Remove access for " + adminUserName(u) + "? Their PIN will stop working.")) return;
+  if(!u || !confirm("Remove access for " + adminUserName(u) + "? They won't be able to sign in.")) return;
   adminBusy[id] = "remove"; renderAdmin();
   try { await fbDelete("/approved_users/" + id); } catch(e) { console.error("Remove failed:", e); }
   delete adminBusy[id];
@@ -11468,8 +11099,7 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
 }
 
 // ── Admin → Upgrade data → Upgrade emails ──
-// Runs the Worker's scheduled summary emails now, with the admin passcode the
-// admin signed in with, and lists who got one.
+// Runs the Worker's scheduled summary emails now and lists who got one.
 async function sendUpgradeEmailsNow() {
   var btn = document.getElementById("upgradeEmailsBtn"), msg = document.getElementById("upgradeEmailsMsg");
   var show = function(html, err){ msg.innerHTML = html; msg.style.color = err ? "#c0392b" : "var(--text)"; };
@@ -11477,7 +11107,7 @@ async function sendUpgradeEmailsNow() {
   btn.disabled = true; btn.textContent = "Sending…"; show("Checking every saved search. This can take a minute.");
   try {
     var res = await fetch(WORKER + "/upgrade-summary-run", { method:"POST", headers:{ "Content-Type":"application/json" },
-                                                            body: JSON.stringify(await adminCreds()) });
+                                                            body: JSON.stringify(await googleCreds()) });
     var data = await res.json();
     if (!res.ok || !data.ok) throw new Error(data.error || ("HTTP " + res.status));
     if (!data.results.length) show("Nobody has chosen Email under Alert settings yet, or their record has no email address.", true);
@@ -11513,8 +11143,6 @@ async function loadSeatmapStatus() {
 }
 
 async function startSeatmapConnect() {
-  var pass = document.getElementById("smConnPass").value, google = googleAdmin();
-  if (!pass && !google) return smConnMsg("Enter the admin passcode first.", true);
   // In the iPhone app a new window would replace the app's page with seats.aero,
   // leaving no way back from the localhost page. Send the sign-in to Safari
   // instead (x-safari-, which the app hands to Safari), so the app stays here.
@@ -11523,7 +11151,7 @@ async function startSeatmapConnect() {
   smConnMsg("");
   try {
     var res = await fetch(WORKER + "/seatmap-connect", { method:"POST", headers:{ "Content-Type":"application/json" },
-                                                         body: JSON.stringify(google ? await adminCreds() : { passcode: pass }) });
+                                                         body: JSON.stringify(await googleCreds()) });
     var data = await res.json();
     if (!res.ok || !data.url) throw new Error(data.error || ("HTTP " + res.status));
     if (nativeApp) window.location.href = "x-safari-" + data.url;
@@ -11537,19 +11165,16 @@ async function startSeatmapConnect() {
 }
 
 async function finishSeatmapConnect() {
-  var pass = document.getElementById("smConnPass").value, google = googleAdmin();
   var back = document.getElementById("smConnUrl").value.trim();
-  if (!pass && !google) return smConnMsg("Enter the admin passcode first.", true);
   if (back.indexOf("code=") < 0) return smConnMsg("Paste the whole address of the page that didn't load. It contains code=.", true);
   smConnMsg("Connecting…");
   try {
     var res = await fetch(WORKER + "/seatmap-finish", { method:"POST", headers:{ "Content-Type":"application/json" },
-                                                        body: JSON.stringify(Object.assign({ redirect: back }, google ? await adminCreds() : { passcode: pass })) });
+                                                        body: JSON.stringify(Object.assign({ redirect: back }, await googleCreds())) });
     var data = await res.json();
     if (!res.ok || !data.connected) throw new Error(data.error || ("HTTP " + res.status));
     document.getElementById("smConnStep2").style.display = "none";
     document.getElementById("smConnUrl").value = "";
-    document.getElementById("smConnPass").value = "";
     seatmapMemo = {};
     smConnMsg("Connected. Plane types on upgrade results now open the live seat map.");
     loadSeatmapStatus();
@@ -11559,7 +11184,7 @@ async function finishSeatmapConnect() {
 }
 
 // ══ Home screen, bottom bar and the shorter Search form ══════════════════════
-// The ▾ menu in the header: dark mode, Information, Admin, Change PIN, Sign out.
+// The ▾ menu in the header: dark mode, Information, Admin, Sign out.
 function toggleHeaderMenu(){
   if(document.getElementById("hdrMenu").classList.contains("open")) closeHeaderMenu(); else openHeaderMenu();
 }
@@ -11567,7 +11192,7 @@ function openHeaderMenu(){
   var who=document.getElementById("hdrSignedIn");
   if(who){
     var at=+authStore.getItem("afss_signed_in_at")||Date.now(), left=Math.max(1,Math.ceil((at+AUTH_DAYS*864e5-Date.now())/864e5));
-    who.textContent=(currentUserName?"Signed in as "+currentUserName:isAdmin?"Signed in with the admin passcode":"Signed in")+" · remembered "+left+" more day"+(left===1?"":"s");
+    who.textContent=(currentUserName?"Signed in as "+currentUserName:"Signed in")+" · remembered "+left+" more day"+(left===1?"":"s");
   }
   var smb=document.getElementById("savedMgrBtn");
   if(smb){
@@ -12724,7 +12349,7 @@ function mmReadPhotos(files) {
   renderMillionMiler();
   var scope = mmScope;
   Promise.all(files.map(mmShrink)).then(function(images) {
-    return cmpPost("/read-flights", { pin:cmpPin(), images:images });
+    return cmpPost("/read-flights", { images:images });
   }).then(function(res) {
     if (mmScope !== scope || !mmPhoto) return;
     return (routeMapData ? Promise.resolve() : loadRouteMapData().catch(function(){})).then(function() {
@@ -12836,9 +12461,8 @@ var cmpLoadedScope = null;
 //   to_<account id> = "1" for each person it's shared with, so each person finds
 //   theirs with one query. Only the owner changes it; someone it's shared with
 //   can only take themselves off it. The list is mirrored on the device for speed
-//   and offline use. The admin passcode, until it's linked to an account, owns
-//   its comparisons as "_admin".
-function cmpMe() { return currentUserId || (isAdmin ? "_admin" : ""); }
+//   and offline use.
+function cmpMe() { return currentUserId; }
 function cmpMyName() { return currentUserName || (isAdmin ? "Admin" : ""); }
 function cmpToField(id) { return "to_" + String(id).replace(/[^A-Za-z0-9_]/g, "_"); }
 function cmpKey() { return "afss_compares_" + (savedScope() || "anon"); }
@@ -13004,19 +12628,6 @@ function cmpDeleteRemote(id) {
     cmpGone = cmpGone.filter(function (x) { return x !== id; }); cmpCache();
   }).catch(function () {});
 }
-// The admin passcode's comparisons move to the account it was just linked to.
-function cmpAdoptAdmin(id, name) {
-  return fbQuery("saved_searches", "owner", "_admin").then(function (docs) {
-    return Promise.all(docs.filter(function (d) { return d.type === "comparison"; }).map(function (d) {
-      var rec = cmpFromDoc(d); rec.owner = id; rec.ownerName = name || "";
-      return fbSet("/saved_searches/cmp_" + rec.id, cmpDocFields(rec));
-    }));
-  }).catch(function () {}).then(function () {
-    try { localStorage.removeItem("afss_compares_admin"); } catch (e) {}
-    cmpLoadedScope = null;
-    if (typeof savedScope === "function" && savedScope()) { cmpLoad(); if (currentMode === "compare") cmpRender(); }
-  });
-}
 function openCompare() {
   var fresh = cmpLoadedScope !== (savedScope() || "anon");
   cmpLoad(); if (!fresh) cmpPull();
@@ -13103,14 +12714,14 @@ function cmpLookupFor(conn) { return cmpState.lookups[conn.key] || null; }
 // works, then the JSON; an error after it has started answering arrives as
 // {"error": ...}.
 function cmpPost(path, payload) {
-  return fetch(WORKER + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+  return googleCreds()
+    .then(function (creds) { return fetch(WORKER + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign(creds, payload)) }); })
     .then(function (r) { return r.text().then(function (t) {
       var j; try { j = JSON.parse(t); } catch (e) { throw new Error(r.ok ? "The lookup was cut off. Try again." : "Error " + r.status); }
       if (!r.ok || j.error) throw new Error((j.error || "Error " + r.status) + (j.detail ? ": " + j.detail : ""));
       return j;
     }); });
 }
-function cmpPin() { return currentUserPin || authStore.getItem("afss_pin") || ""; }
 function cmpRunLookups() {
   var byAirport = {};
   cmpFilled().forEach(function (i) {
@@ -13124,7 +12735,6 @@ function cmpRunLookups() {
     var list = byAirport[ap];
     list.forEach(function (x) { cmpState.lookups[x.conn.key] = { status: "loading" }; });
     var payload = {
-      pin: cmpPin(),
       airport: ap,
       connections: list.map(function (x) {
         var c = x.conn;
@@ -13282,13 +12892,7 @@ function cmpLeaveCur() {
   if (!confirm("Remove “" + cmpTitle(rec) + "” from your list? " + (cmpShort(rec.ownerName) || "The owner") + " can share it with you again.")) return;
   cmpAll.shared = cmpAll.shared.filter(function (r) { return r.id !== rec.id; });
   cmpCache(); cmpBack();
-  fbGet("/saved_searches/cmp_" + rec.id).then(function (doc) {
-    var sw = [];
-    try { sw = JSON.parse((doc && doc.fields && doc.fields.sharedWith || {}).stringValue || "[]") || []; } catch (e) {}
-    var patch = { sharedWith: JSON.stringify(sw.filter(function (p) { return p.id !== me; })) };
-    patch[cmpToField(me)] = "";
-    return fbPatch("/saved_searches/cmp_" + rec.id, patch);
-  }).catch(function () {});
+  fbLeave("/saved_searches/cmp_" + rec.id).catch(function(){});
 }
 
 // ── One comparison's flights ──
@@ -13335,7 +12939,7 @@ function cmpShareOpen() {
   if (!cmpFilled().length && !cmpCur.name) { alert("Build a flight first, then share the comparison."); return; }
   cmpShare = { users: null, picked: {}, q: "", error: "", busy: false };
   cmpShareRender();
-  // Names only: the user records also hold PINs, which this has no use for.
+  // Names only; the Worker sends nothing else to anyone but the admin.
   fbList("approved_users", "pageSize=300&mask.fieldPaths=firstName&mask.fieldPaths=lastName").then(function (list) {
     if (!cmpShare) return;
     var me = cmpMe();
@@ -13523,7 +13127,7 @@ async function cmpAdvanced() {
   var draft = cmpDraft;
   draft.advLoading = true; draft.advNote = ""; draft.error = ""; cmpRender();
   try {
-    var data = await cmpPost("/flights", { pin: cmpPin(), from: f.from, to: f.to, date: f.date });
+    var data = await cmpPost("/flights", { from: f.from, to: f.to, date: f.date });
     var have = {};
     (draft.results || []).forEach(function (r) { have[r.flight] = 1; });
     var added = 0, list = (draft.results || []).slice();
