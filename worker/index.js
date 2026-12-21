@@ -491,7 +491,17 @@ async function seatsMcpCall(id, name, args, token) {
   if (msg.error) throw new Error(msg.error.message || "seats.aero error");
   var content = (msg.result && msg.result.content) || [];
   if (msg.result && msg.result.isError) throw new Error((content[0] && content[0].text) || "seats.aero tool error");
-  return JSON.parse((content[0] && content[0].text) || "{}");
+  // Tools that declare an output schema return their data in structuredContent;
+  // their text block may then be a readable summary ("United upgrade space…"),
+  // not JSON. Prefer the data, then any text block that is JSON.
+  if (msg.result && msg.result.structuredContent && typeof msg.result.structuredContent === "object")
+    return msg.result.structuredContent;
+  for (var i = 0; i < content.length; i++) {
+    if (content[i].type !== "text" || !content[i].text) continue;
+    try { return JSON.parse(content[i].text); } catch (e) {}
+  }
+  if (!content.length) return {};
+  throw new Error("seats.aero answered " + name + " without data: " + String((content[0] && content[0].text) || "").slice(0, 160));
 }
 
 function checkIssuers(token) {
