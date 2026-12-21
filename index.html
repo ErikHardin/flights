@@ -1092,12 +1092,6 @@
   <div style="text-align:center;margin-top:16px;display:flex;justify-content:center;gap:24px;">
     <button onclick="showRegisterForm()" style="background:none;border:none;font-size:13px;color:var(--blue-dark);cursor:pointer;text-decoration:underline;">Request Access</button>
   </div>
-  <div style="text-align:center;margin-top:10px;">
-    <button onclick="showInfoModal()" style="background:none;border:none;font-size:13px;color:var(--grey-light);cursor:pointer;text-decoration:underline;">About the App</button>
-  </div>
-  <div style="text-align:center;margin-top:12px;">
-    <button id="lockDarkModeBtn" onclick="toggleDarkMode()" style="background:none;border:none;font-size:22px;cursor:pointer;padding:4px;line-height:1;">🌙</button>
-  </div>
 </div>
 
 <!-- Info Modal -->
@@ -4315,12 +4309,9 @@ function startUpgradeRefresh() {}
 function toggleDarkMode() {
   var isDark = document.documentElement.getAttribute("data-theme") === "dark";
   var newTheme = isDark ? "light" : "dark";
-  var newIcon = isDark ? "🌙" : "☀️";
   document.documentElement.setAttribute("data-theme", newTheme);
   var btn = document.getElementById("darkModeBtn");
   if (btn) btn.setAttribute("aria-checked", String(!isDark));
-  var lockBtn = document.getElementById("lockDarkModeBtn");
-  if (lockBtn) lockBtn.textContent = newIcon;
   localStorage.setItem("afss_theme", newTheme);
   syncRouteMapTheme();
 }
@@ -4333,8 +4324,6 @@ function toggleDarkMode() {
     window.addEventListener("DOMContentLoaded", function(){
       var btn = document.getElementById("darkModeBtn");
       if (btn) btn.setAttribute("aria-checked", "true");
-      var lockBtn = document.getElementById("lockDarkModeBtn");
-      if (lockBtn) lockBtn.textContent = "☀️";
     });
   }
 })();
