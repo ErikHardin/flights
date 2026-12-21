@@ -1034,8 +1034,10 @@ async function readFlights(images) {
 // on approved_users/<id>, set in Admin → Users → Edit) and saved searches with
 // an alert on, asks seats.aero's upgrade tool (with the seat map sign-in) what
 // each search shows now, has Claude write a summary of what changed since the
-// last run, and texts it through the carrier's picture-message gateway, which
-// takes long messages whole (the SMS gateways cut them off near 160 characters).
+// last run, and texts it through the carrier's email-to-text gateway, as one
+// message. Verizon's picture-message gateway (vzwpix.com) bounced as "recipient
+// not found" on 2026-12-21, so Verizon uses its SMS gateway (vtext.com), which
+// may cut a long message short or split it.
 // Each user's last run is kept in SEATMAP_KV; their first run compares against
 // what the app last showed them (alertSeen). Admin → Upgrade data → Send texts
 // now runs the same job on demand (POST /upgrade-summary-run {passcode}).
@@ -1047,7 +1049,7 @@ addEventListener("scheduled", function(event) {
 
 var REGION_URL = "https://raw.githubusercontent.com/ErikHardin/flights/main/airport_regions.json";
 var MMS_GATEWAYS = {
-  verizon:"@vzwpix.com", att:"@mms.att.net", tmobile:"@tmomail.net", sprint:"@pm.sprint.com",
+  verizon:"@vtext.com", att:"@mms.att.net", tmobile:"@tmomail.net", sprint:"@pm.sprint.com",
   boost:"@myboostmobile.com", cricket:"@mms.cricketwireless.net", metro:"@mymetropcs.com", uscellular:"@mms.uscc.net"
 };
 
