@@ -52,13 +52,3 @@ jobs:
             git pull --rebase
           done
           exit 1
-
-      # Text people whose saved searches have an alert on. A failure here is
-      # reported on the run but never costs the history update above.
-      - name: Text upgrade alerts
-        if: ${{ !inputs.rebuild }}
-        continue-on-error: true
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-        run: node .github/scripts/check-upgrade-alerts.js

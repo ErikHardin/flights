@@ -10,11 +10,10 @@
 //   SEATS_CLIENT_SECRET  OAuth client secret
 //   AFSS_PASSCODE        admin passcode
 //   GITHUB_TOKEN         commits the upgrade data (/update-csv)
-//   RESEND_API_KEY       sends the emails and texts
-//   NOTIFY_PHONE         number for the email-to-text gateway
+//   RESEND_API_KEY       sends the emails
 //   ADMIN_EMAIL          where access requests and update requests go
 //   ANTHROPIC_KEY        Claude API key (Compare tab lookups, Million Miler photos,
-//                        upgrade summary texts)
+//                        upgrade summary emails)
 //
 // SEATMAP_KV (a KV namespace bound in wrangler.toml) keeps the seats.aero seat
 // map sign-in and a short cache of seat maps.
@@ -183,21 +182,12 @@ async function handleRequest(request, ctx) {
   if (path === "notify-registration" && request.method === "POST") {
     try {
       var body = await request.json();
-      var smsEmail = NOTIFY_PHONE + "@vtext.com";
       var approveUrl = url.origin + "/approve-user?id=" + encodeURIComponent(body.userId) + "&token=" + AFSS_PASSCODE;
       var emailBody = "New access request:\n\nName: " + body.firstName + " " + body.lastName + "\nEmail: " + body.email + "\nRequested PIN: " + body.pin + "\n\nApprove: " + approveUrl;
-      var smsBody = "AFSS request: " + body.firstName + " " + body.lastName + " PIN:" + body.pin;
-      // Email admin instantly
-      await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { "Authorization": "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: "support@ech-technicalsolutions.com", to: [ADMIN_EMAIL], subject: "AFSS Access Request: " + body.firstName + " " + body.lastName, text: emailBody })
-      });
-      // SMS backup
       var res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { "Authorization": "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: "support@ech-technicalsolutions.com", to: [smsEmail], subject: "AFSS request", text: smsBody })
+        body: JSON.stringify({ from: "support@ech-technicalsolutions.com", to: [ADMIN_EMAIL], subject: "AFSS Access Request: " + body.firstName + " " + body.lastName, text: emailBody })
       });
       return new Response(JSON.stringify({ ok: res.ok }), { headers: CORS_HEADERS });
     } catch(err) {
@@ -303,7 +293,7 @@ async function handleRequest(request, ctx) {
     }
   }
 
-  // -- POST /upgrade-summary-run {passcode} - Admin → Send texts now --
+  // -- POST /upgrade-summary-run {passcode} - Admin → Send emails now --
   if (path === "upgrade-summary-run" && request.method === "POST") {
     var us = {};
     try { us = await request.json(); } catch(e) {}
@@ -312,7 +302,7 @@ async function handleRequest(request, ctx) {
     catch (err) { return jsonResponse({ ok: false, error: err.message }, 502); }
   }
 
-  // -- POST /send-notification - send SMS via Resend + Verizon gateway --
+  // -- POST /send-notification - email the admin that a data update is needed --
   if (path === "send-notification" && request.method === "POST") {
     try {
       var body = {};
@@ -320,7 +310,6 @@ async function handleRequest(request, ctx) {
       var requestTime = body.requestTime || "Unknown time";
       var location = body.location || "Unknown location";
       var lastUpdate = body.lastUpdate || "Unknown";
-      var smsEmail = NOTIFY_PHONE + "@vtext.com";
       var message = "Update requested " + requestTime + " from " + location + ". Last update: " + lastUpdate;
       var res = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -330,7 +319,7 @@ async function handleRequest(request, ctx) {
         },
         body: JSON.stringify({
           from: "support@ech-technicalsolutions.com",
-          to: [smsEmail, ADMIN_EMAIL],
+          to: [ADMIN_EMAIL],
           subject: "Flight data update needed",
           text: message
         })
@@ -1029,18 +1018,15 @@ async function readFlights(images) {
   return { flights: flights, note: String(parsed.note || "").slice(0, 300) };
 }
 
-// -- Upgrade summary texts, every 4 hours (Cron Trigger in wrangler.toml) --
-// For every approved user with a phone number on their record (phone, carrier
-// on approved_users/<id>, set in Admin → Users → Edit) and saved searches with
-// an alert on, asks seats.aero's upgrade tool (with the seat map sign-in) what
-// each search shows now, has Claude write a summary of what changed since the
-// last run, and texts it through the carrier's email-to-text gateway, as one
-// message. Verizon's picture-message gateway (vzwpix.com) bounced as "recipient
-// not found" on 2026-12-21, so Verizon uses its SMS gateway (vtext.com), which
-// may cut a long message short or split it.
-// Each user's last run is kept in SEATMAP_KV; their first run compares against
-// what the app last showed them (alertSeen). Admin → Upgrade data → Send texts
-// now runs the same job on demand (POST /upgrade-summary-run {passcode}).
+// -- Upgrade summary emails, every 4 hours (Cron Trigger in wrangler.toml) --
+// For every approved user who chose Email under Alert settings (alertDelivery
+// "email" on saved_searches/<id>) and has saved searches with an alert on, asks
+// seats.aero's upgrade tool (with the seat map sign-in) what each search shows
+// now, has Claude write a summary of what changed since the last run, and
+// emails it to the address on their approved_users record. Each user's last
+// run is kept in SEATMAP_KV; their first run compares against what the app
+// last showed them (alertSeen). Admin → Upgrade data → Send emails now runs
+// the same job on demand (POST /upgrade-summary-run {passcode}).
 addEventListener("scheduled", function(event) {
   event.waitUntil(upgradeSummary().then(function(results) {
     results.forEach(function(r){ console.log("Upgrade summary " + r.name + ": " + (r.sent ? "sent" : r.skipped || r.error)); });
@@ -1048,10 +1034,6 @@ addEventListener("scheduled", function(event) {
 });
 
 var REGION_URL = "https://raw.githubusercontent.com/ErikHardin/flights/main/airport_regions.json";
-var MMS_GATEWAYS = {
-  verizon:"@vtext.com", att:"@mms.att.net", tmobile:"@tmomail.net", sprint:"@pm.sprint.com",
-  boost:"@myboostmobile.com", cricket:"@mms.cricketwireless.net", metro:"@mymetropcs.com", uscellular:"@mms.uscc.net"
-};
 
 function fsValue(f) {
   if (!f) return undefined;
@@ -1061,20 +1043,14 @@ function fsValue(f) {
   return undefined;
 }
 
-function textAddressFor(phone, carrier) {
-  var digits = String(phone || "").replace(/\D/g, "");
-  if (digits.length === 11 && digits.charAt(0) === "1") digits = digits.slice(1);
-  var gw = MMS_GATEWAYS[carrier || "verizon"];
-  return digits.length === 10 && gw ? digits + gw : "";
-}
-
 async function savedSearchesFor(userId) {
   var rec = await (await fetch(FIRESTORE + "saved_searches/" + encodeURIComponent(userId) + "?key=" + FIREBASE_KEY)).json();
   var f = rec.fields || {};
   var searches = [], seen = {};
   try { searches = JSON.parse(fsValue(f.searches) || "[]"); } catch (e) {}
   try { seen = JSON.parse(fsValue(f.alertSeen) || "{}"); } catch (e) {}
-  return { searches: searches.filter(function(s){ return s && s.alert && s.params; }), seen: seen, min: fsValue(f.alertMin) || 1 };
+  return { searches: searches.filter(function(s){ return s && s.alert && s.params; }), seen: seen, min: fsValue(f.alertMin) || 1,
+           email: fsValue(f.alertDelivery) === "email" };
 }
 
 function addDays(iso, n) {
@@ -1112,8 +1088,8 @@ async function legFlights(token, leg, countryOf) {
   return { flights: out, truncated: truncated };
 }
 
-// Runs the job for every user with a phone and alerted searches. Returns one
-// line per user: { name, sent } or { name, skipped } or { name, error }.
+// Runs the job for every user who chose Email. Returns one line per such user:
+// { name, sent } or { name, skipped } or { name, error }.
 async function upgradeSummary() {
   var token = await seatmapAccessToken(false);
   if (!token) throw new Error("seats.aero is not connected (Admin → Upgrade data → Connect seat maps)");
@@ -1121,8 +1097,8 @@ async function upgradeSummary() {
   var users = ((await res.json()).documents || []).map(function(d) {
     var f = d.fields || {};
     return { id: d.name.split("/").pop(), name: ((fsValue(f.firstName) || "") + " " + (fsValue(f.lastName) || "")).trim(),
-             to: textAddressFor(fsValue(f.phone), fsValue(f.carrier)) };
-  }).filter(function(u){ return u.to; });
+             to: String(fsValue(f.email) || "").trim() };
+  }).filter(function(u){ return u.to.indexOf("@") > 0; });
 
   var regions = {};
   try { regions = await (await fetch(REGION_URL)).json(); } catch (e) {}
@@ -1132,7 +1108,10 @@ async function upgradeSummary() {
 
   var results = [];
   for (var u = 0; u < users.length; u++) {
-    try { results.push(Object.assign({ name: users[u].name }, await summaryForUser(users[u], token, countryOf))); }
+    try {
+      var r = await summaryForUser(users[u], token, countryOf);
+      if (r) results.push(Object.assign({ name: users[u].name }, r));
+    }
     catch (err) { results.push({ name: users[u].name, error: err.message }); }
   }
   return results;
@@ -1140,6 +1119,7 @@ async function upgradeSummary() {
 
 async function summaryForUser(user, token, countryOf) {
   var saved = await savedSearchesFor(user.id);
+  if (!saved.email) return null;            // emails are off for them
   if (!saved.searches.length) return { skipped: "no saved searches with an alert on" };
   var kvKey = "upgrade-summary:last:" + user.id;
   var last = (await SEATMAP_KV.get(kvKey, "json")) || null;
@@ -1182,21 +1162,21 @@ async function summaryForUser(user, token, countryOf) {
     method: "POST",
     headers: { "Authorization": "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ from: "support@ech-technicalsolutions.com", to: [user.to],
-                           subject: "Upgrade check", text: text.slice(0, 4000) })
+                           subject: "Upgrade check " + new Date().toISOString().slice(5, 10).replace("-", "/"), text: text })
   });
-  if (!res.ok) throw new Error("text failed: " + res.status + " " + (await res.text()).slice(0, 200));
-  // Only remember this run once the text has gone, so a failed send is retried.
+  if (!res.ok) throw new Error("email failed: " + res.status + " " + (await res.text()).slice(0, 200));
+  // Only remember this run once the email has gone, so a failed send is retried.
   await SEATMAP_KV.put(kvKey, JSON.stringify(now));
   return { sent: true, searches: report.length };
 }
 
 async function claudeSummary(report) {
-  var system = "You write a plain-text phone text summarising United upgrade space on a traveller's saved searches. " +
+  var system = "You write a plain-text email summarising United upgrade space on a traveller's saved searches. " +
     "Keys read class|date|flight|from|to. Lead with what changed since the last check (new_since_last, gone_since_last); " +
     "say plainly when nothing changed. Then list each search: its name, then per leg the flights with seats, " +
     "e.g. 'UA70 EWR-AMS 1/14 (9)'. Group flights compactly, use short dates like 2/24, and say when a leg has none. " +
-    "Mention errors or truncated results in a few words. No markdown, no emoji, under 1200 characters. " +
-    "Start with 'Upgrade check " + new Date().toISOString().slice(5, 10).replace("-", "/") + "'.";
+    "Mention errors or truncated results in a few words. No markdown, no emoji, no greeting or sign-off; " +
+    "start with the changes.";
   var r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_KEY, "anthropic-version": "2026-10-21" },

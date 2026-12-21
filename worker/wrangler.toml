@@ -15,7 +15,8 @@ keep_vars = true
 binding = "SEATMAP_KV"
 id = "4a7685967ce54f5797efff3f4317d99a"
 
-# Texts each user with a phone on their record a summary of upgrade space on
-# their alerted saved searches (Admin → Upgrade data → Send texts now runs it too).
+# Emails each user who chose Email under Alert settings a summary of upgrade
+# space on their alerted saved searches (Admin → Upgrade data → Send emails now
+# runs it too).
 [triggers]
 crons = ["0 */4 * * *"]
