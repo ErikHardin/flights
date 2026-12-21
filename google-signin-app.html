@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Signing in…</title>
+<style>body{font:16px -apple-system,sans-serif;text-align:center;padding:80px 20px;color:#4a5568}a{color:#3b82c4;font-weight:600}@media(prefers-color-scheme:dark){body{background:#1b1b1d;color:#b4b4b8}}</style></head>
+<body><p>Signing in…</p><p><a id="go" href="./">Return to the app</a></p>
+<script>
+// Google returns here for the iPhone app, whose sign-in sheet is waiting for this address.
+var to = "hardinflights://google-signin" + location.search;
+document.getElementById("go").href = to;
+location.replace(to);
+</script></body></html>
