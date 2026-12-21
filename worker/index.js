@@ -1043,7 +1043,7 @@ async function readFlights(images) {
   return { flights: flights, note: String(parsed.note || "").slice(0, 300) };
 }
 
-// -- Upgrade summary emails, every 4 hours (Cron Trigger in wrangler.toml) --
+// -- Upgrade summary emails, 8 AM, 12 PM, 4 PM and 8 PM Mountain (Cron Trigger in wrangler.toml) --
 // For every approved user who chose Email under Alert settings (alertDelivery
 // "email" on saved_searches/<id>) and has saved searches with an alert on, asks
 // seats.aero's upgrade tool (with the seat map sign-in) what each search shows
@@ -1052,7 +1052,17 @@ async function readFlights(images) {
 // run is kept in SEATMAP_KV; their first run compares against what the app
 // last showed them (alertSeen). Admin → Upgrade data → Send emails now runs
 // the same job on demand (POST /upgrade-summary-run {passcode}).
+// The Cron Trigger fires every hour (Cloudflare schedules in UTC); this sends
+// only at SEND_HOURS in EMAIL_TIME_ZONE, so the times hold through daylight saving.
+var SEND_HOURS = [8, 12, 16, 20];
+
+function localHour(d) {
+  return parseInt(new Intl.DateTimeFormat("en-US", { timeZone: EMAIL_TIME_ZONE, hour: "numeric", hourCycle: "h23" }).format(d), 10) % 24;
+}
+
 addEventListener("scheduled", function(event) {
+  var at = new Date(event.scheduledTime || Date.now());
+  if (SEND_HOURS.indexOf(localHour(at)) < 0) return;
   event.waitUntil(upgradeSummary().then(function(results) {
     results.forEach(function(r){ console.log("Upgrade summary " + r.name + ": " + (r.sent ? "sent" : r.skipped || r.error)); });
   }).catch(function(err){ console.error("Upgrade summary failed:", err.message); }));

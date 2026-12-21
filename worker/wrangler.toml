@@ -17,6 +17,7 @@ id = "4a7685967ce54f5797efff3f4317d99a"
 
 # Emails each user who chose Email under Alert settings a summary of upgrade
 # space on their alerted saved searches (Admin → Upgrade data → Send emails now
-# runs it too).
+# runs it too). Fires hourly; the Worker sends only at 8 AM, 12 PM, 4 PM and
+# 8 PM Mountain (SEND_HOURS, EMAIL_TIME_ZONE), so daylight saving can't shift it.
 [triggers]
-crons = ["0 */4 * * *"]
+crons = ["0 * * * *"]
