@@ -1422,9 +1422,6 @@ function summaryHtml(report, overview, when) {
 
   h += '<tr><td class="pad" style="padding:28px">' +
     '<a href="' + APP_URL + '" style="display:inline-block;background:' + BLUE + ';color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:11px 20px;border-radius:8px">Open the app</a>' +
-    '<div style="font-size:12px;color:' + MUTED + ';line-height:1.6;margin-top:18px;border-top:1px solid ' + LINE + ';padding-top:14px">' +
-      'Live from seats.aero at the time above. Seat counts are cached and can lag United by a few hours. ' +
-      'You get this every 4 hours because you chose Email under UA Upgrades → Alert settings.</div>' +
     '</td></tr></table></td></tr></table></body></html>';
   return h;
 }
