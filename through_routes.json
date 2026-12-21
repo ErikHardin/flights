@@ -45,7 +45,7 @@
 "UA1695":[["DFW", "ORD", "EWR", 0]],
 "UA1703":[["IAD", "ORD", "LAS", 0]],
 "UA1729":[["EWR", "DEN", "PHX", 0]],
-"UA1732":[["BOS", "ORD", "LAS", 0]],
+"UA1732":[["BOS", "ORD", "LAS", 0], ["PHX", "ORD", "YYZ", 0]],
 "UA1734":[["BOS", "IAD", "LAX", 0], ["BOS", "IAD", "YVR", 0]],
 "UA1745":[["PHX", "DEN", "EWR", 0]],
 "UA1779":[["SAN", "ORD", "BOS", 0], ["SAN", "ORD", "IAD", 0]],
