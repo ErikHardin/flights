@@ -497,5 +497,7 @@ with what opened or closed since that user's last text.
   saved as `phone` and `carrier` on `approved_users/<id>`. Empty means no texts.
 - **Admin → Upgrade data → Upgrade texts → Send texts now** runs it on demand
   and lists who got a text, who was skipped and any errors.
-- Texts go through each carrier's picture-message gateway (Verizon
-  `vzwpix.com`), which delivers long messages whole.
+- Texts go through each carrier's email-to-text gateway as one message.
+  Verizon uses `vtext.com`: its picture-message gateway, `vzwpix.com`, bounced
+  as "recipient not found" on 2026-12-21, and Resend now suppresses that
+  address. `vtext.com` may cut a long summary short or split it.
