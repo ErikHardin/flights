@@ -447,7 +447,8 @@ a minimum number of seats for every alert. Email sends the scheduled summary
 described under [Upgrade summary emails](#upgrade-summary-emails).
 
 Everything is stored on the person's `saved_searches` record, beside their
-searches: `alertSeen`, `alertDelivery` (`app` or `email`) and `alertMin`, each
+searches: `alertSeen`, `alertDelivery` (`app` or `email`), `alertMin` and
+`alertTz` (the device's time zone when the settings were last saved), each
 written on its own field mask. Older records may still hold `alertPhone`,
 `alertCarrier`, `alertDaily` and `alertTexted` from when alerts were texted;
 nothing reads them now. The admin passcode has no account record, so its
@@ -465,16 +466,19 @@ window with fewer than 10 downloads shows a dash.
 
 ## Upgrade summary emails
 
-At 8 AM, 12 PM, 4 PM and 8 PM Mountain time the Worker emails each
+At 8 AM, 12 PM, 4 PM and 8 PM in each user's own time zone the Worker emails each
 approved user who chose **Email** under Alert settings a summary of upgrade
 space on their saved searches that have an alert on, to the email address on
 their `approved_users` record. It asks seats.aero's upgrade tool live, using
 the seat map sign-in (Admin → Upgrade data → Live seat maps), so it doesn't
 wait for a new CSV. Claude writes the summary, leading with what opened or
 closed since that user's last email. The Cron Trigger in
-`worker/wrangler.toml` fires hourly, since Cloudflare schedules in UTC; the
-Worker sends only at `SEND_HOURS` in `EMAIL_TIME_ZONE`, so daylight saving
-doesn't move it.
+`worker/wrangler.toml` fires hourly, since Cloudflare schedules in UTC; each
+run emails only the people for whom it's one of `SEND_HOURS` locally, so
+daylight saving doesn't move it. A user's time zone is `alertTz` on their
+`saved_searches` record, saved from their device whenever they save Alert
+settings; until then it's `EMAIL_TIME_ZONE` (Mountain time). The subject shows
+the time in their zone.
 
 - The email is HTML with a plain-text copy. Its subject is "UA Upgrade Update"
   with the date and time in `EMAIL_TIME_ZONE` (`worker/index.js`, Mountain

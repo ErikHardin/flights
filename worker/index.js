@@ -1043,7 +1043,7 @@ async function readFlights(images) {
   return { flights: flights, note: String(parsed.note || "").slice(0, 300) };
 }
 
-// -- Upgrade summary emails, 8 AM, 12 PM, 4 PM and 8 PM Mountain (Cron Trigger in wrangler.toml) --
+// -- Upgrade summary emails, 8 AM, 12 PM, 4 PM and 8 PM in each user's time zone (Cron Trigger in wrangler.toml) --
 // For every approved user who chose Email under Alert settings (alertDelivery
 // "email" on saved_searches/<id>) and has saved searches with an alert on, asks
 // seats.aero's upgrade tool (with the seat map sign-in) what each search shows
@@ -1052,18 +1052,19 @@ async function readFlights(images) {
 // run is kept in SEATMAP_KV; their first run compares against what the app
 // last showed them (alertSeen). Admin → Upgrade data → Send emails now runs
 // the same job on demand (POST /upgrade-summary-run {passcode}).
-// The Cron Trigger fires every hour (Cloudflare schedules in UTC); this sends
-// only at SEND_HOURS in EMAIL_TIME_ZONE, so the times hold through daylight saving.
+// The Cron Trigger fires every hour (Cloudflare schedules in UTC). Each run
+// emails only the people for whom it is one of SEND_HOURS in their own time
+// zone (alertTz, saved from their device with Alert settings; Mountain time
+// until they save), so the times hold through daylight saving too.
 var SEND_HOURS = [8, 12, 16, 20];
 
-function localHour(d) {
-  return parseInt(new Intl.DateTimeFormat("en-US", { timeZone: EMAIL_TIME_ZONE, hour: "numeric", hourCycle: "h23" }).format(d), 10) % 24;
+function localHour(d, zone) {
+  return parseInt(new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", hourCycle: "h23" }).format(d), 10) % 24;
 }
 
 addEventListener("scheduled", function(event) {
   var at = new Date(event.scheduledTime || Date.now());
-  if (SEND_HOURS.indexOf(localHour(at)) < 0) return;
-  event.waitUntil(upgradeSummary().then(function(results) {
+  event.waitUntil(upgradeSummary(at).then(function(results) {
     results.forEach(function(r){ console.log("Upgrade summary " + r.name + ": " + (r.sent ? "sent" : r.skipped || r.error)); });
   }).catch(function(err){ console.error("Upgrade summary failed:", err.message); }));
 });
@@ -1078,6 +1079,12 @@ function fsValue(f) {
   return undefined;
 }
 
+// A time zone Intl knows, else Mountain time.
+function validZone(zone) {
+  if (zone) { try { new Intl.DateTimeFormat("en-US", { timeZone: zone }); return zone; } catch (e) {} }
+  return EMAIL_TIME_ZONE;
+}
+
 async function savedSearchesFor(userId) {
   var rec = await (await fetch(FIRESTORE + "saved_searches/" + encodeURIComponent(userId) + "?key=" + FIREBASE_KEY)).json();
   var f = rec.fields || {};
@@ -1085,7 +1092,7 @@ async function savedSearchesFor(userId) {
   try { searches = JSON.parse(fsValue(f.searches) || "[]"); } catch (e) {}
   try { seen = JSON.parse(fsValue(f.alertSeen) || "{}"); } catch (e) {}
   return { searches: searches.filter(function(s){ return s && s.alert && s.params; }), seen: seen, min: fsValue(f.alertMin) || 1,
-           email: fsValue(f.alertDelivery) === "email" };
+           email: fsValue(f.alertDelivery) === "email", tz: validZone(fsValue(f.alertTz)) };
 }
 
 function addDays(iso, n) {
@@ -1123,11 +1130,12 @@ async function legFlights(token, leg, countryOf) {
   return { flights: out, truncated: truncated };
 }
 
-// Runs the job for every user who chose Email. Returns one line per such user:
-// { name, sent } or { name, skipped } or { name, error }.
-async function upgradeSummary() {
-  var token = await seatmapAccessToken(false);
-  if (!token) throw new Error("seats.aero is not connected (Admin → Upgrade data → Connect seat maps)");
+// Runs the job for every user who chose Email or, given `at` (a scheduled
+// run), only those for whom `at` is one of SEND_HOURS in their time zone.
+// Returns one line per user it ran for: { name, sent } or { name, skipped }
+// or { name, error }. Users are worked out first, so an hour when nobody is
+// due costs a couple of Firestore reads and nothing more.
+async function upgradeSummary(at) {
   var res = await fetch(FIRESTORE + "approved_users?pageSize=300&key=" + FIREBASE_KEY);
   var users = ((await res.json()).documents || []).map(function(d) {
     var f = d.fields || {};
@@ -1135,6 +1143,20 @@ async function upgradeSummary() {
              to: String(fsValue(f.email) || "").trim() };
   }).filter(function(u){ return u.to.indexOf("@") > 0; });
 
+  var due = [], results = [];
+  for (var u = 0; u < users.length; u++) {
+    try {
+      var saved = await savedSearchesFor(users[u].id);
+      if (!saved.email) continue;                                    // emails are off for them
+      if (at && SEND_HOURS.indexOf(localHour(at, saved.tz)) < 0) continue;
+      if (!saved.searches.length) { results.push({ name: users[u].name, skipped: "no saved searches with an alert on" }); continue; }
+      due.push({ user: users[u], saved: saved });
+    } catch (err) { results.push({ name: users[u].name, error: err.message }); }
+  }
+  if (!due.length) return results;
+
+  var token = await seatmapAccessToken(false);
+  if (!token) throw new Error("seats.aero is not connected (Admin → Upgrade data → Connect seat maps)");
   var regions = {};
   try { regions = await (await fetch(REGION_URL)).json(); } catch (e) {}
   var country = {};
@@ -1142,21 +1164,14 @@ async function upgradeSummary() {
   var countryOf = function(c){ return country[c] || null; };
   var times = await flightTimesSource();
 
-  var results = [];
-  for (var u = 0; u < users.length; u++) {
-    try {
-      var r = await summaryForUser(users[u], token, countryOf, times);
-      if (r) results.push(Object.assign({ name: users[u].name }, r));
-    }
-    catch (err) { results.push({ name: users[u].name, error: err.message }); }
+  for (var d = 0; d < due.length; d++) {
+    try { results.push(Object.assign({ name: due[d].user.name }, await summaryForUser(due[d].user, due[d].saved, token, countryOf, times))); }
+    catch (err) { results.push({ name: due[d].user.name, error: err.message }); }
   }
   return results;
 }
 
-async function summaryForUser(user, token, countryOf, times) {
-  var saved = await savedSearchesFor(user.id);
-  if (!saved.email) return null;            // emails are off for them
-  if (!saved.searches.length) return { skipped: "no saved searches with an alert on" };
+async function summaryForUser(user, saved, token, countryOf, times) {
   var kvKey = "upgrade-summary:last:" + user.id;
   var last = (await SEATMAP_KV.get(kvKey, "json")) || null;
   var now = {}, report = [];
@@ -1201,7 +1216,7 @@ async function summaryForUser(user, token, countryOf, times) {
     Object.keys(e.legs).forEach(function(l){ e.legs[l].flights.forEach(function(f){ keys.push(f.key); }); });
     keys.forEach(function(k){ var t = times(k); if (t) e.times[k] = t; });
   });
-  var when = emailTime(new Date());
+  var when = emailTime(new Date(), saved.tz);
   var overview = report.map(fallbackOverview);
   try {
     var written = await claudeOverview(report);
@@ -1223,14 +1238,14 @@ async function summaryForUser(user, token, countryOf, times) {
 // ── The summary email ──
 // Laid out here from the data, so it looks the same every time; Claude writes
 // a sentence or two per search for the boxes at the top (with a plain fallback).
-var EMAIL_TIME_ZONE = "America/Denver";
+var EMAIL_TIME_ZONE = "America/Denver";   // for anyone who has no alertTz saved yet
 var APP_URL = "https://ech-technicalsolutions.com/flights/";
 var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 var DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
-function emailTime(d) {
+function emailTime(d, zone) {
   try {
-    return new Intl.DateTimeFormat("en-US", { timeZone: EMAIL_TIME_ZONE, month: "short", day: "numeric", year: "numeric",
+    return new Intl.DateTimeFormat("en-US", { timeZone: zone || EMAIL_TIME_ZONE, month: "short", day: "numeric", year: "numeric",
                                               hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(d);
   } catch (e) { return d.toISOString().slice(0, 16).replace("T", " ") + " UTC"; }
 }
