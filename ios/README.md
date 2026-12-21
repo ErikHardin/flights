@@ -27,9 +27,18 @@ under `ios/` need one.
    - **Start condition**: branch changes on `main`, and under **Files and
      Folders** limit it to `ios/`. The upgrade data is committed to this repo
      several times a day; without this, every data commit starts a build.
-   - **Actions**: Archive, iOS, with **TestFlight (Internal Testing Only)**.
-   - **Post-Actions**: TestFlight Internal Testing, with your tester group.
+   - **Actions**: Archive, iOS, with **Distribution Preparation** set to
+     **App Store Connect**. Don't pick *TestFlight (Internal Testing Only)*:
+     builds made that way can never go to external testers.
+   - **Post-Actions**: TestFlight Internal Testing, with your internal group,
+     and TestFlight External Testing, with your external group.
 4. Start a build. Xcode Cloud sets the build number itself.
+5. **External testers**: in App Store Connect, under **TestFlight → Test
+   Information**, fill in the beta app description, feedback email and
+   reviewer contact. Add a sign-in Apple's reviewer can use, and set a
+   privacy policy URL under **App Information**. The first build sent to an
+   external group goes through Beta App Review, which usually takes about a
+   day.
 
 ## Files
 
