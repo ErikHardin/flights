@@ -996,7 +996,14 @@
     .tabbar button.on i{filter:none;opacity:1}
     .home-hi{font-size:22px;font-weight:700;color:var(--text);margin:4px 4px 12px}
     .home-rec{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:none;border:none;border-top:1px solid var(--surface2);padding:9px 0;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text)}
-    .home-rec:first-of-type{border-top:none;padding-top:2px}
+    /* Swiped left, a recent search slides over its Delete button. */
+    .rec-row{position:relative;overflow:hidden;border-top:1px solid var(--surface2)}
+    .card-label+.rec-row{border-top:none}
+    .rec-row .home-rec{position:relative;border-top:none;background:var(--surface);transition:transform .18s;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+    .rec-row.drag .home-rec{transition:none}
+    .rec-row.open .home-rec{transform:translateX(-76px)}
+    .rec-del{position:absolute;top:0;right:0;bottom:0;width:76px;border:none;background:#dc2626;color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;visibility:hidden}
+    .rec-row.drag .rec-del,.rec-row.open .rec-del{visibility:visible}
     .home-rec b{font-size:13.5px;font-weight:600}
     .home-rec .what{font-size:12px;color:var(--grey-text)}
     .home-rec .when{flex:none;font-size:11px;color:var(--grey-light)}
@@ -1045,6 +1052,9 @@
     .dash-fn{font-family:'DM Mono',monospace;color:var(--text)}
     .dash-frt{display:flex;align-items:baseline;font-family:'DM Mono',monospace;font-size:10.5px;color:var(--text);min-width:0;white-space:nowrap}
     .dash-frt small{font-family:'DM Sans',sans-serif;color:var(--grey-light);font-size:9px;margin-left:3px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+    /* a taller tap area for the seat map link, with no change to the row */
+    .dash-frt small.dash-craft{padding:8px 0;margin-top:-8px;margin-bottom:-8px}
+    .dash-craft .craft-link{padding:8px 0}
     /* the time always shows whole; the plane type gives way first */
     .dash-frt small.dash-ft{flex:none;font-size:8.5px;color:var(--grey-text);letter-spacing:-.01em}
     .dash-fs{display:flex;gap:3px}
@@ -1120,7 +1130,7 @@
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Home</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Your starting point. If you track miles in Million Miler, your progress shows at the top; tap it to open Million Miler. Below that, the Upgrade dashboard runs every saved UA Upgrades search &mdash; yours and the ones shared with you &mdash; against the latest upgrade data, and shows how many flights are open and what&rsquo;s new since you last looked. Tap a search to see its flights or cities, and Open in UA Upgrades to go to the full search. Recent lists your last few award searches; tap one to fill in the Search form with it.
+      Your starting point. If you track miles in Million Miler, your progress shows at the top; tap it to open Million Miler. Below that, the Upgrade dashboard runs every saved UA Upgrades search &mdash; yours and the ones shared with you &mdash; against the latest upgrade data, and shows how many flights are open and what&rsquo;s new since you last looked. Tap a search to see its flights or cities, and Open in UA Upgrades to go to the full search. Recent lists your last few award searches; tap one to fill in the Search form with it, or swipe it left to delete it.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Search</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
@@ -11517,6 +11527,46 @@ function recallRecent(i){
   renderProgramChips(); updateRouteSummary();
   setMode("region");
 }
+function deleteRecent(i){
+  var list=loadRecent(); list.splice(i,1);
+  try{ localStorage.setItem(recentKey(),JSON.stringify(list)); }catch(e){}
+  renderHome();
+}
+// Swipe a recent search left to show its Delete button; swipe right, or tap the
+// row, to hide it. A vertical drag stays a scroll (touch-action: pan-y).
+var REC_DEL_W=76, recSwiped=false;   // recSwiped: the last press moved or closed a row, so its click does nothing
+function recSwipeStart(e,btn){
+  recSwiped=false;
+  if(e.button) return;
+  var row=btn.parentNode, x0=e.clientX, from=row.classList.contains("open")?-REC_DEL_W:0, x=from;
+  document.querySelectorAll(".rec-row.open").forEach(function(o){ if(o!==row) o.classList.remove("open"); });
+  var move=function(ev){
+    if(ev.pointerId!==e.pointerId) return;
+    var dx=ev.clientX-x0;
+    if(!recSwiped&&Math.abs(dx)<8) return;
+    recSwiped=true;
+    row.classList.add("drag");
+    x=Math.max(-REC_DEL_W,Math.min(0,from+dx));
+    btn.style.transform="translateX("+x+"px)";
+  };
+  var end=function(ev){
+    if(ev.pointerId!==e.pointerId) return;
+    document.removeEventListener("pointermove",move);
+    document.removeEventListener("pointerup",end);
+    document.removeEventListener("pointercancel",end);
+    row.classList.remove("drag");
+    btn.style.transform="";
+    if(ev.type==="pointerup"&&!recSwiped&&from<0){ recSwiped=true; x=0; }   // a tap on an open row closes it
+    if(recSwiped) row.classList.toggle("open",ev.type==="pointerup"?x<-REC_DEL_W/2:from<0);
+  };
+  document.addEventListener("pointermove",move);
+  document.addEventListener("pointerup",end);
+  document.addEventListener("pointercancel",end);
+}
+function recTap(i){
+  if(recSwiped){ recSwiped=false; return; }
+  recallRecent(i);
+}
 function homeWhen(ms){
   if(!ms) return "";
   var d=new Date(ms), now=new Date();
@@ -11544,7 +11594,8 @@ function renderHome(){
   var rows="";
   if(savedScope()) loadRecent().slice(0,4).forEach(function(r,i){
     var cab=(r.cabins||[]).map(function(c){ return {economy:"Eco",premium:"Prem",business:"Biz",first:"First"}[c]||c; }).join("+")||"Any cabin";
-    rows+='<button class="home-rec" onclick="recallRecent('+i+')"><div><b>'+escapeHTMLText(recentLabel(r))+'</b> <span class="what">· '+cab+'</span></div><span class="when">'+homeWhen(r.at)+'</span></button>';
+    rows+='<div class="rec-row"><button type="button" class="rec-del" onclick="deleteRecent('+i+')">Delete</button>'+
+      '<button type="button" class="home-rec" onpointerdown="recSwipeStart(event,this)" onclick="recTap('+i+')"><div><b>'+escapeHTMLText(recentLabel(r))+'</b> <span class="what">· '+cab+'</span></div><span class="when">'+homeWhen(r.at)+'</span></button></div>';
   });
   html+='<div class="card"><div class="card-label">Recent</div>'+(rows||'<div class="home-rec" style="cursor:default"><span class="what">Your recent searches will show here.</span></div>')+'</div>';
   el.innerHTML=html;
@@ -11597,18 +11648,14 @@ function homeSeatsHTML(f){
   }).join("");
 }
 
-// A dashboard flight number, tapped, opens the flight's live seat map as the
-// plane type does on UA Upgrades (not for legs of a through flight).
+// A dashboard plane type, tapped, opens the flight's live seat map as it does
+// on UA Upgrades (not live for legs of a through flight).
 function homeSeatMapCtx(f){ return f.via ? "" : seatmapCtx(f.flight, f.o, f.d, f.date); }
-function homeFlightNum(f){
-  var ctx=homeSeatMapCtx(f), n=escapeHTMLText(f.flight);
-  return ctx ? '<span class="craft-link" role="button" onclick="event.stopPropagation();'+seatMapCall(seatLayoutKey(f.aircraft), ctx)+'">'+n+'</span>' : n;
-}
 function homeFlightRow(f){
   var p=f.date.split("-"), md=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[1]-1]+" "+(+p[2]);
   var t=getFlightTimes(f.flight,f.o,f.d,f.date);
-  return '<div class="dash-fr"><span class="dash-fd">'+md+'</span><span class="dash-fn">'+homeFlightNum(f)+'</span>'+
-    '<span class="dash-frt">'+f.o+'→'+f.d+'<small>'+escapeHTMLText(String(f.aircraft||"").replace(/^Boeing |^Airbus /,""))+'</small>'+
+  return '<div class="dash-fr"><span class="dash-fd">'+md+'</span><span class="dash-fn">'+escapeHTMLText(f.flight)+'</span>'+
+    '<span class="dash-frt">'+f.o+'→'+f.d+'<small class="dash-craft">'+tileCraftHtml(escapeHTMLText(f.aircraft||""), homeSeatMapCtx(f))+'</small>'+
       (t?'<small class="dash-ft">'+fmt12(t.dep)+' → '+fmt12(t.arr)+'</small>':'')+'</span>'+
     '<span class="dash-fs">'+homeSeatsHTML(f)+'</span></div>';
 }
@@ -11769,7 +11816,7 @@ function homeTripCities(outF,backF,aRegion,bRegion,cls){
     return '<div class="trip-tile">'+
       '<div class="trip-tile-rt">'+f.o+'<span>→</span>'+f.d+'</div>'+
       '<div class="trip-tile-d">'+shortTripDate(f.date)+'</div>'+
-      '<div class="trip-tile-f">'+homeFlightNum(f)+' · '+tileCraftHtml(f.aircraft, homeSeatMapCtx(f))+'</div>'+
+      '<div class="trip-tile-f">'+escapeHTMLText(f.flight)+' · '+tileCraftHtml(f.aircraft, homeSeatMapCtx(f))+'</div>'+
       (times?'<div class="trip-tile-t">'+fmt12(times.dep)+' → '+fmt12(times.arr)+'</div>':'')+
       '<div class="trip-chips" style="grid-template-columns:repeat('+classes.length+',1fr)">'+classes.map(function(fc){
         var n=f.cls[fc]||0;
