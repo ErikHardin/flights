@@ -1189,7 +1189,7 @@ async function summaryForUser(user, token, countryOf) {
   var res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Authorization": "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: "AFSS Upgrades <support@ech-technicalsolutions.com>", to: [user.to],
+    body: JSON.stringify({ from: "Hardin Flights UA Upgrades <support@ech-technicalsolutions.com>", to: [user.to],
                            subject: "UA Upgrade Update " + when,
                            html: summaryHtml(report, overview, when), text: summaryText(report, overview, when) })
   });
