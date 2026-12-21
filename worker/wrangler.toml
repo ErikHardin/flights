@@ -11,6 +11,7 @@ keep_vars = true
 
 # Holds the seats.aero seat map sign-in (Admin → Connect seat maps) and a
 # short cache of seat maps, so one lookup serves everyone for a few minutes.
+# Also the log of emails sent (Admin → Email history).
 [[kv_namespaces]]
 binding = "SEATMAP_KV"
 id = "4a7685967ce54f5797efff3f4317d99a"
