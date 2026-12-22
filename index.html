@@ -1127,7 +1127,7 @@
       <li><strong>Odds</strong> &mdash; a forecast of whether upgrade space will open, for any dates, whether they are next week or two years out. Enter two airport codes and the dates you could travel, choose how many nearby dates to include (&plusmn;3 days unless you change it), pick a class, and you get the chance that class opens on at least one of those dates, plus the chance for any one date, per flight and per weekday, and all four classes side by side. Tap a flight number to see when space has shown up on it in the past. The number comes from how often space opened on that route in past periods of the same length, at the same time of year when there is enough history; a past departure only counts once a download was saved in the two weeks before it, since United loads most space close in. Any space already seen for your dates is listed under the number. When a pair forecasts nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region.</li>
     </ul>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:8px;">
-      <strong>Saved searches.</strong> Any of the three views can be saved: tap &starf; Save, name it, and it appears in the Saved drawer above the controls &mdash; tap a saved row to refill the form and re-run it. To check every setting of a save, rename it, change it or delete it, open the &#9662; menu and choose Edit Saved Searches. From there you can also share a save with other people who use the app: it shows for them under Shared with me, view only, and they can run it. Saves sync to your account, so they follow you between devices. A date range that starts on the day you saved it is kept as a rolling window and moves with you; a specific range is kept exactly.
+      <strong>Saved searches.</strong> Any of the three views can be saved: tap &starf; Save, name it, and it appears in the Saved drawer above the controls &mdash; tap a saved row to refill the form and re-run it. To check every setting of a save, rename it, change it or delete it, open the &#9662; menu and choose Edit Saved Searches. Once every date in a save has passed, it is deleted for you. From there you can also share a save with other people who use the app: it shows for them under Shared with me, view only, and they can run it. Saves sync to your account, so they follow you between devices. A date range that starts on the day you saved it is kept as a rolling window and moves with you; a specific range is kept exactly.
     </p>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
       <strong>Alerts.</strong> Tap the bell on a saved search to be told when new space turns up for it. New flights show in a New since your last visit card at the top of UA Upgrades and on Home; tap one to open its search, or Mark all seen. Under Alert settings choose in-app only or email, which sends a summary of your alerted searches to the email address on your account at 8 AM, 12 PM, 4 PM and 8 PM in your time zone, and the minimum number of seats worth telling you about.
@@ -6437,6 +6437,31 @@ function hydrateSavedSearches() {
   hydrateAlertState();
 }
 
+// The last day a saved search covers, or "" when it has no end: no dates, an
+// open-ended range, or a rolling one ("next 7 days").
+function savedLastDate(r) {
+  var p = r.params || {};
+  if (r.rolling !== null && r.rolling !== undefined) return "";
+  if (r.view === "hub")  return p.date ? shiftISODate(p.date, parseInt(p.window, 10) || 0) : "";
+  if (r.view === "odds") return p.end ? shiftISODate(p.end, parseInt(p.flex, 10) || 0) : "";
+  if (p.trip !== "rt") return p.dateTo || "";
+  return p.dateTo && p.backTo ? (p.dateTo > p.backTo ? p.dateTo : p.backTo) : "";
+}
+function savedPast(r) {
+  var last = savedLastDate(r);
+  return !!last && last < todayISO();
+}
+// Delete my searches whose dates have all passed, for the people they were
+// shared with too. Only run on the list just read from the account, so an old
+// copy on this device never overwrites it. True when any went.
+function dropPastSearches() {
+  var past = savedSearches.filter(savedPast);
+  if (!past.length) return false;
+  past.forEach(function(r){ if (r.shareId) ssDeleteDoc(r.shareId); });
+  savedSearches = savedSearches.filter(function(r){ return !savedPast(r); });
+  return true;
+}
+
 // fbSet only encodes scalars, so the list travels as one JSON string. Its own
 // collection rather than a field on approved_users: approved_users is
 // the admin's to write.
@@ -6459,7 +6484,8 @@ async function loadSavedSearches() {
     savedSearches = list;
     // Saves with the old USA button become North America → United States, once.
     var moved = list.filter(migrateUSARegion).length;
-    if (moved) persistSavedSearches();
+    var dropped = dropPastSearches();
+    if (moved || dropped) persistSavedSearches();
     else { cacheSavedSearches(); renderSavedDrawers(); }
   } catch(e) {
     savedLoaded = false;                          // transient — retry on next open
@@ -7220,6 +7246,7 @@ function ssPull() {
       if (JSON.stringify(sw) !== JSON.stringify(r.sharedWith || [])) { r.sharedWith = sw; changed = true; }
     });
     sharedSearches = got[1].filter(function(d){ return d.type === "search" && d.owner !== me; }).map(ssFromDoc)
+      .filter(function(r){ return !savedPast(r); })      // the owner's app deletes it when it next opens
       .sort(function(a, b){ return (b.updated || 0) - (a.updated || 0); });
     ssCacheShared();
     if (changed) persistSavedSearches(); else renderSavedDrawers();
@@ -11672,17 +11699,14 @@ function toggleHomeTripCity(key){
 }
 
 // Soonest first, by the first date the search covers. A search with no dates
-// goes below the dated ones, and one whose dates have all passed goes last.
+// goes below the dated ones.
 function homeSortKey(r,today){
-  var p=r.params||{}, from, to;
-  if(r.rolling!==null&&r.rolling!==undefined) from=to=today;
-  else if(r.view==="hub"){ from=p.date; to=p.date&&shiftISODate(p.date,parseInt(p.window,10)||0); }
-  else if(r.view==="odds"){ from=p.start; to=p.end&&shiftISODate(p.end,parseInt(p.flex,10)||0); }
-  else {
-    from=p.dateFrom||p.dateTo; to=p.dateTo;
-    if(p.trip==="rt"){ from=from||p.backFrom||p.backTo; to=p.backTo; }
-  }
-  return (to&&to<today?"2":from?"0":"1")+(from||"");
+  var p=r.params||{}, from;
+  if(r.rolling!==null&&r.rolling!==undefined) from=today;
+  else if(r.view==="hub") from=p.date;
+  else if(r.view==="odds") from=p.start;
+  else from=p.dateFrom||p.dateTo||(p.trip==="rt"?p.backFrom||p.backTo:"");
+  return from?"0"+from:"1";
 }
 function homeSorted(list,today){
   return list.map(function(r,i){ return { r:r, i:i, k:homeSortKey(r,today) }; })
@@ -11692,7 +11716,7 @@ function homeSorted(list,today){
 
 function homeDashboardHTML(){
   // Mine and the ones shared with me, soonest first.
-  var saved=homeSorted((savedSearches||[]).concat(sharedSearches||[]),todayISO());
+  var saved=homeSorted((savedSearches||[]).concat(sharedSearches||[]).filter(function(r){ return !savedPast(r); }),todayISO());
   var label='<div class="card-label">Upgrade dashboard</div>';
   if(!saved.length)
     return '<div class="card">'+label+'<div class="dash-none">Save a search in UA Upgrades (☆ Save) and what it finds shows here.</div></div>';
