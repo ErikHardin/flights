@@ -446,6 +446,8 @@
     .trip-city-code{font-family:'DM Mono',monospace;font-size:16px;font-weight:600;color:var(--text)}
     .trip-city-code span{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--grey-text);margin-left:8px}
     .trip-city-sub{font-size:11.5px;color:var(--grey-text);margin-top:2px}
+    .trip-city-cls{display:inline-block;white-space:nowrap;margin-left:8px}
+    .trip-city-cls b{color:var(--green)}
     .trip-city-ok{color:var(--green)}
     .trip-city-one{color:#b45309}
     [data-theme="dark"] .trip-city-one{color:#f0b44c}
@@ -1127,7 +1129,7 @@
       <li><strong>Odds</strong> &mdash; a forecast of whether upgrade space will open, for any dates, whether they are next week or two years out. Enter two airport codes and the dates you could travel, choose how many nearby dates to include (&plusmn;3 days unless you change it), pick a class, and you get the chance that class opens on at least one of those dates, plus the chance for any one date, per flight and per weekday, and all four classes side by side. Tap a flight number to see when space has shown up on it in the past. The number comes from how often space opened on that route in past periods of the same length, at the same time of year when there is enough history; a past departure only counts once a download was saved in the two weeks before it, since United loads most space close in. Any space already seen for your dates is listed under the number. When a pair forecasts nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region.</li>
     </ul>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:8px;">
-      <strong>Saved searches.</strong> Any of the three views can be saved: tap &starf; Save, name it, and it appears in the Saved drawer above the controls &mdash; tap a saved row to refill the form and re-run it. To check every setting of a save, rename it, change it or delete it, open the &#9662; menu and choose Edit Saved Searches. Once every date in a save has passed, it is deleted for you. From there you can also share a save with other people who use the app: it shows for them under Shared with me, view only, and they can run it. Saves sync to your account, so they follow you between devices. A date range that starts on the day you saved it is kept as a rolling window and moves with you; a specific range is kept exactly.
+      <strong>Saved searches.</strong> Any of the three views can be saved: tap &starf; Save, name it, and it appears in the Saved drawer above the controls, soonest dates first &mdash; tap a saved row to refill the form and re-run it. To check every setting of a save, rename it, change it or delete it, open the &#9662; menu and choose Edit Saved Searches. Once every date in a save has passed, it is deleted for you. From there you can also share a save with other people who use the app: it shows for them under Shared with me, view only, and they can run it. Saves sync to your account, so they follow you between devices. A date range that starts on the day you saved it is kept as a rolling window and moves with you; a specific range is kept exactly.
     </p>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
       <strong>Alerts.</strong> Tap the bell on a saved search to be told when new space turns up for it. New flights show in a New since your last visit card at the top of UA Upgrades and on Home; tap one to open its search, or Mark all seen. Under Alert settings choose in-app only or email, which sends a summary of your alerted searches to the email address on your account at 8 AM, 12 PM, 4 PM and 8 PM in your time zone, and the minimum number of seats worth telling you about.
@@ -6731,19 +6733,17 @@ function savedDrawerHTML(view) {
       '<span>Saved · '+(mine.length + theirs.length)+'</span>'+
       '<span class="saved-chev'+(open ? ' open' : '')+'">▾</span>'+
     '</div>'+
-    (open ? '<div class="saved-body">'+mine.map(function(r){
+    (open ? '<div class="saved-body">'+savedSorted(mine.concat(theirs), todayISO()).map(function(r){
+      // Shared with me: tap to run; the ▾ menu's Edit Saved Searches shows them in full.
+      if (theirs.indexOf(r) !== -1) return '<div class="saved-item" onclick="recallSearch(\''+r.id+'\')">'+
+        '<div><div class="saved-airports">'+escapeHTMLText(r.name)+'</div>'+
+        '<div class="saved-detail">From '+escapeHTMLText(ssShort(r.ownerName) || "someone")+' · '+savedSubtitle(r)+'</div></div>'+
+      '</div>';
       return '<div class="saved-item" onclick="recallSearch(\''+r.id+'\')">'+
         '<div><div class="saved-airports">'+r.name+'</div>'+
         '<div class="saved-detail">'+savedSubtitle(r)+'</div></div>'+
         '<div class="saved-actions">'+alertBellHTML(r)+
         '<div class="saved-del" onclick="deleteSavedSearch(event,\''+r.id+'\')">✕</div></div>'+
-      '</div>';
-    }).join("")+
-    // Shared with me: tap to run; the ▾ menu's Edit Saved Searches shows them in full.
-    theirs.map(function(r){
-      return '<div class="saved-item" onclick="recallSearch(\''+r.id+'\')">'+
-        '<div><div class="saved-airports">'+escapeHTMLText(r.name)+'</div>'+
-        '<div class="saved-detail">From '+escapeHTMLText(ssShort(r.ownerName) || "someone")+' · '+savedSubtitle(r)+'</div></div>'+
       '</div>';
     }).join("")+
     (currentUserId ? '' : '<div class="saved-detail" style="padding-top:8px">On this device only — no account signed in.</div>')+
@@ -6842,7 +6842,7 @@ function renderSavedManager() {
   SM_VIEWS.forEach(function(v){
     var mine = savedSearches.filter(function(r){ return r.view === v[0]; });
     if (!mine.length) return;
-    html += '<div class="ssm-grp">UA Upgrades · ' + v[1] + '</div>' + mine.map(function(r){
+    html += '<div class="ssm-grp">UA Upgrades · ' + v[1] + '</div>' + savedSorted(mine, todayISO()).map(function(r){
       return '<button type="button" class="ssm-item" onclick="openSavedEdit(\'' + r.id + '\')"><div>' +
         '<div class="ssm-name">' + smEsc(r.name) + (r.alert ? ' 🔔' : '') + '</div>' +
         (r.sharedWith && r.sharedWith.length ? '<div class="ssm-shared">Shared with ' + smEsc(ssPeople(r.sharedWith)) + '</div>' : '') +
@@ -6851,7 +6851,7 @@ function renderSavedManager() {
     }).join("");
   });
   if (sharedSearches.length) {
-    html += '<div class="ssm-grp">Shared with me · ' + sharedSearches.length + '</div>' + sharedSearches.map(function(r){
+    html += '<div class="ssm-grp">Shared with me · ' + sharedSearches.length + '</div>' + savedSorted(sharedSearches, todayISO()).map(function(r){
       return '<button type="button" class="ssm-item" onclick="openSharedView(\'' + r.id + '\')"><div>' +
         '<div class="ssm-name">' + smEsc(r.name) + '</div>' +
         '<div class="ssm-shared">From ' + smEsc(ssShort(r.ownerName) || "someone") + ' · ' + smOptLabel(SM_VIEWS, r.view) + '</div>' +
@@ -9596,6 +9596,16 @@ function toggleTripCity(key) {
   if (csvSearchShown) renderCSVResults();
 }
 
+// Flights with space in each searched class, "PZ 1 · RN 22", after a city's
+// out and back counts. Nothing when only one class is searched.
+function cityClassesHTML(flights, classes) {
+  if (classes.length < 2) return '';
+  return ' <span class="trip-city-cls">'+classes.map(function(fc){
+    var n = flights.filter(function(f){ return f.cls[fc]; }).length;
+    return n ? '<b>'+fc+' '+n+'</b>' : fc+' 0';
+  }).join(' · ')+'</span>';
+}
+
 function tripCityGroupsHTML(outF, backF, a, b, aRegion, bRegion, column, toggle) {
   if (bRegion) aRegion = false;   // group by one end only: the destination when it is a region
   var groups = {}, order = [];
@@ -9648,7 +9658,7 @@ function tripCityGroupsHTML(outF, backF, a, b, aRegion, bRegion, column, toggle)
     return '<div class="trip-city">'+
       '<div class="trip-city-h '+(ok ? 'ok' : 'wait')+'" onclick="toggleTripCity(\''+g.key+'\')">'+
         '<div><div class="trip-city-code">'+code+(name ? '<span>'+name+'</span>' : '')+'</div>'+
-        '<div class="trip-city-sub">'+status+' '+g.out.length+' out · '+g.back.length+' back</div></div>'+
+        '<div class="trip-city-sub">'+status+' '+g.out.length+' out · '+g.back.length+' back'+cityClassesHTML(g.out.concat(g.back), csvCardClasses())+'</div></div>'+
         '<span class="trip-city-chev">'+(open ? '▾' : '▸')+'</span>'+
       '</div>'+body+'</div>';
   }).join("");
@@ -11685,7 +11695,7 @@ function homeTripCities(outF,backF,aRegion,bRegion,cls){
     var status=ok?'<b class="trip-city-ok">✓ Both ways</b>':g.out.length?'<b class="trip-city-one">Out only</b>':'<b class="trip-city-one">Back only</b>';
     return '<div class="trip-city dash-city">'+
       '<div class="trip-city-h '+(ok?'ok':'wait')+'" role="button" aria-expanded="'+open+'" onclick="toggleHomeTripCity(\''+escapeHTMLText(g.key)+'\')">'+
-        '<div><div class="trip-city-code">'+code+'</div><div class="trip-city-sub">'+status+' '+g.out.length+' out · '+g.back.length+' back</div></div>'+
+        '<div><div class="trip-city-code">'+code+'</div><div class="trip-city-sub">'+status+' '+g.out.length+' out · '+g.back.length+' back'+cityClassesHTML(g.out.concat(g.back),classes)+'</div></div>'+
         '<span class="trip-city-chev">'+(open?'▾':'▸')+'</span></div>'+
       (open?'<div class="trip-cols trip-city-cols">'+column(g.out)+column(g.back)+'</div>':'')+
     '</div>';
@@ -11700,7 +11710,7 @@ function toggleHomeTripCity(key){
 
 // Soonest first, by the first date the search covers. A search with no dates
 // goes below the dated ones.
-function homeSortKey(r,today){
+function savedSortKey(r,today){
   var p=r.params||{}, from;
   if(r.rolling!==null&&r.rolling!==undefined) from=today;
   else if(r.view==="hub") from=p.date;
@@ -11708,15 +11718,15 @@ function homeSortKey(r,today){
   else from=p.dateFrom||p.dateTo||(p.trip==="rt"?p.backFrom||p.backTo:"");
   return from?"0"+from:"1";
 }
-function homeSorted(list,today){
-  return list.map(function(r,i){ return { r:r, i:i, k:homeSortKey(r,today) }; })
+function savedSorted(list,today){
+  return list.map(function(r,i){ return { r:r, i:i, k:savedSortKey(r,today) }; })
     .sort(function(a,b){ return a.k<b.k?-1:a.k>b.k?1:a.i-b.i; })
     .map(function(x){ return x.r; });
 }
 
 function homeDashboardHTML(){
   // Mine and the ones shared with me, soonest first.
-  var saved=homeSorted((savedSearches||[]).concat(sharedSearches||[]).filter(function(r){ return !savedPast(r); }),todayISO());
+  var saved=savedSorted((savedSearches||[]).concat(sharedSearches||[]).filter(function(r){ return !savedPast(r); }),todayISO());
   var label='<div class="card-label">Upgrade dashboard</div>';
   if(!saved.length)
     return '<div class="card">'+label+'<div class="dash-none">Save a search in UA Upgrades (☆ Save) and what it finds shows here.</div></div>';
