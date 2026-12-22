@@ -1111,7 +1111,7 @@
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Home</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Your starting point. If you track miles in Million Miler, your progress shows at the top; tap it to open Million Miler. Below that, the Upgrade dashboard runs every saved UA Upgrades search &mdash; yours and the ones shared with you &mdash; against the latest upgrade data, and shows how many flights are open and what&rsquo;s new since you last looked. Tap a search to see its flights or cities, and Open in UA Upgrades to go to the full search. Recent lists your last few award searches; tap one to fill in the Search form with it, or swipe it left to delete it.
+      Your starting point. If you track miles in Million Miler, your progress shows at the top; tap it to open Million Miler. Below that, the Upgrade dashboard runs every saved UA Upgrades search &mdash; yours and the ones shared with you &mdash; against the latest upgrade data, and shows how many flights are open and what&rsquo;s new since you last looked, with the soonest dates at the top. Tap a search to see its flights or cities, and Open in UA Upgrades to go to the full search. Recent lists your last few award searches; tap one to fill in the Search form with it, or swipe it left to delete it.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Search</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
@@ -11671,9 +11671,28 @@ function toggleHomeTripCity(key){
   if(csvSearchShown) renderCSVResults();
 }
 
+// Soonest first, by the first date the search covers. A search with no dates
+// goes below the dated ones, and one whose dates have all passed goes last.
+function homeSortKey(r,today){
+  var p=r.params||{}, from, to;
+  if(r.rolling!==null&&r.rolling!==undefined) from=to=today;
+  else if(r.view==="hub"){ from=p.date; to=p.date&&shiftISODate(p.date,parseInt(p.window,10)||0); }
+  else if(r.view==="odds"){ from=p.start; to=p.end&&shiftISODate(p.end,parseInt(p.flex,10)||0); }
+  else {
+    from=p.dateFrom||p.dateTo; to=p.dateTo;
+    if(p.trip==="rt"){ from=from||p.backFrom||p.backTo; to=p.backTo; }
+  }
+  return (to&&to<today?"2":from?"0":"1")+(from||"");
+}
+function homeSorted(list,today){
+  return list.map(function(r,i){ return { r:r, i:i, k:homeSortKey(r,today) }; })
+    .sort(function(a,b){ return a.k<b.k?-1:a.k>b.k?1:a.i-b.i; })
+    .map(function(x){ return x.r; });
+}
+
 function homeDashboardHTML(){
-  // Mine, then the ones shared with me (as the Saved drawer lists them).
-  var saved=(savedSearches||[]).concat(sharedSearches||[]);
+  // Mine and the ones shared with me, soonest first.
+  var saved=homeSorted((savedSearches||[]).concat(sharedSearches||[]),todayISO());
   var label='<div class="card-label">Upgrade dashboard</div>';
   if(!saved.length)
     return '<div class="card">'+label+'<div class="dash-none">Save a search in UA Upgrades (☆ Save) and what it finds shows here.</div></div>';
