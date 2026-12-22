@@ -8,6 +8,7 @@
 "UA1168":[["DFW", "IAD", "EWR", 0]],
 "UA1209":[["SLC", "ORD", "EWR", 0], ["YVR", "ORD", "EWR", 0]],
 "UA1210":[["BWI", "LAX", "SFO", 0]],
+"UA1228":[["RDU", "ORD", "DEN", 0]],
 "UA1237":[["MSP", "ORD", "IAD", 0]],
 "UA1260":[["SFO", "LAX", "AUS", 0]],
 "UA1282":[["SAT", "IAH", "IAD", 0]],
