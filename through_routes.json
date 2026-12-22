@@ -34,6 +34,7 @@
 "UA153":[["SGN", "HKG", "LAX", 0]],
 "UA1531":[["SNA", "SFO", "IAD", 0]],
 "UA1532":[["MSY", "IAH", "SFO", 0]],
+"UA1535":[["IAD", "IAH", "LAS", 0]],
 "UA1536":[["RDU", "EWR", "BOS", 0]],
 "UA1546":[["SMF", "LAX", "IAD", 0]],
 "UA1577":[["ATL", "ORD", "SFO", 0]],
