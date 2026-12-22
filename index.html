@@ -1520,7 +1520,7 @@
   <!-- BOTTOM TAB BAR + MORE SHEET -->
   <nav class="tabbar" id="tabBar" aria-label="Main">
     <div class="tabbar-in">
-      <button id="bar-home" class="tabbar-home" onclick="setMode('home')"><i>🏠</i>Home</button>
+      <button id="bar-home" class="tabbar-home" onclick="tapHome()"><i>🏠</i>Home</button>
       <div class="tabbar-grid">
         <button id="bar-region"    onclick="setMode('region')"><i>🔎</i>Search</button>
         <button id="bar-upgrades"  onclick="setMode('upgrades')"><i>⬆️</i>UA Upgrades</button>
@@ -11427,6 +11427,17 @@ function renderHome(){
   });
   html+='<div class="card"><div class="card-label">Recent</div>'+(rows||'<div class="home-rec" style="cursor:default"><span class="what">Your recent searches will show here.</span></div>')+'</div>';
   el.innerHTML=html;
+}
+
+// The Home button also reloads the upgrade data, so a tap shows whether a
+// refresh has been saved: the "As of" time changes with the new file.
+var homeReloading=false;
+async function tapHome(){
+  setMode("home");
+  if(homeReloading) return;
+  homeReloading=true;
+  await reloadUpgradeDataInPlace();   // logs its own errors, never throws
+  homeReloading=false;
 }
 
 // Home redraws whenever the upgrade data, regions, schedule or saved searches
