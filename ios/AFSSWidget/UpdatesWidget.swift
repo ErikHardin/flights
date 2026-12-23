@@ -16,7 +16,7 @@ struct UpdatesWidget: Widget {
             UpdatesView(entry: entry)
                 .containerBackground(Palette.background, for: .widget)
         }
-        .configurationDisplayName("Upgrade updates")
+        .configurationDisplayName("United Upgrades")
         .description("What opened and what went on your saved searches in the last 24 hours.")
         .supportedFamilies([.systemMedium])
         .contentMarginsDisabled()
@@ -102,7 +102,7 @@ struct UpdatesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Label("Upgrade updates", systemImage: "airplane")
+                Label("United Upgrades", systemImage: "airplane")
                     .font(.system(size: 12.5, weight: .bold))
                     .foregroundStyle(Palette.muted)
                 Spacer()

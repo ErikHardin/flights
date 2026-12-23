@@ -17,7 +17,7 @@ under `ios/` need one.
   it's opened and the data is over two hours old, and tries in the background
   when iOS allows. See `docs/upgrade-data.md`.
 
-- **Upgrade updates**, a medium Home Screen widget (iOS 17 or later): what opened
+- **United Upgrades**, a medium Home Screen widget (iOS 17 or later): what opened
   and what went on your alerted saved searches in the last 24 hours, newest
   first, three to a page. When nothing has changed, it lists how many flights
   have space on each search. It signs in through the app and asks the Worker for
