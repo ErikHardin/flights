@@ -3100,31 +3100,13 @@ function inSearchRegion(code, region) {
   var r = searchRegionOf(code);
   return r ? r === region : null;
 }
-// seats.aero searches by continent, so "USA" asks for North America and the
-// results are cut down to US airports afterwards.
 // How a region reads in a picker: USA carries its flag, as on the Search button.
 function regionLabel(region) { return region === "USA" ? "🇺🇸 USA" : region; }
-function apiRegion(region) { return region === "USA" ? "North America" : region; }
 
 function searchRegionOf(code) {
   code = (code || "").toUpperCase();
   return (AIRPORT_REGION && AIRPORT_REGION[code]) || REGION_BY_AIRPORT[code] || regionFromTimeZone(AIRPORT_TZ[code]) || null;
 }
-
-function getCountryAirports(countrySet){
-  if(!countrySet.size)return null;
-  var codes=[];
-  countrySet.forEach(function(c){
-    // United States is every US airport (airport_regions.json's 632), not the short list.
-    if(c==="United States"){codes=codes.concat(Array.from(US_AIRPORTS));return}
-    if(COUNTRY_AIRPORTS[c])codes=codes.concat(COUNTRY_AIRPORTS[c]);
-  });
-  return new Set(codes);
-}
-// A side with more airports than this (United States) is searched as its
-// region in one call and the results cut down to those airports, as the USA
-// button used to be, rather than one seats.aero call per airport.
-var COUNTRY_FAN_MAX = 40;
 
 // Airports serving the same city, for "you could fly out of LGA instead".
 // AIRPORT_CITIES is a display string, not a key, so it needs normalizing first:
@@ -3258,45 +3240,7 @@ function renderUpgradeCards(items){
   }).join("");
 }
 
-// ── Route search ──
-// Airport to airport, paged through every result. Called by runRegionSearch
-// when both sides of the Search tab are airports.
-async function runRouteSearch(origin,dest){
-  var startDate=document.getElementById("startDateRegion").value,endDate=document.getElementById("endDateRegion").value;
-  var programs=Array.from(selectedProgramsReg);
-  setLoading(true,"searchBtnRegion","Search");
-  try{
-    allResults=[];expandedCards.clear();clearPriceSummary();
-    for(var i=0;i<programs.length;i++){
-      if(searchCancelled)break;
-      var cabinArr=selectedCabinsRegion&&selectedCabinsRegion.size>0?Array.from(selectedCabinsRegion):[];
-      var cursor=0;var hasMore=true;
-      while(hasMore){
-        var params=new URLSearchParams({origin_airport:origin,destination_airport:dest,source:programs[i],include_trips:"true"});
-        if(cabinArr.length===1)params.set("cabin",cabinArr[0]);
-        else if(cabinArr.length>1)params.set("cabins",cabinArr.join(","));
-        if(startDate)params.set("start_date",startDate);
-        if(endDate)params.set("end_date",endDate);
-        if(cursor)params.set("cursor",cursor);
-        var res=await fetch(WORKER+"/availability?"+params);
-        if(!res.ok){hasMore=false;break;}
-        updateQuota(res);
-
-        var data=await res.json();
-        var rows=data.data||data.availability||[];
-        rows.forEach(function(r){if(!r.Source)r.Source=programs[i]});
-        allResults=allResults.concat(rows);
-        hasMore=data.hasMore||false;
-        cursor=data.cursor||0;
-        if(!hasMore||!cursor)break;
-      }
-    }
-    await finishSearch();
-  }catch(e){showError("Request failed.")}
-  finally{setLoading(false,"searchBtnRegion","Search")}
-}
-
-// ── Any program / My cards ──
+// ── What to search ──
 // The mileage programs to search: null means all of them.
 function searchSources(){
   if(searchBy==="any")return null;
@@ -3493,98 +3437,7 @@ async function runRegionSearch(){
               dests:sideAirports(destAP,selectedDestRegion,selectedDestCountries),
               sources:searchSources(),cards:searchBy==="cards"?pickedCards():null,
               cabins:Array.from(selectedCabinsRegion||[]),start:regionStart,end:regionEnd};
-  if(searchBy!=="programs")return runProgramSearch();
-  if(originAP&&destAP)return runRouteSearch(originAP,destAP);
-  var programs=Array.from(selectedProgramsReg);
-  // A typed airport stands in for that side's country list: one airport, and
-  // no region on that side.
-  var originAirports=originAP?new Set([originAP]):getCountryAirports(selectedOriginCountries);
-  var destAirports=destAP?new Set([destAP]):getCountryAirports(selectedDestCountries);
-  // The sides small enough to search airport by airport; a bigger one is filtered after a region call.
-  var originFan=originAirports&&originAirports.size<=COUNTRY_FAN_MAX?originAirports:null;
-  var destFan=destAirports&&destAirports.size<=COUNTRY_FAN_MAX?destAirports:null;
-  setLoading(true,"searchBtnRegion","Search");
-  try{
-    allResults=[];expandedCards.clear();clearPriceSummary();
-    var abortController = new AbortController();
-    window._searchAbort = abortController;
-    for(var i=0;i<programs.length;i++){
-      if(searchCancelled)break;
-      var cabinArrR=selectedCabinsRegion&&selectedCabinsRegion.size>0?Array.from(selectedCabinsRegion):[];
-      var baseParams=new URLSearchParams({source:programs[i],include_trips:"true"});
-      if(cabinArrR.length===1)baseParams.set("cabin",cabinArrR[0]);
-      else if(cabinArrR.length>1)baseParams.set("cabins",cabinArrR.join(","));
-      if(regionStart)baseParams.set("start_date",regionStart);
-      if(regionEnd)baseParams.set("end_date",regionEnd);
-
-      // Build list of search targets - per airport if countries selected, else per region
-      var searchTargets=[];
-      if(destFan&&destFan.size>0){
-        // One call per destination airport
-        destFan.forEach(function(ap){
-          var p=new URLSearchParams(baseParams);
-          if(originAP){
-            p.set("origin_airport",originAP);
-          } else if(originAirports&&originAirports.size>0){
-            // Use first origin airport if countries selected (too many calls otherwise)
-            p.set("origin_region",apiRegion(selectedOriginRegion)||"North America");
-          } else if(selectedOriginRegion){
-            p.set("origin_region",selectedOriginRegion);
-          }
-          p.set("destination_airport",ap);
-          searchTargets.push(p);
-        });
-      } else if(originFan&&originFan.size>0){
-        // One call per origin airport (only if the dest side isn't searched airport by airport)
-        originFan.forEach(function(ap){
-          var p=new URLSearchParams(baseParams);
-          p.set("origin_airport",ap);
-          if(selectedDestRegion)p.set("destination_region",apiRegion(selectedDestRegion));
-          searchTargets.push(p);
-        });
-      } else {
-        // Region-only call
-        var p=new URLSearchParams(baseParams);
-        if(selectedOriginRegion)p.set("origin_region",apiRegion(selectedOriginRegion));
-        if(selectedDestRegion)p.set("destination_region",apiRegion(selectedDestRegion));
-        searchTargets.push(p);
-      }
-
-      for(var t=0;t<searchTargets.length;t++){
-        if(searchCancelled)break;
-        if(t>0) await new Promise(function(r){setTimeout(r,500)}); // avoid rate limiting
-        var res;
-        try{res=await fetch(WORKER+"/availability?"+searchTargets[t],{signal:abortController.signal});}
-        catch(e){break;}
-        if(!res.ok){
-          if(res.status===429){showError("Rate limit reached. Please wait a moment and try again.");break;}
-          continue;
-        }
-        updateQuota(res);
-        var data=await res.json();
-        var rows=data.data||data.availability||[];
-        rows.forEach(function(r){if(!r.Source)r.Source=programs[i]});
-        rows.forEach(function(r){if(!r.Source)r.Source=programs[i]});
-        // Filter by origin countries if selected (to exclude Canada from North America etc)
-        if(originAirports&&originAirports.size>0){
-          rows=rows.filter(function(r){
-            var ro=(r.Route&&r.Route.OriginAirport)||r.OriginAirport||"";
-            return originAirports.has(ro);
-          });
-        }
-        // A destination side searched as its region (too many airports to call one by one): keep its airports.
-        if(destAirports&&!destFan){
-          rows=rows.filter(function(r){
-            return destAirports.has((r.Route&&r.Route.DestinationAirport)||r.DestinationAirport||"");
-          });
-        }
-        allResults=allResults.concat(rows);
-        document.getElementById("resultsCount").textContent="Loading... "+allResults.length;
-      }
-    }
-    await finishSearch();
-  }catch(e){showError("Request failed.")}
-  finally{setLoading(false,"searchBtnRegion","Search")}
+  return runProgramSearch();
 }
 
 // ── Filters ──
@@ -11479,7 +11332,7 @@ function renderSearchBy(){
   var picked=pickedCards(), main=" A region or country means its main airports.";
   document.getElementById("searchByNote").textContent=
     searchBy==="any" ? "Searches every mileage program."+main :
-    searchBy==="programs" ? "" :
+    searchBy==="programs" ? main.trim() :
     !picked.length ? "Pick the cards you have points on." :
     "Searches the "+searchSources().length+" programs "+picked.map(function(c){ return c.label; }).join(", ")+" transfer"+(picked.length>1?"":"s")+" to."+main;
 }
