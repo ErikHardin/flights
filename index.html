@@ -827,6 +827,8 @@
     .admin-log-top b{font-weight:600}
     .admin-log-when{font-size:11px;color:var(--grey-text);white-space:nowrap}
     .admin-log-d{font-size:12px;color:var(--grey-text);margin-top:2px}
+    .admin-log-d.err{color:#c0392b}
+    [data-theme="dark"] .admin-log-d.err{color:#f08a80}
     .admin-tag{font-size:10px;font-weight:600;color:var(--blue-dark);background:var(--blue-pale);padding:1px 6px;border-radius:10px;margin-right:6px;white-space:nowrap}
     .admin-msg{font-size:13px;color:var(--grey-text);text-align:center;padding:16px}
     .admin-msg.err{color:#c0392b}
@@ -1219,6 +1221,7 @@
       </div>
       <div class="admin-checked" id="adminDataChecked"></div>
     </div>
+    <div id="adminRuns"></div>
     <div>
       <div class="admin-label">Current data</div>
       <div id="adminDataSummary"><div class="admin-msg">Loading…</div></div>
@@ -1236,7 +1239,7 @@
       <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
         <div class="admin-row-s" style="font-size:13px;margin:0">Opens the data site in Safari. Make sure you're logged in, then tap <b>Share</b> &rarr; <b>Refresh Upgrades</b>. It downloads all four classes and saves them for everyone.</div>
         <a class="admin-btn primary" href="x-safari-https://seats.aero/pnpz" style="display:flex;align-items:center;justify-content:center;text-decoration:none;flex:none">Open data site in Safari</a>
-        <div class="admin-row-s" style="font-size:13px;margin:0">The Shortcut needs this key to save: in its <b>Get Contents of URL</b> step, add a second Text field named <b>key</b> and paste it there. Once is enough.</div>
+        <div class="admin-row-s" style="font-size:13px;margin:0">The Shortcut needs this key to save: in its <b>Get Contents of URL</b> step, add a second Text field named <b>key</b> and paste it there. Add a third named <b>trigger</b> with the text <b>shortcut</b>, so Recent runs can say it was the Shortcut. Once is enough.</div>
         <button class="admin-btn" style="flex:none" onclick="copyUploadKey(this)">Copy Shortcut key</button>
       </div>
     </div>
@@ -10329,6 +10332,7 @@ function renderAdminDataSummary(){
 // When the upgrade file was last committed, and how much the Odds history holds.
 function loadAdminDataStatus(){
   var last = document.getElementById("adminDataLast"), hist = document.getElementById("adminDataHist");
+  if(adminHistOpen.runs) loadAdminRuns();
   var a = fetchUpgradeDataDate()
     .then(function(at){
       last.textContent = at ? adminWhen(at)+" ("+adminAgo(at)+")" : "Couldn't check";
@@ -10373,6 +10377,7 @@ function renderAdmin(){
   var body = document.getElementById("adminBody");
   body.style.display = (adminView === "bonuses" || adminView === "data") ? "none" : "flex";
   if(adminView === "bonuses"){ renderBonusAdmin(); return; }
+  if(adminView === "data") renderAdminRuns();
   if(adminView === "data"){ loadSeatmapStatus(); return; }
   if(adminError){ body.innerHTML = '<div class="admin-msg err">'+adminEsc(adminError)+'</div>'; return; }
   if(!adminData){ body.innerHTML = '<div class="loading"><div class="spinner"></div>Loading…</div>'; return; }
@@ -10417,6 +10422,38 @@ function adminToggleHistory(key){
   adminHistOpen[key] = !adminHistOpen[key];
   renderAdmin();
   if(key === "emails" && adminHistOpen.emails) loadAdminEmails();
+  if(key === "runs" && adminHistOpen.runs) loadAdminRuns();
+}
+
+// ── Recent runs ──
+// The Worker logs each upgrade data save, and the app reports the ones that failed.
+var adminRuns = null;       // null while loading, "error", or the last 10, newest first
+var ADMIN_RUN_LABELS = { "app-open":"App opened", "app-background":"Background", "app-refresh":"Refresh now", shortcut:"Shortcut", hand:"Loaded by hand" };
+
+async function loadAdminRuns(){
+  try {
+    var res = await fetch(WORKER + "/update-runs", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(await googleCreds()) });
+    var data = await res.json();
+    if(!res.ok || !data.ok) throw new Error(data.error || ("HTTP " + res.status));
+    adminRuns = data.runs;
+  } catch(e){ console.error("Run log failed:", e); adminRuns = "error"; }
+  renderAdminRuns();
+}
+function renderAdminRuns(){
+  document.getElementById("adminRuns").innerHTML = adminHistory("runs", "Recent runs", "The last 10 updates and what started them", adminRunList(adminRuns));
+}
+function adminRunList(list){
+  if(list === "error") return '<div class="admin-msg err">Couldn\'t load the runs. Check the connection and try again.</div>';
+  if(!list) return '<div class="admin-msg">Loading…</div>';
+  if(!list.length) return '<div class="admin-msg">No runs yet.</div>';
+  return list.map(function(r){
+    var c = r.classes || [];
+    var what = r.error ? "Failed: " + withoutSource(r.error)
+             : c.length ? "Saved " + (c.length > 1 ? c.slice(0,-1).join(", ") + " and " : "") + c[c.length-1]
+             : r.classes ? "Saved" : "Saved before runs were labelled";
+    return '<div class="admin-log"><div class="admin-log-top"><b>'+(ADMIN_RUN_LABELS[r.trigger]||"Unknown")+'</b><div class="admin-log-when">'+adminEsc(adminWhen(r.at))+'</div></div>'+
+      '<div class="admin-log-d'+(r.error ? ' err' : '')+'">'+adminEsc(what)+'</div></div>';
+  }).join("");
 }
 
 // withName: the cross-user list says who searched, and taps through to them.

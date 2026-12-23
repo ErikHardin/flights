@@ -19,7 +19,8 @@
 //                        upgrade summary emails)
 //
 // SEATMAP_KV (a KV namespace bound in wrangler.toml) keeps the seats.aero seat
-// map sign-in, a short cache of seat maps and the log of emails sent.
+// map sign-in, a short cache of seat maps, the log of emails sent and the log of
+// upgrade data runs.
 
 var CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -154,13 +155,16 @@ async function handleRequest(request, ctx) {
     }
   }
 
-  // -- POST /update-csv {content, idToken or key} - commit fresh CSV to GitHub --
+  // -- POST /update-csv {content, idToken or key, trigger?} - commit fresh CSV to GitHub --
   if (path === "update-csv" && request.method === "POST") {
     try {
       var body = await request.json();
-      if (!(await uploadKeyOk(body.key)) && !(await isAdminRequest(body)))
+      var byKey = await uploadKeyOk(body.key);
+      if (!byKey && !(await isAdminRequest(body)))
         return jsonResponse({ ok: false, error: "Not allowed to save upgrade data. Sign in as the admin, or update the app or Shortcut." }, 401);
       var csvContent = body.content || "";
+      // Only the manual import signs in; the app and the Shortcut say who they are.
+      var trigger = byKey ? runTrigger(body.trigger) : "hand";
 
       // Get current file SHA (required for update)
       var shaRes = await fetch("https://api.github.com/repos/ErikHardin/flights/contents/PNPZ_Data_PZ.csv", {
@@ -193,13 +197,36 @@ async function handleRequest(request, ctx) {
       });
       var commitData = await commitRes.json();
       if (commitRes.status === 200 || commitRes.status === 201) {
+        // The commit's own time, so uploadRuns can tell which commits are logged.
+        await logRun({ trigger: trigger, at: commitData.commit && commitData.commit.committer && commitData.commit.committer.date,
+                       classes: RUN_CLASSES.filter(function(fc){ return csvContent.indexOf("," + fc) !== -1; }) });
         return new Response(JSON.stringify({ ok: true }), { headers: CORS_HEADERS });
       } else {
+        // The app reports its own failures (/update-run), this one included.
+        if (trigger.indexOf("app-") !== 0) await logRun({ trigger: trigger, error: "GitHub didn't save the file (HTTP " + commitRes.status + ")" });
         return new Response(JSON.stringify({ ok: false, error: commitData }), { status: 500, headers: CORS_HEADERS });
       }
     } catch(err) {
       return new Response(JSON.stringify({ ok: false, error: err.message }), { status: 502, headers: CORS_HEADERS });
     }
+  }
+
+  // -- POST /update-run {key, trigger, error} - the app reports a refresh that saved nothing --
+  if (path === "update-run" && request.method === "POST") {
+    var ur = {};
+    try { ur = await request.json(); } catch(e) {}
+    if (!(await uploadKeyOk(ur.key))) return jsonResponse({ ok: false, error: "Wrong upload key" }, 401);
+    await logRun({ trigger: runTrigger(ur.trigger), error: ur.error || "No reason given" });
+    return jsonResponse({ ok: true });
+  }
+
+  // -- POST /update-runs {idToken} - Admin → Upgrade data → Recent runs, newest first --
+  if (path === "update-runs" && request.method === "POST") {
+    var rs = {};
+    try { rs = await request.json(); } catch(e) {}
+    if (!(await isAdminRequest(rs))) return jsonResponse({ error: "Not signed in as the admin" }, 401);
+    try { return jsonResponse({ ok: true, runs: await uploadRuns() }); }
+    catch (err) { return jsonResponse({ ok: false, error: err.message }, 502); }
   }
 
   // -- POST /notify-registration - save an access request and email the admin --
@@ -566,7 +593,8 @@ async function isUserRequest(body) {
 
 // The iPhone app saves upgrade data in the background, and the Shortcut runs in
 // Safari, with nobody's Google sign-in at hand. Both send this key instead, which
-// only the admin can read and which does nothing but save upgrade data.
+// only the admin can read and which does nothing but save upgrade data and log
+// the runs that couldn't.
 async function uploadKey() {
   var key = await SEATMAP_KV.get("upload-key");
   if (!key) { key = randomToken(); await SEATMAP_KV.put("upload-key", key); }
@@ -860,6 +888,50 @@ async function emailLog(to) {
     cursor = page.list_complete ? null : page.cursor;
   } while (cursor && out.length < EMAIL_LOG_SHOWN);
   return out.slice(0, EMAIL_LOG_SHOWN);
+}
+
+// ── Upgrade data runs ──
+// One KV key per run, kept like the email log: newest first, all in the metadata.
+var RUN_LOG_PREFIX = "upgrade-run:";
+var RUNS_SHOWN = 10;
+var RUN_LOG_SECONDS = 90 * 24 * 60 * 60;
+var RUN_TRIGGERS = ["app-open", "app-background", "app-refresh", "shortcut"];
+var RUN_CLASSES = ["PZ", "PN", "RN", "IN"];
+
+// "" for the Shortcut or an app build that doesn't say.
+function runTrigger(t) { return RUN_TRIGGERS.indexOf(t) !== -1 ? t : ""; }
+
+// run: { trigger, at?, classes } for a save, { trigger, error } for a failure.
+// Never throws: a save that worked mustn't read as failed because of its log.
+async function logRun(run) {
+  try {
+    var at = new Date(run.at || Date.now());
+    var meta = { trigger: run.trigger, at: at.toISOString() };
+    if (run.error) meta.error = String(run.error).slice(0, 200);
+    else meta.classes = run.classes;
+    await SEATMAP_KV.put(RUN_LOG_PREFIX + String(1e13 - at.getTime()).padStart(13, "0") + ":" + randomToken().slice(0, 8), "",
+      { metadata: meta, expirationTtl: RUN_LOG_SECONDS });
+  } catch (e) { console.error("Run log failed:", e.message); }
+}
+
+// The newest runs. Until ten are logged, the saves from before the log fill in
+// from the file's commits, which have a time but not what started them.
+async function uploadRuns() {
+  var page = await SEATMAP_KV.list({ prefix: RUN_LOG_PREFIX, limit: RUNS_SHOWN });
+  var runs = page.keys.map(function(k){ return k.metadata; }).filter(Boolean);
+  if (runs.length >= RUNS_SHOWN) return runs;
+  try {
+    var res = await fetch("https://api.github.com/repos/ErikHardin/flights/commits?path=PNPZ_Data_PZ.csv&per_page=" + RUNS_SHOWN, {
+      headers: { "Authorization": "Bearer " + GITHUB_TOKEN, "Accept": "application/vnd.github+json", "User-Agent": "AFSS-App" }
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    var oldest = runs.length ? new Date(runs[runs.length - 1].at).getTime() : Infinity;
+    (await res.json()).forEach(function(c) {
+      var at = c.commit.committer.date;
+      if (new Date(at).getTime() < oldest) runs.push({ trigger: "", at: at });
+    });
+  } catch (e) { console.error("Older runs failed:", e.message); }
+  return runs.slice(0, RUNS_SHOWN);
 }
 
 function base64url(bytes) {
