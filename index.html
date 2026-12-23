@@ -890,8 +890,14 @@
     .sm-live{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;color:#16a34a;background:rgba(22,163,74,.12);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
     .sm-s.tap{cursor:pointer}
     .sm-s.sel{outline:2px solid var(--blue-dark);outline-offset:1px}
-    .sm-fees{font-size:12px;color:var(--text);margin:-2px 0 10px;line-height:1.5}
-    .sm-fees b{font-weight:600}
+    .sm-row.wall{margin-top:11px}
+    .sm-s.wall{position:relative}
+    .sm-s.wall::before{content:"";position:absolute;left:-2px;right:-2px;top:-7px;height:3px;background:#9ca3af}
+    .sm-chip i.sm-wall{width:14px;height:3px;border-radius:0;background:#9ca3af}
+    .sm-n.exit{position:relative}
+    .sm-n.exit::after{content:"EXIT";position:absolute;top:50%;right:100%;transform:translateY(-50%)}
+    .sm-n.exit:last-child::after{right:auto;left:100%}
+    .sm-n.exit::after,.sm-exit{font-family:'DM Sans',sans-serif;font-size:9px;font-weight:700;color:#ef4444}
     .sm-detail{position:sticky;bottom:calc(-16px - var(--safe-bottom));margin:10px -14px calc(-16px - var(--safe-bottom));padding:10px 14px calc(10px + var(--safe-bottom));background:var(--surface);border-top:1px solid var(--border);font-size:13px;color:var(--text)}
     .sm-link{background:none;border:none;padding:0;font-family:'DM Sans',sans-serif;font-size:11px;color:var(--blue-dark);text-decoration:underline;cursor:pointer}
 
@@ -11075,6 +11081,7 @@ var SEATMAP_FALLBACK = {
 var seatmapMemo = {};   // ctx|cabin -> {data, at}; kept 15 minutes, like the proxy
 var SEATMAP_MEMO_MS = 15 * 60 * 1000;
 var liveSeats = {};   // seat number -> its group, for tap-for-details
+var liveBulkheads = {};   // the open map's likely bulkhead seats
 
 function seatFeeText(g) {
   if (!g.selection_fee) return "";
@@ -11090,6 +11097,7 @@ function showSeatDetail(sn, el) {
   if (g.window) bits.push("window");
   if (g.aisle) bits.push("aisle");
   if (g.exit) bits.push("exit row");
+  if (liveBulkheads[sn]) bits.push("likely bulkhead");
   if (g.selection_fee) bits.push(seatFeeText(g) + " seat fee");
   box.innerHTML = '<b>' + sn + '</b> · ' + bits.join(" · ");
 }
@@ -11200,6 +11208,47 @@ function seatmapLetterPattern(letters, flags) {
   return out;
 }
 
+// A letter's usual position. Narrower rows at the tail give a few seats different
+// flags (a 3-4-3 cabin's A becomes an aisle seat), so a flag needs a quarter of the rows.
+function seatmapUsualFlags(flags) {
+  var out = {};
+  Object.keys(flags).forEach(function(L) {
+    var f = flags[L];
+    out[L] = { aisle: f.aisle >= f.count / 4, window: f.window >= f.count / 4 };
+  });
+  return out;
+}
+
+// The seats that probably have a wall in front, as { "31A": true }. The data
+// doesn't say, so this goes by the layout: a block's first row, or its first row
+// after a gap. Exit rows never count. afterOpenCabin: the cabin follows another
+// with no wall between them (Delta's main cabin behind Comfort+).
+function likelyBulkheads(seats, rows, pattern, afterOpenCabin) {
+  var out = {}, rowNums = Object.keys(rows).map(Number).sort(function(a, b){ return a - b; });
+  var unlucky = { 13:true, 14:true, 17:true };   // row numbers airlines leave out
+  pattern.join("").split("-").forEach(function(block) {
+    var prev = null;
+    rowNums.forEach(function(r) {
+      var here = block.split("").map(function(L){ return r + L; }).filter(function(sn){ return seats[sn]; });
+      if (!here.length) return;
+      var wall;
+      if (prev === null) {
+        // One-seat blocks can start a row late in a staggered cabin.
+        wall = !afterOpenCabin && (r === rowNums[0] || block.length > 1);
+      } else {
+        var missing = [];
+        for (var i = prev + 1; i < r; i++) if (rows[i] || !unlucky[i]) missing.push(i);
+        // One row missing from this block alone may just be a staggered cabin.
+        wall = missing.length > 1 || (missing.length === 1 && !rows[missing[0]]);
+      }
+      prev = r;
+      var exitRow = pattern.some(function(L){ return seats[r + L] && seats[r + L].exit; });
+      if (wall && !exitRow) here.forEach(function(sn){ out[sn] = true; });
+    });
+  });
+  return out;
+}
+
 function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
   var seats = {}, flags = {}, rows = {};
   liveSeats = seats;
@@ -11210,31 +11259,36 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
       if (!m) return;
       seats[sn] = g;
       rows[m[1]] = true;
-      var f = flags[m[2]] || (flags[m[2]] = { aisle:false, window:false });
-      if (g.aisle) f.aisle = true;
-      if (g.window) f.window = true;
+      var f = flags[m[2]] || (flags[m[2]] = { count:0, aisle:0, window:0 });
+      f.count++;
+      if (g.aisle) f.aisle++;
+      if (g.window) f.window++;
     });
   });
   var phantom = dropStaggeredPhantoms(seats, rows, flags);
   var letters = Object.keys(flags).sort();
-  var pattern = seatmapLetterPattern(letters, flags);
+  var pattern = seatmapLetterPattern(letters, seatmapUsualFlags(flags));
+  var cc = data.cabin_counts || {};
+  var walls = likelyBulkheads(seats, rows, pattern, cabin === "ECONOMY" && !!(cc.COMFORT_PLUS && cc.COMFORT_PLUS.total));
+  liveBulkheads = walls;
   var size = cabin === "BUSINESS" || cabin === "FIRST" ? 24 : cabin === "PREMIUM_ECONOMY" ? 20 : 17;
   var body = Object.keys(rows).map(Number).sort(function(a, b){ return a - b; }).map(function(r) {
-    var html = '<div class="sm-row"><span class="sm-n">'+r+'</span>';
+    var num = '<span class="sm-n'+(pattern.some(function(L){ return seats[r + L] && seats[r + L].exit; }) ? ' exit' : '')+'">'+r+'</span>';
+    var html = '<div class="sm-row'+(pattern.some(function(L){ return walls[r + L]; }) ? ' wall' : '')+'">'+num;
     pattern.forEach(function(L) {
       if (L === "-") { html += '<span class="sm-gap"></span>'; return; }
       var g = seats[r + L];
       if (!g) { html += '<span style="width:'+size+'px;flex:none"></span>'; return; }
       var st = g.available ? "open" : g.blocked ? "blocked" : "taken";
       var tip = r + L + (g.available ? " open" : g.blocked ? " blocked" : " taken") +
-                (g.selection_fee ? " · $" + g.selection_fee + " seat fee" : "") + (g.exit ? " · exit row" : "");
-      html += '<span class="sm-s tap '+st+(g.selection_fee ? ' fee' : '')+'" title="'+tip+'" '+
+                (g.selection_fee ? " · $" + g.selection_fee + " seat fee" : "") + (g.exit ? " · exit row" : "") +
+                (walls[r + L] ? " · likely bulkhead" : "");
+      html += '<span class="sm-s tap '+st+(g.selection_fee ? ' fee' : '')+(walls[r + L] ? ' wall' : '')+'" title="'+tip+'" '+
         'onclick="showSeatDetail(\''+r+L+'\',this)" style="width:'+size+'px;height:'+size+'px">'+L+'</span>';
     });
-    return html + '<span class="sm-n">'+r+'</span></div>';
+    return html + num + '</div>';
   }).join("");
 
-  var cc = data.cabin_counts || {};
   var tabs = SEATMAP_CABINS.filter(function(c){ return cc[c] && cc[c].total; });
   var tabHtml = tabs.length > 1 ? '<div class="sm-tabs">'+tabs.map(function(c) {
     return '<button class="sm-tab'+(c === cabin ? ' on' : '')+'" onclick="openLiveSeatMap(\''+key+'\',\''+ctx+'\',\''+c+'\')">'+
@@ -11245,17 +11299,8 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
     n.blocked = Math.max(0, (n.blocked || 0) - phantom);
     n.total = Math.max(0, (n.total || 0) - phantom);
   }
-  // Seat fees, cheapest first, seats sharing a price on one line.
-  var feeSeats = {};
-  Object.keys(seats).forEach(function(sn) {
-    var t = seatFeeText(seats[sn]);
-    if (t) (feeSeats[t] = feeSeats[t] || { fee: seats[sn].selection_fee, seats: [] }).seats.push(sn);
-  });
-  var seatOrder = function(a, b){ return parseInt(a, 10) - parseInt(b, 10) || (a < b ? -1 : a > b ? 1 : 0); };
-  var feeList = Object.keys(feeSeats).sort(function(a, b){ return feeSeats[a].fee - feeSeats[b].fee; }).map(function(t) {
-    return '<b>' + t + '</b> ' + feeSeats[t].seats.sort(seatOrder).join(", ");
-  });
-  var hasFee = feeList.length > 0;
+  var hasExit = Object.keys(seats).some(function(sn){ return seats[sn].exit; });
+  var hasFee = Object.keys(seats).some(function(sn){ return seats[sn].selection_fee; });
   var ago = seatmapAgeText(data);
   liveSeatMapSheet(title + '<span class="sm-live">LIVE</span>',
     '<div class="sm-note">'+sub+(data.aircraft_name ? ' · '+adminEsc(data.aircraft_name) : '')+
@@ -11266,9 +11311,10 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
       '<span class="sm-chip"><i class="sm-s blocked"></i>Blocked · '+(n.blocked || 0)+'</span>'+
       '<span class="sm-chip"><i class="sm-s taken"></i>Taken · '+(n.unavailable || 0)+'</span>'+
       (hasFee ? '<span class="sm-chip"><i class="sm-s fee" style="background:transparent"></i>Seat fee</span>' : '')+
+      (hasExit ? '<span class="sm-chip"><b class="sm-exit">EXIT</b>Exit row</span>' : '')+
+      (Object.keys(walls).length ? '<span class="sm-chip"><i class="sm-wall"></i>Likely bulkhead</span>' : '')+
     '</div>'+
-    (hasFee ? '<div class="sm-fees">Seat fees: '+feeList.join(" · ")+'</div>' : '')+
-    '<div class="sm-note" style="margin-top:-4px">Open means the seat can be picked now, not that an upgrade or award seat is available. Blocked seats aren\'t necessarily taken. Fees not listed here may still apply.</div>'+
+    '<div class="sm-note" style="margin-top:-4px">Open means the seat can be picked now, not that an upgrade or award seat is available. Blocked seats aren\'t necessarily taken. Seats without a fee shown may still have one.</div>'+
     (body ? '<div class="sm-plane"><div class="sm-cabin-l">'+seatmapCabinName(cabin, ctx)+'</div>'+body+'</div>'
           : '<div class="sm-note">No seats listed for this cabin.</div>')+
     (typical ? '<div style="margin-top:10px">'+typical+'</div>' : '')+
