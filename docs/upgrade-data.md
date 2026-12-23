@@ -22,6 +22,13 @@ Only PZ is required. The Hub Scan table renders a column per class that has a
 published file and names the missing ones underneath, so the app degrades
 cleanly while some are absent.
 
+## Who reads it
+
+The app reads the file for its searches. The Worker's upgrade emails and the
+iPhone widget read it too when it was saved within the last hour; otherwise they
+ask seats.aero live, which counts toward the connected account's 1,000 calls a
+day (`legFlights` in `worker/index.js`).
+
 ## Refreshing by hand (works today)
 
 Sign in as the admin and open **Admin → Upgrade data**.
