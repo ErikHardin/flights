@@ -16,6 +16,7 @@ width:338px;height:158px;flex:none;background:var(--s);color:var(--t);border-rad
 .it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:9px;align-items:center;height:31px;border-top:1px solid var(--b)}
 .it.s{grid-template-columns:minmax(0,1fr) auto}
 .bd{font-size:10px;font-weight:700;text-align:center;padding:3px 7px;border-radius:8px;background:var(--onb);color:var(--on);white-space:nowrap}
+.bd.z{color:var(--g)}
 .bd.x{background:var(--offb);color:var(--off)}
 .a{font-size:13px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .c{font-size:10.5px;color:var(--g);line-height:1.2;white-space:nowrap}.r{text-align:right}
@@ -27,18 +28,19 @@ width:338px;height:158px;flex:none;background:var(--s);color:var(--t);border-rad
 <div class="intro">Medium iPhone widget, at real size. It shows what opened and what went away on your alerted saved searches in the last 24 hours. Flights are sample data.</div>
 <div class="row">
 <div><h2>Latest changes</h2><p>The newest three changes across all your searches, with flight, date and seats. ‹ and › turn the page.</p><div class="home"><div class="w" data-k="a"></div></div></div>
-<div><h2>When nothing has changed</h2><p>Proposed: each saved search with how many flights have space now, three to a page.</p><div class="home"><div class="w" data-k="q"></div></div></div>
+<div><h2>When nothing has changed</h2><p>Proposed: each saved search with how many flights have space now. Round trips count each way.</p><div class="home"><div class="w" data-k="q"></div></div></div>
 <div><h2>On a light Home Screen</h2><p>The same colors in light and dark mode, as in Trips.</p><div class="home day"><div class="w" data-k="a"></div></div></div>
 </div>
 <script>
 {
 const hd='<div class="hd"><b>✈ Upgrade updates</b><span>Updated 2:04 PM</span></div>';
-const searches=[['London spring trip','SFO → LHR · PZ',6],['Tokyo','EWR → NRT · PZ',0],['Frankfurt','IAH → FRA · PN',5]];
+const searches=[['London spring trip','SFO ⇄ LHR · PZ',6,4],['Tokyo','EWR ⇄ NRT · PZ',3,0],['Frankfurt','IAH → FRA · PN',5]];
+const pill=(n,t)=>`<span class="bd ${n?'':'z'}">${n} ${t}</span>`;
 const flights=[[1,'SFO → LHR','UA901','Mar 3','PZ 2','2 PM'],[0,'EWR → NRT','UA79','Apr 14','PZ','1 PM'],[1,'IAH → FRA','UA46','Jan 9','PN 4','11 AM']];
 const ft='<div class="ft"><span>5 new, 2 gone in 24 hours</span><span>';
 const v={
 a:hd+flights.map(f=>`<div class="it ${f[0]?'':'gone'}"><span class="bd ${f[0]?'':'x'}">${f[0]?'NEW':'GONE'}</span><div><div class="a">${f[1]}</div><div class="c">${f[2]} · ${f[3]}</div></div><div class="r"><div class="a">${f[4]}</div><div class="c">${f[5]}</div></div></div>`).join('')+ft+'‹ &nbsp; 1 of 3 &nbsp; ›</span></div>',
-q:hd+searches.map(f=>`<div class="it s"><div><div class="a">${f[0]}</div><div class="c">${f[1]}</div></div>${f[2]?`<span class="bd">${f[2]} OPEN</span>`:'<span class="c">No space</span>'}</div>`).join('')+'<div class="ft"><span>No changes in 24 hours</span><span>‹ &nbsp; 1 of 2 &nbsp; ›</span></div>'};
+q:hd+searches.map(f=>`<div class="it s"><div><div class="a">${f[0]}</div><div class="c">${f[1]}</div></div><div>${f.length>3?pill(f[2],'OUT')+' '+pill(f[3],'BACK'):f[2]?pill(f[2],'OPEN'):'<span class="c">No space</span>'}</div></div>`).join('')+'<div class="ft"><span>No changes in 24 hours</span><span>‹ &nbsp; 1 of 2 &nbsp; ›</span></div>'};
 document.querySelectorAll('.w').forEach(w=>w.innerHTML=v[w.dataset.k]);
 }
 </script></body></html>
