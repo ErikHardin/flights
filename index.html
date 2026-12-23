@@ -1259,7 +1259,7 @@
     <div>
       <div class="admin-label">Live seat maps</div>
       <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
-        <div class="admin-row-s" style="font-size:13px;margin:0">Tapping a plane type on an upgrade result shows that flight's real seat map. It needs your data site sign-in once; after that it works for everyone.</div>
+        <div class="admin-row-s" style="font-size:13px;margin:0">Tapping a plane type on an upgrade or award result shows that flight's real seat map. It needs your data site sign-in once; after that it works for everyone.</div>
         <div class="admin-info" style="padding:0"><span>Status</span><span id="smConnStatus">Checking…</span></div>
         <button class="admin-btn primary" style="flex:none" onclick="startSeatmapConnect()">Connect seat maps</button>
         <div id="smConnStep2" style="display:none;flex-direction:column;gap:8px">
@@ -3746,7 +3746,7 @@ function buildTripCard(entry, i) {
           var html='';
           if(flightArr.length<=1){
             // Nonstop - simple display
-            html+='<div class="detail-row"><span class="detail-label">Flight</span><span class="detail-value">'+flights+(aircraftArr[0]?' · '+aircraftArr[0]:'')+'</span></div>';
+            html+='<div class="detail-row"><span class="detail-label">Flight</span><span class="detail-value">'+flights+(aircraftArr[0]?' · '+awardCraftHtml(aircraftArr[0],flightArr[0],origin,dest,trip.DepartsAt,cabin):'')+'</span></div>';
             html+='<div class="detail-row"><span class="detail-label">Carrier</span><span class="detail-value">'+expandAirlines(carrierArr[0]||'')+'</span></div>';
           } else {
             // Connecting - show each segment
@@ -3757,7 +3757,9 @@ function buildTripCard(entry, i) {
               html+='<div style="background:var(--surface);border-radius:6px;padding:8px 10px;margin-bottom:4px;">'+
                 '<div style="font-size:12px;font-weight:700;color:var(--text);">'+flightArr[s]+'</div>'+
                 '<div style="font-size:12px;color:var(--grey-text);">'+segOrigin+' → '+segDest+'</div>'+
-                (aircraftArr[s]?'<div style="font-size:11px;color:var(--grey-light);">'+aircraftArr[s]+' · '+expandAirlines(carrierArr[s]||carrierArr[0]||'')+'</div>':'')+
+                (aircraftArr[s]?'<div style="font-size:11px;color:var(--grey-light);"><span data-craft="'+s+'">'+
+                  // Later legs can leave on another day; loadConnectionTimes fills in their dates.
+                  awardCraftHtml(aircraftArr[s],flightArr[s],segOrigin,segDest,s===0?trip.DepartsAt:"",cabin)+'</span> · '+expandAirlines(carrierArr[s]||carrierArr[0]||'')+'</div>':'')+
               '</div>';
               if(s<connections.length){
                 html+='<div data-conn="'+s+'" style="text-align:center;font-size:11px;color:var(--grey-light);padding:2px 0;">Connection at '+connections[s]+'</div>';
@@ -4039,6 +4041,14 @@ async function loadConnectionTimes(linkEl, availId, elId, tripId) {
         div.textContent = connMin>0 ? 'Layover: '+Math.floor(connMin/60)+'h '+(connMin%60)+'m at '+segs[idx].DestinationAirport : 'Connection at '+segs[idx].DestinationAirport;
       }
     });
+    // Each leg's own date is known now, so its plane type can open its live seat map.
+    var entry = expandedResults[parseInt(elId.replace("ct-card-", ""), 10)];
+    detailEl.querySelectorAll('[data-craft]').forEach(function(span) {
+      var i = +span.dataset.craft, seg = segs[i];
+      var legs = ((entry && entry.trip && entry.trip.FlightNumbers) || "").split(",");
+      if (!seg || (legs[i] || "").trim() !== seg.FlightNumber) return;
+      span.innerHTML = awardCraftHtml(span.textContent, seg.FlightNumber, seg.OriginAirport, seg.DestinationAirport, seg.DepartsAt, entry.cabin);
+    });
     linkEl.outerHTML = '';
   } catch(e) {
     linkEl.outerHTML = '';
@@ -4087,7 +4097,7 @@ async function loadFullDetails(linkEl, cardIdx) {
         html += '<div style="background:var(--surface2);border-radius:6px;padding:8px 10px;margin-bottom:4px;">'+
           '<div style="font-size:12px;font-weight:700;color:var(--text);">'+seg.FlightNumber+'</div>'+
           '<div style="font-size:12px;color:var(--grey-text);">'+seg.OriginAirport+' → '+seg.DestinationAirport+(segDep?' · '+segDep+' → '+segArr:'')+'</div>'+
-          '<div style="font-size:11px;color:var(--grey-light);">'+seg.AircraftName+(segDur?' · '+segDur:'')+'</div>'+
+          '<div style="font-size:11px;color:var(--grey-light);">'+awardCraftHtml(seg.AircraftName,seg.FlightNumber,seg.OriginAirport,seg.DestinationAirport,seg.DepartsAt,entry.cabin||trip.Cabin)+(segDur?' · '+segDur:'')+'</div>'+
         '</div>';
         if(s < segs.length-1){
           // Connection time
@@ -10928,8 +10938,19 @@ function seatmapCtx(flight, from, to, date) {
       !/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return "";
   return [f, from, to, date].join("|");
 }
-function seatMapCall(key, ctx) {
-  return ctx ? "openLiveSeatMap('"+key+"','"+ctx+"')" : "openSeatMap('"+key+"')";
+function seatMapCall(key, ctx, cabin) {
+  return ctx ? "openLiveSeatMap('"+key+"','"+ctx+"'"+(cabin ? ",'"+cabin+"'" : "")+")" : "openSeatMap('"+key+"')";
+}
+
+// The plane type on an award result, opening its seat map on the award's cabin.
+// Award flights can be any airline's, and the typical layouts are United's, so
+// only a United flight gets one. departs is the leg's local departure time.
+function awardCraftHtml(aircraft, flight, from, to, departs, cabin) {
+  var name = String(aircraft || ""), ctx = seatmapCtx(flight, from, to, String(departs || "").substring(0, 10));
+  var key = /^\s*UA\s*\d/i.test(flight || "") ? seatLayoutKey(name) : "";
+  if (!name || (!key && !ctx)) return name;
+  var c = { economy:"ECONOMY", premium:"PREMIUM_ECONOMY", "premium economy":"PREMIUM_ECONOMY", first:"FIRST" }[String(cabin || "").toLowerCase()] || "BUSINESS";
+  return '<span class="craft-link" role="button" onclick="event.stopPropagation();'+seatMapCall(key, ctx, c)+'">'+name+'</span>';
 }
 
 function openSeatMap(key, vi) {
@@ -10995,6 +11016,22 @@ function closeSeatMap() {
 // layout above.
 var SEATMAP_CABINS = ["FIRST", "BUSINESS", "PREMIUM_ECONOMY", "COMFORT_PLUS", "ECONOMY"];
 var SEATMAP_CABIN_NAMES = { FIRST:"First", BUSINESS:"Business", PREMIUM_ECONOMY:"Premium Plus", COMFORT_PLUS:"Economy Plus", ECONOMY:"Economy" };
+// "Premium Plus" and "Economy Plus" are United's names; other airlines get plain ones.
+function seatmapCabinName(c, ctx) {
+  if (ctx.indexOf("UA") !== 0) {
+    if (c === "PREMIUM_ECONOMY") return "Premium Economy";
+    if (c === "COMFORT_PLUS") return "Extra Legroom";
+  }
+  return SEATMAP_CABIN_NAMES[c];
+}
+// Where to look when the plane doesn't have the cabin asked for, best match first.
+var SEATMAP_FALLBACK = {
+  FIRST: ["BUSINESS", "PREMIUM_ECONOMY", "COMFORT_PLUS", "ECONOMY"],
+  BUSINESS: ["FIRST", "PREMIUM_ECONOMY", "COMFORT_PLUS"],
+  PREMIUM_ECONOMY: ["COMFORT_PLUS", "ECONOMY"],
+  COMFORT_PLUS: ["ECONOMY"],
+  ECONOMY: ["COMFORT_PLUS"]
+};
 var seatmapMemo = {};   // ctx|cabin -> {data, at}; kept 15 minutes, like the proxy
 var SEATMAP_MEMO_MS = 15 * 60 * 1000;
 var liveSeats = {};   // seat number -> its group, for tap-for-details
@@ -11042,7 +11079,8 @@ async function fetchSeatmap(ctx, cabin) {
   return data;
 }
 
-// The premium cabin to open on: Business when the plane has it, else First.
+// Opens on the cabin given, or Business; when the plane doesn't have it, on the
+// closest one it has (SEATMAP_FALLBACK).
 async function openLiveSeatMap(key, ctx, cabin) {
   var p = ctx.split("|");
   var title = p[0] + ' · ' + p[1] + ' → ' + p[2];
@@ -11050,15 +11088,15 @@ async function openLiveSeatMap(key, ctx, cabin) {
   var typical = key ? '<button class="sm-link" onclick="openSeatMap(\''+key+'\')">Show the typical layout instead</button>' : '';
   liveSeatMapSheet(title, '<div class="sm-note">'+sub+'</div><div class="loading"><div class="spinner"></div>Loading the live seat map…</div>');
   try {
-    var data = await fetchSeatmap(ctx, cabin || "BUSINESS");
-    if (!cabin && !(data.groups || []).length) {
-      // No Business on this plane: open on the best premium cabin it has.
+    cabin = cabin || "BUSINESS";
+    var data = await fetchSeatmap(ctx, cabin);
+    if (!(data.groups || []).length) {
       var cc = data.cabin_counts || {};
-      var next = ["FIRST", "PREMIUM_ECONOMY", "COMFORT_PLUS"].filter(function(c){ return cc[c] && cc[c].total; })[0];
+      var next = SEATMAP_FALLBACK[cabin].filter(function(c){ return cc[c] && cc[c].total; })[0];
       if (next) { cabin = next; data = await fetchSeatmap(ctx, next); }
     }
     if (!document.getElementById("seatMap")) return;   // closed while loading
-    renderLiveSeatMap(key, ctx, cabin || "BUSINESS", data, title, sub, typical);
+    renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical);
   } catch(e) {
     if (!document.getElementById("seatMap")) return;
     var why = e.message === "not_connected"
@@ -11160,7 +11198,7 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
   var tabs = SEATMAP_CABINS.filter(function(c){ return cc[c] && cc[c].total; });
   var tabHtml = tabs.length > 1 ? '<div class="sm-tabs">'+tabs.map(function(c) {
     return '<button class="sm-tab'+(c === cabin ? ' on' : '')+'" onclick="openLiveSeatMap(\''+key+'\',\''+ctx+'\',\''+c+'\')">'+
-      SEATMAP_CABIN_NAMES[c]+' · '+cc[c].available+' open</button>';
+      seatmapCabinName(c, ctx)+' · '+cc[c].available+' open</button>';
   }).join("")+'</div>' : '';
   var n = Object.assign({}, cc[cabin] || {});
   if (phantom) {
@@ -11190,8 +11228,8 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
       (hasFee ? '<span class="sm-chip"><i class="sm-s fee" style="background:transparent"></i>Seat fee</span>' : '')+
     '</div>'+
     (hasFee ? '<div class="sm-fees">Seat fees: '+feeList.join(" · ")+'</div>' : '')+
-    '<div class="sm-note" style="margin-top:-4px">Open means the seat can be picked now, not that an upgrade is available. Blocked seats aren\'t necessarily taken. Fees not listed here may still apply.</div>'+
-    (body ? '<div class="sm-plane"><div class="sm-cabin-l">'+SEATMAP_CABIN_NAMES[cabin]+'</div>'+body+'</div>'
+    '<div class="sm-note" style="margin-top:-4px">Open means the seat can be picked now, not that an upgrade or award seat is available. Blocked seats aren\'t necessarily taken. Fees not listed here may still apply.</div>'+
+    (body ? '<div class="sm-plane"><div class="sm-cabin-l">'+seatmapCabinName(cabin, ctx)+'</div>'+body+'</div>'
           : '<div class="sm-note">No seats listed for this cabin.</div>')+
     (typical ? '<div style="margin-top:10px">'+typical+'</div>' : '')+
     (body ? '<div class="sm-detail" id="smDetail">Tap a seat for details.</div>' : ''));
