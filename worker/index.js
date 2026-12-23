@@ -218,7 +218,7 @@ async function handleRequest(request, ctx) {
                                                 requestedAt: new Date().toISOString(), status: "pending" });
       var approveUrl = url.origin + "/approve-user?id=" + encodeURIComponent(reqId) + "&token=" + approveKey;
       var emailBody = "New access request:\n\nName: " + first + " " + last + "\nEmail: " + email + "\n\nApprove: " + approveUrl;
-      var res = await sendEmail("access", { from: "support@ech-technicalsolutions.com", to: [ADMIN_EMAIL], subject: "AFSS Access Request: " + first + " " + last, text: emailBody });
+      var res = await sendEmail("access", { from: "support@ech-technicalsolutions.com", to: [ADMIN_EMAIL], subject: "Hardin Flights Access Request: " + first + " " + last, text: emailBody });
       return jsonResponse({ ok: true, emailed: res.ok });
     } catch(err) {
       return jsonResponse({ ok: false, error: err.message }, 502);
@@ -784,7 +784,7 @@ async function approveUser(userId, linkToken) {
 
     if (userEmail) {
       var welcomeHtml = "<div style='font-family:sans-serif;max-width:500px;margin:0 auto;padding:24px;'>" +
-        "<h2 style='color:#1a1a2e;'>Welcome to Advanced Flight Seat Search! ✈</h2>" +
+        "<h2 style='color:#1a1a2e;'>Welcome to Hardin Flights! ✈</h2>" +
         "<p>Hi " + firstName + ",</p>" +
         "<p>Your account has been approved. Open the app and tap <strong>Sign in with Google</strong>, using this email address.</p>" +
         "<p><strong>What you can do:</strong></p>" +
@@ -800,9 +800,9 @@ async function approveUser(userId, linkToken) {
           "<li>Use the Share button to send a great find to someone</li>" +
         "</ul>" +
         "<a href='https://ech-technicalsolutions.com/flights/' style='display:inline-block;background:#1e5a9c;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;margin-top:8px;'>Open the App</a>" +
-        "<p style='color:#999;font-size:12px;margin-top:24px;'>Advanced Flight Seat Search &bull; ech-technicalsolutions.com</p>" +
+        "<p style='color:#999;font-size:12px;margin-top:24px;'>Hardin Flights &bull; ech-technicalsolutions.com</p>" +
         "</div>";
-      await sendEmail("welcome", { from: "support@ech-technicalsolutions.com", to: [userEmail], subject: "Welcome to Advanced Flight Seat Search!", html: welcomeHtml });
+      await sendEmail("welcome", { from: "support@ech-technicalsolutions.com", to: [userEmail], subject: "Welcome to Hardin Flights!", html: welcomeHtml });
     }
 
     return new Response("<html><body style='font-family:sans-serif;text-align:center;padding:40px'><h2>✅ User Approved!</h2><p>" + firstName + " " + lastName + " has been approved and notified.</p></body></html>", { status: 200, headers: { "Content-Type": "text/html" } });
@@ -877,7 +877,7 @@ async function seatmapClient(redirectUri) {
     method: "POST",
     headers: { "Content-Type": "application/json", "Accept": "application/json" },
     body: JSON.stringify({
-      client_name: "AFSS seat maps",
+      client_name: "Hardin Flights seat maps",
       redirect_uris: [redirectUri],
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],

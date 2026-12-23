@@ -105,7 +105,7 @@ works for the same reason the manual downloads work: it's real Safari.
 
 ## Refreshing from the iPhone app
 
-The AFSS iPhone app (`ios/`, see [`ios/README.md`](../ios/README.md)) does what
+The Hardin Flights iPhone app (`ios/`, see [`ios/README.md`](../ios/README.md)) does what
 the Shortcut does, from its own hidden browser view: it opens seats.aero, pulls
 all four classes with the app's seats.aero login, and posts the combined export
 to `/update-csv`. Cloudflare lets it through for the same reason it lets Safari
