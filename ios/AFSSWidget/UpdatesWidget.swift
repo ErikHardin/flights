@@ -257,36 +257,43 @@ private struct ChangeRow: View {
     }
 }
 
-/// A saved search: "6 OPEN", or "6 OUT" and "4 BACK" for a round trip.
+/// A saved search: its name across the row, then "6 OPEN" beside the route, or
+/// "6 OUT" and "4 BACK" for a round trip.
 private struct SearchRow: View {
     let search: SearchSummary
 
     var body: some View {
-        HStack(spacing: 5) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(search.name)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Palette.ink)
+        VStack(alignment: .leading, spacing: 1) {
+            Text(search.name)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Palette.ink)
+                .minimumScaleFactor(0.8)
+            HStack(spacing: 9) {
                 Text(search.detail)
                     .font(.system(size: 10.5))
                     .foregroundStyle(Palette.muted)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                counts.fixedSize()
             }
-            Spacer(minLength: 4)
-            Group {
-                if let out = search.out {
-                    if out + (search.back ?? 0) == 0 {
-                        note("No space")
-                    } else if let back = search.back {
-                        count(out, "OUT")
-                        count(back, "BACK")
-                    } else {
-                        count(out, "OPEN")
-                    }
-                } else {
-                    note("Not checked")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private var counts: some View {
+        if let out = search.out {
+            if out + (search.back ?? 0) == 0 {
+                note("No space")
+            } else if let back = search.back {
+                HStack(spacing: 9) {
+                    count(out, "OUT")
+                    count(back, "BACK")
                 }
+            } else {
+                count(out, "OPEN")
             }
-            .fixedSize()
+        } else {
+            note("Not checked")
         }
     }
 
@@ -295,7 +302,9 @@ private struct SearchRow: View {
     }
 
     private func count(_ n: Int, _ label: String) -> some View {
-        Pill(text: "\(n) \(label)", color: n > 0 ? Palette.green : Palette.muted)
+        Text("\(n) \(label)")
+            .font(.system(size: 10.5, weight: .bold))
+            .foregroundStyle(n > 0 ? Palette.green : Palette.muted)
     }
 }
 
