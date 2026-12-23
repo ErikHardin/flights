@@ -1,0 +1,47 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Saved search updates widget (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box}
+body{margin:0;background:#111113;font-family:'DM Sans',sans-serif;color:#ededed;padding:28px 16px 40px}
+h1{font-size:22px;margin:0 auto 4px;max-width:800px}.intro{max-width:800px;margin:0 auto 24px;color:#b4b4b8;font-size:14px;line-height:1.5}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,370px));gap:28px 30px;justify-content:center;max-width:800px;margin:0 auto}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,370px)}}
+h2{font-size:15px;margin:0 0 3px}.row p{font-size:13px;color:#b4b4b8;line-height:1.45;margin:0 0 11px;min-height:38px}
+.home{background:linear-gradient(160deg,#27405f,#3b2a55 55%,#5a3340);border-radius:26px;padding:16px;display:flex;justify-content:center}
+.home.day{background:linear-gradient(160deg,#a9cdec,#c9c3e6 55%,#f0cfc4)}
+/* colours are the app's own light and dark themes; 338x158 is the real medium size */
+.w{--s:#262628;--b:#414145;--t:#ededed;--g:#8c8c92;--blue:#8bb8f0;--on:#5cc98a;--onb:#1c3328;--off:#f08a80;--offb:#432423;
+width:338px;height:158px;flex:none;background:var(--s);color:var(--t);border-radius:22px;padding:12px 14px 10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.35)}
+.day .w{--s:#fff;--b:#d1dce8;--t:#1a2533;--g:#66778a;--blue:#1e5a9c;--on:#047857;--onb:#d1fae5;--off:#b42318;--offb:#fde8e7}
+.hd,.ft{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--g)}
+.hd{height:19px;margin-bottom:3px}.hd b{font-size:12.5px;color:var(--blue)}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:9px;align-items:center;height:31px;border-top:1px solid var(--b)}
+.it.s{grid-template-columns:minmax(0,1fr) auto}
+.bd{font-size:10px;font-weight:700;text-align:center;padding:3px 7px;border-radius:8px;background:var(--onb);color:var(--on);white-space:nowrap}
+.bd.x{background:var(--offb);color:var(--off)}
+.a{font-size:13px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c{font-size:10.5px;color:var(--g);line-height:1.2;white-space:nowrap}.r{text-align:right}
+.gone .a{color:var(--g);text-decoration:line-through}
+.ft{margin-top:auto;height:15px}.ft span:last-child{color:var(--blue);font-weight:600}
+.q{flex:1;display:flex;flex-direction:column;justify-content:center;border-top:1px solid var(--b)}.q b{font-size:15px}.q span{font-size:12px;color:var(--g);margin-top:3px}
+</style></head><body>
+<h1>Saved search updates widget</h1>
+<div class="intro">Medium iPhone widget, at real size. It shows what opened and what went away on your alerted saved searches in the last 24 hours. Flights are sample data.</div>
+<div class="row">
+<div><h2>A. Latest changes (recommended)</h2><p>The newest three changes across all your searches, with flight, date and seats.</p><div class="home"><div class="w" data-k="a"></div></div></div>
+<div><h2>B. By saved search</h2><p>Each search with its new and gone counts. Tap to see the flights in the app.</p><div class="home"><div class="w" data-k="b"></div></div></div>
+<div><h2>When nothing has changed</h2><p>Says so, and when it last checked, so a quiet day doesn't look broken.</p><div class="home"><div class="w" data-k="q"></div></div></div>
+<div><h2>A in light mode</h2><p>Follows the phone's light or dark setting.</p><div class="home day"><div class="w" data-k="a"></div></div></div>
+</div>
+<script>
+{
+const hd='<div class="hd"><b>✈ Upgrade updates</b><span>Checked 2:04 PM</span></div>';
+const flights=[[1,'SFO → LHR','UA901','Mar 3','PZ 2','2 PM'],[0,'EWR → NRT','UA79','Apr 14','PZ','1 PM'],[1,'IAH → FRA','UA46','Jan 9','PN 4','11 AM']];
+const searches=[['London spring trip','SFO → LHR · PZ',3,1],['Tokyo','EWR → NRT · PZ',0,1],['Frankfurt','IAH → FRA · PN',2,0]];
+const ft='<div class="ft"><span>5 new, 2 gone in 24 hours</span><span>';
+const v={
+a:hd+flights.map(f=>`<div class="it ${f[0]?'':'gone'}"><span class="bd ${f[0]?'':'x'}">${f[0]?'NEW':'GONE'}</span><div><div class="a">${f[1]}</div><div class="c">${f[2]} · ${f[3]}</div></div><div class="r"><div class="a">${f[4]}</div><div class="c">${f[5]}</div></div></div>`).join('')+ft+'+4 more</span></div>',
+b:hd+searches.map(s=>`<div class="it s"><div><div class="a">${s[0]}</div><div class="c">${s[1]}</div></div><div>${s[2]?`<span class="bd">${s[2]} NEW</span> `:''}${s[3]?`<span class="bd x">${s[3]} GONE</span>`:''}</div></div>`).join('')+ft+'Open app</span></div>',
+q:hd+'<div class="q"><b>No changes in 24 hours</b><span>3 searches checked · 11 flights have space now</span></div>'};
+document.querySelectorAll('.w').forEach(w=>w.innerHTML=v[w.dataset.k]);
+}
+</script></body></html>
