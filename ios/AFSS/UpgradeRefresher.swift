@@ -25,7 +25,19 @@ struct RefreshStatus: Equatable {
 /// seats.aero login.
 @MainActor
 final class UpgradeRefresher: ObservableObject {
-    enum Trigger { case user, foreground, background, retry }
+    enum Trigger {
+        case user, foreground, background, retry
+
+        /// What Admin → Upgrade data → Recent runs calls it (RUN_TRIGGERS in the
+        /// Worker). A retry follows a sign-in, so a person asked for it.
+        var logName: String {
+            switch self {
+            case .user, .retry: return "app-refresh"
+            case .foreground: return "app-open"
+            case .background: return "app-background"
+            }
+        }
+    }
 
     static let shared = UpgradeRefresher()
 
@@ -39,6 +51,7 @@ final class UpgradeRefresher: ObservableObject {
 
     private var running = false
     private var retryAfterSignIn = false
+    private var failureReport: Task<Void, Never>?
     private let defaults = UserDefaults.standard
 
     private enum Key {
@@ -83,6 +96,8 @@ final class UpgradeRefresher: ObservableObject {
     func backgroundRefresh() async {
         Self.scheduleBackgroundRefresh()
         await refreshIfStale(trigger: .background)
+        // iOS suspends the app once this returns, so let a failure get out first.
+        await failureReport?.value
     }
 
     nonisolated static func scheduleBackgroundRefresh() {
@@ -109,7 +124,7 @@ final class UpgradeRefresher: ObservableObject {
         case .challenge:
             return needsUser(.challenge, "The data site wants a security check.", trigger)
         case .timedOut:
-            return fail("The data site didn't load in time.")
+            return fail("The data site didn't load in time.", trigger)
         case .ready:
             break
         }
@@ -121,7 +136,7 @@ final class UpgradeRefresher: ObservableObject {
                                                              in: nil, contentWorld: .defaultClient)
             result = raw as? [String: Any] ?? [:]
         } catch {
-            return fail("The export script failed: \(error.localizedDescription)")
+            return fail("The export script failed: \(error.localizedDescription)", trigger)
         }
         let detail = result["error"] as? String
         if result["signedOut"] as? Bool == true {
@@ -131,15 +146,15 @@ final class UpgradeRefresher: ObservableObject {
             return needsUser(.challenge, "The data site wants a security check.", trigger, detail: detail)
         }
         guard result["ok"] as? Bool == true, let csv = result["csv"] as? String else {
-            return fail(result["error"] as? String ?? "Nothing came back from the data site.")
+            return fail(result["error"] as? String ?? "Nothing came back from the data site.", trigger)
         }
         let summary = result["summary"] as? String ?? ""
 
         setRunning("Saving \(summary)…")
         do {
-            try await upload(csv)
+            try await upload(csv, trigger)
         } catch {
-            return fail("Pulled \(summary), but saving failed: \(error.localizedDescription)")
+            return fail("Pulled \(summary), but saving failed: \(error.localizedDescription)", trigger)
         }
 
         let now = Date()
@@ -192,12 +207,13 @@ final class UpgradeRefresher: ObservableObject {
         return raw.flatMap(PageState.init(rawValue:)) ?? .loading
     }
 
-    private func upload(_ csv: String) async throws {
+    private func upload(_ csv: String, _ trigger: Trigger) async throws {
         var request = URLRequest(url: Config.updateCSVURL)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.timeoutInterval = 120
-        request.httpBody = try JSONSerialization.data(withJSONObject: ["content": csv, "key": uploadKey ?? ""])
+        request.httpBody = try JSONSerialization.data(withJSONObject:
+            ["content": csv, "key": uploadKey ?? "", "trigger": trigger.logName])
         let (data, response) = try await URLSession.shared.data(for: request)
         let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
         if json?["ok"] as? Bool == true { return }
@@ -224,6 +240,7 @@ final class UpgradeRefresher: ObservableObject {
     /// Signed out or stopped by Cloudflare: only a person can fix either.
     private func needsUser(_ state: RefreshStatus.State, _ message: String, _ trigger: Trigger,
                            detail: String? = nil) {
+        reportFailure(message, trigger)
         // After a sign-in that didn't help, say what seats.aero actually answered.
         let text = trigger == .user || detail == nil ? message : message + " (" + detail! + ")"
         switch trigger {
@@ -251,9 +268,24 @@ final class UpgradeRefresher: ObservableObject {
         status = RefreshStatus(state: .running, message: message, lastSuccess: status.lastSuccess)
     }
 
-    private func fail(_ message: String) {
+    /// `trigger` is nil when the refresh never started, which isn't logged.
+    private func fail(_ message: String, _ trigger: Trigger? = nil) {
+        if let trigger { reportFailure(message, trigger) }
         status = RefreshStatus(state: .failed, message: message, lastSuccess: status.lastSuccess)
         webView.load(URLRequest(url: URL(string: "about:blank")!))
+    }
+
+    /// Logs a failed refresh with the Worker. Its own task, so it still goes out
+    /// when iOS has cancelled the background one. Best effort.
+    private func reportFailure(_ message: String, _ trigger: Trigger) {
+        guard let uploadKey else { return }
+        var request = URLRequest(url: Config.reportRunURL)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.timeoutInterval = 10
+        request.httpBody = try? JSONSerialization.data(withJSONObject:
+            ["key": uploadKey, "trigger": trigger.logName, "error": message])
+        failureReport = Task { [request] in _ = try? await URLSession.shared.data(for: request) }
     }
 
     /// Keeps the web view in the window, invisible and untouchable, so WebKit

@@ -79,9 +79,10 @@ the whole file.
 6. Between **Otherwise** and **End If**:
    1. **Get Contents of URL**: `https://seats-proxy.erikchardin.workers.dev/update-csv`.
       Expand it, set **Method** to `POST`, **Request Body** to `JSON`, and
-      add two **Text** fields: `content`, whose value is *JavaScript Result*, and
+      add three **Text** fields: `content`, whose value is *JavaScript Result*;
       `key`, whose value is the key from **Admin → Upgrade data → With the
-      Shortcut → Copy Shortcut key**.
+      Shortcut → Copy Shortcut key**; and `trigger`, whose value is `shortcut`,
+      so **Recent runs** can name it.
    2. **Show Notification**: `Upgrades saved` followed by *Contents of URL*,
       which is the Worker's reply and should contain `"ok":true`.
 7. The first run asks permission for the shortcut to run JavaScript on
@@ -131,8 +132,22 @@ through. It is the Shortcut's script, all-or-nothing included
 `POST /update-csv` takes either the admin's Google sign-in (the manual import) or
 the upload key (the app and the Shortcut, which run with no sign-in at hand). The
 Worker makes the key once, keeps it in `SEATMAP_KV` as `upload-key`, and gives it only
-to the admin. It can do nothing but save upgrade data. To replace it, delete
+to the admin. It can do nothing but save upgrade data and log a
+run that failed. To replace it, delete
 `upload-key` in Cloudflare, open the app once, and update the Shortcut.
+
+## Recent runs
+
+**Admin → Upgrade data → Recent runs** lists the last 10 runs, what started each
+(App opened, Background, Refresh now, Shortcut or Loaded by hand) and what it
+saved or why it failed. The Worker logs each save in `SEATMAP_KV` for 90 days, and
+the app reports its failures to `POST /update-run`.
+
+- A save that doesn't say what started it, from an app build or Shortcut without
+  the `trigger` field, shows as Unknown. So do saves from before the log, which
+  come from the file's commits.
+- A Shortcut run that fails on the data site never reaches the Worker, so it isn't
+  listed. An app failure with no connection isn't either.
 
 ## How the phone import persists
 

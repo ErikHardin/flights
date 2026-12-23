@@ -27,6 +27,10 @@ enum Config {
     /// the manual import post to.
     static let updateCSVURL = URL(string: "https://seats-proxy.erikchardin.workers.dev/update-csv")!
 
+    /// Where a refresh that saved nothing is reported, for Admin → Upgrade data →
+    /// Recent runs. The Worker logs the ones that saved.
+    static let reportRunURL = URL(string: "https://seats-proxy.erikchardin.workers.dev/update-run")!
+
     /// The last commit of the upgrade data, however it was made, to tell how
     /// old the data is.
     static let latestDataCommitURL = URL(string:
