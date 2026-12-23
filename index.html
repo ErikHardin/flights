@@ -1078,6 +1078,14 @@
     .input-wrap input.has-region::placeholder{color:var(--text);opacity:1}
     .prog-chips{display:flex;flex-wrap:wrap;gap:6px}
     .prog-chip{font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:16px;background:var(--surface2);border:1.5px solid var(--border);color:var(--grey-text);cursor:pointer}
+    .by-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--surface2);border-radius:10px;padding:3px}
+    .by-seg button{background:none;border:none;border-radius:8px;padding:9px 2px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--grey-text);cursor:pointer}
+    .by-seg button.active{background:var(--surface);color:var(--blue-dark);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+    .by-note{font-size:12.5px;line-height:1.45;color:var(--grey-text);margin-top:10px}
+    .price-row{padding:9px 0;border-top:1px solid var(--border);font-size:14px;color:var(--text)}
+    .price-row:first-of-type{border-top:none}
+    .price-row b{font-size:15px}
+    .price-row div{font-size:12px;color:var(--grey-text);margin-top:2px}
     .prog-chip.on{background:var(--blue-pale);color:var(--blue-dark);border-color:var(--blue-primary)}
   </style>
 </head>
@@ -1117,7 +1125,7 @@
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Search</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Award availability across programs. Each end is either an airport or a region: type two airports to search one route (e.g. CLE to LHR), or tap Pick a region or country to search everything between two regions (e.g. North America to Europe), and you can mix the two (CLE to anywhere in Europe). Narrow a region to specific countries, pick one or more cabins and the mileage programs to include (tap + more to add programs), and tap &#8644; to flip the direction. Once results are in, sort them and filter by program, airport, airline or direct flights only. Tap a card to see flight details.
+      Award availability across programs. Each end is either an airport or a region: type two airports to search one route (e.g. CLE to LHR), or tap Pick a region or country to search everything between two regions (e.g. North America to Europe), and you can mix the two (CLE to anywhere in Europe). Narrow a region to specific countries, pick one or more cabins and what to book with: any program, the credit cards you hold points on (it searches the programs they transfer to), or specific mileage programs (tap + more to add programs). Tap &#8644; to flip the direction. Once results are in, sort them and filter by program, airport, airline or direct flights only. Tap a card to see flight details.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">UA Upgrades</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:8px;">
@@ -1396,9 +1404,18 @@
       </div>
     </div>
     <div class="card">
-      <div class="card-label">Mileage Programs</div>
-      <div class="prog-chips" id="programChips"></div>
-      <div id="programGridWrap" style="display:none;margin-top:10px"><div class="program-grid" id="programGridRegion"></div></div>
+      <div class="card-label">Book With</div>
+      <div class="by-seg" id="searchBySeg">
+        <button type="button" class="active" aria-pressed="true" onclick="setSearchBy('any')">Any program</button>
+        <button type="button" aria-pressed="false" onclick="setSearchBy('cards')">My cards</button>
+        <button type="button" aria-pressed="false" onclick="setSearchBy('programs')">Programs</button>
+      </div>
+      <div id="byCards" style="display:none;margin-top:10px"><div class="program-grid" id="cardGrid"></div></div>
+      <div id="byPrograms" style="display:none;margin-top:10px">
+        <div class="prog-chips" id="programChips"></div>
+        <div id="programGridWrap" style="display:none;margin-top:10px"><div class="program-grid" id="programGridRegion"></div></div>
+      </div>
+      <div class="by-note" id="searchByNote"></div>
     </div>
     <button class="search-btn" onclick="runRegionSearch()" id="searchBtnRegion">Search</button>
   </div>
@@ -1564,6 +1581,7 @@
     </div>
     <div class="results-header"><span>Results</span><div style="display:flex;align-items:center;gap:8px;"><button onclick="toggleCalendarView()" id="calViewBtn" style="font-size:11px;font-weight:600;background:var(--surface2);color:var(--grey-text);border:1.5px solid var(--border);border-radius:20px;padding:3px 10px;cursor:pointer;">📅 Calendar</button><button onclick="exportResultsCSV()" style="font-size:11px;font-weight:600;background:var(--blue-pale);color:var(--blue-dark);border:1px solid var(--blue-primary);border-radius:20px;padding:3px 10px;cursor:pointer;">⬇ CSV</button><button id="cancelSearchBtn" onclick="searchCancelled=true;if(window._searchAbort){window._searchAbort.abort();}" style="display:none;font-size:11px;font-weight:600;background:#fee2e2;color:#dc2626;border:1px solid #fca5a5;border-radius:20px;padding:3px 10px;cursor:pointer;">✕ Stop</button><span class="results-count" id="resultsCount">0</span></div></div>
     <div id="calendarView" style="display:none;margin-bottom:12px;"></div>
+    <div id="priceSummary"></div>
     <div id="resultsList"></div>
   </div>
 </div>
@@ -1681,6 +1699,8 @@ var CLIENT_ID    = "seats:cid:3Cqzkq2dWuvPdYEhrNOsooSleJo";
 var REDIRECT_URI = "https://ech-technicalsolutions.com/flights/";
 
 var selectedProgramsReg   = new Set(["united"]);
+var searchBy              = "any";        // "any", "cards" or "programs"
+var selectedCards         = new Set();    // SEARCH_CARDS ids
 var selectedCabinsRegion  = new Set(["business"]);
 var selectedCabinRegion   = "business";
 var selectedOriginRegion  = "";
@@ -1702,7 +1722,21 @@ var PROGRAMS = [
   {id:"american",label:"American"},{id:"alaska",label:"Alaska"},{id:"flyingblue",label:"Flying Blue"},
   {id:"singapore",label:"Singapore"},{id:"turkish",label:"Turkish"},{id:"virginatlantic",label:"Virgin Atl"},
   {id:"lufthansa",label:"Lufthansa"},{id:"qantas",label:"Qantas"},{id:"emirates",label:"Emirates"},
-  {id:"qatar",label:"Qatar"},{id:"jetblue",label:"JetBlue"},{id:"finnair",label:"Finnair"},{id:"sas",label:"SAS"},
+  {id:"qatar",label:"Qatar"},{id:"jetblue",label:"JetBlue"},{id:"finnair",label:"Finnair"},{id:"eurobonus",label:"SAS"},
+  {id:"eva",label:"EVA"},{id:"british",label:"British Airways"},{id:"asiamiles",label:"Cathay"},
+  {id:"iberia",label:"Iberia"},{id:"lifemiles",label:"LifeMiles"},{id:"etihad",label:"Etihad"},
+  {id:"jal",label:"JAL"},{id:"copa",label:"Copa"},{id:"aeromexico",label:"Aeromexico"},
+];
+// The programs each card's points move to, by seats.aero program id, with the
+// ratio as card points : miles. From seats.aero's own transfer list, December 2026,
+// so only programs it can search are here; the Transfers tab has its own fuller list.
+var SEARCH_CARDS = [
+  {id:"amex",label:"Amex",programs:{aeromexico:"1:1.6",aeroplan:"1:1",flyingblue:"1:1",lifemiles:"1:1",british:"1:1",asiamiles:"5:4",delta:"1:1",emirates:"5:4",iberia:"1:1",jetblue:"5:4",qantas:"1:1",qatar:"1:1",singapore:"1:1",virginatlantic:"1:1"}},
+  {id:"chase",label:"Chase",programs:{aeroplan:"1:1",flyingblue:"1:1",british:"1:1",asiamiles:"1:1",iberia:"1:1",jetblue:"1:1",qantas:"1:1",singapore:"1:1",united:"1:1",virginatlantic:"1:1"}},
+  {id:"capone",label:"Capital One",programs:{aeromexico:"1:1",aeroplan:"1:1",flyingblue:"1:1",lifemiles:"1:1",british:"1:1",asiamiles:"1:1",copa:"4:3",eva:"4:3",emirates:"4:3",etihad:"1:1",finnair:"1:1",jal:"4:3",jetblue:"5:3",qantas:"1:1",qatar:"1:1",singapore:"1:1",turkish:"1:1",virginatlantic:"1:1"}},
+  {id:"citi",label:"Citi",programs:{aeromexico:"1:1",flyingblue:"1:1",american:"1:1",lifemiles:"1:1",asiamiles:"1:1",copa:"1:1",eva:"1:1",emirates:"5:4",etihad:"1:1",jal:"1:1",jetblue:"1:1",qantas:"1:1",qatar:"1:1",singapore:"1:1",turkish:"1:1",virginatlantic:"1:1"}},
+  {id:"bilt",label:"Bilt",programs:{aeroplan:"1:1",flyingblue:"1:1",alaska:"1:1",lifemiles:"1:1",british:"1:1",asiamiles:"1:1",emirates:"1:1",etihad:"1:1",iberia:"1:1",jal:"1:1",jetblue:"1:1",lufthansa:"1:1",qatar:"1:1",turkish:"1:1",united:"1:1",virginatlantic:"1:1"}},
+  {id:"wf",label:"Wells Fargo",programs:{flyingblue:"1:1",lifemiles:"1:1",british:"1:1",asiamiles:"1:1",iberia:"1:1",jetblue:"1:1",virginatlantic:"1:1"}},
 ];
 var REGIONS = [
   // No USA button: North America → United States is the same 632 airports.
@@ -2742,7 +2776,7 @@ function init(){
   hydrateSavedSearches();     // same idea: the account copy arrives once the sign-in is checked
   buildGrid("programGridRegion",selectedProgramsReg,toggleRegionProgram);
   buildRegionGrids();setDefaultDates();updateAuthUI();updateUpgradeDeepLink();
-  renderProgramChips();
+  renderProgramChips();renderSearchBy();
   setMode("home");
   if(!googleAvailable()){
     document.getElementById("googleBtn").style.display="none";
@@ -3232,7 +3266,7 @@ async function runRouteSearch(origin,dest){
   var programs=Array.from(selectedProgramsReg);
   setLoading(true,"searchBtnRegion","Search");
   try{
-    allResults=[];expandedCards.clear();
+    allResults=[];expandedCards.clear();clearPriceSummary();
     for(var i=0;i<programs.length;i++){
       if(searchCancelled)break;
       var cabinArr=selectedCabinsRegion&&selectedCabinsRegion.size>0?Array.from(selectedCabinsRegion):[];
@@ -3257,14 +3291,179 @@ async function runRouteSearch(origin,dest){
         if(!hasMore||!cursor)break;
       }
     }
-    // Sort all results by date before final render
-    allResults.sort(function(a,b){
-      var da=a.Date||a.DepartsAt||"",db=b.Date||b.DepartsAt||"";
-      return da<db?-1:da>db?1:0;
-    });
-    buildProgramFilter(allResults);clearFilters();renderResults(allResults);
+    await finishSearch();
   }catch(e){showError("Request failed.")}
   finally{setLoading(false,"searchBtnRegion","Search")}
+}
+
+// ── Any program / My cards ──
+// The mileage programs to search: null means all of them.
+function searchSources(){
+  if(searchBy==="any")return null;
+  if(searchBy==="programs")return Array.from(selectedProgramsReg);
+  var ids=new Set();
+  SEARCH_CARDS.forEach(function(c){ if(selectedCards.has(c.id))Object.keys(c.programs).forEach(function(p){ids.add(p)}); });
+  return Array.from(ids);
+}
+// One side of the search as airports: the typed one, or the main airports of
+// the picked countries, of the region, or of everywhere.
+function sideAirports(ap,region,countries){
+  if(ap)return [ap];
+  var names=countries.size?Array.from(countries):region?REGION_COUNTRIES[region]||[]:Object.keys(COUNTRY_AIRPORTS);
+  var out=new Set();
+  names.forEach(function(c){(COUNTRY_AIRPORTS[c]||[]).forEach(function(a){out.add(a)})});
+  return Array.from(out);
+}
+// What the last search asked for, so its high-priced seats can be fetched after
+// the form has changed. `high` holds rows already fetched but not shown yet.
+var lastSearch=null;
+var SEARCH_PAGE=1000, SEARCH_PAGES_MAX=5, HIGH_PAGES_MAX=2;   // high-priced pages run to 11 MB each
+// seats.aero's /search: every program and airport in one call, a page at a time.
+// It leaves out seats it judges overpriced unless `high` asks for them too.
+async function fetchSearch(q,high){
+  var rows=[],seen=new Set(),cursor=0,more=true,max=high?HIGH_PAGES_MAX:SEARCH_PAGES_MAX;
+  var abort=new AbortController();window._searchAbort=abort;
+  for(var page=0;more&&page<max&&!searchCancelled;page++){
+    var params=new URLSearchParams({origin_airport:q.origins.join(","),destination_airport:q.dests.join(","),include_trips:"true",take:SEARCH_PAGE});
+    if(q.sources)params.set("sources",q.sources.join(","));
+    if(q.cabins.length)params.set("cabins",q.cabins.join(","));
+    if(q.start)params.set("start_date",q.start);
+    if(q.end)params.set("end_date",q.end);
+    if(high)params.set("include_filtered","true");
+    if(page){params.set("cursor",cursor);params.set("skip",page*SEARCH_PAGE);}
+    var data;
+    try{
+      var res=await fetch(WORKER+"/search?"+params,{signal:abort.signal});
+      if(!res.ok)throw new Error(res.status===429?"Rate limit reached. Please wait a moment and try again.":"Search failed ("+res.status+").");
+      updateQuota(res);
+      data=await res.json();
+    }catch(e){
+      if(searchCancelled)break;
+      throw e;
+    }
+    (data.data||[]).forEach(function(r){if(!seen.has(r.ID)){seen.add(r.ID);rows.push(r)}});
+    more=!!data.hasMore;cursor=data.cursor;
+    document.getElementById("resultsCount").textContent="Loading... "+rows.length;
+  }
+  return {rows:rows,cut:more&&!searchCancelled};
+}
+async function runProgramSearch(){
+  setLoading(true,"searchBtnRegion","Search");
+  try{
+    allResults=[];expandedCards.clear();clearPriceSummary();
+    var got=await fetchSearch(lastSearch,false);
+    allResults=got.rows;lastSearch.cut=got.cut;
+    await finishSearch();
+  }catch(e){showError(escapeHTMLText(e.message||"Request failed."))}
+  finally{setLoading(false,"searchBtnRegion","Search")}
+}
+// The end of every search: sort, show, and if nothing came back find out
+// whether that is because the seats there are were hidden for their price.
+async function finishSearch(){
+  sortByDate(allResults);
+  if(!searchCancelled&&!expandToTrips(allResults).length){
+    try{
+      var got=await fetchSearch(lastSearch,true);
+      if(!searchCancelled){lastSearch.high=got.rows.map(withHighPrices);lastSearch.highCut=got.cut;}
+    }catch(e){}   // the search itself worked; there is just no hint to add
+  }
+  buildProgramFilter(allResults);clearFilters();renderResults(allResults);renderPriceSummary();
+}
+function sortByDate(rows){
+  rows.sort(function(a,b){
+    var da=a.Date||a.DepartsAt||"",db=b.Date||b.DepartsAt||"";
+    return da<db?-1:da>db?1:0;
+  });
+}
+// A hidden price sits in the row's Raw fields with the cabin marked unavailable.
+// Copies them over, so the row reads like any other.
+function withHighPrices(row){
+  ["Y","W","J","F"].forEach(function(k){
+    if(row[k+"Available"]||!row[k+"AvailableRaw"])return;
+    row[k+"Available"]=true;
+    row[k+"MileageCost"]=String(row[k+"MileageCostRaw"]);
+    ["RemainingSeats","TotalTaxes","Airlines","Direct"].forEach(function(f){row[k+f]=row[k+f+"Raw"]});
+  });
+  return row;
+}
+async function showHighPrices(){
+  var q=lastSearch;if(!q||document.getElementById("searchBtnRegion").disabled)return;
+  var high=q.high;
+  if(!high){
+    setLoading(true,"searchBtnRegion","Search");
+    try{
+      var got=await fetchSearch(q,true);
+      high=got.rows.map(withHighPrices);q.highCut=got.cut;
+    }catch(e){
+      showAppToast(e.message||"Request failed.");
+    }finally{setLoading(false,"searchBtnRegion","Search")}
+    if(!high||searchCancelled){renderResults(allResults);return}
+  }
+  var ids=new Set(high.map(function(r){return r.ID}));
+  allResults=allResults.filter(function(r){return !ids.has(r.ID)}).concat(high);
+  q.high=null;q.shown=true;q.cut=q.cut||q.highCut;
+  sortByDate(allResults);
+  buildProgramFilter(allResults);clearFilters();renderResults(allResults);renderPriceSummary();
+}
+
+// ── Lowest price per program ──
+function clearPriceSummary(){document.getElementById("priceSummary").innerHTML=""}
+// The cheapest trip of each program, nonstop first when prices tie.
+function lowestByProgram(rows){
+  var best={};
+  expandToTrips(rows).forEach(function(e){
+    var miles=e.key?parseInt(e.item[e.key+"MileageCost"])||0:0;
+    if(!miles)return;
+    var b={source:e.item.Source,miles:miles,stops:e.trip.Stops||0,cabin:e.cabin,
+           route:e.item.Route.OriginAirport+" → "+e.item.Route.DestinationAirport};
+    var o=best[b.source];
+    if(!o||b.miles<o.miles||(b.miles===o.miles&&b.stops<o.stops))best[b.source]=b;
+  });
+  return Object.keys(best).map(function(k){return best[k]}).sort(function(a,b){return a.miles-b.miles});
+}
+function cardPoints(miles,ratio){var r=ratio.split(":");return Math.ceil(miles*r[0]/r[1])}
+function renderPriceSummary(){
+  var q=lastSearch,el=document.getElementById("priceSummary"),html="";
+  var low=lowestByProgram(allResults),oneCabin=q.cabins.length===1?q.cabins[0]:"";
+  var num=function(n){return n.toLocaleString()};
+  var where=function(b){return b.route+(oneCabin?"":" · "+b.cabin)};
+  if(low.length){
+    var rows;
+    if(q.cards){
+      rows=low.map(function(b){
+        var ways=q.cards.filter(function(c){return c.programs[b.source]}).map(function(c){
+          return {label:c.label,ratio:c.programs[b.source],points:cardPoints(b.miles,c.programs[b.source])};
+        }).sort(function(x,y){return x.points-y.points});
+        return {b:b,ways:ways};
+      }).filter(function(r){return r.ways.length}).sort(function(x,y){return x.ways[0].points-y.ways[0].points}).map(function(r){
+        var w=r.ways[0];
+        return '<div class="price-row"><b>'+num(w.points)+'</b> '+w.label+' points<div>'+num(r.b.miles)+' '+escapeHTMLText(programLabel(r.b.source))+' miles ('+w.ratio+') · '+where(r.b)+'</div>'+
+          (r.ways.length>1?'<div>or '+r.ways.slice(1).map(function(x){return num(x.points)+" "+x.label}).join(", ")+'</div>':'')+'</div>';
+      });
+    }else{
+      rows=low.map(function(b){
+        var cards=SEARCH_CARDS.filter(function(c){return c.programs[b.source]}).map(function(c){return c.label});
+        return '<div class="price-row"><b>'+num(b.miles)+'</b> '+escapeHTMLText(programLabel(b.source))+'<div>'+where(b)+
+          (cards.length?' · '+(cards.length===SEARCH_CARDS.length?"all six cards":cards.join(", ")):'')+'</div></div>';
+      });
+    }
+    html+='<div class="card"><div class="card-label">'+(q.cards?"Points needed from your card":"Lowest "+(oneCabin?oneCabin+" ":"")+"price per program")+'</div>'+rows.join("")+'</div>';
+  }
+  if(q.cut&&allResults.length)html+='<div class="card"><div class="by-note" style="margin:0">Too many results to load them all: these stop at '+formatDate(allResults[allResults.length-1].Date)+'. Pick fewer dates or places to see the rest.</div></div>';
+  var hidden=q.high?lowestByProgram(q.high):[];
+  if(hidden.length){
+    var first=hidden.slice(0,4).map(function(b,i){return escapeHTMLText(programLabel(b.source))+(i?"":" has seats")+" from "+num(b.miles)+(i?"":" miles")});
+    var rest=hidden.length-first.length;
+    if(rest)first.push(rest+" more program"+(rest>1?"s":""));
+    var last=first.pop();
+    html+='<div class="card"><b>No lower-priced seats</b><div class="by-note" style="margin-top:4px">'+(first.length?first.join(", ")+" and ":"")+last+'. Seats.aero hides these because of their price.</div>'+
+      '<button type="button" class="link-btn" onclick="showHighPrices()">Show high-priced seats</button></div>';
+  }else if(low.length&&!q.shown){
+    html+='<button type="button" class="link-btn" style="margin-bottom:12px" onclick="showHighPrices()">Show high-priced seats</button>';
+  }
+  el.innerHTML=html;
+  // The hint above says why there is nothing to list.
+  if(hidden.length&&!low.length)document.getElementById("resultsList").innerHTML="";
 }
 
 // For the admin's search history: what the Search tab was asked for.
@@ -3277,7 +3476,7 @@ function logRegionSearch(originAP,destAP,start,end){
   }
   var cabins=selectedCabinsRegion&&selectedCabinsRegion.size?Array.from(selectedCabinsRegion).join(", "):"any cabin";
   logSearch("search",side(originAP,selectedOriginRegion,selectedOriginCountries)+" → "+side(destAP,selectedDestRegion,selectedDestCountries),
-            cabins+" · "+Array.from(selectedProgramsReg).join(", ")+" · "+dateSpan(start,end));
+            cabins+" · "+(searchBy==="any"?"any program":searchBy==="cards"?pickedCards().map(function(c){return c.label}).join(", ")+" points":Array.from(selectedProgramsReg).join(", "))+" · "+dateSpan(start,end));
 }
 
 // ── Region search ──
@@ -3287,9 +3486,15 @@ async function runRegionSearch(){
   var originAP=document.getElementById("originAirport").value.trim().toUpperCase();
   var destAP=document.getElementById("destAirport").value.trim().toUpperCase();
   if((originAP&&originAP.length!==3)||(destAP&&destAP.length!==3)){alert("Airport codes are 3 letters.");return}
-  if(originAP&&destAP){logRegionSearch(originAP,destAP,regionStart,regionEnd);return runRouteSearch(originAP,destAP);}
+  if(searchBy==="cards"&&!selectedCards.size){alert("Pick at least one card.");return}
   if(!originAP&&!destAP&&!selectedOriginRegion&&!selectedDestRegion){alert("Pick an airport or region for the origin or destination.");return}
   logRegionSearch(originAP,destAP,regionStart,regionEnd);
+  lastSearch={origins:sideAirports(originAP,selectedOriginRegion,selectedOriginCountries),
+              dests:sideAirports(destAP,selectedDestRegion,selectedDestCountries),
+              sources:searchSources(),cards:searchBy==="cards"?pickedCards():null,
+              cabins:Array.from(selectedCabinsRegion||[]),start:regionStart,end:regionEnd};
+  if(searchBy!=="programs")return runProgramSearch();
+  if(originAP&&destAP)return runRouteSearch(originAP,destAP);
   var programs=Array.from(selectedProgramsReg);
   // A typed airport stands in for that side's country list: one airport, and
   // no region on that side.
@@ -3300,7 +3505,7 @@ async function runRegionSearch(){
   var destFan=destAirports&&destAirports.size<=COUNTRY_FAN_MAX?destAirports:null;
   setLoading(true,"searchBtnRegion","Search");
   try{
-    allResults=[];expandedCards.clear();
+    allResults=[];expandedCards.clear();clearPriceSummary();
     var abortController = new AbortController();
     window._searchAbort = abortController;
     for(var i=0;i<programs.length;i++){
@@ -3377,12 +3582,7 @@ async function runRegionSearch(){
         document.getElementById("resultsCount").textContent="Loading... "+allResults.length;
       }
     }
-    // Sort all results by date before final render
-    allResults.sort(function(a,b){
-      var da=a.Date||a.DepartsAt||"",db=b.Date||b.DepartsAt||"";
-      return da<db?-1:da>db?1:0;
-    });
-    buildProgramFilter(allResults);clearFilters();renderResults(allResults);
+    await finishSearch();
   }catch(e){showError("Request failed.")}
   finally{setLoading(false,"searchBtnRegion","Search")}
 }
@@ -3392,7 +3592,7 @@ function buildProgramFilter(items){
   var programs=new Set();items.forEach(function(item){if(item.Source)programs.add(item.Source)});
   var sel=document.getElementById("filterProgram"),current=sel.value;
   sel.innerHTML='<option value="">All Programs</option>';
-  Array.from(programs).sort().forEach(function(p){var opt=document.createElement("option");opt.value=p;opt.textContent=p.charAt(0).toUpperCase()+p.slice(1);sel.appendChild(opt)});
+  Array.from(programs).sort().forEach(function(p){var opt=document.createElement("option");opt.value=p;opt.textContent=programLabel(p);sel.appendChild(opt)});
   if(current)sel.value=current;
 }
 // Typing in a filter box waits until the typing pauses, instead of
@@ -11257,7 +11457,28 @@ function closeHeaderMenu(){
 document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeHeaderMenu(); });
 
 // Programs: the picked ones as chips; the full grid opens on demand.
-function programLabel(id){ for(var i=0;i<PROGRAMS.length;i++) if(PROGRAMS[i].id===id) return PROGRAMS[i].label; return id; }
+function programLabel(id){ for(var i=0;i<PROGRAMS.length;i++) if(PROGRAMS[i].id===id) return PROGRAMS[i].label; id=id||"";return id.charAt(0).toUpperCase()+id.slice(1); }
+function pickedCards(){ return SEARCH_CARDS.filter(function(c){ return selectedCards.has(c.id); }); }
+function setSearchBy(by){ searchBy=by; renderSearchBy(); }
+function toggleSearchCard(id){ if(selectedCards.has(id)) selectedCards.delete(id); else selectedCards.add(id); renderSearchBy(); }
+function renderSearchBy(){
+  document.querySelectorAll("#searchBySeg button").forEach(function(b,i){
+    var on=["any","cards","programs"][i]===searchBy;
+    b.classList.toggle("active",on); b.setAttribute("aria-pressed",on);
+  });
+  document.getElementById("byCards").style.display=searchBy==="cards"?"":"none";
+  document.getElementById("byPrograms").style.display=searchBy==="programs"?"":"none";
+  document.getElementById("cardGrid").innerHTML=SEARCH_CARDS.map(function(c){
+    var on=selectedCards.has(c.id);
+    return '<button type="button" class="prog-btn'+(on?" active":"")+'" aria-pressed="'+on+'" onclick="toggleSearchCard(\''+c.id+'\')">'+c.label+'</button>';
+  }).join("");
+  var picked=pickedCards(), main=" A region or country means its main airports.";
+  document.getElementById("searchByNote").textContent=
+    searchBy==="any" ? "Searches every mileage program."+main :
+    searchBy==="programs" ? "" :
+    !picked.length ? "Pick the cards you have points on." :
+    "Searches the "+searchSources().length+" programs "+picked.map(function(c){ return c.label; }).join(", ")+" transfer"+(picked.length>1?"":"s")+" to."+main;
+}
 function renderProgramChips(){
   var el=document.getElementById("programChips"); if(!el) return;
   var open=document.getElementById("programGridWrap").style.display!=="none";
@@ -11310,7 +11531,7 @@ function recordRecentSearch(originAP,destAP,start,end){
   var r={ originAP:originAP||"", destAP:destAP||"",
           originRegion:originAP?"":selectedOriginRegion, destRegion:destAP?"":selectedDestRegion,
           originCountries:originAP?[]:Array.from(selectedOriginCountries), destCountries:destAP?[]:Array.from(selectedDestCountries),
-          cabins:Array.from(selectedCabinsRegion||[]), programs:Array.from(selectedProgramsReg),
+          cabins:Array.from(selectedCabinsRegion||[]), programs:Array.from(selectedProgramsReg), by:searchBy, cards:Array.from(selectedCards),
           start:start||"", end:end||"", at:Date.now() };
   var label=recentLabel(r);
   var list=loadRecent().filter(function(x){ return recentLabel(x)!==label; });
@@ -11333,7 +11554,7 @@ function recallRecent(i){
   else document.getElementById("originCountrySection").style.display="none";
   if(selectedDestRegion) buildCountryGrid("destCountryGrid","destCountrySection",selectedDestRegion,selectedDestCountries,"toggleDestCountry");
   else document.getElementById("destCountrySection").style.display="none";
-  if(r.programs&&r.programs.length){ selectedProgramsReg.clear(); r.programs.forEach(function(p){ selectedProgramsReg.add(p); }); buildGrid("programGridRegion",selectedProgramsReg,toggleRegionProgram); }
+  if(r.programs&&r.programs.length){ selectedProgramsReg.clear(); r.programs.forEach(function(p){ selectedProgramsReg.add(p==="sas"?"eurobonus":p); }); buildGrid("programGridRegion",selectedProgramsReg,toggleRegionProgram); }
   selectedCabinsRegion=new Set(r.cabins||[]);
   var v=["","economy","premium","business","first"];
   document.querySelectorAll("#cabinToggleRegion .toggle-btn").forEach(function(b,k){
@@ -11342,7 +11563,9 @@ function recallRecent(i){
   selectedCabinRegion=selectedCabinsRegion.size===1?Array.from(selectedCabinsRegion)[0]:"";
   // A past date range is no use: keep today's defaults then.
   if(r.end&&r.end>=todayISO()){ document.getElementById("startDateRegion").value=r.start<todayISO()?todayISO():r.start; document.getElementById("endDateRegion").value=r.end; }
-  renderProgramChips(); updateRouteSummary();
+  // Searches from before the card picker always named their programs.
+  searchBy=r.by||"programs"; selectedCards=new Set(r.cards||[]);
+  renderProgramChips(); renderSearchBy(); updateRouteSummary();
   setMode("region");
 }
 function deleteRecent(i){
