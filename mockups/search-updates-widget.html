@@ -8,12 +8,11 @@ h1{font-size:22px;margin:0 auto 4px;max-width:800px}.intro{max-width:800px;margi
 h2{font-size:15px;margin:0 0 3px}.row p{font-size:13px;color:#b4b4b8;line-height:1.45;margin:0 0 11px;min-height:38px}
 .home{background:linear-gradient(160deg,#27405f,#3b2a55 55%,#5a3340);border-radius:26px;padding:16px;display:flex;justify-content:center}
 .home.day{background:linear-gradient(160deg,#a9cdec,#c9c3e6 55%,#f0cfc4)}
-/* colours are the app's own light and dark themes; 338x158 is the real medium size */
-.w{--s:#262628;--b:#414145;--t:#ededed;--g:#8c8c92;--blue:#8bb8f0;--on:#5cc98a;--onb:#1c3328;--off:#f08a80;--offb:#432423;
+/* colours are the Trips widgets', the same in light and dark; 338x158 is the real medium size */
+.w{--s:#333d37;--b:#5b6b60;--t:#eaf0ec;--g:#b0bcb3;--blue:#eb9163;--on:#9fd3a8;--onb:#414d45;--off:#eb9163;--offb:#414d45;
 width:338px;height:158px;flex:none;background:var(--s);color:var(--t);border-radius:22px;padding:12px 14px 10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.35)}
-.day .w{--s:#fff;--b:#d1dce8;--t:#1a2533;--g:#66778a;--blue:#1e5a9c;--on:#047857;--onb:#d1fae5;--off:#b42318;--offb:#fde8e7}
 .hd,.ft{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--g)}
-.hd{height:19px;margin-bottom:3px}.hd b{font-size:12.5px;color:var(--blue)}
+.hd{height:19px;margin-bottom:3px}.hd b{font-size:12.5px;color:var(--g)}
 .it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:9px;align-items:center;height:31px;border-top:1px solid var(--b)}
 .it.s{grid-template-columns:minmax(0,1fr) auto}
 .bd{font-size:10px;font-weight:700;text-align:center;padding:3px 7px;border-radius:8px;background:var(--onb);color:var(--on);white-space:nowrap}
@@ -30,7 +29,7 @@ width:338px;height:158px;flex:none;background:var(--s);color:var(--t);border-rad
 <div><h2>A. Latest changes (built)</h2><p>The newest three changes across all your searches, with flight, date and seats. ‹ and › turn the page.</p><div class="home"><div class="w" data-k="a"></div></div></div>
 <div><h2>B. By saved search</h2><p>Each search with its new and gone counts. Tap to see the flights in the app.</p><div class="home"><div class="w" data-k="b"></div></div></div>
 <div><h2>When nothing has changed</h2><p>Says so, with the update time, so a quiet day doesn't look broken.</p><div class="home"><div class="w" data-k="q"></div></div></div>
-<div><h2>A in light mode</h2><p>Follows the phone's light or dark setting.</p><div class="home day"><div class="w" data-k="a"></div></div></div>
+<div><h2>A on a light Home Screen</h2><p>The same colors in light and dark mode, as in Trips.</p><div class="home day"><div class="w" data-k="a"></div></div></div>
 </div>
 <script>
 {

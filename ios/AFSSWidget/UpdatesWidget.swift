@@ -13,7 +13,7 @@ struct UpdatesWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "UpgradeUpdates", provider: UpdatesProvider()) { entry in
             UpdatesView(entry: entry)
-                .containerBackground(Palette.surface, for: .widget)
+                .containerBackground(Palette.background, for: .widget)
         }
         .configurationDisplayName("Upgrade updates")
         .description("What opened and what went on your saved searches in the last 24 hours.")
@@ -103,12 +103,12 @@ struct UpdatesView: View {
             HStack {
                 Label("Upgrade updates", systemImage: "airplane")
                     .font(.system(size: 12.5, weight: .bold))
-                    .foregroundStyle(Palette.blue)
+                    .foregroundStyle(Palette.muted)
                 Spacer()
                 if let headerTime {
                     Text(headerTime)
                         .font(.system(size: 11))
-                        .foregroundStyle(Palette.grey)
+                        .foregroundStyle(Palette.muted)
                 }
             }
             .lineLimit(1)
@@ -143,8 +143,8 @@ struct UpdatesView: View {
 
     private func message(_ title: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.text)
-            Text(detail).font(.system(size: 12)).foregroundStyle(Palette.grey)
+            Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
+            Text(detail).font(.system(size: 12)).foregroundStyle(Palette.muted)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -174,13 +174,13 @@ private struct ChangesPage: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             HStack(spacing: 0) {
-                Text(summary).font(.system(size: 11)).foregroundStyle(Palette.grey)
+                Text(summary).font(.system(size: 11)).foregroundStyle(Palette.muted)
                 Spacer()
                 if pages > 1 {
                     turn("chevron.left", to: shown - 1, label: "Previous page")
                     Text("\(shown + 1) of \(pages)")
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Palette.blue)
+                        .foregroundStyle(Palette.terracotta)
                     turn("chevron.right", to: shown + 1, label: "Next page")
                 }
             }
@@ -199,7 +199,7 @@ private struct ChangesPage: View {
         return Button(intent: TurnPageIntent(page: target)) {
             Image(systemName: symbol)
                 .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(possible ? Palette.blue : Palette.line)
+                .foregroundStyle(possible ? Palette.terracotta : Palette.divider)
                 .frame(width: 38, height: 24)
                 .contentShape(Rectangle())
         }
@@ -217,9 +217,9 @@ private struct ChangeRow: View {
         HStack(spacing: 9) {
             Text(change.isGone ? "GONE" : "NEW")
                 .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(change.isGone ? Palette.red : Palette.green)
+                .foregroundStyle(change.isGone ? Palette.terracotta : Palette.green)
                 .frame(width: 44, height: 18)
-                .background(change.isGone ? Palette.redPale : Palette.greenPale, in: RoundedRectangle(cornerRadius: 8))
+                .background(Palette.sand, in: RoundedRectangle(cornerRadius: 8))
             VStack(alignment: .leading, spacing: 0) {
                 main("\(change.from) → \(change.to)")
                 detail("\(change.flight) · \(day)")
@@ -232,7 +232,7 @@ private struct ChangeRow: View {
         }
         .lineLimit(1)
         .frame(maxHeight: .infinity)
-        .overlay(alignment: .top) { Palette.line.frame(height: 1) }
+        .overlay(alignment: .top) { Palette.divider.frame(height: 1) }
         .accessibilityElement(children: .combine)
     }
 
@@ -240,11 +240,11 @@ private struct ChangeRow: View {
         Text(text)
             .font(.system(size: 13, weight: .semibold))
             .strikethrough(change.isGone)
-            .foregroundStyle(change.isGone ? Palette.grey : Palette.text)
+            .foregroundStyle(change.isGone ? Palette.muted : Palette.ink)
     }
 
     private func detail(_ text: String) -> some View {
-        Text(text).font(.system(size: 10.5)).foregroundStyle(Palette.grey)
+        Text(text).font(.system(size: 10.5)).foregroundStyle(Palette.muted)
     }
 
     /// "2027-03-03" as "Mar 3".
@@ -263,24 +263,23 @@ private func clock(_ date: Date, now: Date) -> String {
     return date.formatted(.dateTime.month(.abbreviated).day()) + ", " + time
 }
 
-/// The site's light and dark colours.
+/// The Trips widgets' colours, so the two sit together on the Home Screen: Palette
+/// in Trips' UpcomingWidget.swift, dividerColor in DashboardWidget.swift and
+/// okGreen in TodayWidget.swift. As there, the same in light and dark.
 enum Palette {
-    static let surface = dynamic(0xFFFFFF, 0x262628)
-    static let line = dynamic(0xD1DCE8, 0x414145)
-    static let text = dynamic(0x1A2533, 0xEDEDED)
-    static let grey = dynamic(0x66778A, 0x9A9AA0)
-    static let blue = dynamic(0x1E5A9C, 0x8BB8F0)
-    static let green = dynamic(0x047857, 0x5CC98A)
-    static let greenPale = dynamic(0xD1FAE5, 0x1C3328)
-    static let red = dynamic(0xB42318, 0xF08A80)
-    static let redPale = dynamic(0xFDE8E7, 0x432423)
+    static let background = Color(hex: 0x333D37)
+    static let terracotta = Color(hex: 0xEB9163)
+    static let ink        = Color(hex: 0xEAF0EC)
+    static let muted      = Color(hex: 0xB0BCB3)
+    static let sand       = Color(hex: 0x414D45)
+    static let divider    = Color(hex: 0x5B6B60)
+    static let green      = Color(hex: 0x9FD3A8)
+}
 
-    private static func dynamic(_ light: Int, _ dark: Int) -> Color {
-        Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? rgb(dark) : rgb(light) })
-    }
-
-    private static func rgb(_ hex: Int) -> UIColor {
-        UIColor(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
-                blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+private extension Color {
+    init(hex: UInt32) {
+        self.init(red: Double((hex >> 16) & 0xFF) / 255,
+                  green: Double((hex >> 8) & 0xFF) / 255,
+                  blue: Double(hex & 0xFF) / 255)
     }
 }
