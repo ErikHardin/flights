@@ -6,9 +6,41 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A0F55A2700000000C0DE0026 /* AFSSWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A0F55A2100000000C0DE0020 /* AFSSWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A0F55A2800000000C0DE0027 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A0F55A0A00000000C0DE0009 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A0F55A2E00000000C0DE002D;
+			remoteInfo = AFSSWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A0F55A2A00000000C0DE0029 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A0F55A2700000000C0DE0026 /* AFSSWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		A0F55A0100000000C0DE0000 /* AFSS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AFSS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A0F55A1000000000C0DE000F /* AFSS-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "AFSS-Info.plist"; sourceTree = "<group>"; };
+		A0F55A2100000000C0DE0020 /* AFSSWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AFSSWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A0F55A2200000000C0DE0021 /* AFSSWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "AFSSWidget-Info.plist"; sourceTree = "<group>"; };
+		A0F55A2300000000C0DE0022 /* AFSS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AFSS.entitlements; sourceTree = "<group>"; };
+		A0F55A2400000000C0DE0023 /* AFSSWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AFSSWidget.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -17,10 +49,27 @@
 			path = AFSS;
 			sourceTree = "<group>";
 		};
+		A0F55A2500000000C0DE0024 /* AFSSWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AFSSWidget;
+			sourceTree = "<group>";
+		};
+		A0F55A2600000000C0DE0025 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		A0F55A0300000000C0DE0002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0F55A2C00000000C0DE002B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -34,7 +83,12 @@
 			isa = PBXGroup;
 			children = (
 				A0F55A0200000000C0DE0001 /* AFSS */,
+				A0F55A2500000000C0DE0024 /* AFSSWidget */,
+				A0F55A2600000000C0DE0025 /* Shared */,
 				A0F55A1000000000C0DE000F /* AFSS-Info.plist */,
+				A0F55A2300000000C0DE0022 /* AFSS.entitlements */,
+				A0F55A2200000000C0DE0021 /* AFSSWidget-Info.plist */,
+				A0F55A2400000000C0DE0023 /* AFSSWidget.entitlements */,
 				A0F55A0500000000C0DE0004 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -43,6 +97,7 @@
 			isa = PBXGroup;
 			children = (
 				A0F55A0100000000C0DE0000 /* AFSS.app */,
+				A0F55A2100000000C0DE0020 /* AFSSWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -57,13 +112,16 @@
 				A0F55A0800000000C0DE0007 /* Sources */,
 				A0F55A0300000000C0DE0002 /* Frameworks */,
 				A0F55A0900000000C0DE0008 /* Resources */,
+				A0F55A2A00000000C0DE0029 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A0F55A2900000000C0DE0028 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A0F55A0200000000C0DE0001 /* AFSS */,
+				A0F55A2600000000C0DE0025 /* Shared */,
 			);
 			name = AFSS;
 			packageProductDependencies = (
@@ -71,6 +129,29 @@
 			productName = AFSS;
 			productReference = A0F55A0100000000C0DE0000 /* AFSS.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A0F55A2E00000000C0DE002D /* AFSSWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A0F55A3100000000C0DE0030 /* Build configuration list for PBXNativeTarget "AFSSWidget" */;
+			buildPhases = (
+				A0F55A2B00000000C0DE002A /* Sources */,
+				A0F55A2C00000000C0DE002B /* Frameworks */,
+				A0F55A2D00000000C0DE002C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A0F55A2500000000C0DE0024 /* AFSSWidget */,
+				A0F55A2600000000C0DE0025 /* Shared */,
+			);
+			name = AFSSWidget;
+			packageProductDependencies = (
+			);
+			productName = AFSSWidget;
+			productReference = A0F55A2100000000C0DE0020 /* AFSSWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -83,6 +164,9 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					A0F55A0600000000C0DE0005 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					A0F55A2E00000000C0DE002D = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
@@ -102,12 +186,20 @@
 			projectRoot = "";
 			targets = (
 				A0F55A0600000000C0DE0005 /* AFSS */,
+				A0F55A2E00000000C0DE002D /* AFSSWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		A0F55A0900000000C0DE0008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0F55A2D00000000C0DE002C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -124,7 +216,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A0F55A2B00000000C0DE002A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A0F55A2900000000C0DE0028 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A0F55A2E00000000C0DE002D /* AFSSWidget */;
+			targetProxy = A0F55A2800000000C0DE0027 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A0F55A0C00000000C0DE000B /* Debug */ = {
@@ -192,6 +299,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = AFSS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 4A47JSX86H;
@@ -221,6 +329,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = AFSS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 4A47JSX86H;
@@ -246,6 +355,60 @@
 			};
 			name = Release;
 		};
+		A0F55A2F00000000C0DE002E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = AFSSWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4A47JSX86H;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "AFSSWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Hardin Flights";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.ech-technicalsolutions.afss.widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A0F55A3000000000C0DE002F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = AFSSWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4A47JSX86H;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "AFSSWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Hardin Flights";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.ech-technicalsolutions.afss.widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -263,6 +426,15 @@
 			buildConfigurations = (
 				A0F55A0E00000000C0DE000D /* Debug */,
 				A0F55A0F00000000C0DE000E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A0F55A3100000000C0DE0030 /* Build configuration list for PBXNativeTarget "AFSSWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A0F55A2F00000000C0DE002E /* Debug */,
+				A0F55A3000000000C0DE002F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

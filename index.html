@@ -2524,10 +2524,12 @@ function applyUser(me){
   if (me.id !== currentUserId) { currentUserId = ""; setCurrentUser(me.id); }
   refreshAdminButton();
   if (isAdmin) sendUploadKeyToApp();
+  sendWidgetKeyToApp();
 }
 // Back to the lock screen, forgetting this session's account.
 function relock(){
   authClear();
+  if (nativeApp && window.afssNativeWidget) nativeApp.postMessage({ action:"widgetKey", key:"" });   // its widget signs out too
   isAdmin = false; currentUserId = ""; currentUserName = ""; googleIdToken = null;
   savedSearches = []; renderSavedDrawers(); refreshAdminButton();
   document.getElementById("lockScreen").style.display = "";
@@ -4497,6 +4499,19 @@ async function sendUploadKeyToApp(){
   if (!nativeApp || !isAdmin) return;
   try { nativeApp.postMessage({ action:"uploadKey", key:await fetchUploadKey() }); }
   catch(e) { console.error("Upload key:", e); }      // it keeps the one it has
+}
+// The Home Screen widget has no page to sign in with, so it reads this person's
+// updates (the Worker's /widget-updates) with a key that does only that. Builds
+// with the widget set afssNativeWidget.
+async function sendWidgetKeyToApp(){
+  if (!nativeApp || !window.afssNativeWidget) return;
+  var forUser = currentUserId;
+  try {
+    var res = await fetch(WORKER + "/widget-key", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(await googleCreds()) });
+    var data = await res.json();
+    if (!res.ok || !data.key) throw new Error(data.error || "HTTP " + res.status);
+    if (currentUserId === forUser) nativeApp.postMessage({ action:"widgetKey", key:data.key });   // not signed out meanwhile
+  } catch(e) { console.error("Widget key:", e); }      // it keeps the one it has
 }
 async function copyUploadKey(btn){
   var was = btn.textContent;

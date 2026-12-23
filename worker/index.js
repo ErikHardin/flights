@@ -19,8 +19,8 @@
 //                        upgrade summary emails)
 //
 // SEATMAP_KV (a KV namespace bound in wrangler.toml) keeps the seats.aero seat
-// map sign-in, a short cache of seat maps, the log of emails sent and the log of
-// upgrade data runs.
+// map sign-in, a short cache of seat maps, the log of emails sent, the log of
+// upgrade data runs and what the iPhone widgets show (widget-*).
 
 var CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -121,6 +121,19 @@ async function handleRequest(request, ctx) {
     try { uk = await request.json(); } catch(e) {}
     if (!(await isAdminRequest(uk))) return jsonResponse({ error: "Not signed in as the admin" }, 401);
     return jsonResponse({ key: await uploadKey() });
+  }
+
+  // -- POST /widget-key {idToken} - the key the iPhone widget reads its user's updates with --
+  if (path === "widget-key" && request.method === "POST") {
+    var wk = {};
+    try { wk = await request.json(); } catch(e) {}
+    try { return jsonResponse({ key: await widgetKey((await requestUser(wk)).id) }); }
+    catch(err) { return jsonResponse({ error: err.message }, err.status || 502); }
+  }
+  // -- GET /widget-updates - what changed on that user's alerted searches in 24 hours --
+  if (path === "widget-updates" && request.method === "GET") {
+    try { return await widgetUpdates(request); }
+    catch(err) { return jsonResponse({ error: err.message }, err.status || 502); }
   }
 
   // -- POST /refresh - refresh access token --
@@ -1393,9 +1406,12 @@ function localHour(d, zone) {
 
 addEventListener("scheduled", function(event) {
   var at = new Date(event.scheduledTime || Date.now());
-  event.waitUntil(upgradeSummary(at).then(function(results) {
+  var calls = {};   // seats.aero answers, shared so the widget check doesn't ask again what the emails just did
+  event.waitUntil(upgradeSummary(at, calls).then(function(results) {
     results.forEach(function(r){ console.log("Upgrade summary " + r.name + ": " + (r.sent ? "sent" : r.skipped || r.error)); });
-  }).catch(function(err){ console.error("Upgrade summary failed:", err.message); }));
+  }).catch(function(err){ console.error("Upgrade summary failed:", err.message); })
+    .then(function(){ return widgetCheckAll(calls); })
+    .catch(function(err){ console.error("Widget check failed:", err.message); }));
 });
 
 var REGION_URL = "https://raw.githubusercontent.com/ErikHardin/flights/main/airport_regions.json";
@@ -1430,7 +1446,9 @@ function addDays(iso, n) {
 
 // One leg of a saved search (out, or back on a round trip) as seats.aero calls,
 // split into 31-day windows, then filtered to the search's countries and seats.
-async function legFlights(token, leg, countryOf) {
+// `calls` (optional) keeps answers for the length of a run, so a repeated question
+// is asked once; `budget` (optional, {left}) stops it when the calls run out.
+async function legFlights(token, leg, countryOf, calls, budget) {
   var from = leg.dateFrom, to = leg.dateTo || leg.dateFrom, out = [], truncated = false, id = 100;
   var today = new Date().toISOString().slice(0, 10);
   if (from < today) from = today;
@@ -1441,7 +1459,12 @@ async function legFlights(token, leg, countryOf) {
     if (leg.dest) args.destinations = [leg.dest]; else if (leg.destRegion) args.destination_regions = [leg.destRegion];
     if (leg.flight) args.flight_number = /^UA/i.test(leg.flight) ? leg.flight.toUpperCase() : "UA" + leg.flight;
     if (!args.origins && !args.origin_regions && !args.destinations && !args.destination_regions && !args.flight_number) break;
-    var data = await seatsMcpCall(id++, "united_upgrade_space", args, token);
+    var ask = JSON.stringify(args), data = calls && calls[ask];
+    if (!data) {
+      if (budget && budget.left-- <= 0) throw new Error("today's widget lookups are used up");
+      data = await seatsMcpCall(id++, "united_upgrade_space", args, token);
+      if (calls) calls[ask] = data;
+    }
     if (data.truncated) truncated = true;
     (data.flights || []).forEach(function(fl) {
       if (leg.originCountries && leg.originCountries.length && leg.originCountries.indexOf(countryOf(fl.origin)) < 0) return;
@@ -1463,7 +1486,7 @@ async function legFlights(token, leg, countryOf) {
 // Returns one line per user it ran for: { name, sent } or { name, skipped }
 // or { name, error }. Users are worked out first, so an hour when nobody is
 // due costs a couple of Firestore reads and nothing more.
-async function upgradeSummary(at) {
+async function upgradeSummary(at, calls) {
   var users = (await approvedUsers()).map(function(u) {
     return { id: u.id, name: (u.firstName + " " + u.lastName).trim(), to: u.email };
   }).filter(function(u){ return u.to.indexOf("@") > 0; });
@@ -1482,40 +1505,49 @@ async function upgradeSummary(at) {
 
   var token = await seatmapAccessToken(false);
   if (!token) throw new Error("Live upgrade data is not connected (Admin → Upgrade data → Connect seat maps)");
-  var regions = {};
-  try { regions = await (await fetch(REGION_URL)).json(); } catch (e) {}
-  var country = {};
-  Object.keys(regions.countries || {}).forEach(function(iso){ regions.countries[iso].split(" ").forEach(function(c){ country[c] = iso; }); });
-  var countryOf = function(c){ return country[c] || null; };
+  var countryOf = await countrySource();
   var times = await flightTimesSource();
 
   for (var d = 0; d < due.length; d++) {
-    try { results.push(Object.assign({ name: due[d].user.name }, await summaryForUser(due[d].user, due[d].saved, token, countryOf, times))); }
+    try { results.push(Object.assign({ name: due[d].user.name }, await summaryForUser(due[d].user, due[d].saved, token, countryOf, times, calls))); }
     catch (err) { results.push({ name: due[d].user.name, error: withoutSource(err.message) }); }
   }
   return results;
 }
 
-async function summaryForUser(user, saved, token, countryOf, times) {
+// Returns countryOf(airport).
+async function countrySource() {
+  var regions = {}, country = {};
+  try { regions = await (await fetch(REGION_URL)).json(); } catch (e) {}
+  Object.keys(regions.countries || {}).forEach(function(iso){ regions.countries[iso].split(" ").forEach(function(c){ country[c] = iso; }); });
+  return function(c){ return country[c] || null; };
+}
+
+// A saved search as legs for legFlights: out, and back on a round trip.
+function searchLegs(s, savedMin) {
+  var p = s.params, min = Math.max(parseInt(p.inv, 10) || 0, savedMin, 1);
+  var classes = (p.classes && p.classes.length) ? p.classes : ["PZ"];
+  var legs = [{ name: "out", origin: p.origin, dest: p.dest, originRegion: p.originRegion, destRegion: p.destRegion,
+                originCountries: p.originCountries, destCountries: p.destCountries,
+                dateFrom: p.dateFrom, dateTo: p.dateTo, flight: p.flight, classes: classes, min: min }];
+  if (p.trip === "rt" && p.backFrom) {
+    legs.push({ name: "back", origin: p.dest, dest: p.origin, originRegion: p.destRegion, destRegion: p.originRegion,
+                originCountries: p.destCountries, destCountries: p.originCountries,
+                dateFrom: p.backFrom, dateTo: p.backTo, flight: "", classes: classes, min: min });
+  }
+  return legs;
+}
+
+async function summaryForUser(user, saved, token, countryOf, times, calls) {
   var kvKey = "upgrade-summary:last:" + user.id;
   var last = (await SEATMAP_KV.get(kvKey, "json")) || null;
   var now = {}, report = [];
   for (var i = 0; i < saved.searches.length; i++) {
-    var s = saved.searches[i], p = s.params;
-    var min = Math.max(parseInt(p.inv, 10) || 0, saved.min, 1);
-    var classes = (p.classes && p.classes.length) ? p.classes : ["PZ"];
-    var legs = [{ name: "out", origin: p.origin, dest: p.dest, originRegion: p.originRegion, destRegion: p.destRegion,
-                  originCountries: p.originCountries, destCountries: p.destCountries,
-                  dateFrom: p.dateFrom, dateTo: p.dateTo, flight: p.flight, classes: classes, min: min }];
-    if (p.trip === "rt" && p.backFrom) {
-      legs.push({ name: "back", origin: p.dest, dest: p.origin, originRegion: p.destRegion, destRegion: p.originRegion,
-                  originCountries: p.destCountries, destCountries: p.originCountries,
-                  dateFrom: p.backFrom, dateTo: p.backTo, flight: "", classes: classes, min: min });
-    }
+    var s = saved.searches[i], legs = searchLegs(s, saved.min), classes = legs[0].classes, min = legs[0].min;
     var entry = { name: s.name, classes: classes, min_seats: min, legs: {} }, keys = [];
     try {
       for (var j = 0; j < legs.length; j++) {
-        var r = await legFlights(token, legs[j], countryOf);
+        var r = await legFlights(token, legs[j], countryOf, calls);
         entry.legs[legs[j].name] = Object.assign({ route: legRoute(legs[j]), from: legs[j].dateFrom,
                                                    to: legs[j].dateTo || legs[j].dateFrom }, r);
         r.flights.forEach(function(f){ keys.push(f.key); });
@@ -1556,6 +1588,149 @@ async function summaryForUser(user, saved, token, countryOf, times) {
   // Only remember this run once the email has gone, so a failed send is retried.
   await SEATMAP_KV.put(kvKey, JSON.stringify(now));
   return { sent: true, searches: report.length };
+}
+
+// ── The iPhone widget ──
+// The widget lists what opened and what went on the user's alerted saved
+// searches in the last 24 hours. It keeps its own state, apart from the emails'.
+// Every hour the scheduled job checks the searches of everyone whose widget has
+// asked for its list in the last few days. In SEATMAP_KV:
+//   widget-key:<key>       -> user id. The key is the widget's only sign-in and
+//   widget-key-of:<user>   -> key.     opens nothing but that user's list.
+//   widget-active:<user>   -> when the widget last asked; expires by itself
+//   widget-updates:<user>  -> { checkedAt, dataAt, searches, open, seen, changes }
+//   widget-calls:<day>     -> seats.aero calls made for widgets that UTC day
+var WIDGET_WINDOW = 24 * 3600e3;
+var WIDGET_ACTIVE_SECONDS = 3 * 86400;
+var WIDGET_DAILY_CALLS = 600;    // of the 1,000 a day the seats.aero account shares between everything
+var WIDGET_MAX_CHANGES = 1000;
+
+async function widgetKey(userId) {
+  var key = await SEATMAP_KV.get("widget-key-of:" + userId);
+  if (!key) {
+    key = randomToken();
+    await SEATMAP_KV.put("widget-key:" + key, userId);
+    await SEATMAP_KV.put("widget-key-of:" + userId, key);
+  }
+  return key;
+}
+
+// GET /widget-updates, Authorization: Bearer <widget key>
+async function widgetUpdates(request) {
+  var key = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  var userId = /^[A-Za-z0-9_-]{16,}$/.test(key) ? await SEATMAP_KV.get("widget-key:" + key) : null;
+  if (!userId || !(await approvedUsers()).some(function(u){ return u.id === userId; })) return jsonResponse({ error: "Not signed in" }, 401);
+
+  var now = Date.now(), active = parseInt(await SEATMAP_KV.get("widget-active:" + userId), 10) || 0;
+  if (now - active > 12 * 3600e3) await SEATMAP_KV.put("widget-active:" + userId, String(now), { expirationTtl: WIDGET_ACTIVE_SECONDS });
+
+  var state = await SEATMAP_KV.get("widget-updates:" + userId, "json");
+  // A new widget, or one back after a break, doesn't wait for the hour.
+  if (!state || now - state.checkedAt > 2 * 3600e3) {
+    try { state = (await widgetCheck([userId], {}))[userId] || state; }
+    catch (err) { console.error("Widget check failed:", err.message); }
+  }
+  if (!state) return jsonResponse({ error: "Couldn't check the searches" }, 502);
+
+  var listed = {};
+  var changes = state.changes.filter(function(c) {   // a flight two searches share is listed once
+    var id = c.kind + "|" + c.at + "|" + c.key;
+    if (now - c.at > WIDGET_WINDOW || listed[id]) return false;
+    return listed[id] = true;
+  }).map(function(c) {
+    var k = keyParts(c.key);
+    return { kind: c.kind, at: iso(c.at), cls: k.fc, date: k.date, flight: k.flight, from: k.from, to: k.to, seats: c.seats || 0 };
+  });
+  return jsonResponse({ checkedAt: iso(state.checkedAt), dataAt: state.dataAt ? iso(state.dataAt) : null,
+                        searches: state.searches, open: state.open, changes: changes });
+  function iso(ms) { return new Date(ms).toISOString().slice(0, 19) + "Z"; }
+}
+
+async function widgetCheckAll(calls) {
+  var ids = [], cursor;
+  do {
+    var page = await SEATMAP_KV.list({ prefix: "widget-active:", cursor: cursor });
+    page.keys.forEach(function(k){ ids.push(k.name.slice("widget-active:".length)); });
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  if (!ids.length) return;
+  var approved = await approvedUsers();
+  await widgetCheck(ids.filter(function(id){ return approved.some(function(u){ return u.id === id; }); }), calls);
+}
+
+// Checks these users' searches now. Returns { userId: state } for those that worked.
+async function widgetCheck(userIds, calls) {
+  var token = await seatmapAccessToken(false);
+  if (!token) throw new Error("Live upgrade data is not connected");
+  var countryOf = await countrySource(), done = {};
+  var dayKey = "widget-calls:" + new Date().toISOString().slice(0, 10);
+  var start = WIDGET_DAILY_CALLS - (parseInt(await SEATMAP_KV.get(dayKey), 10) || 0), budget = { left: start };
+  for (var i = 0; i < userIds.length; i++) {
+    try { done[userIds[i]] = await widgetCheckUser(userIds[i], token, countryOf, calls, budget); }
+    catch (err) { console.error("Widget check for " + userIds[i] + ": " + err.message); }
+  }
+  var used = start - Math.max(budget.left, 0);
+  if (used > 0) await SEATMAP_KV.put(dayKey, String(WIDGET_DAILY_CALLS - start + used), { expirationTtl: 2 * 86400 });
+  return done;
+}
+
+async function widgetCheckUser(userId, token, countryOf, calls, budget) {
+  var saved = await savedSearchesFor(userId), kvKey = "widget-updates:" + userId;
+  var last = (await SEATMAP_KV.get(kvKey, "json")) || { seen: {}, changes: [] };
+  var now = Date.now(), today = new Date(now).toISOString().slice(0, 10);
+  var seen = {}, fresh = [], open = {}, dataAt = 0, checked = 0, failed = "";
+  for (var i = 0; i < saved.searches.length; i++) {
+    var s = saved.searches[i], legs = searchLegs(s, saved.min), rows = [], cut = false;
+    var sig = JSON.stringify(legs), before = last.seen[s.id];
+    if (before && before.sig !== sig) before = null;               // edited: start over
+    try {
+      for (var j = 0; j < legs.length; j++) {
+        var r = await legFlights(token, legs[j], countryOf, calls, budget);
+        rows = rows.concat(r.flights); cut = cut || r.truncated;
+      }
+    } catch (err) {
+      failed = withoutSource(err.message);
+      if (before) seen[s.id] = before;
+      continue;
+    }
+    checked++;
+    var seats = {};
+    rows.forEach(function(f) {
+      seats[f.key] = f.seats; open[f.key] = true;
+      dataAt = Math.max(dataAt, seenAt(f.last_seen, now));
+    });
+    var keys = Object.keys(seats);
+    if (before) {
+      var had = {}; before.keys.forEach(function(k){ had[k] = true; });
+      // A flight that has departed isn't a seat that went.
+      var gone = before.keys.filter(function(k){ return !(k in seats) && keyParts(k).date >= today; });
+      keys.forEach(function(k){ if (!had[k]) fresh.push({ kind: "new", key: k, seats: seats[k], at: now, search: s.id }); });
+      // A list that was cut short can't say what's missing.
+      if (cut) keys = keys.concat(gone);
+      else gone.forEach(function(k){ fresh.push({ kind: "gone", key: k, at: now, search: s.id }); });
+    }
+    seen[s.id] = { sig: sig, keys: keys };
+  }
+  if (failed && !checked) throw new Error(failed);
+  fresh.sort(function(a, b){ var x = keyParts(a.key).date, y = keyParts(b.key).date; return x < y ? -1 : x > y ? 1 : 0; });
+  var state = {
+    checkedAt: now, dataAt: dataAt, searches: saved.searches.length, open: Object.keys(open).length, seen: seen,
+    changes: fresh.concat(last.changes.filter(function(c) {
+      // Only searches that still stand as they were when it was seen.
+      return now - c.at <= WIDGET_WINDOW && seen[c.search] && last.seen[c.search] && seen[c.search].sig === last.seen[c.search].sig;
+    })).slice(0, WIDGET_MAX_CHANGES)
+  };
+  await SEATMAP_KV.put(kvKey, JSON.stringify(state));
+  return state;
+}
+
+// "2 hours ago" as a time, or 0. Hours are all it gives, so it lands on the hour.
+function seenAt(text, now) {
+  var t = String(text || "").toLowerCase(), n = parseInt(t, 10) || 1;
+  if (/just now|second/.test(t)) return now;
+  if (/minute/.test(t)) return now - n * 60e3;
+  var hours = /hour/.test(t) ? n : /day/.test(t) ? n * 24 : /week/.test(t) ? n * 168 : 0;
+  return hours ? Math.floor((now - hours * 3600e3) / 3600e3) * 3600e3 : 0;
 }
 
 // ── The summary email ──
