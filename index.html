@@ -49,7 +49,7 @@
   </script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈</text></svg>" />
   <link rel="apple-touch-icon" href="#" />
-  <title>Advanced Flight Seat Search</title>
+  <title>Hardin Flights</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
@@ -1094,7 +1094,7 @@
 <!-- Lock screen -->
 <div class="lock-screen" id="lockScreen">
   <div class="lock-icon">✈️</div>
-  <div class="lock-title">Advanced Flight Seat Search</div>
+  <div class="lock-title">Hardin Flights</div>
   <button type="button" class="google-btn" id="googleBtn" onclick="startGoogleSignIn()">
     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
     <span id="googleBtnText">Sign in with Google</span>
@@ -1113,7 +1113,7 @@
       <button onclick="hideInfoModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--grey-light);line-height:1;">&times;</button>
     </div>
     <p style="font-size:14px;color:var(--text);line-height:1.6;margin-bottom:12px;">
-      <strong>Advanced Flight Seat Search</strong> helps you find award travel availability and upgrade opportunities across major airline loyalty programs — and work out how to pay for them.
+      <strong>Hardin Flights</strong> helps you find award travel availability and upgrade opportunities across major airline loyalty programs — and work out how to pay for them.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Getting Around</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
@@ -2409,12 +2409,61 @@ var CABIN_DEFS = [
   {key:"J",label:"Business",cls:"business"},{key:"F",label:"First",cls:"first"},
 ];
 
-// Program booking URL builders
+// Each program's own award booking page, by program id. Most take the route and
+// date; the ones that ignore them open the program's booking page instead.
+// date is YYYY-MM-DD. Only links that name a cabin use it.
 var BOOKING_URLS = {
-  united: function(o,d,date){ return "https://www.united.com/en/us/fsr/choose-flights?f="+o+"&t="+d+"&d="+(date||"")+"&tt=1&at=1&sc=7&px=1&taxng=1&newHP=True"; },
-  aeroplan: function(o,d,date){ return "https://www.aircanada.com/aeroplan/redeem/availability/outbound?org0="+o+"&dest0="+d+"&departureDate0="+(date||"")+"&ADT=1&YTH=0&CHD=0&INF=0&INS=0&marketCode=INT"; },
-  delta: function(o,d,date){ return "https://www.delta.com/us/en/flight-search/search?tripType=ONE_WAY&fromCity="+o+"&toCity="+d+"&departureDate="+(date||"")+"&paxCount=1&infantCount=0&cabinType=BE"; },
+  united: function(o,d,date){ return "https://www.united.com/en/us/fsr/choose-flights?f="+o+"&t="+d+"&d="+date+"&tt=1&at=1&sc=7&px=1&taxng=1&newHP=True"; },
+  aeroplan: function(o,d,date){ return "https://www.aircanada.com/aeroplan/redeem/availability/outbound?org0="+o+"&dest0="+d+"&departureDate0="+date+"&lang=en-CA&tripType=O&ADT=1&YTH=0&CHD=0&INF=0&INS=0&marketCode=INT"; },
+  delta: function(o,d,date){ return "https://www.delta.com/flightsearch/search?action=findFlights&awardTravel=true&cabinFareClass=MAIN&deltaOnly=off&deltaOnlySearch=false&departureDate="+bookDate(date,"M%2FD%2FY")+"&destinationCity="+d+"&forceMiles=true&go=Find+Flights&originCity="+o+"&passengerInfo=ADT%3A1&priceSchedule=price&returnDate=&searchByCabin=true&tripType=ONE_WAY"; },
+  american: function(o,d,date){ return "https://www.aa.com/booking/search?type=OneWay&searchType=Award&from="+o+"&to="+d+"&pax=1&cabin=&locale=en_US&nearbyAirports=true&depart="+date+"&carriers=ALL&pos=US&adult=1"; },
+  alaska: function(o,d,date){ return "https://www.alaskaair.com/search/results?O="+o+"&D="+d+"&OD="+date+"&A=1&C=0&L=0&RT=false&ShoppingMethod=onlineaward"; },
+  flyingblue: function(o,d,date,cabin){ return "https://wwws.airfrance.us/search/offers?activeConnection=0&bookingFlow=REWARD&cabinClass="+({economy:"ECONOMY",premium:"PREMIUM"}[cabin]||"BUSINESS")+"&pax=1:0:0:0:0:0:0:0&connections="+o+"%3AA%3A"+bookDate(date,"YMD")+"%3E"+d+"%3AA"; },
+  singapore: function(){ return "https://www.singaporeair.com/en_UK/us/home#/book/redeemflight"; },
+  turkish: function(){ return "https://www.turkishairlines.com/en-us/miles-and-smiles/book-award-tickets"; },
+  virginatlantic: function(o,d,date){ return "https://www.virginatlantic.com/flights/search/slice?origin="+o+"&destination="+d+"&departing="+date+"&passengers=a1t0c0i0&awardSearch=true"; },
+  lufthansa: function(o,d,date){ return "https://www.miles-and-more.com/row/en/spend/flights/flight-award.html?adults=1&bookingclass=B&children=0&dateformat=MM%2Fdd%2Fyyyy&destinationcode="+d+"&infants=0&l=GB&origincode="+o+"&outbounddate="+bookDate(date,"M%2FD%2FY")+"&travellertype=M&triptype=OW&youths=0"; },
+  qantas: function(o,d,date,cabin){ return "https://www.qantas.com/?departureAirportCode="+o+"&arrivalAirportCode="+d+"&travelClass="+({economy:"ECO",premium:"PRM",first:"FIR"}[cabin]||"BUS")+"&tripType=O&usePoints=true&adults=1&departureDate="+date; },
+  emirates: function(o,d,date){ return "https://www.emirates.com/booking/search-results/?searchRequest="+encodeURIComponent(btoa(JSON.stringify({journeyType:"ONEWAY",bookingType:"REDEMPTION",passengers:[{type:"ADT",count:1}],segments:[{departure:o,arrival:d,travelDate:date,cabinClass:"Y"}],referrer:"/booking/search-results",source:"trip-summary"}))); },
+  qatar: function(){ return "https://www.qatarairways.com/en/homepage.html"; },
+  jetblue: function(o,d,date){ return "https://www.jetblue.com/booking/flights?from="+o+"&to="+d+"&depart="+date+"&isMultiCity=false&noOfRoute=1&lang=en&adults=1&children=0&infants=0&sharedMarket=false&roundTripFaresFlag=true&usePoints=true"; },
+  finnair: function(o,d,date){ return "https://www.finnair.com/us-en/booking/flight-selection?json="+encodeURIComponent(JSON.stringify({flights:[{origin:o,destination:d,departureDate:date}],cabin:"MIXED",adults:1,c15s:0,children:0,infants:0,directFlights:false,isAward:true})); },
+  eurobonus: function(o,d,date){ return "https://www.flysas.com/us-en/booking/award/?origin="+o+"&destination="+d+"&outboundDate="+date+"&adults=1&children=0&infants=0"; },
+  eva: function(){ return "https://booking.evaair.com/flyeva/EVA/B2C/plan-your-journey/award-upgrade-availability/award-upgrade-availability.aspx"; },
+  british: function(o,d,date){ return "https://www.britishairways.com/travel/redeem/execclub/_gf/en_us?eId=100002&pageid=PLANREDEMPTIONJOURNEY&tab_selected=redeem&redemption_type=STD_RED&amex_redemption_type=&upgradeOutbound=true&WebApplicationID=BOD&Output=&hdnAgencyCode=&RestrictionType=Restricted&aviosapp=true&departurePoint="+o+"&destinationPoint="+d+"&departInputDate="+bookDate(date,"M/D/Y")+"&NumberOfAdults=1&NumberOfYoungAdults=0&NumberOfChildren=0&NumberOfInfants=0&CabinCode=M&oneWay=true"; },
+  asiamiles: function(o,d,date,cabin){
+    var page = "https://www.cathaypacific.com/cx/en_HK/book-a-trip/redeem-flights/redeem-flight-awards.html";
+    return "https://api.cathaypacific.com/redibe/IBEFacade?RETURNURL="+page+"?recent_search%3Dow&ENTRYCOUNTRY=HK&DESTINATION%5B1%5D="+d+"&ENTRYPOINT="+page+"&CHILD=0&ADULT=1&FLEXIBLEDATE=true&ENTRYLANGUAGE=en&BRAND=CX&LOGINURL=https://www.cathaypacific.com/cx/en_HK/sign-in.html&ACTION=RED_AWARD_SEARCH&CABINCLASS="+({economy:"Y",premium:"W",first:"F"}[cabin]||"C")+"&ORIGIN%5B1%5D="+o+"&ERRORURL="+page+"?recent_search%3Dow&DEPARTUREDATE%5B1%5D="+bookDate(date,"YMD")+"&isChecked=TRUE";
+  },
+  iberia: function(o,d,date){ return "https://www.iberia.com/flights/?market=US&language=en&appliesOMB=false&splitEndCity=false&initializedOMB=true&flexible=false&TRIP_TYPE=1&BEGIN_CITY_01="+o+"&END_CITY_01="+d+"&BEGIN_DAY_01="+(+date.slice(8,10))+"&BEGIN_MONTH_01="+bookDate(date,"YM")+"&BEGIN_YEAR_01="+bookDate(date,"Y")+"&END_DAY_01=&END_MONTH_01=&END_YEAR_01=&FARE_TYPE=R&quadrigam=IBUPTS&ADT=1&CHD=0&INF=undefined&residentCode=&familianumerosa=&pagoAvios=true#!/availability"; },
+  lifemiles: function(){ return "https://www.lifemiles.com/fly/find"; },
+  etihad: function(o,d,date,cabin){ return "https://digital.etihad.com/book/search?LANGUAGE=EN&CHANNEL=DESKTOP&B_LOCATION="+o+"&E_LOCATION="+d+"&TRIP_TYPE=O&CABIN="+(cabin==="economy"?"E":"B")+"&TRAVELERS=ADT&TRIP_FLOW_TYPE=AVAILABILITY&DATE_1="+bookDate(date,"YMD")+"0000&WDS_ENABLE_MILES_TOGGLE=TRUE&FLOW=AWARD"; },
+  jal: function(){ return "https://www.jal.co.jp/en-us/book.html"; },
+  copa: function(o,d,date){ return "https://shopping.copaair.com/miles?roundtrip=false&area1="+o+"&area2="+d+"&date1="+date+"&date2=&flexible_dates_v2=false&adults=1&children=0&infants=0&isMiles=true&advanced_air_search=false&stopover=false&sf=gs&langid=en&promocode="; },
+  aeromexico: function(o,d,date){ return "https://www.aeromexico.com/bf/es-mx/reserva/opciones?itinerary="+o+"_"+d+"_"+date+"&leg=1&travelers=A1_C0_I0_PH0_PC0&amrpoints=true"; },
+  // Not in the program picker, but an any-program search can return them.
+  velocity: function(o,d,date){ return "https://book.virginaustralia.com/dx/VADX/#/flight-selection?journeyType=one-way&activeMonth="+bookDate(date,"M-D-Y")+"&awardBooking=true&class=First&ADT=1&CHD=0&INF=0&origin="+o+"&destination="+d+"&date="+bookDate(date,"M-D-Y")+"&promoCode="; },
+  ethiopian: function(o,d,date){ return "https://dxbooking.ethiopianairlines.com/dx/ETDX/#/flight-selection?&date="+bookDate(date,"M-D-Y")+"&origin="+o+"&destination="+d+"&journeyType=one-way&class=First&ADT=1&CHD=0&INF=0&awardBooking=true&locale=en-GB"; },
+  porter: function(o,d,date){ return "https://www.flyporter.com/en-ca/flight/tickets/Select_BAF?bookWithPoints=1&depDate="+bookDate(date,"M%2FD%2FY")+"&departStation="+o+"&destination="+d+"&fareClass=R&paxADT=1&paxCHD=0&paxINF=0&trpType=OneWay"; },
+  azul: function(o,d,date,cabin){ return "https://azulpelomundo.voeazul.com.br/flights/OW/"+o+"/"+d+"/-/-/"+date+"/-/1/0/0/0/0/ALL/F/"+(cabin==="business"||cabin==="first"?"BUSINESS":"ECONOMY")+"/-/-/-/-/A/-"; },
+  saudia: function(){ return "https://www.saudia.com/en-US/booking"; }
 };
+// "2027-02-24" rearranged: Y, M and D in the pattern become its parts.
+function bookDate(date, pattern) {
+  var p = date.split("-");
+  return pattern.replace(/[YMD]/g, function(c){ return p["YMD".indexOf(c)] || ""; });
+}
+// The program's booking link for a flight, or "" when there isn't one. Never
+// another program's: the miles only book on their own.
+function bookingUrl(source, o, d, date, cabin) {
+  var fn = BOOKING_URLS[source];
+  return fn && date ? fn(o, d, date, cabin || "") : "";
+}
+function bookWithText(source) { return "Book with " + programLabel(source) + " miles"; }
+function bookLinkHtml(source, url) {
+  return url ? '<a href="'+url.replace(/&/g,"&amp;")+'" target="_blank" class="book-link" style="flex:1;margin:0;">Book →</a>'
+             : '<span class="book-link" style="flex:1;margin:0;cursor:default;">'+escapeHTMLText(bookWithText(source))+'</span>';
+}
 
 // ── Lock screen ──
 // A sign-in is remembered on this device for AUTH_DAYS (from afss_signed_in_at),
@@ -3657,7 +3706,7 @@ function buildTripCard(entry, i) {
     var stopBadge=isDirect?'<span style="font-size:10px;font-weight:700;color:#059669;background:#d1fae5;padding:2px 6px;border-radius:10px;margin-left:4px;">Nonstop</span>':'<span style="font-size:10px;font-weight:700;color:#d97706;background:#fef3c7;padding:2px 6px;border-radius:10px;margin-left:4px;">Connecting</span>';
     var airlines=expandAirlines(item[key+"Airlines"]||item[key+"AirlinesRaw"]||"");
     var dateStr=formatDate(item.Date||"");
-    var bookUrl="https://www.united.com/en/us/fsr/choose-flights?f="+origin+"&t="+dest+"&d="+rawDate+"&tt=1&at=1&sc=7&px=1&taxng=1&newHP=True";
+    var bookUrl=bookingUrl(source,origin,dest,rawDate,cabin);
     return '<div class="result-card" style="animation-delay:'+(i*.01)+'s" id="'+id+'">'+
       '<div style="padding:14px;">'+
         '<div class="result-route">'+
@@ -3678,7 +3727,7 @@ function buildTripCard(entry, i) {
         '<div onclick="toggleTripDetails(this)" data-detail="td-'+id+'" data-idx="'+i+'" style="text-align:center;font-size:11px;font-weight:600;color:var(--grey-light);cursor:pointer;padding:6px 0 2px;margin-top:4px;">&#9660; Details</div>'+
         '<div id="td-'+id+'" style="display:none;border-top:1px solid var(--border);margin-top:6px;padding-top:10px;"></div>'+
         '<div style="display:flex;gap:6px;margin-top:8px;">'+
-          '<a href="'+bookUrl+'" target="_blank" class="book-link" style="flex:1;margin:0;">Book →</a>'+
+          bookLinkHtml(source,bookUrl)+
           '<button onclick="shareTripCard('+i+')" style="flex:0 0 auto;padding:9px 14px;background:none;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-weight:600;color:var(--grey-text);cursor:pointer;">&#128228;</button>'+
         '</div>'+
       '</div>'+
@@ -3714,8 +3763,7 @@ function buildTripCard(entry, i) {
   var carrierNames=expandAirlines(trip.Carriers||"");
   var dateStr=formatDate(item.Date||item.DepartsAt||"");
 
-  var bookFn=BOOKING_URLS[source];
-  var bookUrl=bookFn?bookFn(origin,dest,rawDate):"https://www.united.com/en/us/fsr/choose-flights?f="+origin+"&t="+dest+"&d="+rawDate+"&tt=1&at=1&sc=7&px=1&taxng=1&newHP=True";
+  var bookUrl=bookingUrl(source,origin,dest,rawDate,cabin);
 
   return '<div class="result-card" style="animation-delay:'+(i*.01)+'s" id="'+id+'">'+
     '<div style="padding:14px;">'+
@@ -3772,7 +3820,7 @@ function buildTripCard(entry, i) {
         (trip.Stops>0?'<div id="ct-'+id+'" style="font-size:11px;color:var(--grey-light);margin-top:6px;">Loading connection times…</div>':'')+
       '</div>'+
       '<div style="display:flex;gap:6px;margin-top:8px;">'+
-        '<a href="'+bookUrl+'" target="_blank" class="book-link" style="flex:1;margin:0;">Book →</a>'+
+        bookLinkHtml(source,bookUrl)+
         '<button onclick="shareTripCard('+i+')" style="flex:0 0 auto;padding:9px 14px;background:none;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-weight:600;color:var(--grey-text);cursor:pointer;">📤</button>'+
       '</div>'+
     '</div>'+
@@ -3796,8 +3844,7 @@ function shareTripCard(i) {
   var taxes=item[key+"TotalTaxes"]||0;
   var taxStr=taxes>0?", $"+(taxes/100).toFixed(0)+" taxes":"";
   // API returns local times despite Z suffix - display as-is
-  function to12hrS(t){if(!t)return '';var p=t.split(':');var h=parseInt(p[0]),m=p[1],ampm=h>=12?'PM':'AM';h=h%12||12;return h+':'+m+' '+ampm;}
-  var dep=to12hrS(trip.DepartsAt?trip.DepartsAt.substring(11,16):'');
+  var dep=trip.DepartsAt?trip.DepartsAt.substring(11,16):"";
   var arr=trip.ArrivesAt?trip.ArrivesAt.substring(11,16):"";
   // Format to 12hr
   function to12hr(t){if(!t)return "";var p=t.split(":");var h=parseInt(p[0]),m=p[1],ampm=h>=12?"PM":"AM";h=h%12||12;return h+":"+m+" "+ampm;}
@@ -3811,15 +3858,14 @@ function shareTripCard(i) {
   var isDirect=trip.Stops===0&&(trip.Carriers||"").split(",").length<=1;
   var stops=isDirect?"Nonstop":(trip.Stops===1?"1 stop":trip.Stops+" stops");
   var rawDate=(item.Date||"").split("T")[0];
-  var bookFn=BOOKING_URLS[item.Source];
-  var bookUrl=bookFn?bookFn(origin,dest,rawDate):"https://www.united.com/en/us/fsr/choose-flights?f="+origin+"&t="+dest+"&d="+rawDate+"&tt=1&at=1&sc=7&px=1&taxng=1&newHP=True";
+  var bookUrl=bookingUrl(item.Source,origin,dest,rawDate,cabin);
   var text="✈ "+origin+" → "+dest;
   if(originCity||destCity)text+="\n"+(originCity||origin)+" → "+(destCity||dest);
   text+="\n"+formatDate(item.Date||"")+" · "+(item.Source||"").toUpperCase();
-  text+="\n"+cabin.charAt(0).toUpperCase()+cabin.slice(1)+" · "+pts+" pts"+taxStr+" · "+stops;
+  text+="\n"+cabin.charAt(0).toUpperCase()+cabin.slice(1)+" · "+pts+taxStr+" · "+stops;
   if(dep&&arr)text+="\n"+dep+" → "+arr+nextDay+dur;
   text+="\n"+(trip.FlightNumbers||"")+" · "+expandAirlines(trip.Carriers||"");
-  text+="\n\nBook: "+bookUrl;
+  text+="\n\n"+(bookUrl?"Book: "+bookUrl:bookWithText(item.Source));
   text+="\n\nFound via Hardin Flights";
   if(navigator.share){navigator.share({text:text}).catch(function(){});}
   else{navigator.clipboard.writeText(text).then(function(){alert("Copied!");}).catch(function(){alert(text);});}
@@ -4260,14 +4306,7 @@ function buildResultCard(item,i){
     detailHtml='<div class="detail-row"><span class="detail-label">Carriers</span><span class="detail-value">'+allCarriers+'</span></div>';
   }
 
-  // Book links - single link based on program
-  var bookLinks="";
-  var bookFn=BOOKING_URLS[source];
-  if(bookFn){
-    bookLinks='<a href="'+bookFn(origin,dest,rawDate)+'" target="_blank" class="book-link">Book via '+source.charAt(0).toUpperCase()+source.slice(1)+' →</a>';
-  } else {
-    bookLinks='<a href="https://www.united.com/en/us/fsr/choose-flights?f='+origin+'&t='+dest+'&d='+rawDate+'&tt=1&at=1&sc=7&px=1&taxng=1&newHP=True" target="_blank" class="book-link">Book on United →</a>';
-  }
+  var bookLinks=bookLinkHtml(source,bookingUrl(source,origin,dest,rawDate));
 
   return '<div class="result-card" style="animation-delay:'+(i*.02)+'s" id="'+id+'">'+
     '<div class="result-card-header" onclick="toggleCard(\'' + id + '\')">'+
@@ -9943,14 +9982,13 @@ function shareResult(e, idx) {
   });
 
   var rawDate = (item.Date||"").split("T")[0];
-  var bookFn = BOOKING_URLS[item.Source];
-  var bookUrl = bookFn ? bookFn(origin, dest, rawDate) : "https://www.united.com/en/us/fsr/choose-flights?f="+origin+"&t="+dest+"&d="+rawDate+"&tt=1&at=1&sc=7&px=1&taxng=1&newHP=True";
+  var bookUrl = bookingUrl(item.Source, origin, dest, rawDate);
 
   var text = "✈ "+origin+" → "+dest;
   if (originCity||destCity) text += "\n"+(originCity||origin)+" → "+(destCity||dest);
   text += "\n"+date+" · "+source;
   text += "\n"+cabinLines.join("\n");
-  text += "\n\nBook: "+bookUrl;
+  text += "\n\n"+(bookUrl ? "Book: "+bookUrl : bookWithText(item.Source));
   text += "\n\nFound via Hardin Flights";
 
   if (navigator.share) {

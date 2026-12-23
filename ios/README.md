@@ -1,4 +1,4 @@
-# AFSS for iPhone
+# Hardin Flights for iPhone
 
 A native shell around the site (`https://ech-technicalsolutions.com/flights/`)
 that also refreshes the upgrade data from seats.aero by itself. The site is
