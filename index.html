@@ -890,8 +890,6 @@
     .sm-live{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;color:#16a34a;background:rgba(22,163,74,.12);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
     .sm-s.tap{cursor:pointer}
     .sm-s.sel{outline:2px solid var(--blue-dark);outline-offset:1px}
-    .sm-fees{font-size:12px;color:var(--text);margin:-2px 0 10px;line-height:1.5}
-    .sm-fees b{font-weight:600}
     .sm-detail{position:sticky;bottom:calc(-16px - var(--safe-bottom));margin:10px -14px calc(-16px - var(--safe-bottom));padding:10px 14px calc(10px + var(--safe-bottom));background:var(--surface);border-top:1px solid var(--border);font-size:13px;color:var(--text)}
     .sm-link{background:none;border:none;padding:0;font-family:'DM Sans',sans-serif;font-size:11px;color:var(--blue-dark);text-decoration:underline;cursor:pointer}
 
@@ -11245,17 +11243,7 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
     n.blocked = Math.max(0, (n.blocked || 0) - phantom);
     n.total = Math.max(0, (n.total || 0) - phantom);
   }
-  // Seat fees, cheapest first, seats sharing a price on one line.
-  var feeSeats = {};
-  Object.keys(seats).forEach(function(sn) {
-    var t = seatFeeText(seats[sn]);
-    if (t) (feeSeats[t] = feeSeats[t] || { fee: seats[sn].selection_fee, seats: [] }).seats.push(sn);
-  });
-  var seatOrder = function(a, b){ return parseInt(a, 10) - parseInt(b, 10) || (a < b ? -1 : a > b ? 1 : 0); };
-  var feeList = Object.keys(feeSeats).sort(function(a, b){ return feeSeats[a].fee - feeSeats[b].fee; }).map(function(t) {
-    return '<b>' + t + '</b> ' + feeSeats[t].seats.sort(seatOrder).join(", ");
-  });
-  var hasFee = feeList.length > 0;
+  var hasFee = Object.keys(seats).some(function(sn){ return seats[sn].selection_fee; });
   var ago = seatmapAgeText(data);
   liveSeatMapSheet(title + '<span class="sm-live">LIVE</span>',
     '<div class="sm-note">'+sub+(data.aircraft_name ? ' · '+adminEsc(data.aircraft_name) : '')+
@@ -11267,8 +11255,7 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
       '<span class="sm-chip"><i class="sm-s taken"></i>Taken · '+(n.unavailable || 0)+'</span>'+
       (hasFee ? '<span class="sm-chip"><i class="sm-s fee" style="background:transparent"></i>Seat fee</span>' : '')+
     '</div>'+
-    (hasFee ? '<div class="sm-fees">Seat fees: '+feeList.join(" · ")+'</div>' : '')+
-    '<div class="sm-note" style="margin-top:-4px">Open means the seat can be picked now, not that an upgrade or award seat is available. Blocked seats aren\'t necessarily taken. Fees not listed here may still apply.</div>'+
+    '<div class="sm-note" style="margin-top:-4px">Open means the seat can be picked now, not that an upgrade or award seat is available. Blocked seats aren\'t necessarily taken. Seats without a fee shown may still have one.</div>'+
     (body ? '<div class="sm-plane"><div class="sm-cabin-l">'+seatmapCabinName(cabin, ctx)+'</div>'+body+'</div>'
           : '<div class="sm-note">No seats listed for this cabin.</div>')+
     (typical ? '<div style="margin-top:10px">'+typical+'</div>' : '')+
