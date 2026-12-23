@@ -1,6 +1,7 @@
 import AuthenticationServices
 import UIKit
 import WebKit
+import WidgetKit
 import Combine
 
 /// Owns the web view that shows the site and handles what a bare WKWebView
@@ -24,8 +25,9 @@ final class SiteController: NSObject, ObservableObject {
 
         config.userContentController.add(WeakMessageHandler(self), name: "afssNative")
         // Tells the page this build can sign in with Google (see signInWithGoogle).
+        // afssNativeWidget: this build has the widget (see sendWidgetKeyToApp).
         config.userContentController.addUserScript(WKUserScript(
-            source: "window.afssNativeGoogle = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            source: "window.afssNativeGoogle = true; window.afssNativeWidget = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.isOpaque = false
@@ -60,6 +62,12 @@ final class SiteController: NSObject, ObservableObject {
             Task { await refresher.refresh(trigger: .user) }
         case "uploadKey":
             if let key = dict["key"] as? String, !key.isEmpty { refresher.uploadKey = key }
+        case "widgetKey":
+            // Empty when the page signs out.
+            if let key = dict["key"] as? String, key != (WidgetKey.load() ?? "") {
+                WidgetKey.save(key)
+                WidgetCenter.shared.reloadAllTimelines()
+            }
         case "status":
             sendStatus(refresher.status)
         default:

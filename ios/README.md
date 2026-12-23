@@ -17,6 +17,13 @@ under `ios/` need one.
   it's opened and the data is over two hours old, and tries in the background
   when iOS allows. See `docs/upgrade-data.md`.
 
+- **United Upgrades**, a medium Home Screen widget (iOS 17 or later): what opened
+  and what went on your alerted saved searches in the last 24 hours, newest
+  first, three to a page. When nothing has changed, it lists how many flights
+  have space on each search. It signs in through the app and asks the Worker for
+  its list once an hour (`/widget-updates`; see "The iPhone widget" in
+  `worker/index.js`).
+
 ## First-time setup (on the Mac)
 
 1. Open `ios/AFSS.xcodeproj` in Xcode. Under the AFSS target's **Signing &
@@ -42,6 +49,11 @@ under `ios/` need one.
    external group goes through Beta App Review, which usually takes about a
    day.
 
+The widget is its own target, `AFSSWidget`, with the bundle ID
+`com.ech-technicalsolutions.afss.widget`. Open the project in Xcode once after
+it's added and check that **Signing & Capabilities** shows no errors for both
+targets, so Xcode registers the new ID before Xcode Cloud builds it.
+
 ## Files
 
 | File | What it does |
@@ -52,4 +64,7 @@ under `ios/` need one.
 | `AFSS/UpgradeRefresher.swift` | The hidden seats.aero view: pull, check, save, status |
 | `AFSS/ExportScript.swift` | The script that pulls the four classes (the Shortcut's) |
 | `AFSS/Config.swift` | URLs, hosts and timings |
+| `AFSSWidget/UpdatesWidget.swift` | The widget: timeline, page buttons and layout |
+| `AFSSWidget/UpdatesStore.swift` | Fetches the widget's list and keeps the last one |
+| `Shared/WidgetKey.swift` | The widget's sign-in key, in a keychain group both targets read |
 | `AFSS-Info.plist` | Background refresh permission and the export-compliance answer |
