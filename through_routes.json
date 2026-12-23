@@ -111,7 +111,7 @@
 "UA2677":[["HDN", "EWR", "IAD", 0]],
 "UA2681":[["LAX", "SFO", "YUL", 0]],
 "UA2744":[["EWR", "ORD", "SLC", 0]],
-"UA2755":[["EWR", "IAD", "MCI", 0]],
+"UA2755":[["BOS", "EWR", "IAD", 0], ["EWR", "IAD", "MCI", 0]],
 "UA2784":[["LGA", "ORD", "IAH", 0]],
 "UA2801":[["MRY", "LAX", "ORD", 0]],
 "UA2830":[["LAS", "IAH", "BOS", 0]],
