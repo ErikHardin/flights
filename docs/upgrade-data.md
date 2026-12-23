@@ -50,7 +50,7 @@ challenge on every attempt. The script is
 ### Using it
 
 1. Open any seats.aero page in Safari, logged in. **Admin → Upgrade data → Open
-   seats.aero in Safari** does this from the app.
+   data site in Safari** does this from the app.
 2. Tap **Share**, then **Refresh Upgrades**.
 3. A notification shows the Worker's reply, or which class failed and why.
    The app picks the new data up on its next load.

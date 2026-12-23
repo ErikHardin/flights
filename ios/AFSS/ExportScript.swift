@@ -7,7 +7,7 @@ enum ExportScript {
     static let source = #"""
     const CLASSES = ["PZ", "PN", "RN", "IN"];
     if (!/(^|\.)seats\.aero$/.test(location.hostname)) {
-      return { ok: false, error: "The refresher wasn't on seats.aero." };
+      return { ok: false, error: "The refresher wasn't on the data site." };
     }
 
     async function pull(fc) {
