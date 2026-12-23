@@ -12,11 +12,11 @@ struct RootView: View {
             .sheet(isPresented: $refresher.showSignIn, onDismiss: { refresher.signInDismissed() }) {
                 SeatsSignInView(webView: refresher.webView)
             }
-            .alert("Signed out of seats.aero", isPresented: $refresher.showSignedOutAlert) {
+            .alert("Signed out of the data site", isPresented: $refresher.showSignedOutAlert) {
                 Button("Sign in") { refresher.showSignIn = true }
                 Button("Not now", role: .cancel) {}
             } message: {
-                Text("The app can't refresh the upgrade data until you sign in to seats.aero again.")
+                Text("The app can't refresh the upgrade data until you sign in to the data site again.")
             }
     }
 }
@@ -38,7 +38,7 @@ struct SeatsSignInView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Text("Sign in with the code seats.aero emails you, or finish its security check, then tap Done.")
+                Text("Sign in with the code you're emailed, or finish the security check, then tap Done.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -46,7 +46,7 @@ struct SeatsSignInView: View {
                     .padding(.vertical, 8)
                 HostedWebView(webView: webView)
             }
-            .navigationTitle("seats.aero")
+            .navigationTitle("Sign In")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

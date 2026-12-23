@@ -102,14 +102,14 @@ final class UpgradeRefresher: ObservableObject {
         defer { running = false }
         defaults.set(Date(), forKey: Key.lastAttempt)
 
-        setRunning("Opening seats.aero…")
+        setRunning("Opening the data site…")
         park()
         let deadline = Date().addingTimeInterval(trigger == .background ? 25 : 45)
         switch await openSeatsPage(until: deadline) {
         case .challenge:
-            return needsUser(.challenge, "seats.aero wants a security check.", trigger)
+            return needsUser(.challenge, "The data site wants a security check.", trigger)
         case .timedOut:
-            return fail("seats.aero didn't load in time.")
+            return fail("The data site didn't load in time.")
         case .ready:
             break
         }
@@ -125,13 +125,13 @@ final class UpgradeRefresher: ObservableObject {
         }
         let detail = result["error"] as? String
         if result["signedOut"] as? Bool == true {
-            return needsUser(.signedOut, "Signed out of seats.aero.", trigger, detail: detail)
+            return needsUser(.signedOut, "Signed out of the data site.", trigger, detail: detail)
         }
         if result["challenge"] as? Bool == true {
-            return needsUser(.challenge, "seats.aero wants a security check.", trigger, detail: detail)
+            return needsUser(.challenge, "The data site wants a security check.", trigger, detail: detail)
         }
         guard result["ok"] as? Bool == true, let csv = result["csv"] as? String else {
-            return fail(result["error"] as? String ?? "Nothing came back from seats.aero.")
+            return fail(result["error"] as? String ?? "Nothing came back from the data site.")
         }
         let summary = result["summary"] as? String ?? ""
 

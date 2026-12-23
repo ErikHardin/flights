@@ -464,7 +464,7 @@ function checkIssuers(token) {
   return Promise.all(BONUS_ISSUERS.map(function(issuer, i) {
     return seatsMcpCall(i + 1, "list_transfer_program_mileage_programs", { transfer_program: issuer }, token)
       .then(function(data){ return { issuer: issuer, data: data }; })
-      .catch(function(err){ return { issuer: issuer, error: err.message, auth: !!err.auth }; });
+      .catch(function(err){ return { issuer: issuer, error: withoutSource(err.message), auth: !!err.auth }; });
   }));
 }
 
@@ -811,7 +811,13 @@ async function approveUser(userId, linkToken) {
   }
 }
 
+// The app never names where its data comes from, and seats.aero's own error
+// messages can. They reach the app in error and detail, so it comes out of those.
+function withoutSource(t) {
+  return String(t).replace(/(https?:\/\/)?(www\.)?seats\.aero[^\s"'<>),.]*/gi, "the data site");
+}
 function jsonResponse(obj, status) {
+  ["error", "detail"].forEach(function(k){ if (obj && typeof obj[k] === "string") obj[k] = withoutSource(obj[k]); });
   return new Response(JSON.stringify(obj), { status: status || 200, headers: CORS_HEADERS });
 }
 
@@ -945,7 +951,7 @@ async function seatmapFinish(request) {
   try { back = new URL(String(body.redirect || "").trim()); } catch(e) {
     return jsonResponse({ error: "That isn't the address the sign-in ended on." }, 400);
   }
-  if (back.searchParams.get("error")) return jsonResponse({ error: "seats.aero said: " + back.searchParams.get("error") }, 400);
+  if (back.searchParams.get("error")) return jsonResponse({ error: "The data site said: " + back.searchParams.get("error") }, 400);
   var code = back.searchParams.get("code"), state = back.searchParams.get("state") || "";
   var saved = state ? await SEATMAP_KV.get("state:" + state, "json") : null;
   if (!code || !saved) return jsonResponse({ error: "That sign-in has expired or the address is incomplete. Tap Connect seat maps and try again." }, 400);
@@ -958,7 +964,7 @@ async function seatmapFinish(request) {
     await saveSeatmapTokens(data, saved.client_id);
     return jsonResponse({ connected: true });
   } catch(err) {
-    return jsonResponse({ error: "seats.aero didn't accept the sign-in (" + err.message + "). Try again." }, 502);
+    return jsonResponse({ error: "The data site didn't accept the sign-in (" + err.message + "). Try again." }, 502);
   }
 }
 
@@ -1398,12 +1404,12 @@ async function upgradeSummary(at) {
       if (at && SEND_HOURS.indexOf(localHour(at, saved.tz)) < 0) continue;
       if (!saved.searches.length) { results.push({ name: users[u].name, skipped: "no saved searches with an alert on" }); continue; }
       due.push({ user: users[u], saved: saved });
-    } catch (err) { results.push({ name: users[u].name, error: err.message }); }
+    } catch (err) { results.push({ name: users[u].name, error: withoutSource(err.message) }); }
   }
   if (!due.length) return results;
 
   var token = await seatmapAccessToken(false);
-  if (!token) throw new Error("seats.aero is not connected (Admin → Upgrade data → Connect seat maps)");
+  if (!token) throw new Error("Live upgrade data is not connected (Admin → Upgrade data → Connect seat maps)");
   var regions = {};
   try { regions = await (await fetch(REGION_URL)).json(); } catch (e) {}
   var country = {};
@@ -1413,7 +1419,7 @@ async function upgradeSummary(at) {
 
   for (var d = 0; d < due.length; d++) {
     try { results.push(Object.assign({ name: due[d].user.name }, await summaryForUser(due[d].user, due[d].saved, token, countryOf, times))); }
-    catch (err) { results.push({ name: due[d].user.name, error: err.message }); }
+    catch (err) { results.push({ name: due[d].user.name, error: withoutSource(err.message) }); }
   }
   return results;
 }
@@ -1443,7 +1449,7 @@ async function summaryForUser(user, saved, token, countryOf, times) {
         r.flights.forEach(function(f){ keys.push(f.key); });
       }
     } catch (err) {
-      entry.error = err.message;
+      entry.error = withoutSource(err.message);
     }
     var before = last ? last[s.id] : saved.seen[s.id];
     if (!entry.error) {
@@ -1685,7 +1691,7 @@ function summaryHtml(report, overview, when) {
             td(route(k, e.times[f.key]), bg + "white-space:nowrap") + td(esc(f.aircraft || ""), bg + "color:" + MUTED + ";font-size:13px", "hide-sm") +
             td(esc(k.fc), bg) + td(esc(f.seats), bg + "text-align:right;font-weight:600") + '</tr>';
         }).join(""));
-      if (leg.truncated) h += '<div style="font-size:12px;color:' + MUTED + ';margin-top:6px">seats.aero cut this list short; open the app for the full results.</div>';
+      if (leg.truncated) h += '<div style="font-size:12px;color:' + MUTED + ';margin-top:6px">This list was cut short; open the app for the full results.</div>';
     });
     h += '</td></tr>';
   });

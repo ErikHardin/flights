@@ -1220,7 +1220,7 @@
     <div id="nativeRefreshBlock" style="display:none">
       <div class="admin-label">In the app</div>
       <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
-        <div class="admin-row-s" style="font-size:13px;margin:0">The app pulls all four classes from seats.aero itself and saves them for everyone. It does this on its own when it's opened and the data is over two hours old.</div>
+        <div class="admin-row-s" style="font-size:13px;margin:0">The app pulls all four classes itself and saves them for everyone. It does this on its own when it's opened and the data is over two hours old.</div>
         <button class="admin-btn primary" style="flex:none" onclick="nativeRefreshUpgrades()">Refresh now</button>
         <div id="nativeRefreshStatus" style="font-size:12px;line-height:1.6"></div>
       </div>
@@ -1228,8 +1228,8 @@
     <div>
       <div class="admin-label">With the Shortcut</div>
       <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
-        <div class="admin-row-s" style="font-size:13px;margin:0">Opens seats.aero in Safari. Make sure you're logged in, then tap <b>Share</b> &rarr; <b>Refresh Upgrades</b>. It downloads all four classes and saves them for everyone.</div>
-        <a class="admin-btn primary" href="x-safari-https://seats.aero/pnpz" style="display:flex;align-items:center;justify-content:center;text-decoration:none;flex:none">Open seats.aero in Safari</a>
+        <div class="admin-row-s" style="font-size:13px;margin:0">Opens the data site in Safari. Make sure you're logged in, then tap <b>Share</b> &rarr; <b>Refresh Upgrades</b>. It downloads all four classes and saves them for everyone.</div>
+        <a class="admin-btn primary" href="x-safari-https://seats.aero/pnpz" style="display:flex;align-items:center;justify-content:center;text-decoration:none;flex:none">Open data site in Safari</a>
         <div class="admin-row-s" style="font-size:13px;margin:0">The Shortcut needs this key to save: in its <b>Get Contents of URL</b> step, add a second Text field named <b>key</b> and paste it there. Once is enough.</div>
         <button class="admin-btn" style="flex:none" onclick="copyUploadKey(this)">Copy Shortcut key</button>
       </div>
@@ -1259,11 +1259,11 @@
     <div>
       <div class="admin-label">Live seat maps</div>
       <div class="admin-card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
-        <div class="admin-row-s" style="font-size:13px;margin:0">Tapping a plane type on an upgrade result shows that flight's real seat map from seats.aero. It needs your seats.aero PRO sign-in once; after that it works for everyone.</div>
+        <div class="admin-row-s" style="font-size:13px;margin:0">Tapping a plane type on an upgrade result shows that flight's real seat map. It needs your data site sign-in once; after that it works for everyone.</div>
         <div class="admin-info" style="padding:0"><span>Status</span><span id="smConnStatus">Checking…</span></div>
         <button class="admin-btn primary" style="flex:none" onclick="startSeatmapConnect()">Connect seat maps</button>
         <div id="smConnStep2" style="display:none;flex-direction:column;gap:8px">
-          <div class="admin-row-s" style="font-size:13px;margin:0">Sign in and approve on seats.aero (it opens in Safari). It then opens a page that <b>won't load</b> (its address starts with <b>localhost</b>). That's expected: copy that page's whole address, come back here, and paste it. Do it within 15 minutes of tapping Connect.</div>
+          <div class="admin-row-s" style="font-size:13px;margin:0">Sign in and approve on the data site (it opens in Safari). It then opens a page that <b>won't load</b> (its address starts with <b>localhost</b>). That's expected: copy that page's whole address, come back here, and paste it. Do it within 15 minutes of tapping Connect.</div>
           <input type="text" id="smConnUrl" placeholder="http://localhost:8765/seatmap-callback?code=…" autocomplete="off" style="padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;background:var(--surface2);color:var(--text);text-transform:none" />
           <button class="admin-btn primary" style="flex:none" onclick="finishSeatmapConnect()">Finish</button>
         </div>
@@ -1275,7 +1275,7 @@
   <div class="admin-body" id="adminBonusWrap" style="display:none">
     <div class="card">
       <div class="xfer-admin" id="xferAdmin" style="display:none;margin-top:0;padding-top:0;border-top:none">
-        <div class="card-label">Check seats.aero</div>
+        <div class="card-label">Check for Bonuses</div>
         <button class="reset-btn" id="xbCheckBtn" style="margin-top:0" onclick="checkBonusUpdates()">Check for Updates</button>
         <div class="xfer-admin-msg" id="xbCheckMsg"></div>
         <div class="xfer-admin-list" id="xbCheckList" style="margin-bottom:14px"></div>
@@ -2862,7 +2862,7 @@ function enforceMaxDateRange(startId, endId) {
 }
 
 // The quota resets at midnight UTC; a value stored on an earlier day is stale.
-// Shown on the Admin screen ("seats.aero calls left"), no longer in the header.
+// Shown on the Admin screen ("Data calls left"), no longer in the header.
 (function(){
   var today = new Date().toISOString().split("T")[0];
   if (localStorage.getItem("afss_quota_date") !== today) {
@@ -3221,7 +3221,7 @@ async function handleOAuthCallback(){
   finally{oauthRunning=false}
 }
 async function refreshAccessToken(){if(!refreshToken)return false;try{var res=await fetch(WORKER+"/refresh",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({refresh_token:refreshToken})});var data=await res.json();if(data.access_token){accessToken=data.access_token;refreshToken=data.refresh_token||refreshToken;localStorage.setItem("afss_access_token",accessToken);localStorage.setItem("afss_refresh_token",refreshToken);return true}}catch(e){}return false}
-function disconnectOAuth(){if(!confirm("Disconnect seats.aero account?"))return;accessToken="";refreshToken="";localStorage.removeItem("afss_access_token");localStorage.removeItem("afss_refresh_token");updateAuthUI()}
+function disconnectOAuth(){if(!confirm("Disconnect account?"))return;accessToken="";refreshToken="";localStorage.removeItem("afss_access_token");localStorage.removeItem("afss_refresh_token");updateAuthUI()}
 function handleAuthClick(){if(!accessToken)startOAuth()}
 function updateAuthUI(){}
 
@@ -3456,7 +3456,7 @@ function renderPriceSummary(){
     var rest=hidden.length-first.length;
     if(rest)first.push(rest+" more program"+(rest>1?"s":""));
     var last=first.pop();
-    html+='<div class="card"><b>No lower-priced seats</b><div class="by-note" style="margin-top:4px">'+(first.length?first.join(", ")+" and ":"")+last+'. Seats.aero hides these because of their price.</div>'+
+    html+='<div class="card"><b>No lower-priced seats</b><div class="by-note" style="margin-top:4px">'+(first.length?first.join(", ")+" and ":"")+last+'. These are hidden because of their price.</div>'+
       '<button type="button" class="link-btn" onclick="showHighPrices()">Show high-priced seats</button></div>';
   }else if(low.length&&!q.shown){
     html+='<button type="button" class="link-btn" style="margin-bottom:12px" onclick="showHighPrices()">Show high-priced seats</button>';
@@ -4594,7 +4594,11 @@ async function copyUploadKey(btn){
   } catch(e) { console.error("Upload key:", e); btn.textContent = "Couldn't get the key. Try again."; }
   setTimeout(function(){ btn.textContent = was; }, 2500);
 }
+// The app never names where its data comes from. Installed copies of the iPhone
+// app still do in their status messages, so it is taken out of those here.
+function withoutSource(t){ return String(t).replace(/(https?:\/\/)?(www\.)?seats\.aero[^\s"'<>),.]*/gi, "the data site"); }
 window.afssNativeStatus = function(s){
+  if (s && s.message) s.message = withoutSource(s.message);
   menuRefreshStatus(s);
   var el = document.getElementById("nativeRefreshStatus");
   if (!el || !s) return;
@@ -9050,7 +9054,7 @@ async function checkBonusUpdates(){
   var btn = document.getElementById("xbCheckBtn");
   var list = document.getElementById("xbCheckList");
   btn.disabled = true;
-  checkMsg("Checking seats.aero…");
+  checkMsg("Checking…");
   list.innerHTML = "";
   try {
     var res = await fetch(WORKER + "/transfer-bonuses");
@@ -9075,14 +9079,14 @@ async function checkBonusUpdates(){
       return c ? c.short : e.issuer;
     });
     checkMsg((bonusChecks.length ? (fresh ? fresh + " to post." : "Everything is already posted.")
-                                 : "No bonuses on seats.aero right now.") +
+                                 : "No bonuses right now.") +
              (failed.length ? " Couldn't check " + failed.join(", ") + "." : ""),
              failed.length ? "err" : "ok");
   } catch(e){
     console.error("Bonus check failed:", e);
     checkMsg(e.message === "not_connected"
-      ? "seats.aero needs your sign-in for this. Connect it in Admin → Upgrade data → Live seat maps, then try again."
-      : "Couldn't reach seats.aero — try again in a minute.", "err");
+      ? "This needs your data site sign-in. Connect it in Admin → Upgrade data → Live seat maps, then try again."
+      : "Couldn't check for bonuses — try again in a minute.", "err");
   } finally {
     btn.disabled = false;
   }
@@ -10406,7 +10410,7 @@ function renderAdminDataSummary(){
       }).join("")+
     '</table></div>'+
     '<div class="admin-card" style="margin-top:10px">'+
-      '<div class="admin-info" style="border-bottom:none;padding-bottom:4px"><span>How recently seen (seats.aero)</span></div>'+
+      '<div class="admin-info" style="border-bottom:none;padding-bottom:4px"><span>How recently seen</span></div>'+
       '<div class="admin-fresh"><div style="width:'+(100*fresh[0]/all.length)+'%;background:#059669"></div><div style="width:'+(100*fresh[1]/all.length)+'%;background:#6ee7b7"></div><div style="width:'+(100*fresh[2]/all.length)+'%;background:#d1d5db"></div></div>'+
       '<div class="admin-fresh-legend"><span>&le;1 day '+pct[0]+'%</span><span>2&ndash;4 days '+pct[1]+'%</span><span>older '+pct[2]+'%</span></div>'+
     '</div>';
@@ -10477,7 +10481,7 @@ function renderAdminHome(body){
       '<div class="admin-tile"><div class="admin-tile-k">Approved users</div><div class="admin-tile-v">'+d.approved.length+'</div></div>'+
       '<button class="admin-tile'+(d.pending.length?' warn':'')+'" onclick="adminShow(\'users\')"><div class="admin-tile-k">Waiting for approval</div><div class="admin-tile-v">'+d.pending.length+'</div></button>'+
       '<div class="admin-tile"><div class="admin-tile-k">Active this week</div><div class="admin-tile-v">'+active+'</div></div>'+
-      '<div class="admin-tile"><div class="admin-tile-k">seats.aero calls left</div><div class="admin-tile-v">'+(quota?Number(quota).toLocaleString():"—")+'</div></div>'+
+      '<div class="admin-tile"><div class="admin-tile-k">Data calls left</div><div class="admin-tile-v">'+(quota?Number(quota).toLocaleString():"—")+'</div></div>'+
     '</div>'+
     '<div class="admin-card">'+
       '<button class="admin-row" onclick="adminShow(\'users\')"><div class="grow"><div class="admin-row-t">Users</div><div class="admin-row-s">Add, edit and remove users, approve requests, see search history</div></div><span class="admin-chev">›</span></button>'+
@@ -11205,7 +11209,7 @@ async function openLiveSeatMap(key, ctx, cabin) {
     if (!document.getElementById("seatMap")) return;
     var why = e.message === "not_connected"
       ? "Live seat maps aren't connected yet. The admin can connect them in Admin → Upgrade data."
-      : "Couldn't load the live seat map from seats.aero (" + adminEsc(e.message) + ").";
+      : "Couldn't load the live seat map (" + adminEsc(e.message) + ").";
     liveSeatMapSheet(title, '<div class="sm-note">'+sub+'</div><div class="sm-note">'+why+'</div>'+typical);
   }
 }
@@ -11323,7 +11327,7 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
   var ago = seatmapAgeText(data);
   liveSeatMapSheet(title + '<span class="sm-live">LIVE</span>',
     '<div class="sm-note">'+sub+(data.aircraft_name ? ' · '+adminEsc(data.aircraft_name) : '')+
-      (ago ? ' · from seats.aero '+ago : '')+'</div>'+
+      (ago ? ' · updated '+ago : '')+'</div>'+
     tabHtml+
     '<div class="sm-sum">'+
       '<span class="sm-chip"><i class="sm-s open"></i>Open · '+(n.available || 0)+'</span>'+
@@ -11332,9 +11336,9 @@ function renderLiveSeatMap(key, ctx, cabin, data, title, sub, typical) {
       (hasFee ? '<span class="sm-chip"><i class="sm-s fee" style="background:transparent"></i>Seat fee</span>' : '')+
     '</div>'+
     (hasFee ? '<div class="sm-fees">Seat fees: '+feeList.join(" · ")+'</div>' : '')+
-    '<div class="sm-note" style="margin-top:-4px">Open means the seat can be picked now, not that an upgrade is available. Blocked seats aren\'t necessarily taken. Fees seats.aero doesn\'t list may still apply.</div>'+
+    '<div class="sm-note" style="margin-top:-4px">Open means the seat can be picked now, not that an upgrade is available. Blocked seats aren\'t necessarily taken. Fees not listed here may still apply.</div>'+
     (body ? '<div class="sm-plane"><div class="sm-cabin-l">'+SEATMAP_CABIN_NAMES[cabin]+'</div>'+body+'</div>'
-          : '<div class="sm-note">seats.aero has no seats for this cabin.</div>')+
+          : '<div class="sm-note">No seats listed for this cabin.</div>')+
     (typical ? '<div style="margin-top:10px">'+typical+'</div>' : '')+
     (body ? '<div class="sm-detail" id="smDetail">Tap a seat for details.</div>' : ''));
 }
