@@ -1782,8 +1782,9 @@ async function widgetCheckUser(userId, token, geo, calls, budget) {
   var last = (await SEATMAP_KV.get(kvKey, "json")) || { seen: {}, changes: [] };
   var now = Date.now(), today = new Date(now).toISOString().slice(0, 10);
   var seen = {}, fresh = [], searches = [], dataAt = now, checked = 0, failed = "";
-  for (var i = 0; i < saved.searches.length; i++) {
-    var s = saved.searches[i], legs = searchLegs(s, saved.min), rows = [], cut = false;
+  var mine = widgetOrder(saved.searches, new Intl.DateTimeFormat("en-CA", { timeZone: saved.tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(now));
+  for (var i = 0; i < mine.length; i++) {
+    var s = mine[i], legs = searchLegs(s, saved.min), rows = [], cut = false;
     var sig = JSON.stringify(legs), before = last.seen[s.id];
     if (before && before.sig !== sig) before = null;               // edited: start over
     var wasCut = !!(before && before.cut);
@@ -1834,6 +1835,20 @@ async function widgetCheckUser(userId, token, geo, calls, budget) {
   };
   await SEATMAP_KV.put(kvKey, JSON.stringify(state));
   return state;
+}
+
+// Soonest first, as savedSorted in index.html lists them, without the searches
+// whose dates have passed (the app deletes those when it's next opened).
+function widgetOrder(searches, today) {
+  return searches.map(function(s, i) {
+    var p = s.params, from = s.rolling != null ? today : s.view === "hub" ? p.date : s.view === "odds" ? p.start
+      : p.dateFrom || p.dateTo || (p.trip === "rt" ? p.backFrom || p.backTo : "");
+    return { s: s, i: i, key: from ? "0" + from : "1" };
+  }).filter(function(x) {
+    var legs = searchLegs(x.s, 1);
+    return x.s.rolling != null || !legs[0].dateFrom || legs.some(function(l){ return (l.dateTo || l.dateFrom) >= today; });
+  }).sort(function(a, b){ return a.key < b.key ? -1 : a.key > b.key ? 1 : a.i - b.i; })
+    .map(function(x){ return x.s; });
 }
 
 // Flights, not rows: one with both PZ and PN counts once.
