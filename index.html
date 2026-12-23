@@ -3820,7 +3820,7 @@ function shareTripCard(i) {
   if(dep&&arr)text+="\n"+dep+" → "+arr+nextDay+dur;
   text+="\n"+(trip.FlightNumbers||"")+" · "+expandAirlines(trip.Carriers||"");
   text+="\n\nBook: "+bookUrl;
-  text+="\n\nFound via Advanced Flight Seat Search";
+  text+="\n\nFound via Hardin Flights";
   if(navigator.share){navigator.share({text:text}).catch(function(){});}
   else{navigator.clipboard.writeText(text).then(function(){alert("Copied!");}).catch(function(){alert(text);});}
 }
@@ -9951,7 +9951,7 @@ function shareResult(e, idx) {
   text += "\n"+date+" · "+source;
   text += "\n"+cabinLines.join("\n");
   text += "\n\nBook: "+bookUrl;
-  text += "\n\nFound via Advanced Flight Seat Search";
+  text += "\n\nFound via Hardin Flights";
 
   if (navigator.share) {
     navigator.share({ text: text }).catch(function(){});
