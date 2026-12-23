@@ -1507,15 +1507,16 @@ function fileFlights(file, leg, geo, from, to, flight) {
 // to the search's countries and seats.
 // `calls` keeps answers for the length of a run, so a repeated question is asked
 // once; `budget` (optional, {left}) stops it when the calls run out.
-// Returns { flights, truncated, dataAt: when the newest of them was seen }.
+// Returns { flights, truncated, asOf: when the file was saved, or the time of the
+// live search }.
 async function legFlights(token, leg, geo, calls, budget) {
-  var from = leg.dateFrom, to = leg.dateTo || leg.dateFrom, out = [], truncated = false, id = 100, dataAt = 0;
+  var from = leg.dateFrom, to = leg.dateTo || leg.dateFrom, out = [], truncated = false, id = 100;
   var today = new Date().toISOString().slice(0, 10);
   if (from < today) from = today;
   var flight = !leg.flight ? "" : /^UA/i.test(leg.flight) ? leg.flight.toUpperCase() : "UA" + leg.flight;
-  if (!from || !(leg.origin || leg.originRegion || leg.dest || leg.destRegion || flight)) return { flights: out, truncated: false, dataAt: 0 };
+  if (!from || !(leg.origin || leg.originRegion || leg.dest || leg.destRegion || flight)) return { flights: out, truncated: false, asOf: Date.now() };
 
-  var add = function(flights, asOf) {
+  var add = function(flights) {
     flights.forEach(function(fl) {
       if (!leg.origin && leg.originRegion === "USA" && !geo.inRegion(fl.origin, "USA")) return;
       if (!leg.dest && leg.destRegion === "USA" && !geo.inRegion(fl.destination, "USA")) return;
@@ -1524,7 +1525,6 @@ async function legFlights(token, leg, geo, calls, budget) {
       Object.keys(fl.fare_classes || {}).forEach(function(fc) {
         var n = fl.fare_classes[fc];
         if (leg.classes.indexOf(fc) < 0 || n < leg.min) return;
-        dataAt = Math.max(dataAt, seenAt(fl.last_seen, asOf));
         out.push({ key: [fc, fl.departure_date, fl.flight_number, fl.origin, fl.destination].join("|"),
                    seats: n, aircraft: fl.aircraft, last_seen: fl.last_seen });
       });
@@ -1533,8 +1533,8 @@ async function legFlights(token, leg, geo, calls, budget) {
 
   var file = await freshUpgradeFile(calls);
   if (file && fileCovers(file, leg, geo)) {
-    add(fileFlights(file, leg, geo, from, to, flight), file.at);
-    return { flights: out, truncated: false, dataAt: dataAt };
+    add(fileFlights(file, leg, geo, from, to, flight));
+    return { flights: out, truncated: false, asOf: file.at };
   }
 
   // seats.aero has no USA region: ask for North America and keep the US airports.
@@ -1555,10 +1555,10 @@ async function legFlights(token, leg, geo, calls, budget) {
       data = calls[ask] = await seatsMcpCall(id++, "united_upgrade_space", args, token);
     }
     if (data.truncated) truncated = true;
-    add(data.flights || [], Date.now());
+    add(data.flights || []);
     from = addDays(end, 1);
   }
-  return { flights: out, truncated: truncated, dataAt: dataAt };
+  return { flights: out, truncated: truncated, asOf: Date.now() };
 }
 
 // Runs the job for every user who chose Email or, given `at` (a scheduled
@@ -1741,7 +1741,7 @@ async function widgetUpdates(request) {
     var k = keyParts(c.key);
     return { kind: c.kind, at: iso(c.at), cls: k.fc, date: k.date, flight: k.flight, from: k.from, to: k.to, seats: c.seats || 0 };
   });
-  return jsonResponse({ checkedAt: iso(state.checkedAt), dataAt: state.dataAt ? iso(state.dataAt) : null,
+  return jsonResponse({ dataAt: iso(state.dataAt),
                         searches: state.searches, open: state.open, changes: changes });
   function iso(ms) { return new Date(ms).toISOString().slice(0, 19) + "Z"; }
 }
@@ -1778,7 +1778,7 @@ async function widgetCheckUser(userId, token, geo, calls, budget) {
   var saved = await savedSearchesFor(userId), kvKey = "widget-updates:" + userId;
   var last = (await SEATMAP_KV.get(kvKey, "json")) || { seen: {}, changes: [] };
   var now = Date.now(), today = new Date(now).toISOString().slice(0, 10);
-  var seen = {}, fresh = [], open = {}, dataAt = 0, checked = 0, failed = "";
+  var seen = {}, fresh = [], open = {}, dataAt = now, checked = 0, failed = "";
   for (var i = 0; i < saved.searches.length; i++) {
     var s = saved.searches[i], legs = searchLegs(s, saved.min), rows = [], cut = false;
     var sig = JSON.stringify(legs), before = last.seen[s.id];
@@ -1788,7 +1788,7 @@ async function widgetCheckUser(userId, token, geo, calls, budget) {
       for (var j = 0; j < legs.length; j++) {
         var r = await legFlights(token, legs[j], geo, calls, budget);
         rows = rows.concat(r.flights); cut = cut || r.truncated;
-        dataAt = Math.max(dataAt, r.dataAt);
+        dataAt = Math.min(dataAt, r.asOf);     // the file's time if any of it came from there
       }
     } catch (err) {
       failed = withoutSource(err.message);
@@ -1822,15 +1822,6 @@ async function widgetCheckUser(userId, token, geo, calls, budget) {
   };
   await SEATMAP_KV.put(kvKey, JSON.stringify(state));
   return state;
-}
-
-// "2 hours ago" as a time, or 0. Hours are all it gives, so it lands on the hour.
-function seenAt(text, now) {
-  var t = String(text || "").toLowerCase(), n = parseInt(t, 10) || 1;
-  if (/just now|second/.test(t)) return now;
-  if (/minute/.test(t)) return now - n * 60e3;
-  var hours = /hour/.test(t) ? n : /day/.test(t) ? n * 24 : /week/.test(t) ? n * 168 : 0;
-  return hours ? Math.floor((now - hours * 3600e3) / 3600e3) * 3600e3 : 0;
 }
 
 // ── The summary email ──

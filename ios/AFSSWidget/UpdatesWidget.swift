@@ -89,7 +89,7 @@ extension UpdatesEntry {
             FlightChange(kind: "new", at: now.addingTimeInterval(-3 * 3600), cls: "PN", date: "2027-01-09", flight: "UA46", from: "IAH", to: "FRA", seats: 4),
         ]
         return UpdatesEntry(date: now, content: .updates(
-            Updates(checkedAt: now, dataAt: now, searches: 3, open: 11, changes: changes), page: 0))
+            Updates(dataAt: now, searches: 3, open: 11, changes: changes), page: 0))
     }
 }
 
@@ -135,12 +135,10 @@ struct UpdatesView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    /// When the upgrade data was last updated. With no flights to date it by,
-    /// when it was last checked.
+    /// When the upgrade file was saved, or the time of the live search.
     private var headerTime: String? {
         guard case .updates(let updates, _) = entry.content, updates.searches > 0 else { return nil }
-        if let dataAt = updates.dataAt { return "Data " + clock(dataAt, now: entry.date) }
-        return "Checked " + clock(updates.checkedAt, now: entry.date)
+        return "Updated " + clock(updates.dataAt, now: entry.date)
     }
 
     private func message(_ title: String, _ detail: String) -> some View {

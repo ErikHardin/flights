@@ -16,8 +16,8 @@ struct FlightChange: Codable, Hashable {
 
 /// What the Worker's /widget-updates answers.
 struct Updates: Codable {
-    let checkedAt: Date
-    let dataAt: Date?
+    /// When the upgrade file was saved, or the time of the live search.
+    let dataAt: Date
     let searches: Int
     let open: Int
     let changes: [FlightChange]
@@ -96,7 +96,7 @@ enum UpdatesStore {
     }
 
     private static func recent(_ u: Updates, _ now: Date) -> Updates {
-        Updates(checkedAt: u.checkedAt, dataAt: u.dataAt, searches: u.searches, open: u.open,
+        Updates(dataAt: u.dataAt, searches: u.searches, open: u.open,
                 changes: u.changes.filter { now.timeIntervalSince($0.at) <= window })
     }
 }
