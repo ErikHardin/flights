@@ -8,7 +8,8 @@ struct AFSSWidgets: WidgetBundle {
 }
 
 /// Flights that opened or went on the user's alerted saved searches in the last
-/// 24 hours, newest first, three to a page.
+/// 24 hours, newest first, three to a page. When nothing has, how many flights
+/// have space now on each search.
 struct UpdatesWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "UpgradeUpdates", provider: UpdatesProvider()) { entry in
@@ -89,7 +90,7 @@ extension UpdatesEntry {
             FlightChange(kind: "new", at: now.addingTimeInterval(-3 * 3600), cls: "PN", date: "2027-01-09", flight: "UA46", from: "IAH", to: "FRA", seats: 4),
         ]
         return UpdatesEntry(date: now, content: .updates(
-            Updates(dataAt: now, searches: 3, open: 11, changes: changes), page: 0))
+            Updates(dataAt: now, searches: [], changes: changes), page: 0))
     }
 }
 
@@ -120,13 +121,16 @@ struct UpdatesView: View {
                 message("Not signed in", "Open the app and sign in to see your updates.")
             case .failed:
                 message("Couldn't load updates", "It will try again in a few minutes.")
-            case .updates(let updates, _) where updates.searches == 0:
+            case .updates(let updates, _) where updates.searches.isEmpty && updates.changes.isEmpty:
                 message("No alerts on", "Tap the bell on a saved upgrade search in the app.")
-            case .updates(let updates, _) where updates.changes.isEmpty:
-                message("No changes in 24 hours",
-                        "\(count(updates.searches, "search", "searches")) checked · \(count(updates.open, "flight has", "flights have")) space now")
+            case .updates(let updates, let page) where updates.changes.isEmpty:
+                PagedRows(items: updates.searches, page: page, footer: "No changes in 24 hours") {
+                    SearchRow(search: $0)
+                }
             case .updates(let updates, let page):
-                ChangesPage(changes: updates.changes, page: page, now: entry.date)
+                PagedRows(items: updates.changes, page: page, footer: changeSummary(updates.changes)) {
+                    ChangeRow(change: $0, now: entry.date)
+                }
             }
         }
         .padding(.horizontal, 14)
@@ -137,7 +141,8 @@ struct UpdatesView: View {
 
     /// When the upgrade file was saved, or the time of the live search.
     private var headerTime: String? {
-        guard case .updates(let updates, _) = entry.content, updates.searches > 0 else { return nil }
+        guard case .updates(let updates, _) = entry.content,
+              !(updates.searches.isEmpty && updates.changes.isEmpty) else { return nil }
         return "Updated " + clock(updates.dataAt, now: entry.date)
     }
 
@@ -149,15 +154,20 @@ struct UpdatesView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
-    private func count(_ n: Int, _ one: String, _ many: String) -> String { "\(n) \(n == 1 ? one : many)" }
+    private func changeSummary(_ changes: [FlightChange]) -> String {
+        let gone = changes.filter(\.isGone).count
+        return "\(changes.count - gone) new, \(gone) gone in 24 hours"
+    }
 }
 
-private struct ChangesPage: View {
-    let changes: [FlightChange]
+/// Three rows, with a line underneath and the page buttons when there are more.
+private struct PagedRows<Item, Row: View>: View {
+    let items: [Item]
     let page: Int
-    let now: Date
+    let footer: String
+    @ViewBuilder let row: (Item) -> Row
 
-    private var pages: Int { (changes.count + UpdatesStore.rowsPerPage - 1) / UpdatesStore.rowsPerPage }
+    private var pages: Int { (items.count + UpdatesStore.rowsPerPage - 1) / UpdatesStore.rowsPerPage }
     private var shown: Int { min(max(page, 0), pages - 1) }
 
     var body: some View {
@@ -165,8 +175,12 @@ private struct ChangesPage: View {
         VStack(spacing: 0) {
             ForEach(0..<UpdatesStore.rowsPerPage, id: \.self) { i in
                 Group {
-                    if first + i < changes.count {
-                        ChangeRow(change: changes[first + i], now: now)
+                    if first + i < items.count {
+                        row(items[first + i])
+                            .lineLimit(1)
+                            .frame(maxHeight: .infinity)
+                            .overlay(alignment: .top) { Palette.divider.frame(height: 1) }
+                            .accessibilityElement(children: .combine)
                     } else {
                         Color.clear
                     }
@@ -174,7 +188,7 @@ private struct ChangesPage: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             HStack(spacing: 0) {
-                Text(summary).font(.system(size: 11)).foregroundStyle(Palette.muted)
+                Text(footer).font(.system(size: 11)).foregroundStyle(Palette.muted)
                 Spacer()
                 if pages > 1 {
                     turn("chevron.left", to: shown - 1, label: "Previous page")
@@ -187,11 +201,6 @@ private struct ChangesPage: View {
             .lineLimit(1)
             .frame(height: 24)
         }
-    }
-
-    private var summary: String {
-        let gone = changes.filter(\.isGone).count
-        return "\(changes.count - gone) new, \(gone) gone in 24 hours"
     }
 
     private func turn(_ symbol: String, to target: Int, label: String) -> some View {
@@ -215,11 +224,7 @@ private struct ChangeRow: View {
 
     var body: some View {
         HStack(spacing: 9) {
-            Text(change.isGone ? "GONE" : "NEW")
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(change.isGone ? Palette.terracotta : Palette.green)
-                .frame(width: 44, height: 18)
-                .background(Palette.sand, in: RoundedRectangle(cornerRadius: 8))
+            Pill(text: change.isGone ? "GONE" : "NEW", color: change.isGone ? Palette.terracotta : Palette.green)
             VStack(alignment: .leading, spacing: 0) {
                 main("\(change.from) → \(change.to)")
                 detail("\(change.flight) · \(day)")
@@ -230,10 +235,6 @@ private struct ChangeRow: View {
                 detail(clock(change.at, now: now))
             }
         }
-        .lineLimit(1)
-        .frame(maxHeight: .infinity)
-        .overlay(alignment: .top) { Palette.divider.frame(height: 1) }
-        .accessibilityElement(children: .combine)
     }
 
     private func main(_ text: String) -> some View {
@@ -253,6 +254,62 @@ private struct ChangeRow: View {
         let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
         guard parts.count == 3, (1...12).contains(parts[1]) else { return change.date }
         return "\(months[parts[1] - 1]) \(parts[2])"
+    }
+}
+
+/// A saved search: "6 OPEN", or "6 OUT" and "4 BACK" for a round trip.
+private struct SearchRow: View {
+    let search: SearchSummary
+
+    var body: some View {
+        HStack(spacing: 5) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(search.name)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+                Text(search.detail)
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(Palette.muted)
+            }
+            Spacer(minLength: 4)
+            Group {
+                if let out = search.out {
+                    if out + (search.back ?? 0) == 0 {
+                        note("No space")
+                    } else if let back = search.back {
+                        count(out, "OUT")
+                        count(back, "BACK")
+                    } else {
+                        count(out, "OPEN")
+                    }
+                } else {
+                    note("Not checked")
+                }
+            }
+            .fixedSize()
+        }
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text).font(.system(size: 10.5)).foregroundStyle(Palette.muted)
+    }
+
+    private func count(_ n: Int, _ label: String) -> some View {
+        Pill(text: "\(n) \(label)", color: n > 0 ? Palette.green : Palette.muted)
+    }
+}
+
+private struct Pill: View {
+    let text: String
+    let color: Color
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 10, weight: .bold))
+            .foregroundStyle(color)
+            .padding(.horizontal, 6)
+            .frame(minWidth: 44, minHeight: 18)
+            .background(Palette.sand, in: RoundedRectangle(cornerRadius: 8))
     }
 }
 

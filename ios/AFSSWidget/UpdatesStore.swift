@@ -14,12 +14,21 @@ struct FlightChange: Codable, Hashable {
     var isGone: Bool { kind == "gone" }
 }
 
+/// A saved search and how many of its flights have space now.
+struct SearchSummary: Codable, Hashable {
+    let name: String
+    let detail: String
+    /// nil when it couldn't be checked.
+    let out: Int?
+    /// nil for a one-way.
+    let back: Int?
+}
+
 /// What the Worker's /widget-updates answers.
 struct Updates: Codable {
     /// When the upgrade file was saved, or the time of the live search.
     let dataAt: Date
-    let searches: Int
-    let open: Int
+    let searches: [SearchSummary]
     let changes: [FlightChange]
 }
 
@@ -96,7 +105,7 @@ enum UpdatesStore {
     }
 
     private static func recent(_ u: Updates, _ now: Date) -> Updates {
-        Updates(dataAt: u.dataAt, searches: u.searches, open: u.open,
+        Updates(dataAt: u.dataAt, searches: u.searches,
                 changes: u.changes.filter { now.timeIntervalSince($0.at) <= window })
     }
 }

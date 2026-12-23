@@ -1697,7 +1697,9 @@ async function summaryForUser(user, saved, token, geo, times, calls) {
 //   widget-key:<key>       -> user id. The key is the widget's only sign-in and
 //   widget-key-of:<user>   -> key.     opens nothing but that user's list.
 //   widget-active:<user>   -> when the widget last asked; expires by itself
-//   widget-updates:<user>  -> { checkedAt, dataAt, searches, open, seen, changes }
+//   widget-updates:<user>  -> { checkedAt, dataAt, searches, seen, changes }
+//                             (searches: each one's flights with space now, shown
+//                             when nothing has changed)
 //   widget-calls:<day>     -> seats.aero calls made for widgets that UTC day
 //                             (none in an hour when the upgrade file is fresh)
 var WIDGET_WINDOW = 24 * 3600e3;
@@ -1742,7 +1744,8 @@ async function widgetUpdates(request) {
     return { kind: c.kind, at: iso(c.at), cls: k.fc, date: k.date, flight: k.flight, from: k.from, to: k.to, seats: c.seats || 0 };
   });
   return jsonResponse({ dataAt: iso(state.dataAt),
-                        searches: state.searches, open: state.open, changes: changes });
+                        changes: changes,
+                        searches: state.searches.map(function(s){ return { name: s.name, detail: s.detail, out: s.out, back: s.back }; }) });
   function iso(ms) { return new Date(ms).toISOString().slice(0, 19) + "Z"; }
 }
 
@@ -1778,26 +1781,35 @@ async function widgetCheckUser(userId, token, geo, calls, budget) {
   var saved = await savedSearchesFor(userId), kvKey = "widget-updates:" + userId;
   var last = (await SEATMAP_KV.get(kvKey, "json")) || { seen: {}, changes: [] };
   var now = Date.now(), today = new Date(now).toISOString().slice(0, 10);
-  var seen = {}, fresh = [], open = {}, dataAt = now, checked = 0, failed = "";
+  var seen = {}, fresh = [], searches = [], dataAt = now, checked = 0, failed = "";
   for (var i = 0; i < saved.searches.length; i++) {
     var s = saved.searches[i], legs = searchLegs(s, saved.min), rows = [], cut = false;
     var sig = JSON.stringify(legs), before = last.seen[s.id];
     if (before && before.sig !== sig) before = null;               // edited: start over
     var wasCut = !!(before && before.cut);
+    // out: null is "not checked"; back: null is a one-way.
+    var line = { id: s.id, sig: sig, name: s.name || "", detail: legDetail(legs), out: null, back: null }, counts = [];
+    searches.push(line);
+    // A saved Hub Scan or Odds search has no dates here, so there is nothing to ask.
+    if (!legs[0].dateFrom) continue;
     try {
       for (var j = 0; j < legs.length; j++) {
         var r = await legFlights(token, legs[j], geo, calls, budget);
         rows = rows.concat(r.flights); cut = cut || r.truncated;
+        counts.push(flightCount(r.flights));
         dataAt = Math.min(dataAt, r.asOf);     // the file's time if any of it came from there
       }
     } catch (err) {
       failed = withoutSource(err.message);
       if (before) seen[s.id] = before;
+      (last.searches || []).forEach(function(l){ if (l.id === s.id && l.sig === sig) { line.out = l.out; line.back = l.back; } });
       continue;
     }
     checked++;
+    line.out = counts[0];
+    if (counts.length > 1) line.back = counts[1];
     var seats = {};
-    rows.forEach(function(f){ seats[f.key] = f.seats; open[f.key] = true; });
+    rows.forEach(function(f){ seats[f.key] = f.seats; });
     var keys = Object.keys(seats);
     if (wasCut && !cut) before = null;                             // the first whole list: what's new in it isn't known
     if (before) {
@@ -1814,7 +1826,7 @@ async function widgetCheckUser(userId, token, geo, calls, budget) {
   if (failed && !checked) throw new Error(failed);
   fresh.sort(function(a, b){ var x = keyParts(a.key).date, y = keyParts(b.key).date; return x < y ? -1 : x > y ? 1 : 0; });
   var state = {
-    checkedAt: now, dataAt: dataAt, searches: saved.searches.length, open: Object.keys(open).length, seen: seen,
+    checkedAt: now, dataAt: dataAt, searches: searches, seen: seen,
     changes: fresh.concat(last.changes.filter(function(c) {
       // Only searches that still stand as they were when it was seen.
       return now - c.at <= WIDGET_WINDOW && seen[c.search] && last.seen[c.search] && seen[c.search].sig === last.seen[c.search].sig;
@@ -1822,6 +1834,20 @@ async function widgetCheckUser(userId, token, geo, calls, budget) {
   };
   await SEATMAP_KV.put(kvKey, JSON.stringify(state));
   return state;
+}
+
+// Flights, not rows: one with both PZ and PN counts once.
+function flightCount(rows) {
+  var flights = {};
+  rows.forEach(function(r){ flights[r.key.slice(r.key.indexOf("|"))] = true; });
+  return Object.keys(flights).length;
+}
+
+// "SFO → LHR · PZ", or "SFO ⇄ LHR · PZ" for a round trip.
+function legDetail(legs) {
+  var route = legRoute(legs[0]);
+  if (legs.length > 1) route = route.replace(" → ", " ⇄ ");
+  return [route, legs[0].flight, legs[0].classes.join(", ")].filter(Boolean).join(" · ");
 }
 
 // ── The summary email ──

@@ -19,7 +19,8 @@ under `ios/` need one.
 
 - **Upgrade updates**, a medium Home Screen widget (iOS 17 or later): what opened
   and what went on your alerted saved searches in the last 24 hours, newest
-  first, three to a page. It signs in through the app and asks the Worker for
+  first, three to a page. When nothing has changed, it lists how many flights
+  have space on each search. It signs in through the app and asks the Worker for
   its list once an hour (`/widget-updates`; see "The iPhone widget" in
   `worker/index.js`).
 
