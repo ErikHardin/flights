@@ -3833,13 +3833,13 @@ var searchCancelled = false;
 function shareTripCard(i) {
   var entry = expandedResults[i];
   if (!entry) return;
-  var item=entry.item, trip=entry.trip;
+  var item=entry.item, trip=entry.trip||{};   // some results come without flight details
   var origin=(item.Route&&item.Route.OriginAirport)||item.OriginAirport||"";
   var dest=(item.Route&&item.Route.DestinationAirport)||item.DestinationAirport||"";
   var originCity=AIRPORT_CITIES[origin]||"";
   var destCity=AIRPORT_CITIES[dest]||"";
   var key=entry.key||"J";
-  var cabin=entry.cabin||"business";
+  var cabin=entry.cabin||(entry.trip?"business":"");
   var pts=formatPoints(item[key+"MileageCost"]||"");
   var taxes=item[key+"TotalTaxes"]||0;
   var taxStr=taxes>0?", $"+(taxes/100).toFixed(0)+" taxes":"";
@@ -3857,14 +3857,16 @@ function shareTripCard(i) {
   var dur="";if(trip.TotalDuration){var h=Math.floor(trip.TotalDuration/60),m=trip.TotalDuration%60;dur=" ("+h+"h"+(m>0?" "+m+"m":"")+")"}
   var isDirect=trip.Stops===0&&(trip.Carriers||"").split(",").length<=1;
   var stops=isDirect?"Nonstop":(trip.Stops===1?"1 stop":trip.Stops+" stops");
+  if(!entry.trip)stops=item[key+"Direct"]?"Nonstop":"Connecting";
   var rawDate=(item.Date||"").split("T")[0];
   var bookUrl=bookingUrl(item.Source,origin,dest,rawDate,cabin);
   var text="✈ "+origin+" → "+dest;
   if(originCity||destCity)text+="\n"+(originCity||origin)+" → "+(destCity||dest);
   text+="\n"+formatDate(item.Date||"")+" · "+(item.Source||"").toUpperCase();
-  text+="\n"+cabin.charAt(0).toUpperCase()+cabin.slice(1)+" · "+pts+taxStr+" · "+stops;
+  text+="\n"+[cabin.charAt(0).toUpperCase()+cabin.slice(1),pts+taxStr,stops].filter(Boolean).join(" · ");
   if(dep&&arr)text+="\n"+dep+" → "+arr+nextDay+dur;
-  text+="\n"+(trip.FlightNumbers||"")+" · "+expandAirlines(trip.Carriers||"");
+  var flightLine=[trip.FlightNumbers||"",expandAirlines(trip.Carriers||(entry.trip?"":item[key+"Airlines"]||item[key+"AirlinesRaw"])||"")].filter(Boolean).join(" · ");
+  if(flightLine)text+="\n"+flightLine;
   text+="\n\n"+(bookUrl?"Book: "+bookUrl:bookWithText(item.Source));
   text+="\n\nFound via Hardin Flights";
   if(navigator.share){navigator.share({text:text}).catch(function(){});}
