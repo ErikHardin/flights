@@ -2334,7 +2334,7 @@ async function hotelsRequest(b) {
 // Claude reads the request and searches with the tools below. It picks results by
 // their ref; the prices, dates and flights on screen are looked up here from the
 // search results, never written by Claude, so a plan can't show a made-up seat.
-var PLANS_PER_DAY = 10;
+var PLANS_PER_DAY = 10;       // for everyone but the admin, who has no limit
 var PLAN_TURNS = 12;
 var PLAN_CALLS = 16;          // searches in one plan; most are one seats.aero call each
 var PLAN_MODEL = "claude-sonnet-5-5";
@@ -2603,8 +2603,8 @@ async function planTrip(job, ask) {
 
 // POST /assistant {idToken, op: "left"} or {idToken, flights, hotels, from, to, ask, history}
 async function assistantRequest(b, ctx) {
-  var user = await requestUser(b), used = await plansUsed(user.id);
-  if (b.op === "left") return jsonResponse({ left: Math.max(0, PLANS_PER_DAY - used), perDay: PLANS_PER_DAY });
+  var user = await requestUser(b), used = user.admin ? 0 : await plansUsed(user.id);
+  if (b.op === "left") return jsonResponse(user.admin ? { left: null, perDay: null } : { left: Math.max(0, PLANS_PER_DAY - used), perDay: PLANS_PER_DAY });
   if (typeof ANTHROPIC_KEY === "undefined" || !ANTHROPIC_KEY) throw httpError(500, "ANTHROPIC_KEY secret is not set on the worker");
   var ask = String(b.ask || "").trim().slice(0, 1000), from = String(b.from || ""), to = String(b.to || ""), today = new Date(Date.now() - 86400e3).toISOString().slice(0, 10);
   if (ask.length < 3) throw httpError(400, "Say what you're looking for.");
@@ -2612,8 +2612,8 @@ async function assistantRequest(b, ctx) {
   if (!ISO_DAY.test(from) || !ISO_DAY.test(to) || to < from) throw httpError(400, "Pick your travel dates.");
   if (to < today) throw httpError(400, "Those dates have passed.");
   if ((Date.parse(to) - Date.parse(from)) / 86400e3 > 92) throw httpError(400, "Travel dates can span up to 3 months.");
-  if (used >= PLANS_PER_DAY) throw httpError(429, "You've used today's " + PLANS_PER_DAY + " plans. They reset at midnight Denver time.");
-  await savePlansUsed(user.id, used + 1);
+  if (!user.admin && used >= PLANS_PER_DAY) throw httpError(429, "You've used today's " + PLANS_PER_DAY + " plans. They reset at midnight Denver time.");
+  if (!user.admin) await savePlansUsed(user.id, used + 1);
 
   var before = (Array.isArray(b.history) ? b.history : []).slice(-3).map(function(h) {
     return "They asked: " + String(h && h.ask || "").slice(0, 1000) + "\nYou showed: " + String(h && h.shown || "").slice(0, 3000);
@@ -2622,10 +2622,10 @@ async function assistantRequest(b, ctx) {
     (before ? "Earlier in this conversation (refs from then no longer work; search again for anything you show):\n" + before + "\n\nNow they ask:\n" : "Request:\n") + ask;
   var job = { from: from, to: to, flights: !!b.flights, wantHotels: !!b.hotels, refs: {}, hotels: {}, hotelKeys: {}, n: 0, calls: 0, file: null };
   return streamJson(ctx, planTrip(job, text).then(function(plan) {
-    return Object.assign(plan, { at: Date.now(), left: Math.max(0, PLANS_PER_DAY - used - 1) });
+    return Object.assign(plan, { at: Date.now(), left: user.admin ? null : Math.max(0, PLANS_PER_DAY - used - 1) });
   }, async function(err) {
     console.error("Assistant: " + (err && err.message));
-    try { await savePlansUsed(user.id, (await plansUsed(user.id)) - 1); } catch(e) {}   // a failed plan doesn't count
+    if (!user.admin) try { await savePlansUsed(user.id, (await plansUsed(user.id)) - 1); } catch(e) {}   // a failed plan doesn't count
     throw new Error(withoutSource(err && err.message || err));
   }));
 }
