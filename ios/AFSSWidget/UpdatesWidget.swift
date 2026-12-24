@@ -8,8 +8,8 @@ struct AFSSWidgets: WidgetBundle {
 }
 
 /// Flights that opened or went on the user's alerted saved searches in the last
-/// 24 hours, newest first, three to a page. When nothing has, how many flights
-/// have space now on each search.
+/// 24 hours, newest first, then how many flights have space now on each
+/// search, three rows to a page.
 struct UpdatesWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "UpgradeUpdates", provider: UpdatesProvider()) { entry in
@@ -85,9 +85,9 @@ extension UpdatesEntry {
     static var sample: UpdatesEntry {
         let now = Date()
         let changes = [
-            FlightChange(kind: "new", at: now, cls: "PZ", date: "2027-03-03", flight: "UA901", from: "SFO", to: "LHR", seats: 2),
-            FlightChange(kind: "gone", at: now.addingTimeInterval(-3600), cls: "PZ", date: "2027-04-14", flight: "UA79", from: "EWR", to: "NRT", seats: 0),
-            FlightChange(kind: "new", at: now.addingTimeInterval(-3 * 3600), cls: "PN", date: "2027-01-09", flight: "UA46", from: "IAH", to: "FRA", seats: 4),
+            FlightChange(kind: "new", at: now, cls: "PZ", date: "2027-03-03", flight: "UA901", from: "SFO", to: "LHR", seats: 2, search: "London long weekend"),
+            FlightChange(kind: "gone", at: now.addingTimeInterval(-3600), cls: "PZ", date: "2027-04-14", flight: "UA79", from: "EWR", to: "NRT", seats: 0, search: "Spring in Japan"),
+            FlightChange(kind: "new", at: now.addingTimeInterval(-3 * 3600), cls: "PN", date: "2027-01-09", flight: "UA46", from: "IAH", to: "FRA", seats: 4, search: "Frankfurt"),
         ]
         return UpdatesEntry(date: now, content: .updates(
             Updates(dataAt: now, searches: [], changes: changes), page: 0))
@@ -123,13 +123,12 @@ struct UpdatesView: View {
                 message("Couldn't load updates", "It will try again in a few minutes.")
             case .updates(let updates, _) where updates.searches.isEmpty && updates.changes.isEmpty:
                 message("No alerts on", "Tap the bell on a saved upgrade search in the app.")
-            case .updates(let updates, let page) where updates.changes.isEmpty:
-                PagedRows(items: updates.searches, page: page, footer: "No changes in 24 hours") {
-                    SearchRow(search: $0)
-                }
             case .updates(let updates, let page):
-                PagedRows(items: updates.changes, page: page, footer: changeSummary(updates.changes)) {
-                    ChangeRow(change: $0, now: entry.date)
+                PagedRows(items: rows(updates), page: page, footer: changeSummary(updates.changes)) { row in
+                    switch row {
+                    case .change(let change): ChangeRow(change: change, now: entry.date)
+                    case .search(let search): SearchRow(search: search)
+                    }
                 }
             }
         }
@@ -154,7 +153,18 @@ struct UpdatesView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
+    private enum Row {
+        case change(FlightChange)
+        case search(SearchSummary)
+    }
+
+    /// What changed, then what's still available.
+    private func rows(_ updates: Updates) -> [Row] {
+        updates.changes.map { Row.change($0) } + updates.searches.map { Row.search($0) }
+    }
+
     private func changeSummary(_ changes: [FlightChange]) -> String {
+        if changes.isEmpty { return "No changes in 24 hours" }
         let gone = changes.filter(\.isGone).count
         return "\(changes.count - gone) new, \(gone) gone in 24 hours"
     }
@@ -226,8 +236,17 @@ private struct ChangeRow: View {
         HStack(spacing: 9) {
             Pill(text: change.isGone ? "GONE" : "NEW", color: change.isGone ? Palette.terracotta : Palette.green)
             VStack(alignment: .leading, spacing: 0) {
-                main("\(change.from) → \(change.to)")
-                detail("\(change.flight) · \(day)")
+                if let search = change.search, !search.isEmpty {
+                    HStack(alignment: .firstTextBaseline, spacing: 7) {
+                        main("\(change.from) → \(change.to)")
+                        detail("\(change.flight) · \(day)")
+                    }
+                    detail((change.also ?? 0) > 0 ? "\(search) +\(change.also ?? 0)" : search)
+                        .minimumScaleFactor(0.8)
+                } else {
+                    main("\(change.from) → \(change.to)")
+                    detail("\(change.flight) · \(day)")
+                }
             }
             Spacer(minLength: 4)
             VStack(alignment: .trailing, spacing: 0) {
