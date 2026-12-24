@@ -1698,8 +1698,8 @@ async function summaryForUser(user, saved, token, geo, times, calls) {
 //   widget-key-of:<user>   -> key.     opens nothing but that user's list.
 //   widget-active:<user>   -> when the widget last asked; expires by itself
 //   widget-updates:<user>  -> { checkedAt, dataAt, searches, seen, changes }
-//                             (searches: each one's flights with space now, shown
-//                             when nothing has changed)
+//                             (searches: each one's flights with space now, listed
+//                             after the changes)
 //   widget-calls:<day>     -> seats.aero calls made for widgets that UTC day
 //                             (none in an hour when the upgrade file is fresh)
 var WIDGET_WINDOW = 24 * 3600e3;
@@ -1734,14 +1734,17 @@ async function widgetUpdates(request) {
   }
   if (!state) return jsonResponse({ error: "Couldn't check the searches" }, 502);
 
-  var listed = {};
-  var changes = state.changes.filter(function(c) {   // a flight two searches share is listed once
+  var listed = {}, names = {};
+  state.searches.forEach(function(s){ names[s.id] = s.name; });
+  var changes = state.changes.filter(function(c) {   // a flight two searches share is listed once, under the first
     var id = c.kind + "|" + c.at + "|" + c.key;
-    if (now - c.at > WIDGET_WINDOW || listed[id]) return false;
-    return listed[id] = true;
+    if (now - c.at > WIDGET_WINDOW) return false;
+    listed[id] = (listed[id] || 0) + 1;
+    return listed[id] === 1;
   }).map(function(c) {
     var k = keyParts(c.key);
-    return { kind: c.kind, at: iso(c.at), cls: k.fc, date: k.date, flight: k.flight, from: k.from, to: k.to, seats: c.seats || 0 };
+    return { search: names[c.search] || "", also: listed[c.kind + "|" + c.at + "|" + c.key] - 1,
+             kind: c.kind, at: iso(c.at), cls: k.fc, date: k.date, flight: k.flight, from: k.from, to: k.to, seats: c.seats || 0 };
   });
   return jsonResponse({ dataAt: iso(state.dataAt),
                         changes: changes,

@@ -10,6 +10,10 @@ struct FlightChange: Codable, Hashable {
     let from: String
     let to: String
     let seats: Int
+    /// The saved search it's from, and how many others also have it. nil in an
+    /// answer kept from before these were sent.
+    var search: String? = nil
+    var also: Int? = nil
 
     var isGone: Bool { kind == "gone" }
 }
