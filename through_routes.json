@@ -151,6 +151,7 @@
 "UA670":[["EWR", "DEN", "LAS", 0]],
 "UA675":[["DEN", "ORD", "BWI", 0]],
 "UA689":[["BOS", "IAD", "MCO", 0]],
+"UA732":[["SFO", "DEN", "MSP", 0]],
 "UA739":[["OMA", "ORD", "EWR", 0]],
 "UA755":[["SFO", "IAD", "BOS", 0]],
 "UA759":[["SLC", "ORD", "EWR", 0]],
