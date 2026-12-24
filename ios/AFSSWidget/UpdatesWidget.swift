@@ -86,7 +86,7 @@ extension UpdatesEntry {
         let now = Date()
         let changes = [
             FlightChange(kind: "new", at: now, cls: "PZ", date: "2027-03-03", flight: "UA901", from: "SFO", to: "LHR", seats: 2, search: "London long weekend"),
-            FlightChange(kind: "gone", at: now.addingTimeInterval(-3600), cls: "PZ", date: "2027-04-14", flight: "UA79", from: "EWR", to: "NRT", seats: 0, search: "Spring in Japan"),
+            FlightChange(kind: "new", at: now.addingTimeInterval(-3600), cls: "PZ", date: "2027-04-14", flight: "UA79", from: "EWR", to: "NRT", seats: 1, search: "Spring in Japan"),
             FlightChange(kind: "new", at: now.addingTimeInterval(-3 * 3600), cls: "PN", date: "2027-01-09", flight: "UA46", from: "IAH", to: "FRA", seats: 4, search: "Frankfurt"),
         ]
         return UpdatesEntry(date: now, content: .updates(
@@ -158,15 +158,13 @@ struct UpdatesView: View {
         case search(SearchSummary)
     }
 
-    /// What changed, then what's still available.
+    /// What's new, then what's still available.
     private func rows(_ updates: Updates) -> [Row] {
         updates.changes.map { Row.change($0) } + updates.searches.map { Row.search($0) }
     }
 
     private func changeSummary(_ changes: [FlightChange]) -> String {
-        if changes.isEmpty { return "No changes in 24 hours" }
-        let gone = changes.filter(\.isGone).count
-        return "\(changes.count - gone) new, \(gone) gone in 24 hours"
+        changes.isEmpty ? "Nothing new in 24 hours" : "\(changes.count) new in 24 hours"
     }
 }
 
@@ -234,7 +232,7 @@ private struct ChangeRow: View {
 
     var body: some View {
         HStack(spacing: 9) {
-            Pill(text: change.isGone ? "GONE" : "NEW", color: change.isGone ? Palette.terracotta : Palette.green)
+            Pill(text: "NEW", color: Palette.green)
             VStack(alignment: .leading, spacing: 0) {
                 if let search = change.search, !search.isEmpty {
                     HStack(alignment: .firstTextBaseline, spacing: 7) {
@@ -250,7 +248,7 @@ private struct ChangeRow: View {
             }
             Spacer(minLength: 4)
             VStack(alignment: .trailing, spacing: 0) {
-                main(change.isGone ? change.cls : "\(change.cls) \(change.seats)")
+                main("\(change.cls) \(change.seats)")
                 detail(clock(change.at, now: now))
             }
         }
@@ -259,8 +257,7 @@ private struct ChangeRow: View {
     private func main(_ text: String) -> some View {
         Text(text)
             .font(.system(size: 13, weight: .semibold))
-            .strikethrough(change.isGone)
-            .foregroundStyle(change.isGone ? Palette.muted : Palette.ink)
+            .foregroundStyle(Palette.ink)
     }
 
     private func detail(_ text: String) -> some View {

@@ -1,6 +1,7 @@
 import Foundation
 
-/// One flight that opened ("new") or went ("gone") on a saved search.
+/// One flight that opened on a saved search. `kind` is "new"; an answer kept from
+/// an older version can also hold "gone", which isn't shown.
 struct FlightChange: Codable, Hashable {
     let kind: String
     let at: Date
@@ -14,8 +15,6 @@ struct FlightChange: Codable, Hashable {
     /// answer kept from before these were sent.
     var search: String? = nil
     var also: Int? = nil
-
-    var isGone: Bool { kind == "gone" }
 }
 
 /// A saved search and how many of its flights have space now.
@@ -110,6 +109,6 @@ enum UpdatesStore {
 
     private static func recent(_ u: Updates, _ now: Date) -> Updates {
         Updates(dataAt: u.dataAt, searches: u.searches,
-                changes: u.changes.filter { now.timeIntervalSince($0.at) <= window })
+                changes: u.changes.filter { $0.kind == "new" && now.timeIntervalSince($0.at) <= window })
     }
 }

@@ -18,7 +18,7 @@ under `ios/` need one.
   when iOS allows. See `docs/upgrade-data.md`.
 
 - **United Upgrades**, a medium Home Screen widget (iOS 17 or later): what opened
-  and what went on your alerted saved searches in the last 24 hours, newest
+  on your alerted saved searches in the last 24 hours and still has space, newest
   first, each with its search, then how many flights have space now on every
   search, three rows to a page. It signs in through the app and asks the Worker for
   its list once an hour (`/widget-updates`; see "The iPhone widget" in
