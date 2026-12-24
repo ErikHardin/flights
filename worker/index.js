@@ -1455,33 +1455,39 @@ function addDays(iso, n) {
 }
 
 // ── Where the searches read upgrade space ──
-// The upgrade data file, when it was saved within the last hour: it costs no
-// seats.aero calls. Otherwise seats.aero itself.
+// The upgrade data file, when it was saved recently enough: it costs no
+// seats.aero calls. Otherwise seats.aero itself. The widget checks every hour and
+// shows what it got until the next, so it takes only a file that was just saved.
 var UPGRADE_FILE = "PNPZ_Data_PZ.csv";
-var FILE_FRESH = 3600e3;
+var FILE_FRESH = 3600e3, WIDGET_FILE_FRESH = 600e3;
 
-// { at, text } or null when the file is older than FILE_FRESH or can't be read.
-// `calls` keeps the answer for the length of a run.
-function freshUpgradeFile(calls) {
-  if (!calls.file) calls.file = readFreshUpgradeFile().catch(function(err) {
+// { at, text } or null when the file is older than maxAge or can't be read.
+// `calls` keeps the save time and the download for the length of a run.
+async function freshUpgradeFile(calls, maxAge) {
+  try {
+    var last = await (calls.fileSave || (calls.fileSave = lastUpgradeFileSave()));
+    if (!last.at || Date.now() - last.at > maxAge) return null;
+    return { at: last.at, text: await (calls.fileText || (calls.fileText = readUpgradeFile(last.sha))) };
+  } catch (err) {
     console.error("Upgrade file: " + err.message + "; asking seats.aero");
     return null;
-  });
-  return calls.file;
+  }
 }
-async function readFreshUpgradeFile() {
+async function lastUpgradeFileSave() {
   var res = await fetch("https://api.github.com/repos/ErikHardin/flights/commits?path=" + UPGRADE_FILE + "&per_page=1", {
     headers: { "Authorization": "Bearer " + GITHUB_TOKEN, "Accept": "application/vnd.github+json", "User-Agent": "AFSS-App" }
   });
   if (!res.ok) throw new Error("GitHub " + res.status);
-  var last = (await res.json())[0], at = last ? Date.parse(last.commit.committer.date) : 0;
-  if (!at || Date.now() - at > FILE_FRESH) return null;
+  var last = (await res.json())[0];
+  return last ? { at: Date.parse(last.commit.committer.date), sha: last.sha } : { at: 0 };
+}
+async function readUpgradeFile(sha) {
   // By commit: the file on main can be served a few minutes stale.
-  res = await fetch("https://raw.githubusercontent.com/ErikHardin/flights/" + last.sha + "/" + UPGRADE_FILE);
+  var res = await fetch("https://raw.githubusercontent.com/ErikHardin/flights/" + sha + "/" + UPGRADE_FILE);
   if (!res.ok) throw new Error("download " + res.status);
   var text = await res.text();
   if (text.indexOf("departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airport,inventory") !== 0) throw new Error("not the export");
-  return { at: at, text: text };
+  return text;
 }
 
 // Whether the file can answer this leg just as seats.aero would. A file imported
@@ -1516,7 +1522,8 @@ function fileFlights(file, leg, geo, from, to, flight) {
 // it's fresh, else as seats.aero calls, split into 31-day windows. Then filtered
 // to the search's countries and seats.
 // `calls` keeps answers for the length of a run, so a repeated question is asked
-// once; `budget` (optional, {left}) stops it when the calls run out.
+// once; `budget` ({left}, the widget's) stops it when the calls run out. The widget
+// falls back to the emails' file limit when it can't ask live.
 // Returns { flights, truncated, asOf: when the file was saved, or the time of the
 // live search }.
 async function legFlights(token, leg, geo, calls, budget) {
@@ -1541,7 +1548,7 @@ async function legFlights(token, leg, geo, calls, budget) {
     });
   };
 
-  var file = await freshUpgradeFile(calls);
+  var file = await freshUpgradeFile(calls, budget && token && budget.left > 0 ? WIDGET_FILE_FRESH : FILE_FRESH);
   if (file && fileCovers(file, leg, geo)) {
     add(fileFlights(file, leg, geo, from, to, flight));
     return { flights: out, truncated: false, asOf: file.at };
@@ -1595,7 +1602,7 @@ async function upgradeSummary(at, calls) {
   if (!due.length) return results;
 
   var token = await seatmapAccessToken(false);
-  if (!token && !(await freshUpgradeFile(calls))) throw new Error("Live upgrade data is not connected (Admin → Upgrade data → Connect seat maps)");
+  if (!token && !(await freshUpgradeFile(calls, FILE_FRESH))) throw new Error("Live upgrade data is not connected (Admin → Upgrade data → Connect seat maps)");
   var geo = await geoSource();
   var times = await flightTimesSource();
 
@@ -1777,7 +1784,7 @@ async function widgetCheckAll(calls) {
 // Checks these users' searches now. Returns { userId: state } for those that worked.
 async function widgetCheck(userIds, calls) {
   var token = await seatmapAccessToken(false);
-  if (!token && !(await freshUpgradeFile(calls))) throw new Error("Live upgrade data is not connected");
+  if (!token && !(await freshUpgradeFile(calls, FILE_FRESH))) throw new Error("Live upgrade data is not connected");
   var geo = await geoSource(), done = {};
   var dayKey = "widget-calls:" + new Date().toISOString().slice(0, 10);
   var start = WIDGET_DAILY_CALLS - (parseInt(await SEATMAP_KV.get(dayKey), 10) || 0), budget = { left: start };

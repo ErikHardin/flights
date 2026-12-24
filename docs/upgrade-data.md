@@ -24,10 +24,12 @@ cleanly while some are absent.
 
 ## Who reads it
 
-The app reads the file for its searches. The Worker's upgrade emails and the
-iPhone widget read it too when it was saved within the last hour; otherwise they
-ask seats.aero live, which counts toward the connected account's 1,000 calls a
-day (`legFlights` in `worker/index.js`).
+The app reads the file for its searches. The Worker's upgrade emails read it too
+when it was saved within the last hour, and the iPhone widget's hourly check when
+it was saved within the last 10 minutes; otherwise they ask seats.aero live, which
+counts toward the connected account's 1,000 calls a day (`legFlights` in
+`worker/index.js`). The widget also takes a file up to an hour old when it can't
+ask live: no account connected, or its 600 calls for the day used up.
 
 ## Refreshing by hand (works today)
 
