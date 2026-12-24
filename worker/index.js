@@ -1707,8 +1707,8 @@ async function summaryForUser(user, saved, token, geo, times, calls) {
 }
 
 // ── The iPhone widget ──
-// The widget lists what opened and what went on the user's alerted saved
-// searches in the last 24 hours. It keeps its own state, apart from the emails'.
+// The widget lists what opened on the user's alerted saved searches in the last
+// 24 hours and still has space. It keeps its own state, apart from the emails'.
 // Every hour the scheduled job checks the searches of everyone whose widget has
 // asked for its list in the last few days. In SEATMAP_KV:
 //   widget-key:<key>       -> user id. The key is the widget's only sign-in and
@@ -1716,7 +1716,7 @@ async function summaryForUser(user, saved, token, geo, times, calls) {
 //   widget-active:<user>   -> when the widget last asked; expires by itself
 //   widget-updates:<user>  -> { checkedAt, dataAt, searches, seen, changes }
 //                             (searches: each one's flights with space now, listed
-//                             after the changes)
+//                             after what's new)
 //   widget-calls:<day>     -> seats.aero calls made for widgets that UTC day
 //                             (none in an hour when the upgrade file is fresh)
 var WIDGET_WINDOW = 24 * 3600e3;
@@ -1751,16 +1751,19 @@ async function widgetUpdates(request) {
   }
   if (!state) return jsonResponse({ error: "Couldn't check the searches" }, 502);
 
-  var listed = {}, names = {};
+  var listed = {}, names = {}, open = {};
   state.searches.forEach(function(s){ names[s.id] = s.name; });
-  var changes = state.changes.filter(function(c) {   // a flight two searches share is listed once, under the first
-    var id = c.kind + "|" + c.at + "|" + c.key;
-    if (now - c.at > WIDGET_WINDOW) return false;
-    listed[id] = (listed[id] || 0) + 1;
-    return listed[id] === 1;
+  Object.keys(state.seen).forEach(function(id){ state.seen[id].keys.forEach(function(k){ open[id + "|" + k] = true; }); });
+  // What opened and hasn't gone again. A flight is listed once, when it last
+  // opened, under the first search that has it.
+  var changes = state.changes.filter(function(c) {
+    if (c.kind !== "new" || now - c.at > WIDGET_WINDOW || !open[c.search + "|" + c.key]) return false;
+    var first = !listed[c.key];
+    (listed[c.key] = listed[c.key] || {})[c.search] = true;
+    return first;
   }).map(function(c) {
     var k = keyParts(c.key);
-    return { search: names[c.search] || "", also: listed[c.kind + "|" + c.at + "|" + c.key] - 1,
+    return { search: names[c.search] || "", also: Object.keys(listed[c.key]).length - 1,
              kind: c.kind, at: iso(c.at), cls: k.fc, date: k.date, flight: k.flight, from: k.from, to: k.to, seats: c.seats || 0 };
   });
   return jsonResponse({ dataAt: iso(state.dataAt),
@@ -1840,7 +1843,6 @@ async function widgetCheckUser(userId, token, geo, calls, budget) {
       keys.forEach(function(k){ if (!had[k]) fresh.push({ kind: "new", key: k, seats: seats[k], at: now, search: s.id }); });
       // A list that was cut short can't say what's missing.
       if (cut) keys = keys.concat(gone);
-      else gone.forEach(function(k){ fresh.push({ kind: "gone", key: k, at: now, search: s.id }); });
     }
     seen[s.id] = { sig: sig, keys: keys, cut: cut && (!before || wasCut) };
   }
