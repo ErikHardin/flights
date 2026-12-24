@@ -1095,6 +1095,88 @@
     .price-row b{font-size:15px}
     .price-row div{font-size:12px;color:var(--grey-text);margin-top:2px}
     .prog-chip.on{background:var(--blue-pale);color:var(--blue-dark);border-color:var(--blue-primary)}
+    /* Search tabs: Flights, Hotels, AI Assistant */
+    .st-tabs{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:3px;background:var(--surface2);border-radius:10px;padding:3px;margin-bottom:12px}
+    .st-tabs button{height:42px;padding:0;border:none;border-radius:8px;background:none;font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:600;color:var(--grey-text);white-space:nowrap;cursor:pointer}
+    .st-tabs button.on{background:var(--surface);color:var(--blue-dark);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+    body.st-other #resultsArea{display:none!important}
+    #st-hotels,#st-ai{--ok:#046c4e;--old:#a14a07}
+    [data-theme="dark"] #st-hotels,[data-theme="dark"] #st-ai{--ok:#6fd69b;--old:#e0a45c}
+    .input-wrap input.ht-plain{text-transform:none;font-family:'DM Sans',sans-serif;font-size:16px}
+    .by-seg.ht-two{grid-template-columns:1fr 1fr}
+    #htNights .toggle-btn{height:42px;font-size:14px}
+    .ht-top{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:8px 8px 8px 14px;margin-bottom:10px}
+    .ht-top b{display:block;font-size:15px;color:var(--text)}
+    .ht-top span{display:block;font-size:12.5px;color:var(--grey-text);margin-top:1px}
+    .ht-acts{display:flex;gap:6px;flex:none}
+    .ht-pill{height:38px;padding:0 13px;border-radius:19px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+    .ht-pill.on{border-color:var(--blue-primary);background:var(--blue-pale);color:var(--blue-dark)}
+    .ht-filters{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
+    .ht-filters::-webkit-scrollbar{display:none}
+    .ht-filters .prog-chip{flex:none}
+    .ht-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 8px;font-size:13px;color:var(--grey-text)}
+    .ht-bar div{display:flex;gap:6px}
+    .ht-bar .control-select{width:auto;font-size:12.5px;font-weight:600}
+    .ht-card{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,.08);padding:13px 14px;margin-bottom:10px;font-family:'DM Sans',sans-serif;color:var(--text);cursor:pointer}
+    .ht-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .ht-name{display:block;font-size:15px;font-weight:700;line-height:1.25}
+    .ht-sub{display:block;font-size:12.5px;color:var(--grey-text);margin-top:3px;line-height:1.4}
+    .ht-pts{flex:none;text-align:right}
+    .ht-pts b{display:block;font-family:'DM Mono',monospace;font-size:18px;font-weight:500;color:var(--blue-dark);line-height:1.15}
+    .ht-pts span{display:block;font-size:11.5px;color:var(--grey-text);margin-top:2px}
+    .ht-foot{align-items:center;border-top:1px solid var(--surface2);margin-top:10px;padding-top:9px;font-size:12.5px;color:var(--grey-text)}
+    .ht-age{display:block;font-size:12px;font-weight:600;margin-top:3px;color:var(--ok)}
+    .ht-age.old{color:var(--old)}
+    .ht-val{flex:none;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--surface2);color:var(--grey-text)}
+    .ht-val.good{background:var(--green-pale);color:var(--ok)}
+    .ht-back{height:36px;padding:0;margin:-4px 0 4px;border:none;background:none;color:var(--blue-dark);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer}
+    .ht-title{font-size:19px;font-weight:700;line-height:1.2;color:var(--text);margin:0 2px}
+    .ht-mon{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:15px;font-weight:700;color:var(--text)}
+    .ht-mon button{width:40px;height:36px;border:none;background:none;color:var(--blue-dark);font-size:20px;cursor:pointer}
+    .ht-mon button:disabled{opacity:.25}
+    .ht-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+    .ht-dow{text-align:center;font-size:11px;font-weight:600;color:var(--grey-text);padding-bottom:2px}
+    .ht-day{position:relative;height:46px;padding:0;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+    .ht-day span{display:block;font-family:'DM Mono',monospace;font-size:11px;font-weight:400;margin-top:1px}
+    .ht-day.low{background:var(--green-pale);border-color:var(--green-border);color:var(--ok)}
+    .ht-day.none{border-color:transparent;background:none;color:var(--grey-light);cursor:default}
+    .ht-day.on{background:var(--blue-dark);border-color:var(--blue-dark);color:var(--surface)}
+    .ht-day.aged::after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--old)}
+    .ht-btns{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:12px}
+    .ht-btns.one{grid-template-columns:1fr}
+    .ht-btns button,.ht-btns a{display:flex;align-items:center;justify-content:center;height:44px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:600;text-decoration:none;cursor:pointer}
+    .ht-btns a{border-color:var(--blue-primary);background:var(--blue-pale);color:var(--blue-dark)}
+    .ht-btns button:disabled{opacity:.55;cursor:default}
+    .ht-msg{font-size:13.5px;line-height:1.5;color:var(--grey-text);text-align:center;padding:16px 10px}
+    .ht-msg.err{color:var(--old)}
+    .ai-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .ai-checks label{display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface2);font-size:14.5px;font-weight:600;color:var(--grey-text);cursor:pointer}
+    .ai-checks label:has(input:checked){background:var(--blue-pale);border-color:var(--blue-primary);color:var(--blue-dark)}
+    .ai-checks input{width:19px;height:19px;margin:0;accent-color:var(--blue-primary)}
+    .ai-ask{display:block;width:100%;resize:vertical;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 12px;font-family:'DM Sans',sans-serif;font-size:16px;line-height:1.45;color:var(--text);outline:none}
+    .ai-ask:focus{border-color:var(--blue-primary);background:var(--surface)}
+    .ai-ask::placeholder{color:var(--grey-light)}
+    .ai-left{text-align:center;font-size:12.5px;color:var(--grey-text);min-height:18px}
+    .ai-sum{font-size:14px;line-height:1.5;color:var(--text);margin:0 4px 12px}
+    .ai-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden}
+    .ai-card.open{border-color:var(--blue-primary)}
+    .ai-head{display:block;width:100%;padding:13px 14px;border:none;background:none;text-align:left;font-family:'DM Sans',sans-serif;color:var(--text);cursor:pointer}
+    .ai-tag{flex:none;font-size:12px;font-weight:600;padding:3px 9px;border-radius:10px;background:var(--blue-pale);color:var(--blue-dark)}
+    .ai-tot{display:block;font-size:13px;font-weight:600;line-height:1.5;margin-top:4px}
+    .ai-body{padding:0 14px 14px}
+    .ai-leg{display:flex;gap:10px;border-top:1px solid var(--surface2);padding:11px 0}
+    .ai-day{flex:none;width:46px;font-size:12.5px;font-weight:700;color:var(--blue-dark);line-height:1.35}
+    .ai-what{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.3;color:var(--text)}
+    .ai-what .ht-sub{font-weight:400;margin-top:2px}
+    .ai-side{flex:none;text-align:right}
+    .ai-side b{display:block;font-family:'DM Mono',monospace;font-size:14.5px;font-weight:500;color:var(--blue-dark)}
+    .ai-side span{display:block;font-size:11.5px;color:var(--grey-text);margin-top:1px}
+    .ai-side a{display:inline-block;font-size:12.5px;font-weight:600;color:var(--blue-dark);text-decoration:none;padding:6px 0 4px}
+    .ai-note{background:var(--bg);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;line-height:1.5;color:var(--text);margin-bottom:10px}
+    .ai-more{display:flex;gap:8px;margin-top:4px}
+    .ai-more input{flex:1;min-width:0;height:44px;background:var(--surface);border:1.5px solid var(--border);border-radius:22px;padding:0 16px;font-family:'DM Sans',sans-serif;font-size:16px;color:var(--text);outline:none}
+    .ai-more button{flex:none;width:44px;height:44px;border:none;border-radius:50%;background:var(--blue-primary);color:#fff;font-size:19px;font-weight:700;cursor:pointer}
+    .ai-more button:disabled{opacity:.5}
   </style>
 </head>
 <body>
@@ -1134,6 +1216,12 @@
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Search</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
       Award availability across programs. Each end is either an airport or a region: type two airports to search one route (e.g. CLE to LHR), or tap Pick a region or country to search everything between two regions (e.g. North America to Europe), and you can mix the two (CLE to anywhere in Europe). Narrow a region to specific countries, pick one or more cabins and what to book with: any program, the credit cards you hold points on (it searches the programs they transfer to), or specific mileage programs (tap + more to add programs). Tap &#8644; to flip the direction. Once results are in, sort them and filter by program, airport, airline or direct flights only. Tap a card to see flight details.
+    </p>
+    <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:8px;">
+      <strong>Hotels</strong> finds nights on points by city or hotel name, for 1 to 5 nights, in a standard room or a suite. Every price says when it was last checked; tap a hotel for a calendar of its dates, and check it live on the hotel's site before you transfer points.
+    </p>
+    <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
+      <strong>AI Assistant</strong> plans a trip from a request in your own words, using the same flight and hotel availability. It can also look for United upgrade space: ask for a class such as PZ or IN. You get 10 plans a day, and a change to a plan counts as one.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">UA Upgrades</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:8px;">
@@ -1368,6 +1456,12 @@
 
   <!-- REGION -->
   <div id="mode-region" style="display:none">
+    <div class="st-tabs" role="tablist" aria-label="What to search">
+      <button type="button" role="tab" id="stab-flights" class="on" aria-selected="true" onclick="setSearchTab('flights')">✈️ Flights</button>
+      <button type="button" role="tab" id="stab-hotels" aria-selected="false" onclick="setSearchTab('hotels')">🏨 Hotels</button>
+      <button type="button" role="tab" id="stab-ai" aria-selected="false" onclick="setSearchTab('ai')">✨ AI Assistant</button>
+    </div>
+    <div id="st-flights">
     <div class="card">
       <div class="card-label">Route</div>
       <div class="route-pick">
@@ -1427,6 +1521,67 @@
       <div class="by-note" id="searchByNote"></div>
     </div>
     <button class="search-btn" onclick="runRegionSearch()" id="searchBtnRegion">Search</button>
+    </div>
+
+    <!-- HOTELS -->
+    <div id="st-hotels" style="display:none">
+      <div id="htForm">
+        <div id="htSaved"></div>
+        <div class="card">
+          <label class="card-label" for="htWhere" style="display:block">Where</label>
+          <div class="input-wrap"><input type="text" id="htWhere" class="ht-plain" maxlength="80" placeholder="City or hotel, e.g. Andaz Maui" autocomplete="off" enterkeyhint="search" onkeydown="if(event.key==='Enter'){this.blur();runHotelSearch()}" /></div>
+        </div>
+        <div class="card">
+          <div class="card-label">Arrive between</div>
+          <div class="date-row">
+            <div class="input-wrap"><label for="htStart">First day</label><input type="date" id="htStart" onchange="stDates('htStart','htEnd',60)" /></div>
+            <div class="input-wrap"><label for="htEnd">Last day</label><input type="date" id="htEnd" /></div>
+          </div>
+          <div class="card-label" style="margin-top:14px">Nights</div>
+          <div class="toggle-row" id="htNights"></div>
+          <div class="card-label" style="margin-top:14px">Room</div>
+          <div class="by-seg ht-two" id="htRoom"></div>
+        </div>
+        <div class="card">
+          <div class="card-label">Book with</div>
+          <div class="by-seg" id="htBy"></div>
+          <div class="prog-chips" id="htChips" style="margin-top:10px"></div>
+        </div>
+        <button type="button" class="search-btn" id="htSearchBtn" onclick="runHotelSearch()">Search hotels</button>
+        <div id="htMsg"></div>
+      </div>
+      <div id="htResults" style="display:none"></div>
+      <div id="htHotel" style="display:none"></div>
+    </div>
+
+    <!-- AI ASSISTANT -->
+    <div id="st-ai" style="display:none">
+      <div id="aiForm">
+        <div id="aiSaved"></div>
+        <div class="card">
+          <div class="card-label">Include</div>
+          <div class="ai-checks">
+            <label><input type="checkbox" id="aiFlights" checked />Flights</label>
+            <label><input type="checkbox" id="aiHotels" checked />Hotels</label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label">Travel between</div>
+          <div class="date-row">
+            <div class="input-wrap"><label for="aiFrom">Earliest</label><input type="date" id="aiFrom" onchange="stDates('aiFrom','aiTo',92)" /></div>
+            <div class="input-wrap"><label for="aiTo">Latest</label><input type="date" id="aiTo" /></div>
+          </div>
+        </div>
+        <div class="card">
+          <label class="card-label" for="aiAsk" style="display:block">What are you looking for?</label>
+          <textarea id="aiAsk" class="ai-ask" rows="5" maxlength="1000" placeholder="2 round trip business class tickets from the US to Japan for 6 nights, staying at a Hyatt"></textarea>
+        </div>
+        <button type="button" class="search-btn" id="aiBtn" onclick="runAssistant()">Build my plan</button>
+        <div class="ai-left" id="aiLeft"></div>
+        <div id="aiMsg"></div>
+      </div>
+      <div id="aiPlan" style="display:none"></div>
+    </div>
   </div>
 
   <!-- UPGRADES -->
@@ -3486,6 +3641,7 @@ function logRegionSearch(originAP,destAP,start,end){
 
 // ── Region search ──
 async function runRegionSearch(){
+  setSearchTab("flights");
   var regionStart=document.getElementById("startDateRegion").value,regionEnd=document.getElementById("endDateRegion").value;
   if(regionStart&&regionEnd){var diff=(new Date(regionEnd)-new Date(regionStart))/(1000*60*60*24);if(diff>60){alert("Date range cannot exceed 60 days.");return}}
   var originAP=document.getElementById("originAirport").value.trim().toUpperCase();
@@ -6024,7 +6180,7 @@ function rmHighlightDest(key) {
 // Hand a pair to the Search tab, ready to run (a search spends quota, so it
 // isn't started for you).
 function rmSearchAwards(from, to) {
-  setMode("region");
+  setSearchTab("flights"); setMode("region");
   var o = document.getElementById("originAirport"), d = document.getElementById("destAirport");
   if (o) { o.value = from; pickAirport("origin"); }
   if (d) { d.value = to; pickAirport("dest"); }
@@ -10197,7 +10353,7 @@ function dateSpan(a, b){
   return "any date";
 }
 
-var ADMIN_VIEW_LABELS = { search:"Search", routemap:"Route Map", csv:"UA Upgrades", hub:"Hub Scan", odds:"Odds", pnpz:"Upgrade finder" };
+var ADMIN_VIEW_LABELS = { search:"Search", hotels:"Hotels", assistant:"AI Assistant", routemap:"Route Map", csv:"UA Upgrades", hub:"Hub Scan", odds:"Odds", pnpz:"Upgrade finder" };
 
 // ── Admin ──
 var adminView = "home";          // home | users | user | edit | bonuses | data
@@ -11600,7 +11756,7 @@ function recallRecent(i){
   // Searches from before the card picker always named their programs.
   searchBy=r.by||"programs"; selectedCards=new Set(r.cards||[]);
   renderProgramChips(); renderSearchBy(); updateRouteSummary();
-  setMode("region");
+  setSearchTab("flights"); setMode("region");
 }
 function deleteRecent(i){
   if(recSwiped){ recSwiped=false; return; }   // a swipe that began on Delete
@@ -13932,6 +14088,430 @@ function cmpBuildPDF(JsPDF, idx) {
   text((lookedUp ? "Layover details looked up " + new Date(lookedUp).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + "; check before you rely on them. " : "") +
        "Times are local to each airport.", M, { size: 8.5, color: GREY });
   return doc;
+}
+</script>
+<script>
+// ── Search tabs: Flights, Hotels, AI Assistant ──
+// Flights is the award search it has always been. Hotels shows the points nights
+// the Worker's /hotels knows of, each with when it was checked. AI Assistant sends
+// a request to /assistant, which plans a trip from the same availability.
+var searchTab = "flights";
+function setSearchTab(t) {
+  searchTab = t;
+  ["flights", "hotels", "ai"].forEach(function (k) {
+    document.getElementById("st-" + k).style.display = k === t ? "" : "none";
+    var b = document.getElementById("stab-" + k);
+    b.classList.toggle("on", k === t); b.setAttribute("aria-selected", k === t);
+  });
+  document.body.classList.toggle("st-other", t !== "flights");   // the flight results sit outside the tabs
+  if (t === "flights") return;
+  loadStays();
+  if (t === "hotels") openHotelsTab(); else openAssistantTab();
+}
+function stDates(startId, endId, days) {
+  var a = document.getElementById(startId), z = document.getElementById(endId);
+  if (!a.value) return;
+  z.min = a.value; z.max = shiftISODate(a.value, days);
+  if (!z.value || z.value < a.value) z.value = shiftISODate(a.value, 13);
+  if (z.value > z.max) z.value = z.max;
+}
+function stDefaultDates(startId, endId, span) {
+  var a = document.getElementById(startId), z = document.getElementById(endId);
+  a.min = todayISO();
+  if (a.value) return;
+  a.value = shiftISODate(todayISO(), 30); z.value = shiftISODate(a.value, span);
+}
+function stNum(n) { return Math.round(n).toLocaleString("en-US"); }
+function stDay(iso, week) { return new Date(iso + "T12:00:00").toLocaleDateString("en-US", week ? { weekday: "short", month: "short", day: "numeric" } : { month: "short", day: "numeric" }); }
+function stDaysOld(iso) { var h = (Date.now() - Date.parse(iso)) / 3600e3; return !(h >= 0) ? null : h < 20 ? 0 : Math.max(1, Math.round(h / 24)); }
+var OLD_DAYS = 7;   // prices checked longer ago than this are marked, and their value isn't highlighted
+function stAge(iso) {
+  var d = stDaysOld(iso);
+  return '<span class="ht-age' + (d === null || d > OLD_DAYS ? " old" : "") + '">' + (d === null ? "Not checked lately" : d === 0 ? "Checked today" : "Checked " + d + " day" + (d === 1 ? "" : "s") + " ago") + "</span>";
+}
+function stLink(u) { return /^https:\/\//.test(u || "") ? escapeAttr(u) : ""; }
+function stId(s) { return String(s || "").replace(/[^A-Za-z0-9_-]/g, ""); }   // ids that go inside an onclick
+function stNights(n) { return n + " night" + (n === 1 ? "" : "s"); }
+
+// Which cards move points to each hotel program, card points : hotel points.
+// December 2026. Chase to Hyatt is 1:1 only from a Reserve card; Bilt to Hyatt
+// became 4:3 on January 1, 2027.
+var HOTEL_PROGRAMS = [["hyatt", "Hyatt"], ["marriott", "Marriott"], ["hilton", "Hilton"], ["ihg", "IHG"], ["wyndham", "Wyndham"], ["choice", "Choice"], ["iprefer", "I Prefer"]];
+var HOTEL_CARDS = {
+  amex: { hilton: "1:2", marriott: "1:1", choice: "1:1" },
+  chase: { hyatt: "4:3, or 1:1 with a Reserve card", ihg: "1:1", marriott: "1:1", wyndham: "1:1" },
+  capone: { choice: "1:1", iprefer: "1:2", wyndham: "1:1" },
+  citi: { choice: "1:1.5", iprefer: "1:2", wyndham: "1:1" },
+  bilt: { hyatt: "4:3", hilton: "1:1", ihg: "1:1", marriott: "1:1", iprefer: "1:2" },
+  wf: { choice: "1:2" }
+};
+if (todayISO() < "2027-01-01") HOTEL_CARDS.bilt.hyatt = "1:1 until Dec 31, then 4:3";
+var HOTEL_SITES = { hyatt: "https://www.hyatt.com/", marriott: "https://www.marriott.com/", hilton: "https://www.hilton.com/", ihg: "https://www.ihg.com/",
+                    wyndham: "https://www.wyndhamhotels.com/", choice: "https://www.choicehotels.com/", iprefer: "https://preferredhotels.com/" };
+function hotelBrand(id) { for (var i = 0; i < HOTEL_PROGRAMS.length; i++) if (HOTEL_PROGRAMS[i][0] === id) return HOTEL_PROGRAMS[i][1]; return id || ""; }
+
+// ── Saved hotel searches and plans ──
+// In the same record as the saved upgrade searches, in a field of its own.
+var stays = { hotels: [], plans: [] }, staysFor = "", staysOpen = {};
+var STAYS_MAX = { hotels: 30, plans: 15 };
+function staysKey() { return "afss_stays_" + currentUserId; }
+function staysClean(v) { return { hotels: Array.isArray(v && v.hotels) ? v.hotels : [], plans: Array.isArray(v && v.plans) ? v.plans : [] }; }
+async function loadStays() {
+  if (!currentUserId || staysFor === currentUserId) { renderStays(); return; }
+  var me = staysFor = currentUserId;
+  stays = staysClean(null); ht.res = ht.hotel = null; ai.plan = null; ai.history = [];   // nothing of the last account's
+  try { stays = staysClean(JSON.parse(localStorage.getItem(staysKey()) || "null")); } catch (e) {}
+  renderStays();
+  try {
+    var doc = await fbGet("/saved_searches/" + me);
+    if (currentUserId !== me || staysFor !== me) return;
+    if (doc && doc.fields && doc.fields.stays) { stays = staysClean(JSON.parse(doc.fields.stays.stringValue || "null")); staysCache(); }
+    renderStays();
+  } catch (e) { if (staysFor === me) staysFor = ""; }   // try again next time the tab opens
+}
+function staysCache() { try { localStorage.setItem(staysKey(), JSON.stringify(stays)); } catch (e) {} }
+function staysSave() {
+  if (!currentUserId) return;
+  staysCache(); renderStays();
+  fbPatch("/saved_searches/" + currentUserId, { stays: JSON.stringify(stays) }).catch(function () {});
+}
+function staysAdd(kind, item) {
+  stays[kind].unshift(Object.assign({ id: "s" + Date.now() }, item));
+  stays[kind] = stays[kind].slice(0, STAYS_MAX[kind]);
+  staysSave();
+}
+function staysDrop(kind, id) { stays[kind] = stays[kind].filter(function (s) { return s.id !== id; }); staysSave(); }
+function staysTap(ev, kind, id) { ev.stopPropagation(); staysDrop(kind, id); }
+function staysToggle(kind) { staysOpen[kind] = !staysOpen[kind]; renderStays(); }
+function staysDrawer(kind, row) {
+  var list = stays[kind], open = !!staysOpen[kind];
+  if (!list.length) return "";
+  return '<div class="saved-drawer"><div class="saved-head" onclick="staysToggle(\'' + kind + '\')"><span>Saved · ' + list.length + '</span><span class="saved-chev' + (open ? " open" : "") + '">▾</span></div>' +
+    (open ? '<div class="saved-body">' + list.map(function (s, i) {
+      var t = row(s);
+      return '<div class="saved-item" onclick="' + (kind === "hotels" ? "recallHotels" : "recallPlan") + "(" + i + ')"><div><div class="saved-airports">' + cmpEsc(t[0]) + '</div><div class="saved-detail">' + cmpEsc(t[1]) +
+        '</div></div><div class="saved-actions"><div class="saved-del" role="button" aria-label="Delete" onclick="staysTap(event,\'' + kind + "','" + stId(s.id) + "')\">✕</div></div></div>";
+    }).join("") + "</div>" : "") + "</div>";
+}
+function renderStays() {
+  document.getElementById("htSaved").innerHTML = staysDrawer("hotels", function (s) {
+    return [s.where, (s.end < todayISO() ? "Past · " : "") + stDay(s.start) + " – " + stDay(s.end) + " · " + stNights(s.nights) + (s.room === "suite" ? " · Suite" : "")];
+  });
+  document.getElementById("aiSaved").innerHTML = staysDrawer("plans", function (s) { return [s.title, s.sub]; });
+}
+
+// ── Hotels ──
+var ht = { nights: 3, room: "std", by: "any", cards: new Set(), progs: new Set(["hyatt"]), res: null, q: null, prog: "", age: 0, sort: "pts",
+           hotel: null, cal: null, month: "", day: "", refresh: null, seq: 0, view: "form" };
+function openHotelsTab() {
+  stDefaultDates("htStart", "htEnd", 13); stDates("htStart", "htEnd", 60);
+  renderHotelForm(); showHotelView(ht.view === "hotel" && !ht.hotel ? "form" : ht.view === "results" && !ht.res ? "form" : ht.view);
+}
+function showHotelView(v) {
+  ht.view = v;
+  [["form", "htForm"], ["results", "htResults"], ["hotel", "htHotel"]].forEach(function (x) { document.getElementById(x[1]).style.display = x[0] === v ? "" : "none"; });
+}
+function hotelView(v) { showHotelView(v); window.scrollTo(0, 0); }
+function segHTML(opts, on, fn) {
+  return opts.map(function (o) { return '<button type="button" class="' + (o[0] === on ? "active" : "") + '" aria-pressed="' + (o[0] === on) + '" onclick="' + fn + "('" + o[0] + "')\">" + o[1] + "</button>"; }).join("");
+}
+function renderHotelForm() {
+  document.getElementById("htNights").innerHTML = [1, 2, 3, 4, 5].map(function (n) {
+    return '<button type="button" class="toggle-btn' + (n === ht.nights ? " active" : "") + '" aria-pressed="' + (n === ht.nights) + '" onclick="ht.nights=' + n + ';renderHotelForm()">' + n + "</button>";
+  }).join("");
+  document.getElementById("htRoom").innerHTML = segHTML([["std", "Standard"], ["suite", "Suite"]], ht.room, "setHotelRoom");
+  document.getElementById("htBy").innerHTML = segHTML([["any", "All programs"], ["cards", "My cards"], ["progs", "Programs"]], ht.by, "setHotelBy");
+  var list = ht.by === "cards" ? SEARCH_CARDS.map(function (c) { return [c.id, c.label]; }) : ht.by === "progs" ? HOTEL_PROGRAMS : [], picked = ht.by === "cards" ? ht.cards : ht.progs;
+  var chips = document.getElementById("htChips");
+  chips.style.display = list.length ? "" : "none";
+  chips.innerHTML = list.map(function (o) { return '<button type="button" class="prog-chip' + (picked.has(o[0]) ? " on" : "") + '" aria-pressed="' + picked.has(o[0]) + '" onclick="toggleHotelPick(\'' + o[0] + "')\">" + o[1] + "</button>"; }).join("");
+}
+function setHotelRoom(r) { ht.room = r; renderHotelForm(); }
+function setHotelBy(b) { ht.by = b; renderHotelForm(); }
+function toggleHotelPick(id) { var s = ht.by === "cards" ? ht.cards : ht.progs; if (s.has(id)) s.delete(id); else s.add(id); renderHotelForm(); }
+function hotelSourcesPicked() {
+  if (ht.by === "progs") return Array.from(ht.progs);
+  if (ht.by !== "cards") return [];
+  var out = new Set();
+  ht.cards.forEach(function (c) { Object.keys(HOTEL_CARDS[c] || {}).forEach(function (p) { out.add(p); }); });
+  return Array.from(out);
+}
+function hotelMsg(html, err) { document.getElementById("htMsg").innerHTML = html ? '<div class="ht-msg' + (err ? " err" : "") + '">' + html + "</div>" : ""; }
+async function runHotelSearch() {
+  var btn = document.getElementById("htSearchBtn"), where = document.getElementById("htWhere").value.trim();
+  if (btn.disabled) return;
+  if (where.length < 2) return hotelMsg("Type a city or hotel.", true);
+  if (ht.by !== "any" && !hotelSourcesPicked().length) return hotelMsg(ht.by === "cards" ? "Pick at least one card." : "Pick at least one program.", true);
+  var q = { op: "search", where: where, start: document.getElementById("htStart").value, end: document.getElementById("htEnd").value, nights: ht.nights, sources: hotelSourcesPicked() };
+  if (!q.start || !q.end) return hotelMsg("Pick the dates you could arrive.", true);
+  var seq = ++ht.seq, me = currentUserId;
+  btn.disabled = true; btn.textContent = "Searching…"; hotelMsg('<div class="spinner"></div>');
+  logSearch("hotels", where, stNights(q.nights) + (ht.room === "suite" ? " · suite" : "") + " · " + dateSpan(q.start, q.end));
+  try {
+    var res = await cmpPost("/hotels", q);
+    if (seq !== ht.seq || me !== currentUserId) return;
+    ht.res = res; ht.q = q; ht.prog = "";
+    hotelMsg(""); renderHotelResults(); hotelView("results");
+  } catch (e) { if (seq === ht.seq) hotelMsg(cmpEsc(e.message || "The search failed. Try again."), true); }
+  finally { btn.disabled = false; btn.textContent = "Search hotels"; }
+}
+function hotelValue(r) {
+  if (!r.cpp) return "";
+  var d = stDaysOld(r.checked);
+  return '<span class="ht-val' + (r.cpp >= 1.3 && d !== null && d <= OLD_DAYS ? " good" : "") + '">' + r.cpp.toFixed(1) + "¢ a point</span>";
+}
+function hotelSavedId() {
+  var q = ht.q, hit = q && stays.hotels.filter(function (s) { return s.where === q.where && s.start === q.start && s.end === q.end && s.nights === q.nights && s.room === ht.room && String(s.sources) === String(q.sources); })[0];
+  return hit ? hit.id : "";
+}
+function toggleHotelSave() {
+  var id = hotelSavedId();
+  if (id) staysDrop("hotels", id);
+  else staysAdd("hotels", { where: ht.q.where, start: ht.q.start, end: ht.q.end, nights: ht.q.nights, sources: ht.q.sources, room: ht.room });
+  renderHotelResults();
+}
+function recallHotels(i) {
+  var s = stays.hotels[i]; if (!s) return;
+  document.getElementById("htWhere").value = s.where;
+  if (s.end >= todayISO()) { document.getElementById("htStart").value = s.start < todayISO() ? todayISO() : s.start; document.getElementById("htEnd").value = s.end; }
+  ht.nights = s.nights; ht.room = s.room === "suite" ? "suite" : "std";
+  ht.by = (s.sources || []).length ? "progs" : "any"; if (ht.by === "progs") ht.progs = new Set(s.sources);
+  stDates("htStart", "htEnd", 60); renderHotelForm();
+  if (s.end >= todayISO()) runHotelSearch(); else hotelMsg("Those dates have passed. Pick new ones.", true);
+}
+function renderHotelResults() {
+  var q = ht.q, all = (ht.res.hotels || []).filter(function (h) { return h[ht.room]; }), programs = {};
+  all.forEach(function (h) { programs[h.source] = 1; });
+  var list = all.filter(function (h) { var d = stDaysOld(h[ht.room].checked); return (!ht.prog || h.source === ht.prog) && (!ht.age || (d !== null && d <= ht.age)); });
+  list.sort(function (a, b) { a = a[ht.room]; b = b[ht.room]; return ht.sort === "cpp" ? b.cpp - a.cpp : a.pts - b.pts; });
+  var opt = function (v, t, on) { return '<option value="' + v + '"' + (String(v) === String(on) ? " selected" : "") + ">" + t + "</option>"; };
+  var chip = function (v, t) { return '<button type="button" class="prog-chip' + (ht.prog === v ? " on" : "") + '" onclick="ht.prog=\'' + v + "';renderHotelResults()\">" + t + "</button>"; };
+  var shown = HOTEL_PROGRAMS.filter(function (p) { return programs[p[0]]; });
+  document.getElementById("htResults").innerHTML =
+    '<div class="ht-top"><div><b>' + cmpEsc(q.where) + "</b><span>" + stDay(q.start) + " – " + stDay(q.end) + " · " + stNights(q.nights) + '</span></div><div class="ht-acts"><button type="button" class="ht-pill" onclick="hotelView(\'form\')">Edit</button>' +
+      '<button type="button" class="ht-pill on" onclick="toggleHotelSave()">' + (hotelSavedId() ? "★ Saved" : "☆ Save") + "</button></div></div>" +
+    '<div class="by-seg ht-two" style="margin-bottom:10px">' + segHTML([["std", "Standard"], ["suite", "Suite"]], ht.room, "setResultRoom") + "</div>" +
+    (shown.length > 1 ? '<div class="ht-filters">' + chip("", "All") + shown.map(function (p) { return chip(p[0], p[1]); }).join("") + "</div>" : "") +
+    '<div class="ht-bar"><span>' + list.length + " hotel" + (list.length === 1 ? "" : "s") + '</span><div><select class="control-select" aria-label="How recently checked" onchange="ht.age=+this.value;renderHotelResults()">' +
+      opt(0, "Any age", ht.age) + opt(7, "Last 7 days", ht.age) + opt(3, "Last 3 days", ht.age) + '</select><select class="control-select" aria-label="Sort by" onchange="ht.sort=this.value;renderHotelResults()">' +
+      opt("pts", "Fewest points", ht.sort) + opt("cpp", "Best value", ht.sort) + "</select></div></div>" +
+    (list.map(function (h) {
+      var r = h[ht.room];
+      return '<button type="button" class="ht-card" onclick="openHotel(\'' + stId(h.id) + '\')"><span class="ht-row"><span style="min-width:0"><span class="ht-name">' + cmpEsc(h.name) + '</span><span class="ht-sub">' + cmpEsc([h.program, h.city].filter(Boolean).join(" · ")) +
+        '</span></span><span class="ht-pts"><b>' + stNum(r.pts) + '</b><span>points a night</span></span></span><span class="ht-row ht-foot"><span>From ' + stDay(r.date) + (r.usd ? " · $" + stNum(r.usd) + " cash" : "") + stAge(r.checked) + "</span>" + hotelValue(r) + "</span></button>";
+    }).join("") || '<div class="ht-msg">' + (all.length ? "Nothing matches those filters." : ht.room === "suite" && (ht.res.hotels || []).length ? "No suites on points for those dates." : "No rooms on points for those dates. Try more dates or fewer nights.") + "</div>");
+}
+function setResultRoom(r) { ht.room = r; renderHotelResults(); renderHotelForm(); }
+
+async function openHotel(id, fresh) {
+  var h = (ht.res.hotels || []).filter(function (x) { return x.id === id; })[0]; if (!h) return;
+  var seq = ++ht.seq, r = h[ht.room] || h.std || h.suite;
+  if (!fresh) { ht.hotel = h; ht.cal = null; ht.day = r.date; ht.month = r.date.slice(0, 7); renderHotel(); hotelView("hotel"); }
+  try {
+    var cal = await cmpPost("/hotels", { op: "calendar", id: id, nights: ht.q.nights, fresh: !!fresh });
+    if (seq !== ht.seq || ht.hotel !== h) return;
+    ht.cal = cal; if ("refresh" in cal) ht.refresh = cal.refresh;
+    renderHotel();
+    if (fresh) showAppToast("Prices reloaded", "ok", 2500);
+  } catch (e) {
+    if (seq !== ht.seq || ht.hotel !== h) return;
+    if (fresh) showAppToast(cmpEsc(e.message), "err"); else { ht.cal = { error: e.message || "Couldn't load the dates." }; renderHotel(); }
+  }
+}
+function hotelDayRow(date) { return ((ht.cal && ht.cal.days) || []).filter(function (d) { return d.date === date; })[0]; }
+function renderHotel() {
+  var h = ht.hotel, n = ht.q.nights, html = '<button type="button" class="ht-back" onclick="hotelView(\'results\')">‹ Results</button><div class="ht-title">' + cmpEsc(h.name) + '</div><div class="ht-sub" style="margin:4px 2px 12px">' +
+    cmpEsc([h.program, h.city].filter(Boolean).join(" · ")) + '</div><div class="by-seg ht-two" style="margin-bottom:12px">' + segHTML([["std", "Standard"], ["suite", "Suite"]], ht.room, "setHotelPageRoom") + "</div>";
+  if (!ht.cal) html += '<div class="card"><div class="ht-msg"><div class="spinner"></div>Loading dates…</div></div>';
+  else if (ht.cal.error) html += '<div class="card"><div class="ht-msg err">' + cmpEsc(ht.cal.error) + '</div><div class="ht-btns one"><button type="button" onclick="openHotel(\'' + stId(h.id) + "')\">Try again</button></div></div>";
+  else html += hotelMonthHTML() + hotelDayHTML(h, n);
+  document.getElementById("htHotel").innerHTML = html;
+}
+function hotelShort(p) { return p >= 1000 ? (p % 1000 ? (p / 1000).toFixed(1).replace(/\.0$/, "") : p / 1000) + "k" : String(p); }
+function hotelMonthHTML() {
+  var days = {}, first = todayISO().slice(0, 7), last = first, low = Infinity, y = +ht.month.slice(0, 4), m = +ht.month.slice(5);
+  ht.cal.days.forEach(function (d) {
+    if (d[ht.room] && d.date.slice(0, 7) > last) last = d.date.slice(0, 7);
+    if (d.date.slice(0, 7) === ht.month && d[ht.room]) { days[+d.date.slice(8)] = d; low = Math.min(low, d[ht.room].pts); }
+  });
+  if (ht.month > last) last = ht.month;
+  var cells = "", blanks = new Date(y, m - 1, 1).getDay(), count = new Date(y, m, 0).getDate();
+  for (var i = 0; i < blanks; i++) cells += "<div></div>";
+  for (var n = 1; n <= count; n++) {
+    var iso = ht.month + "-" + String(n).padStart(2, "0"), d = days[n], r = d && d[ht.room], old = r && stDaysOld(d.checked);
+    cells += r ? '<button type="button" class="ht-day' + (r.pts === low ? " low" : "") + (iso === ht.day ? " on" : "") + (old === null || old > OLD_DAYS ? " aged" : "") + '" aria-pressed="' + (iso === ht.day) + '" aria-label="' + stDay(iso) + ", " + stNum(r.pts) +
+      ' points a night" onclick="ht.day=\'' + iso + "';renderHotel()\">" + n + "<span>" + hotelShort(r.pts) + "</span></button>"
+      : '<button type="button" class="ht-day none" disabled aria-label="' + stDay(iso) + ', no points rooms">' + n + "<span>–</span></button>";
+  }
+  return '<div class="card" style="padding:10px 12px 12px"><div class="ht-mon"><button type="button" aria-label="Previous month" onclick="hotelMonth(-1)"' + (ht.month <= first ? " disabled" : "") + ">‹</button><span>" +
+    new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" }) + '</span><button type="button" aria-label="Next month" onclick="hotelMonth(1)"' + (ht.month >= last ? " disabled" : "") + '>›</button></div><div class="ht-cal">' +
+    ["S", "M", "T", "W", "T", "F", "S"].map(function (d) { return '<div class="ht-dow">' + d + "</div>"; }).join("") + cells + "</div></div>";
+}
+function hotelMonth(by) { var d = new Date(+ht.month.slice(0, 4), +ht.month.slice(5) - 1 + by, 1); ht.month = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderHotel(); }
+function setHotelPageRoom(r) {
+  ht.room = r; renderHotelForm(); renderHotelResults();
+  var d = hotelDayRow(ht.day);
+  if (ht.cal && ht.cal.days && !(d && d[r])) {   // the next date with that room, from the dates searched
+    var next = ht.cal.days.filter(function (x) { return x[r] && x.date >= ht.q.start; })[0];
+    if (next) { ht.day = next.date; ht.month = next.date.slice(0, 7); }
+  }
+  renderHotel();
+}
+function hotelCardsText(source) {
+  var list = SEARCH_CARDS.filter(function (c) { return (HOTEL_CARDS[c.id] || {})[source]; }).map(function (c) { return c.label + " " + HOTEL_CARDS[c.id][source]; });
+  return list.length ? list.join(" · ") : "";
+}
+function hotelDayHTML(h, n) {
+  var d = hotelDayRow(ht.day), r = d && d[ht.room], brand = hotelBrand(h.source), link = stLink(d && d.link) || stLink(HOTEL_SITES[h.source]), cards = hotelCardsText(h.source), refresh = "";
+  if (isAdmin) {
+    var mine = ht.refresh && ht.refresh.id === h.id;
+    refresh = mine ? '<button type="button" onclick="openHotel(\'' + stId(h.id) + "',true)\">↻ Reload prices</button>"
+      : '<button type="button" id="htRefresh" onclick="refreshHotel()"' + (ht.refresh ? " disabled" : "") + ">" + (ht.refresh ? "Refresh used today" : "↻ Refresh") + "</button>";
+  }
+  return '<div class="card"><div class="ht-row"><div><div style="font-size:15px;font-weight:700;color:var(--text)">' + stDay(ht.day) + " – " + stDay(shiftISODate(ht.day, n)) + '</div><div class="ht-sub">' +
+    (r ? (ht.room === "suite" ? "Suite" : "Standard room") + (r.usd ? " · about $" + stNum(r.usd * n) + " cash" : "") + (r.cpp ? " · " + r.cpp.toFixed(1) + "¢ a point" : "") : ht.room === "suite" ? "No suite on points" : "No room on points") + "</div>" + (r ? stAge(d.checked) : "") + "</div>" +
+    '<div class="ht-pts"><b>' + (r ? stNum(r.pts * n) : "–") + "</b><span>" + (r ? "points, " + stNights(n) : "try another day") + "</span></div></div>" +
+    '<div class="ht-btns' + (refresh ? "" : " one") + '">' + refresh + '<a href="' + link + '" target="_blank" rel="noopener">Check live on ' + cmpEsc(brand) + "</a></div>" +
+    (cards ? '<div class="ht-sub" style="margin-top:10px">Transfers: ' + cmpEsc(cards) + "</div>" : "") + "</div>";
+}
+async function refreshHotel() {
+  var h = ht.hotel, b = document.getElementById("htRefresh");
+  if (!h || !b || b.disabled || !confirm("Refresh " + h.name + "? You get one hotel refresh a day.")) return;
+  b.disabled = true; b.textContent = "Sending…";
+  try {
+    var r = await cmpPost("/hotels", { op: "refresh", id: h.id, name: h.name });
+    ht.refresh = r.refresh || { id: "", at: Date.now() };
+    showAppToast(r.ok ? "Refresh sent<small>New prices usually show within a few minutes.</small>" : cmpEsc(r.message), r.ok ? "ok" : "err");
+  } catch (e) { showAppToast(cmpEsc(e.message), "err"); }
+  if (ht.hotel === h) renderHotel();
+}
+
+// ── AI Assistant ──
+var ai = { plan: null, history: [], open: 0, busy: false, left: null, q: null, seq: 0 };
+function openAssistantTab() {
+  stDefaultDates("aiFrom", "aiTo", 45); stDates("aiFrom", "aiTo", 92);
+  assistantView(ai.plan ? "plan" : "form", true);
+  var me = currentUserId;
+  cmpPost("/assistant", { op: "left" }).then(function (r) { if (me === currentUserId) { ai.left = r.left; renderPlansLeft(); } }).catch(function () {});
+}
+function renderPlansLeft() { document.getElementById("aiLeft").textContent = ai.left === null ? "" : ai.left + " plan" + (ai.left === 1 ? "" : "s") + " left today"; }
+function assistantView(v, stay) {
+  document.getElementById("aiForm").style.display = v === "form" ? "" : "none";
+  document.getElementById("aiPlan").style.display = v === "plan" ? "" : "none";
+  if (v === "plan") renderPlan();
+  if (!stay) window.scrollTo(0, 0);
+}
+function assistantMsg(html, err) { document.getElementById("aiMsg").innerHTML = html ? '<div class="ht-msg' + (err ? " err" : "") + '">' + html + "</div>" : ""; }
+function runAssistant() {
+  var q = { flights: document.getElementById("aiFlights").checked, hotels: document.getElementById("aiHotels").checked, from: document.getElementById("aiFrom").value, to: document.getElementById("aiTo").value };
+  var ask = document.getElementById("aiAsk").value.trim();
+  if (!q.flights && !q.hotels) return assistantMsg("Pick flights, hotels or both.", true);
+  if (!q.from || !q.to) return assistantMsg("Pick your travel dates.", true);
+  if (ask.length < 3) return assistantMsg("Say what you're looking for.", true);
+  ai.history = []; ai.q = q;
+  askAssistant(ask);
+}
+function followUp() {
+  var el = document.getElementById("aiMore"), ask = el ? el.value.trim() : "";
+  if (ask.length >= 2) askAssistant(ask);
+}
+async function askAssistant(ask) {
+  if (ai.busy) return;
+  var more = ai.history.length > 0, seq = ++ai.seq, me = currentUserId, btn = document.getElementById("aiBtn");
+  ai.busy = true; btn.disabled = true; btn.textContent = "Planning…";
+  var wait = '<div class="spinner"></div>Searching what\'s available. This can take a minute or two.';
+  if (more) { ai.err = ""; ai.wait = ask; renderPlan(); document.getElementById("aiWait").scrollIntoView({ behavior: "smooth", block: "nearest" }); } else assistantMsg(wait);
+  logSearch("assistant", ask.slice(0, 300), dateSpan(ai.q.from, ai.q.to));
+  try {
+    var plan = await cmpPost("/assistant", Object.assign({ ask: ask, history: ai.history }, ai.q));
+    if (seq !== ai.seq || me !== currentUserId) return;
+    ai.plan = plan; ai.open = 0; ai.left = plan.left; ai.savedId = "";
+    ai.history = ai.history.concat([{ ask: ask, shown: planShown(plan) }]).slice(-3);
+    ai.wait = ""; assistantMsg(""); renderPlansLeft();
+    if (currentMode === "region" && searchTab === "ai") assistantView("plan"); else if (more) renderPlan();
+  } catch (e) {
+    if (seq !== ai.seq || me !== currentUserId) return;
+    var msg = cmpEsc(e.message || "The plan failed. Try again.");
+    ai.wait = "";
+    if (more) { ai.err = msg; ai.draft = ask; renderPlan(); } else assistantMsg(msg, true);
+  } finally { ai.busy = false; btn.disabled = false; btn.textContent = "Build my plan"; if (ai.plan) { var s = document.getElementById("aiSend"); if (s) s.disabled = false; } }
+}
+// What Claude is told it showed, for a follow-up.
+function planShown(p) {
+  return [p.summary].concat((p.plans || []).map(function (x, i) {
+    return (i + 1) + ". " + x.title + ": " + x.items.map(function (it) {
+      return it.kind === "hotel" ? it.hotel + " " + it.date + " for " + stNights(it.nights) + " (" + it.room + ")" : it.o + "-" + it.d + " " + (it.dep || it.date) + " " + it.flights + (it.cls ? " " + it.cls : " " + it.cabin + " with " + it.source + " miles");
+    }).join("; ");
+  })).join("\n").slice(0, 3000);
+}
+function sumText(map, name, unit) { return Object.keys(map || {}).map(function (k) { return stNum(map[k]) + " " + name(k) + " " + unit; }).join(" + "); }
+function feeText(f) { return Object.keys(f || {}).filter(function (c) { return f[c] >= 50; }).map(function (c) { return (c === "USD" ? "$" + stNum(f[c] / 100) : stNum(f[c] / 100) + " " + cmpEsc(c)); }).join(" + "); }
+function clock(t) { var h = +t.slice(11, 13), m = t.slice(14, 16); return (h % 12 || 12) + ":" + m + (h < 12 ? " AM" : " PM"); }
+function stCity(code) { return TRIP_CITY_AIRPORTS[code] || AIRPORT_CITIES[code] || code; }
+function planLeg(it) {
+  var date = it.kind === "flight" ? it.dep.slice(0, 10) : it.date, what, info, side, link, label = "Check live ›", age = stAge(it.checked);
+  if (it.kind === "hotel") {
+    what = cmpEsc(it.hotel); info = stNights(it.nights) + (it.room === "suite" ? " · suite" : "") + " · to " + stDay(it.out);
+    side = "<b>" + stNum(it.pts) + "</b><span>points a night</span>"; link = it.link || HOTEL_SITES[it.source];
+  } else if (it.kind === "flight") {
+    what = cmpEsc(stCity(it.o) + " → " + stCity(it.d));
+    info = cmpEsc(it.o + "–" + it.d + " · " + it.flights.replace(/,\s*/g, ", ")) + " · " + clock(it.dep) + (it.stops ? " · " + it.stops + " stop" + (it.stops > 1 ? "s" : "") : " · nonstop") + (it.seats ? " · " + it.seats + " seat" + (it.seats > 1 ? "s" : "") : "") + (it.arr && it.arr.slice(0, 10) !== date ? " · lands " + stDay(it.arr.slice(0, 10)) : "");
+    side = "<b>" + stNum(it.miles) + "</b><span>" + cmpEsc(programLabel(it.source)) + " miles each</span>"; link = bookingUrl(it.source, it.o, it.d, date, it.cabin);
+  } else {
+    var award = it.cls === "IN";
+    what = cmpEsc(stCity(it.o) + " → " + stCity(it.d)); info = cmpEsc(it.o + "–" + it.d + " · " + it.flights + " · " + it.aircraft) + (award ? "" : " · buy it, then upgrade");
+    side = "<b>" + cmpEsc(it.cls) + " " + it.seats + "</b><span>" + (it.seats > 1 ? "seats" : "seat") + "</span>";
+    link = "https://www.united.com/en/us/fsr/choose-flights?f=" + it.o + "&t=" + it.d + "&d=" + date + "&tt=1&sc=7&px=1&taxng=1&newHP=True" + (award ? "&at=1" : "");
+  }
+  link = stLink(link);
+  return '<div class="ai-leg"><div class="ai-day">' + stDay(date, true).replace(", ", "<br>") + '</div><div class="ai-what">' + what + '<span class="ht-sub">' + info + "</span>" + age + '</div><div class="ai-side">' + side + (link ? '<a href="' + link + '" target="_blank" rel="noopener">' + label + "</a>" : "") + "</div></div>";
+}
+function planTransfers(p) {
+  var out = Object.keys(p.miles || {}).map(function (s) {
+    var c = SEARCH_CARDS.filter(function (x) { return x.programs[s]; }).map(function (x) { return x.label + " " + x.programs[s]; });
+    return c.length ? programLabel(s) + ": " + c.join(", ") : "";
+  }).concat(Object.keys(p.points || {}).map(function (s) { var t = hotelCardsText(s); return t ? hotelBrand(s) + ": " + t.replace(/ · /g, ", ") : ""; }));
+  return out.filter(Boolean);
+}
+function planSpan(p) {
+  var a = p.items[0], z = p.items[p.items.length - 1];
+  var from = stDay(a.dep ? a.dep.slice(0, 10) : a.date), to = stDay(z.kind === "hotel" ? z.out : z.dep ? z.dep.slice(0, 10) : z.date);
+  return from === to ? from : from + " – " + to;
+}
+function renderPlan() {
+  var P = ai.plan; if (!P) return;
+  document.getElementById("aiPlan").innerHTML =
+    '<div class="ht-top"><div><b>' + cmpEsc(P.title || "Your plan") + "</b><span>" + cmpEsc(P.details || "") + '</span></div><div class="ht-acts"><button type="button" class="ht-pill" onclick="assistantView(\'form\')">Edit</button>' +
+      (P.plans.length ? '<button type="button" class="ht-pill on" onclick="togglePlanSave()">' + (planSavedId() ? "★ Saved" : "☆ Save") + "</button>" : "") + "</div></div>" +
+    (P.summary ? '<div class="ai-sum">' + cmpEsc(P.summary) + "</div>" : "") +
+    P.plans.map(function (p, i) {
+      var open = ai.open === i, fees = feeText(p.fees), miles = sumText(p.miles, function (k) { return cmpEsc(programLabel(k)); }, "miles"), pts = sumText(p.points, function (k) { return cmpEsc(hotelBrand(k)); }, "points"), tr = open ? planTransfers(p) : [];
+      return '<div class="ai-card' + (open ? " open" : "") + '"><button type="button" class="ai-head" aria-expanded="' + open + '" onclick="ai.open=' + (open ? -1 : i) + ';renderPlan()"><span class="ht-row"><span><span class="ht-name">' + cmpEsc(p.title) + '</span><span class="ht-sub">' + planSpan(p) + "</span></span>" +
+        (p.tag ? '<span class="ai-tag">' + cmpEsc(p.tag) + "</span>" : "") + "</span>" + (miles ? '<span class="ai-tot" style="margin-top:8px">✈️ ' + miles + (fees ? " + " + fees : "") + "</span>" : "") + (pts ? '<span class="ai-tot">🏨 ' + pts + "</span>" : "") + "</button>" +
+        (open ? '<div class="ai-body">' + p.items.map(planLeg).join("") + (p.note || tr.length ? '<div class="ai-note">' + [p.note ? cmpEsc(p.note) : ""].concat(tr.map(cmpEsc)).filter(Boolean).join("<br>") + "</div>" : "") + "</div>" : "") + "</div>";
+    }).join("") +
+    (P.plans.length ? '<div class="ht-sub" style="text-align:center;margin:2px 0 12px">' + (P.travelers > 1 ? "Totals for " + P.travelers + " people" + (P.plans.some(function (p) { return Object.keys(p.points).length; }) ? ", " + P.rooms + " room" + (P.rooms > 1 ? "s" : "") : "") + ". " : "") + "Check live before you transfer points.</div>" : "") +
+    '<div id="aiWait">' + (ai.wait ? '<div class="ht-msg"><div class="spinner"></div>' + cmpEsc(ai.wait) + "</div>" : ai.err ? '<div class="ht-msg err">' + ai.err + "</div>" : "") + "</div>" +
+    (ai.q ? '<div class="ai-more"><input type="text" id="aiMore" maxlength="1000" aria-label="Change the plan" placeholder="Change it, e.g. leave from Denver" autocomplete="off" enterkeyhint="send" onkeydown="if(event.key===\'Enter\')followUp()" /><button type="button" id="aiSend" aria-label="Send" onclick="followUp()"' + (ai.busy ? " disabled" : "") + ">↑</button></div>" : "");
+  if (ai.draft) { document.getElementById("aiMore").value = ai.draft; ai.draft = ""; }
+}
+function planSavedId() { return ai.savedId && stays.plans.some(function (s) { return s.id === ai.savedId; }) ? ai.savedId : ""; }
+function togglePlanSave() {
+  var id = planSavedId();
+  if (id) { staysDrop("plans", id); ai.savedId = ""; }
+  else { staysAdd("plans", { title: ai.plan.title || "Trip plan", sub: "Saved " + stDay(todayISO()) + (ai.plan.details ? " · " + ai.plan.details : ""), plan: ai.plan, q: ai.q, history: ai.history }); ai.savedId = stays.plans[0].id; }
+  renderPlan();
+}
+function recallPlan(i) {
+  var s = stays.plans[i]; if (!s || ai.busy) return;
+  ai.plan = s.plan; ai.q = s.q || null; ai.history = s.history || []; ai.open = 0; ai.savedId = s.id; ai.err = ai.wait = "";
+  if (ai.q) {
+    document.getElementById("aiFlights").checked = !!ai.q.flights; document.getElementById("aiHotels").checked = !!ai.q.hotels;
+    document.getElementById("aiFrom").value = ai.q.from; document.getElementById("aiTo").value = ai.q.to;
+    if (ai.history[0]) document.getElementById("aiAsk").value = ai.history[0].ask;
+    if (ai.q.to < todayISO()) ai.q = null;   // its dates have passed: keep the plan to look at, nothing to change
+  }
+  assistantView("plan");
 }
 </script>
 </body>
