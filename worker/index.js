@@ -2153,7 +2153,7 @@ async function claudeOverview(report) {
 // ── Search → Hotels: hotel nights on points, from rooms.aero ──
 // rooms.aero's API takes the same key as seats.aero and has its own 1,000 calls
 // a day. It answers from what it last saw, so every price carries the time it was
-// checked. Points and cash come for the whole stay; the app shows them per night.
+// checked. Points and cash come as a price per night, whatever the stay length.
 // Answers are kept in KV for an hour, so a repeated search costs no calls.
 var ROOMS_API = "https://rooms.aero/partnerapi/";
 var ROOMS_CACHE_SECONDS = 3600;
@@ -2189,7 +2189,7 @@ async function roomsCall(path, params, method) {
 
 async function roomsCached(kind, args, skip, make) {
   var hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(args)));
-  var key = "rooms:" + kind + ":" + base64url(new Uint8Array(hash)).slice(0, 32);
+  var key = "rooms2:" + kind + ":" + base64url(new Uint8Array(hash)).slice(0, 32);
   var had = skip ? null : await SEATMAP_KV.get(key, "json");
   if (had) return had;
   var made = await make();
@@ -2207,13 +2207,14 @@ function hotelCard(h) {
            category: h.award_category || "" };
 }
 // One room type of a stay, per night: { pts, usd, cpp }, or null without an award.
-// Cash is in the hotel's currency; the cents-per-point figure turns it into dollars.
-function stayRoom(row, kind, nights) {
-  var total = row[kind + "_award_available"] ? +row[kind + "_award_cost"] || 0 : 0;
-  if (!total) return null;
-  var cpp = +row[kind + "_cpp"] || 0, cash = row[kind + "_cash_available"] ? +row[kind + "_cash_cost"] || 0 : 0;
-  var usd = cash && row.cash_currency_code === "USD" ? cash / 100 : cpp * total / 100;
-  return { pts: Math.round(total / nights), usd: usd ? Math.round(usd / nights) : 0, cpp: cpp || (usd ? usd * 100 / total : 0) };
+// Cash is in the hotel's currency; the _cpp field, which is dollars (not cents) a
+// point, turns it into dollars. The cpp returned here is in cents.
+function stayRoom(row, kind) {
+  var pts = row[kind + "_award_available"] ? +row[kind + "_award_cost"] || 0 : 0;
+  if (!pts) return null;
+  var cpp = (+row[kind + "_cpp"] || 0) * 100, cash = row[kind + "_cash_available"] ? +row[kind + "_cash_cost"] || 0 : 0;
+  var usd = cash && row.cash_currency_code === "USD" ? cash / 100 : cpp * pts / 100;
+  return { pts: Math.round(pts), usd: Math.round(usd), cpp: cpp || usd * 100 / pts };
 }
 
 async function hotelsByName(text, sources) {
@@ -2258,7 +2259,7 @@ function hotelSearch(q) {
       (rows.data || []).forEach(function(row) {
         var h = out[row.hotel_id];
         if (h) [["std", "standard"], ["suite", "suite"]].forEach(function(k) {
-          var r = stayRoom(row, k[1], q.nights);
+          var r = stayRoom(row, k[1]);
           if (r && (!h[k[0]] || r.pts < h[k[0]].pts || (r.pts === h[k[0]].pts && row.arrival_date < h[k[0]].date)))
             h[k[0]] = Object.assign(r, { date: row.arrival_date, checked: row.last_checked_at || "" });
         });
@@ -2276,7 +2277,7 @@ function hotelCalendar(id, nights, fresh) {
     var res = await roomsCall("availability", { hotel_id: id, nights: nights, order_by: "arrival_date", take: 500 });
     var rows = res.data || [], days = rows.map(function(row) {
       var link = String(row.booking_link && row.booking_link.url || "").replace(/([?&])utm_[a-z]+=[^&#]*(&|(?=#|$))/g, "$1").replace(/[?&]$/, "");
-      return { date: row.arrival_date, checked: row.last_checked_at || "", std: stayRoom(row, "standard", nights), suite: stayRoom(row, "suite", nights),
+      return { date: row.arrival_date, checked: row.last_checked_at || "", std: stayRoom(row, "standard"), suite: stayRoom(row, "suite"),
                link: /^https:\/\//.test(link) ? link : "" };
     });
     return { at: Date.now(), hotel: rows[0] && rows[0].hotel ? hotelCard(rows[0].hotel) : null, nights: nights, days: days };
