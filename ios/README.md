@@ -18,11 +18,13 @@ under `ios/` need one.
   when iOS allows. See `docs/upgrade-data.md`.
 
 - **United Upgrades**, a medium Home Screen widget (iOS 17 or later): a page
-  for each alerted saved search, with its flights that have space now, ten at a
-  time. The ones that opened in the last 24 hours come first, in bold. Tap the
+  for each alerted saved search, with its flights that have space now by date,
+  ten at a time, and the ones that opened in the last 24 hours in bold. Tap the
   plane for the first page and the latest results. It signs in through the app
-  and asks the Worker for its list once an hour (`/widget-updates`; see "The
-  iPhone widget" in `worker/index.js`).
+  and asks the Worker for its list once an hour (`/widget-updates`). The Worker
+  also sends the layout (`widgetLayout` in `worker/index.js`), so changing how
+  it looks needs no new build; `AFSSWidget/WidgetLayout.swift` draws it, and a
+  new kind of element or button does need one.
 
 ## First-time setup (on the Mac)
 
