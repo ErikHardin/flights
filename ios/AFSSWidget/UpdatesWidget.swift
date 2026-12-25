@@ -8,7 +8,7 @@ struct AFSSWidgets: WidgetBundle {
 }
 
 /// A page for each of the user's alerted saved searches: how many flights have
-/// space now, and the ones that opened in the last 24 hours, newest first.
+/// space now, and a table of the ones that opened in the last 24 hours, by date.
 struct UpdatesWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "UpgradeUpdates", provider: UpdatesProvider()) { entry in
@@ -84,9 +84,9 @@ extension UpdatesEntry {
     static var sample: UpdatesEntry {
         let now = Date()
         let flights = [
-            NewFlight(cls: "PZ", date: "2027-03-03", from: "SFO", to: "LHR", seats: 2),
-            NewFlight(cls: "PZ", date: "2027-03-08", from: "LHR", to: "EWR", seats: 9),
-            NewFlight(cls: "PZ", date: "2027-03-04", from: "IAD", to: "LHR", seats: 4),
+            NewFlight(cls: "PZ", date: "2027-03-03", flight: "UA901", from: "SFO", to: "LHR", seats: 2),
+            NewFlight(cls: "PZ", date: "2027-03-03", flight: "UA918", from: "IAD", to: "LHR", seats: 4),
+            NewFlight(cls: "PZ", date: "2027-03-08", flight: "UA883", from: "LHR", to: "EWR", seats: 9),
         ]
         let search = SearchSummary(name: "London long weekend", detail: "North America (US) ⇄ Europe · PZ",
                                    out: 6, back: 9, newCount: flights.count, flights: flights)
@@ -205,9 +205,8 @@ private struct SearchPages: View {
 }
 
 /// A saved search: its name, "6 OPEN" (or "6 OUT" and "4 BACK" for a round trip),
-/// and up to ten new flights in two columns.
+/// and up to ten new flights in two tables side by side.
 private struct SearchPage: View {
-    private static let rows = 5
     let search: SearchSummary
 
     var body: some View {
@@ -235,21 +234,16 @@ private struct SearchPage: View {
                 }
             }
             .frame(height: 13)
-            .padding(.bottom, 3)
+            .padding(.bottom, 2)
             if search.flights.isEmpty {
                 Text(search.out == nil ? "" : "Nothing new")
                     .font(.system(size: 11))
                     .foregroundStyle(Palette.muted)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                VStack(spacing: 0) {
-                    ForEach(0..<Self.rows, id: \.self) { row in
-                        HStack(spacing: 14) {
-                            cell(row * 2)
-                            cell(row * 2 + 1)
-                        }
-                        .frame(maxHeight: .infinity)
-                    }
+                HStack(spacing: 13) {
+                    FlightTable(flights: Array(search.flights.prefix(FlightTable.rows)))
+                    FlightTable(flights: Array(search.flights.dropFirst(FlightTable.rows).prefix(FlightTable.rows)))
                 }
             }
         }
@@ -258,17 +252,9 @@ private struct SearchPage: View {
 
     /// "8 new", or "10 of 14 new" when they don't all fit.
     private var newLabel: String? {
-        let listed = min(search.flights.count, Self.rows * 2)
+        let listed = min(search.flights.count, FlightTable.rows * 2)
         if listed == 0 { return nil }
         return listed < search.newCount ? "\(listed) of \(search.newCount) new" : "\(listed) new"
-    }
-
-    @ViewBuilder private func cell(_ i: Int) -> some View {
-        if i < search.flights.count {
-            FlightCell(flight: search.flights[i])
-        } else {
-            Color.clear.frame(maxWidth: .infinity)
-        }
     }
 
     @ViewBuilder private var counts: some View {
@@ -299,33 +285,63 @@ private struct SearchPage: View {
     }
 }
 
-/// "SFO → LHR  Mar 3", and "PZ 2" at the end.
-private struct FlightCell: View {
-    let flight: NewFlight
+/// Date, route, flight and seats. A date shows on its first flight only, under a
+/// line. Empty when there are no flights for it.
+private struct FlightTable: View {
+    static let rows = 5
+    let flights: [NewFlight]
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 5) {
-            Text("\(flight.from) → \(flight.to)")
-                .fontWeight(.semibold)
-                .foregroundStyle(Palette.ink)
-            Text(day).foregroundStyle(Palette.muted)
-            Spacer(minLength: 2)
-            Text("\(flight.cls) \(flight.seats)")
-                .fontWeight(.semibold)
-                .foregroundStyle(Palette.green)
+        VStack(spacing: 0) {
+            if !flights.isEmpty {
+                line(date: Text("Date"), route: Text("Route"), flight: Text("Flight"), seats: Text("Seats"))
+                    .font(.system(size: 8.5, weight: .medium))
+                    .foregroundStyle(Palette.muted)
+                    .frame(height: 10)
+                    .accessibilityHidden(true)
+            }
+            ForEach(0..<Self.rows, id: \.self) { i in
+                Group {
+                    if i < flights.count { row(i) } else { Color.clear }
+                }
+                .frame(minHeight: 0, maxHeight: .infinity)
+            }
         }
-        .font(.system(size: 10.5))
-        .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
     }
 
-    /// "2027-03-03" as "Mar 3".
-    private var day: String {
-        let parts = flight.date.split(separator: "-").compactMap { Int($0) }
-        let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-        guard parts.count == 3, (1...12).contains(parts[1]) else { return flight.date }
-        return "\(months[parts[1] - 1]) \(parts[2])"
+    private func row(_ i: Int) -> some View {
+        let f = flights[i]
+        let startsDate = i == 0 || flights[i - 1].date != f.date
+        return line(
+            date: Text(startsDate ? day(f) : "").fontWeight(.semibold).foregroundColor(Palette.terracotta),
+            route: Text("\(f.from) → \(f.to)").fontWeight(.semibold).foregroundColor(Palette.ink),
+            flight: Text(f.flight).foregroundColor(Palette.muted),
+            seats: Text("\(f.cls) \(f.seats)").fontWeight(.semibold).foregroundColor(Palette.green))
+            .font(.system(size: 10))
+            .minimumScaleFactor(0.8)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(minHeight: 0, maxHeight: .infinity)
+            .overlay(alignment: .top) {
+                if startsDate { Palette.divider.frame(height: 1) }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(day(f)), \(f.from) to \(f.to), \(f.flight), \(f.cls) \(f.seats)")
+    }
+
+    private func line(date: Text, route: Text, flight: Text, seats: Text) -> some View {
+        HStack(spacing: 0) {
+            date.frame(width: 28, alignment: .leading)
+            route.frame(maxWidth: .infinity, alignment: .leading)
+            flight.frame(width: 35, alignment: .leading)
+            seats.frame(width: 25, alignment: .trailing)
+        }
+    }
+
+    /// "2027-03-03" as "3/3".
+    private func day(_ f: NewFlight) -> String {
+        let parts = f.date.split(separator: "-").compactMap { Int($0) }
+        return parts.count == 3 ? "\(parts[1])/\(parts[2])" : f.date
     }
 }
 
