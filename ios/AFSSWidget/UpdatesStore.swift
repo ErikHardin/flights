@@ -1,46 +1,37 @@
 import Foundation
 
-/// One flight with space now on a saved search.
-struct OpenFlight: Codable, Hashable {
-    let cls: String
-    let date: String
-    let flight: String
-    let from: String
-    let to: String
-    let seats: Int
-    /// Local times, "20:05". Empty when they aren't known.
-    let dep: String
-    let arr: String
-    /// Opened in the last 24 hours.
-    let isNew: Bool
-}
-
-/// A saved search and its flights with space now.
+/// A saved search and how many of its flights have space now.
 struct SearchSummary: Codable, Hashable {
     let name: String
-    let detail: String
     /// nil when it couldn't be checked.
     let out: Int?
     /// nil for a one-way.
     let back: Int?
-    /// `open` has the new ones, then the rest, each by date and departure. A very
-    /// wide search can have more than are sent.
-    let openCount: Int
-    let open: [OpenFlight]
 }
 
-/// What the Worker's /widget-updates answers. `newCount` is over all the searches.
+/// What the Worker's /widget-updates answers. The layout is what's shown; the rest
+/// is for a plain list when there is no layout this build can read.
 struct Updates: Codable {
     /// When the upgrade file was saved, or the time of the live search.
     let dataAt: Date
-    /// A flight that two searches share counts once.
-    let newCount: Int
     let searches: [SearchSummary]
+    let layout: WidgetLayout?
+
+    enum CodingKeys: String, CodingKey { case dataAt, searches, layout }
+}
+
+extension Updates {
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        dataAt = try values.decode(Date.self, forKey: .dataAt)
+        searches = try values.decode([SearchSummary].self, forKey: .searches)
+        layout = try? values.decode(WidgetLayout.self, forKey: .layout)
+    }
 }
 
 /// The last answer, the page on show, and when to ask the Worker again.
 enum UpdatesStore {
-    private static let url = URL(string: "https://seats-proxy.erikchardin.workers.dev/widget-updates")!
+    private static let url = URL(string: "https://seats-proxy.erikchardin.workers.dev/widget-updates?layout=1")!
     private static let defaults = UserDefaults.standard
 
     private struct Saved: Codable {
@@ -55,13 +46,13 @@ enum UpdatesStore {
         case loaded(Updates, next: Date)
     }
 
-    /// The search on show.
+    /// The page of the layout on show.
     static var page: Int {
         get { defaults.integer(forKey: "page") }
         set { defaults.set(newValue, forKey: "page") }
     }
 
-    /// Which ten of its flights.
+    /// Which part of that page.
     static var part: Int {
         get { defaults.integer(forKey: "part") }
         set { defaults.set(newValue, forKey: "part") }
@@ -90,6 +81,8 @@ enum UpdatesStore {
         }
         var saved = defaults.data(forKey: "saved").flatMap { try? JSONDecoder().decode(Saved.self, from: $0) }
         if saved?.key != key { saved = nil }
+        // One kept from a build before the layout: ask again.
+        if let kept = saved, kept.updates.layout == nil { saved?.nextFetch = min(kept.nextFetch, now) }
         if let saved, saved.nextFetch > now, !refresh {
             return .loaded(saved.updates, next: saved.nextFetch)
         }
