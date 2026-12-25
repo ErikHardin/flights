@@ -8,8 +8,9 @@ struct NewFlight: Codable, Hashable {
     let from: String
     let to: String
     let seats: Int
-    /// Local departure time, "20:05". Empty when it isn't known.
+    /// Local times, "20:05". Empty when they aren't known.
     let dep: String
+    let arr: String
 }
 
 /// A saved search: how many of its flights have space now, and the newest.

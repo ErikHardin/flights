@@ -1777,11 +1777,11 @@ async function widgetUpdates(request) {
                         searches: state.searches.map(function(s) {
                           var mine = bySearch[s.id] || [];
                           return { name: s.name, detail: s.detail, out: s.out, back: s.back, newCount: mine.length,
-                                   // The newest, by date and departure. dep is local time, "" when not known.
+                                   // The newest, by date and departure. Local times, "" when not known.
                                    flights: mine.slice(0, WIDGET_PAGE_FLIGHTS).map(function(c) {
-                                     var k = keyParts(c.key);
+                                     var k = keyParts(c.key), t = times(c.key) || { dep: "", arr: "" };
                                      return { cls: k.fc, date: k.date, flight: k.flight, from: k.from, to: k.to, seats: c.seats || 0,
-                                              dep: (times(c.key) || {}).dep || "" };
+                                              dep: t.dep, arr: t.arr };
                                    }).sort(function(a, b) {
                                      var x = a.date + (a.dep || "~"), y = b.date + (b.dep || "~");
                                      return x < y ? -1 : x > y ? 1 : 0;
