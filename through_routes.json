@@ -98,6 +98,7 @@
 "UA2373":[["ORD", "LAX", "KOA", 0]],
 "UA2381":[["MTJ", "DEN", "EWR", 0]],
 "UA2394":[["BOS", "EWR", "AUS", 0]],
+"UA2396":[["CLE", "IAD", "MCO", 0]],
 "UA2406":[["MCO", "IAH", "LAS", 0]],
 "UA2409":[["YYC", "SFO", "LAX", 0]],
 "UA2436":[["SFO", "DEN", "TPA", 0]],
