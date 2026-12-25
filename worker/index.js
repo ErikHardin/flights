@@ -1724,6 +1724,8 @@ var WIDGET_ACTIVE_SECONDS = 3 * 86400;
 var WIDGET_DAILY_CALLS = 600;    // of the 1,000 a day the seats.aero account shares between everything
 var WIDGET_MAX_CHANGES = 1000;
 var WIDGET_PAGE_FLIGHTS = 10;    // as many as a page of the widget holds
+var WIDGET_OPEN_FLIGHTS = 200;   // the most sent for one search
+var WIDGET_STATE = 2;            // goes up when what a check keeps changes, so an older one is redone
 
 async function widgetKey(userId) {
   var key = await SEATMAP_KV.get("widget-key-of:" + userId);
@@ -1746,7 +1748,7 @@ async function widgetUpdates(request) {
 
   var state = await SEATMAP_KV.get("widget-updates:" + userId, "json");
   // A new widget, or one back after a break, doesn't wait for the hour.
-  if (!state || now - state.checkedAt > 2 * 3600e3) {
+  if (!state || state.v !== WIDGET_STATE || now - state.checkedAt > 2 * 3600e3) {
     try { state = (await widgetCheck([userId], {}))[userId] || state; }
     catch (err) { console.error("Widget check failed:", err.message); }
   }
@@ -1770,22 +1772,31 @@ async function widgetUpdates(request) {
     return { search: names[c.search] || "", also: Object.keys(listed[c.key]).length - 1,
              kind: c.kind, at: iso(c.at), cls: k.fc, date: k.date, flight: k.flight, from: k.from, to: k.to, seats: c.seats || 0 };
   });
-  var times = changes.length ? await flightTimesSource() : null;
+  var times = await flightTimesSource(true);
+  var row = function(key, seats) {
+    var k = keyParts(key), t = times(key) || { dep: "", arr: "" };      // local times
+    return { cls: k.fc, date: k.date, flight: k.flight, from: k.from, to: k.to, seats: seats || 0, dep: t.dep, arr: t.arr };
+  };
+  var byDeparture = function(a, b) {
+    var x = a.date + (a.dep || "~"), y = b.date + (b.dep || "~");
+    return x < y ? -1 : x > y ? 1 : 0;
+  };
+  // Every flight with space now: the new ones, then the rest.
+  var openFlights = function(id, mine) {
+    var isNew = {}, seen = state.seen[id] || { keys: [] }, seats = seen.seats || {};
+    mine.forEach(function(c){ isNew[c.key] = true; });
+    return seen.keys.map(function(k){ return Object.assign(row(k, seats[k]), { isNew: !!isNew[k] }); })
+      .sort(function(a, b){ return b.isNew - a.isNew || byDeparture(a, b); });
+  };
   return jsonResponse({ dataAt: iso(state.dataAt),
                         newCount: changes.length,
                         changes: changes,          // for app builds from before the page per search
                         searches: state.searches.map(function(s) {
-                          var mine = bySearch[s.id] || [];
-                          return { name: s.name, detail: s.detail, out: s.out, back: s.back, newCount: mine.length,
-                                   // The newest, by date and departure. Local times, "" when not known.
-                                   flights: mine.slice(0, WIDGET_PAGE_FLIGHTS).map(function(c) {
-                                     var k = keyParts(c.key), t = times(c.key) || { dep: "", arr: "" };
-                                     return { cls: k.fc, date: k.date, flight: k.flight, from: k.from, to: k.to, seats: c.seats || 0,
-                                              dep: t.dep, arr: t.arr };
-                                   }).sort(function(a, b) {
-                                     var x = a.date + (a.dep || "~"), y = b.date + (b.dep || "~");
-                                     return x < y ? -1 : x > y ? 1 : 0;
-                                   }) };
+                          var mine = bySearch[s.id] || [], all = openFlights(s.id, mine);
+                          return { openCount: all.length, open: all.slice(0, WIDGET_OPEN_FLIGHTS),
+                                   name: s.name, detail: s.detail, out: s.out, back: s.back, newCount: mine.length,
+                                   // The newest, for app builds from before `open`.
+                                   flights: mine.slice(0, WIDGET_PAGE_FLIGHTS).map(function(c){ return row(c.key, c.seats); }).sort(byDeparture) };
                         }) });
   function iso(ms) { return new Date(ms).toISOString().slice(0, 19) + "Z"; }
 }
@@ -1860,14 +1871,17 @@ async function widgetCheckUser(userId, token, geo, calls, budget) {
       var gone = before.keys.filter(function(k){ return !(k in seats) && keyParts(k).date >= today; });
       keys.forEach(function(k){ if (!had[k]) fresh.push({ kind: "new", key: k, seats: seats[k], at: now, search: s.id }); });
       // A list that was cut short can't say what's missing.
-      if (cut) keys = keys.concat(gone);
+      if (cut) {
+        keys = keys.concat(gone);
+        gone.forEach(function(k){ seats[k] = (before.seats || {})[k]; });
+      }
     }
-    seen[s.id] = { sig: sig, keys: keys, cut: cut && (!before || wasCut) };
+    seen[s.id] = { sig: sig, keys: keys, seats: seats, cut: cut && (!before || wasCut) };
   }
   if (failed && !checked) throw new Error(failed);
   fresh.sort(function(a, b){ var x = keyParts(a.key).date, y = keyParts(b.key).date; return x < y ? -1 : x > y ? 1 : 0; });
   var state = {
-    checkedAt: now, dataAt: dataAt, searches: searches, seen: seen,
+    v: WIDGET_STATE, checkedAt: now, dataAt: dataAt, searches: searches, seen: seen,
     changes: fresh.concat(last.changes.filter(function(c) {
       // Only searches that still stand as they were when it was seen.
       return now - c.at <= WIDGET_WINDOW && seen[c.search] && last.seen[c.search] && seen[c.search].sig === last.seen[c.search].sig;
@@ -1950,18 +1964,22 @@ function legRoute(leg) {
 // over ua_schedule.json (local times, keyed "UA70 EWR-AMS"; a time per sampled
 // date when it varies, where the nearest sample on the same weekday wins).
 // The file is about 2 MB, so only the flights an email names are pulled out
-// of its text instead of parsing it whole. Returns timesFor(key).
+// of its text instead of parsing it whole, unless `many` are to be looked up.
+// Returns timesFor(key).
 var SCHEDULE_URL = "https://raw.githubusercontent.com/ErikHardin/flights/main/ua_schedule.json";
 
-async function flightTimesSource() {
-  var text = "";
-  try { text = await (await fetch(SCHEDULE_URL)).text(); } catch (e) { console.error("Schedule fetch failed:", e.message); }
+async function flightTimesSource(many) {
+  var text = "", all = null;
+  try {
+    text = await (await fetch(SCHEDULE_URL)).text();
+    if (many) all = JSON.parse(text);
+  } catch (e) { console.error("Schedule fetch failed:", e.message); }
   return function(key) {
     var p = keyParts(key), name = p.flight + " " + p.from + "-" + p.to;
-    var at = text.indexOf('"' + name + '":');
-    if (at < 0) return null;
+    var at = all ? -1 : text.indexOf('"' + name + '":');
+    if (at < 0 && !all) return null;
     var i = at + name.length + 3, val;
-    try { val = JSON.parse(text.slice(i, text.charAt(i) === "{" ? text.indexOf("}", i) + 1 : text.indexOf('"', i + 1) + 1)); }
+    try { val = all ? all[name] : JSON.parse(text.slice(i, text.charAt(i) === "{" ? text.indexOf("}", i) + 1 : text.indexOf('"', i + 1) + 1)); }
     catch (e) { return null; }
     if (val && typeof val === "object") val = nearestScheduleTime(val, p.date);
     if (typeof val !== "string") return null;

@@ -7,8 +7,8 @@ struct AFSSWidgets: WidgetBundle {
     var body: some Widget { UpdatesWidget() }
 }
 
-/// A page for each of the user's alerted saved searches: how many flights have
-/// space now, and a table of the ones that opened in the last 24 hours, by date.
+/// A page for each of the user's alerted saved searches: its flights with
+/// space now, ten at a time, the ones that opened in the last 24 hours first.
 struct UpdatesWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "UpgradeUpdates", provider: UpdatesProvider()) { entry in
@@ -16,24 +16,32 @@ struct UpdatesWidget: Widget {
                 .containerBackground(Palette.background, for: .widget)
         }
         .configurationDisplayName("United Upgrades")
-        .description("What opened on your saved searches in the last 24 hours.")
+        .description("Open upgrade space on your saved searches, with what's new.")
         .supportedFamilies([.systemMedium])
         .contentMarginsDisabled()
     }
 }
 
-/// The ‹ and › buttons, and the plane, which goes to the first page. The widget redraws by itself once this returns.
+/// The ‹ and › buttons, the next ten flights, and the plane, which goes to the
+/// first page and asks for new results. The widget redraws by itself once this
+/// returns.
 struct TurnPageIntent: AppIntent {
     static var title: LocalizedStringResource = "Turn page"
     static var isDiscoverable = false
 
     @Parameter(title: "Page") var page: Int
+    @Parameter(title: "Part") var part: Int
+    @Parameter(title: "Refresh") var refresh: Bool
 
     init() {}
-    init(page: Int) { self.page = page }
+    init(page: Int, part: Int = 0, refresh: Bool = false) {
+        self.page = page
+        self.part = part
+        self.refresh = refresh
+    }
 
     func perform() async throws -> some IntentResult {
-        UpdatesStore.page = page
+        UpdatesStore.tapped(page: page, part: part, refresh: refresh)
         return .result()
     }
 }
@@ -44,7 +52,7 @@ struct UpdatesEntry: TimelineEntry {
     enum Content {
         case signedOut
         case failed
-        case updates(Updates, page: Int)
+        case updates(Updates, page: Int, part: Int)
     }
     let date: Date
     let content: Content
@@ -74,7 +82,7 @@ struct UpdatesProvider: TimelineProvider {
         case .failed(let retry):
             return (UpdatesEntry(date: now, content: .failed), retry)
         case .loaded(let updates, let next):
-            return (UpdatesEntry(date: now, content: .updates(updates, page: UpdatesStore.page)), next)
+            return (UpdatesEntry(date: now, content: .updates(updates, page: UpdatesStore.page, part: UpdatesStore.part)), next)
         }
     }
 }
@@ -84,14 +92,14 @@ extension UpdatesEntry {
     static var sample: UpdatesEntry {
         let now = Date()
         let flights = [
-            NewFlight(cls: "PZ", date: "2027-03-03", flight: "UA901", from: "SFO", to: "LHR", seats: 2, dep: "13:05", arr: "07:25"),
-            NewFlight(cls: "PZ", date: "2027-03-03", flight: "UA918", from: "IAD", to: "LHR", seats: 4, dep: "18:20", arr: "06:40"),
-            NewFlight(cls: "PZ", date: "2027-03-08", flight: "UA883", from: "LHR", to: "EWR", seats: 9, dep: "09:00", arr: "12:10"),
+            OpenFlight(cls: "PZ", date: "2027-03-03", flight: "UA901", from: "SFO", to: "LHR", seats: 2, dep: "13:05", arr: "07:25", isNew: true),
+            OpenFlight(cls: "PZ", date: "2027-03-08", flight: "UA883", from: "LHR", to: "EWR", seats: 9, dep: "09:00", arr: "12:10", isNew: true),
+            OpenFlight(cls: "PZ", date: "2027-03-03", flight: "UA918", from: "IAD", to: "LHR", seats: 4, dep: "18:20", arr: "06:40", isNew: false),
         ]
         let search = SearchSummary(name: "London long weekend", detail: "North America (US) ⇄ Europe · PZ",
-                                   out: 6, back: 9, newCount: flights.count, flights: flights)
+                                   out: 2, back: 1, openCount: flights.count, open: flights)
         return UpdatesEntry(date: now, content: .updates(
-            Updates(dataAt: now, newCount: flights.count, searches: [search]), page: 0))
+            Updates(dataAt: now, newCount: 2, searches: [search]), page: 0, part: 0))
     }
 }
 
@@ -103,9 +111,9 @@ struct UpdatesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                // Back to the first page. The title is part of it: a tap that
-                // misses a button opens the app.
-                Button(intent: TurnPageIntent(page: 0)) {
+                // Back to the first page, with the latest results. The title is part
+                // of it: a tap that misses a button opens the app.
+                Button(intent: TurnPageIntent(page: 0, refresh: true)) {
                     Label("United Upgrades", systemImage: "airplane")
                         .font(.system(size: 12.5, weight: .bold))
                         .foregroundStyle(Palette.muted)
@@ -113,7 +121,7 @@ struct UpdatesView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("Goes to the first page")
+                .accessibilityHint("Goes to the first page and checks for new results")
                 Spacer()
                 if let headerTime {
                     Text(headerTime)
@@ -130,10 +138,10 @@ struct UpdatesView: View {
                 message("Not signed in", "Open the app and sign in to see your updates.")
             case .failed:
                 message("Couldn't load updates", "It will try again in a few minutes.")
-            case .updates(let updates, _) where updates.searches.isEmpty:
+            case .updates(let updates, _, _) where updates.searches.isEmpty:
                 message("No alerts on", "Tap the bell on a saved upgrade search in the app.")
-            case .updates(let updates, let page):
-                SearchPages(updates: updates, page: page)
+            case .updates(let updates, let page, let part):
+                SearchPages(updates: updates, page: page, part: part)
             }
         }
         .padding(.horizontal, 14)
@@ -144,7 +152,7 @@ struct UpdatesView: View {
 
     /// When the upgrade file was saved, or the time of the live search.
     private var headerTime: String? {
-        guard case .updates(let updates, _) = entry.content,
+        guard case .updates(let updates, _, _) = entry.content,
               !updates.searches.isEmpty else { return nil }
         return "Updated " + clock(updates.dataAt, now: entry.date)
     }
@@ -162,6 +170,7 @@ struct UpdatesView: View {
 private struct SearchPages: View {
     let updates: Updates
     let page: Int
+    let part: Int
 
     private var pages: Int { updates.searches.count }
     private var shown: Int { min(max(page, 0), pages - 1) }
@@ -169,7 +178,7 @@ private struct SearchPages: View {
     var body: some View {
         VStack(spacing: 0) {
             Palette.divider.frame(height: 1).padding(.bottom, 3)
-            SearchPage(search: updates.searches[shown])
+            SearchPage(search: updates.searches[shown], page: shown, part: part)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             HStack(spacing: 0) {
                 Text(updates.newCount == 0 ? "Nothing new in 24 hours" : "\(updates.newCount) new in 24 hours")
@@ -205,56 +214,67 @@ private struct SearchPages: View {
 }
 
 /// A saved search: its name, "6 OPEN" (or "6 OUT" and "4 BACK" for a round trip),
-/// and up to ten new flights in two tables side by side.
+/// and ten of its flights in two tables side by side. With more than ten,
+/// "1–10 of 38 ›" goes to the next ten, and after the last to the first.
 private struct SearchPage: View {
+    private static let size = FlightTable.rows * 2
     let search: SearchSummary
+    let page: Int
+    let part: Int
+
+    private var parts: Int { max((search.open.count + Self.size - 1) / Self.size, 1) }
+    private var shown: Int { min(max(part, 0), parts - 1) }
 
     var body: some View {
+        let flights = Array(search.open.dropFirst(shown * Self.size).prefix(Self.size))
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 9) {
-                Text(search.name)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Palette.ink)
-                    .minimumScaleFactor(0.8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                counts.fixedSize()
-            }
-            .frame(height: 16)
-            HStack(spacing: 9) {
-                Text(search.detail)
-                    .font(.system(size: 10.5))
-                    .foregroundStyle(Palette.muted)
-                    .minimumScaleFactor(0.8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if let newLabel {
-                    Text(newLabel)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(search.name)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Palette.ink)
+                        .minimumScaleFactor(0.8)
+                        .frame(height: 16)
+                    Text(search.detail)
                         .font(.system(size: 10.5))
-                        .foregroundStyle(Palette.green)
-                        .fixedSize()
+                        .foregroundStyle(Palette.muted)
+                        .minimumScaleFactor(0.8)
+                        .frame(height: 13)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if parts > 1 {
+                    // The counts are part of the button, for a bigger target.
+                    Button(intent: TurnPageIntent(page: page, part: (shown + 1) % parts)) {
+                        VStack(alignment: .trailing, spacing: 0) {
+                            counts.frame(height: 16)
+                            Text("\(shown * Self.size + 1)–\(shown * Self.size + flights.count) of \(search.openCount) ›")
+                                .font(.system(size: 10.5, weight: .semibold))
+                                .foregroundStyle(Palette.terracotta)
+                                .frame(height: 13)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Shows more flights")
+                    .fixedSize()
+                } else {
+                    counts.frame(height: 29, alignment: .top).fixedSize()
                 }
             }
-            .frame(height: 13)
             .padding(.bottom, 2)
-            if search.flights.isEmpty {
-                Text(search.out == nil ? "" : "Nothing new")
+            if flights.isEmpty {
+                Text(search.out == nil ? "" : "Nothing open right now")
                     .font(.system(size: 11))
                     .foregroundStyle(Palette.muted)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 HStack(spacing: 9) {
-                    FlightTable(flights: Array(search.flights.prefix(FlightTable.rows)))
-                    FlightTable(flights: Array(search.flights.dropFirst(FlightTable.rows).prefix(FlightTable.rows)))
+                    FlightTable(flights: Array(flights.prefix(FlightTable.rows)))
+                    FlightTable(flights: Array(flights.dropFirst(FlightTable.rows)))
                 }
             }
         }
         .lineLimit(1)
-    }
-
-    /// "8 new", or "10 of 14 new" when they don't all fit.
-    private var newLabel: String? {
-        let listed = min(search.flights.count, FlightTable.rows * 2)
-        if listed == 0 { return nil }
-        return listed < search.newCount ? "\(listed) of \(search.newCount) new" : "\(listed) new"
     }
 
     @ViewBuilder private var counts: some View {
@@ -286,11 +306,11 @@ private struct SearchPage: View {
 }
 
 /// Date, route, local times and seats; the flight number where the times aren't
-/// known. A date shows on its first flight only, under a line. Empty when there
-/// are no flights for it.
+/// known. New flights are in bold white, the rest in grey. A date shows on its first
+/// flight only, under a line. Empty when there are no flights for it.
 private struct FlightTable: View {
     static let rows = 5
-    let flights: [NewFlight]
+    let flights: [OpenFlight]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -314,13 +334,13 @@ private struct FlightTable: View {
     private func row(_ i: Int) -> some View {
         let f = flights[i]
         let times = f.dep.isEmpty || f.arr.isEmpty ? "" : "\(clock12(f.dep))–\(clock12(f.arr))"
-        let startsDate = i == 0 || flights[i - 1].date != f.date
+        let startsDate = i == 0 || flights[i - 1].date != f.date || flights[i - 1].isNew != f.isNew
+        let color = f.isNew ? Palette.ink : Palette.muted
         return line(
             date: Text(startsDate ? day(f) : "").fontWeight(.semibold).foregroundColor(Palette.terracotta),
-            route: Text("\(f.from)–\(f.to)").fontWeight(.semibold).foregroundColor(Palette.ink),
-            times: (times.isEmpty ? Text(f.flight).foregroundColor(Palette.muted) : Text(times).foregroundColor(Palette.ink))
-                .font(.system(size: 8.8)),
-            seats: Text("\(f.cls) \(f.seats)").fontWeight(.semibold).foregroundColor(Palette.green))
+            route: Text("\(f.from)–\(f.to)").fontWeight(f.isNew ? .bold : .regular).foregroundColor(color),
+            times: Text(times.isEmpty ? f.flight : times).font(.system(size: 8.1)).foregroundColor(color),
+            seats: Text(f.seats > 0 ? "\(f.cls) \(f.seats)" : f.cls).fontWeight(.semibold).foregroundColor(Palette.green))
             .font(.system(size: 10))
             .minimumScaleFactor(0.8)
             .fixedSize(horizontal: false, vertical: true)
@@ -329,7 +349,7 @@ private struct FlightTable: View {
                 if startsDate { Palette.divider.frame(height: 1) }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(day(f)), \(f.from) to \(f.to), \(f.flight), \(times), \(f.cls) \(f.seats)")
+            .accessibilityLabel("\(f.isNew ? "New, " : "")\(day(f)), \(f.from) to \(f.to), \(f.flight), \(times), \(f.cls) \(f.seats)")
     }
 
     private func line(date: Text, route: Text, times: Text, seats: Text) -> some View {
@@ -337,7 +357,7 @@ private struct FlightTable: View {
             date.frame(width: 24, alignment: .leading)
             route.padding(.trailing, 2).frame(maxWidth: .infinity, alignment: .leading)
             times.padding(.trailing, 1).frame(width: 58, alignment: .leading)
-            seats.frame(width: 22, alignment: .trailing)
+            seats.fixedSize().frame(width: 22, alignment: .trailing)
         }
     }
 
@@ -349,7 +369,7 @@ private struct FlightTable: View {
     }
 
     /// "2027-03-03" as "3/3".
-    private func day(_ f: NewFlight) -> String {
+    private func day(_ f: OpenFlight) -> String {
         let parts = f.date.split(separator: "-").compactMap { Int($0) }
         return parts.count == 3 ? "\(parts[1])/\(parts[2])" : f.date
     }

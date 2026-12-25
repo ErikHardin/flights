@@ -1,7 +1,7 @@
 import Foundation
 
-/// One flight that opened on a saved search in the last 24 hours.
-struct NewFlight: Codable, Hashable {
+/// One flight with space now on a saved search.
+struct OpenFlight: Codable, Hashable {
     let cls: String
     let date: String
     let flight: String
@@ -11,9 +11,11 @@ struct NewFlight: Codable, Hashable {
     /// Local times, "20:05". Empty when they aren't known.
     let dep: String
     let arr: String
+    /// Opened in the last 24 hours.
+    let isNew: Bool
 }
 
-/// A saved search: how many of its flights have space now, and the newest.
+/// A saved search and its flights with space now.
 struct SearchSummary: Codable, Hashable {
     let name: String
     let detail: String
@@ -21,13 +23,13 @@ struct SearchSummary: Codable, Hashable {
     let out: Int?
     /// nil for a one-way.
     let back: Int?
-    /// How many opened in the last 24 hours. `flights` has the newest of
-    /// them, by date and departure.
-    let newCount: Int
-    let flights: [NewFlight]
+    /// `open` has the new ones, then the rest, each by date and departure. A very
+    /// wide search can have more than are sent.
+    let openCount: Int
+    let open: [OpenFlight]
 }
 
-/// What the Worker's /widget-updates answers.
+/// What the Worker's /widget-updates answers. `newCount` is over all the searches.
 struct Updates: Codable {
     /// When the upgrade file was saved, or the time of the live search.
     let dataAt: Date
@@ -53,32 +55,55 @@ enum UpdatesStore {
         case loaded(Updates, next: Date)
     }
 
+    /// The search on show.
     static var page: Int {
         get { defaults.integer(forKey: "page") }
         set { defaults.set(newValue, forKey: "page") }
     }
 
-    /// Asks the Worker once an hour. In between, as when a page is turned,
-    /// answers from what it has.
+    /// Which ten of its flights.
+    static var part: Int {
+        get { defaults.integer(forKey: "part") }
+        set { defaults.set(newValue, forKey: "part") }
+    }
+
+    /// A button was tapped: the redraw that follows stays where it went, and with
+    /// `refresh` asks the Worker again.
+    static func tapped(page: Int, part: Int, refresh: Bool) {
+        self.page = page
+        self.part = part
+        defaults.set(true, forKey: "tapped")
+        if refresh { defaults.set(true, forKey: "refresh") }
+    }
+
+    /// Asks the Worker once an hour, or when told to refresh. In between, as when a
+    /// page is turned, answers from what it has.
     static func load(now: Date = Date()) async -> Result {
+        let tapped = defaults.bool(forKey: "tapped"), refresh = defaults.bool(forKey: "refresh")
+        defaults.removeObject(forKey: "tapped")
+        defaults.removeObject(forKey: "refresh")
         guard let key = WidgetKey.load() else {
             defaults.removeObject(forKey: "saved")
             page = 0
+            part = 0
             return .signedOut
         }
         var saved = defaults.data(forKey: "saved").flatMap { try? JSONDecoder().decode(Saved.self, from: $0) }
         if saved?.key != key { saved = nil }
-        if let saved, saved.nextFetch > now {
+        if let saved, saved.nextFetch > now, !refresh {
             return .loaded(saved.updates, next: saved.nextFetch)
         }
 
         do {
             guard let updates = try await fetch(key) else { return .signedOut }
-            // The Worker checks on the hour; a few minutes later it's done.
-            let nextHour = (floor(now.timeIntervalSince1970 / 3600) + 1) * 3600
-            let next = Date(timeIntervalSince1970: nextHour + 5 * 60)
+            // The Worker checks on the hour; five minutes later it's done.
+            let done: TimeInterval = 5 * 60
+            let next = Date(timeIntervalSince1970: (floor((now.timeIntervalSince1970 - done) / 3600) + 1) * 3600 + done)
             store(Saved(key: key, updates: updates, nextFetch: next))
-            page = 0
+            if !tapped {
+                page = 0
+                part = 0
+            }
             return .loaded(updates, next: next)
         } catch {
             let retry = now.addingTimeInterval(15 * 60)
