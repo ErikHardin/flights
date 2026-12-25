@@ -78,7 +78,7 @@
 "UA2111":[["SNA", "SFO", "IAD", 0]],
 "UA2123":[["MCI", "DEN", "SFO", 0]],
 "UA2135":[["IAH", "ORD", "DTW", 0]],
-"UA2138":[["EWR", "ORD", "MSP", 0]],
+"UA2138":[["DEN", "ORD", "PHL", 0], ["EWR", "ORD", "MSP", 0]],
 "UA2146":[["MRY", "LAX", "DEN", 0]],
 "UA2148":[["DCA", "ORD", "DEN", 0]],
 "UA2158":[["DJT", "EWR", "BOS", 0]],
