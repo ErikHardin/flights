@@ -1,23 +1,15 @@
 import Foundation
 
-/// One flight that opened on a saved search. `kind` is "new"; an answer kept from
-/// an older version can also hold "gone", which isn't shown.
-struct FlightChange: Codable, Hashable {
-    let kind: String
-    let at: Date
+/// One flight that opened on a saved search in the last 24 hours.
+struct NewFlight: Codable, Hashable {
     let cls: String
     let date: String
-    let flight: String
     let from: String
     let to: String
     let seats: Int
-    /// The saved search it's from, and how many others also have it. nil in an
-    /// answer kept from before these were sent.
-    var search: String? = nil
-    var also: Int? = nil
 }
 
-/// A saved search and how many of its flights have space now.
+/// A saved search: how many of its flights have space now, and the newest.
 struct SearchSummary: Codable, Hashable {
     let name: String
     let detail: String
@@ -25,21 +17,23 @@ struct SearchSummary: Codable, Hashable {
     let out: Int?
     /// nil for a one-way.
     let back: Int?
+    /// How many opened in the last 24 hours. `flights` has the newest of them.
+    let newCount: Int
+    let flights: [NewFlight]
 }
 
 /// What the Worker's /widget-updates answers.
 struct Updates: Codable {
     /// When the upgrade file was saved, or the time of the live search.
     let dataAt: Date
+    /// A flight that two searches share counts once.
+    let newCount: Int
     let searches: [SearchSummary]
-    let changes: [FlightChange]
 }
 
 /// The last answer, the page on show, and when to ask the Worker again.
 enum UpdatesStore {
-    static let rowsPerPage = 3
     private static let url = URL(string: "https://seats-proxy.erikchardin.workers.dev/widget-updates")!
-    private static let window: TimeInterval = 24 * 60 * 60
     private static let defaults = UserDefaults.standard
 
     private struct Saved: Codable {
@@ -70,7 +64,7 @@ enum UpdatesStore {
         var saved = defaults.data(forKey: "saved").flatMap { try? JSONDecoder().decode(Saved.self, from: $0) }
         if saved?.key != key { saved = nil }
         if let saved, saved.nextFetch > now {
-            return .loaded(recent(saved.updates, now), next: saved.nextFetch)
+            return .loaded(saved.updates, next: saved.nextFetch)
         }
 
         do {
@@ -80,13 +74,13 @@ enum UpdatesStore {
             let next = Date(timeIntervalSince1970: nextHour + 5 * 60)
             store(Saved(key: key, updates: updates, nextFetch: next))
             page = 0
-            return .loaded(recent(updates, now), next: next)
+            return .loaded(updates, next: next)
         } catch {
             let retry = now.addingTimeInterval(15 * 60)
             guard var saved else { return .failed(retry: retry) }
             saved.nextFetch = retry
             store(saved)
-            return .loaded(recent(saved.updates, now), next: retry)
+            return .loaded(saved.updates, next: retry)
         }
     }
 
@@ -105,10 +99,5 @@ enum UpdatesStore {
 
     private static func store(_ saved: Saved) {
         defaults.set(try? JSONEncoder().encode(saved), forKey: "saved")
-    }
-
-    private static func recent(_ u: Updates, _ now: Date) -> Updates {
-        Updates(dataAt: u.dataAt, searches: u.searches,
-                changes: u.changes.filter { $0.kind == "new" && now.timeIntervalSince($0.at) <= window })
     }
 }

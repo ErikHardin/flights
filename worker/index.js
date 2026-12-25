@@ -1715,14 +1715,15 @@ async function summaryForUser(user, saved, token, geo, times, calls) {
 //   widget-key-of:<user>   -> key.     opens nothing but that user's list.
 //   widget-active:<user>   -> when the widget last asked; expires by itself
 //   widget-updates:<user>  -> { checkedAt, dataAt, searches, seen, changes }
-//                             (searches: each one's flights with space now, listed
-//                             after what's new)
+//                             (searches: each one's flights with space now; the
+//                             widget gives each a page)
 //   widget-calls:<day>     -> seats.aero calls made for widgets that UTC day
 //                             (none in an hour when the upgrade file is fresh)
 var WIDGET_WINDOW = 24 * 3600e3;
 var WIDGET_ACTIVE_SECONDS = 3 * 86400;
 var WIDGET_DAILY_CALLS = 600;    // of the 1,000 a day the seats.aero account shares between everything
 var WIDGET_MAX_CHANGES = 1000;
+var WIDGET_PAGE_FLIGHTS = 10;    // as many as a page of the widget holds
 
 async function widgetKey(userId) {
   var key = await SEATMAP_KV.get("widget-key-of:" + userId);
@@ -1756,10 +1757,13 @@ async function widgetUpdates(request) {
   Object.keys(state.seen).forEach(function(id){ state.seen[id].keys.forEach(function(k){ open[id + "|" + k] = true; }); });
   // What opened and hasn't gone again. A flight is listed once, when it last
   // opened, under the first search that has it.
+  // bySearch has it under each of them.
+  var bySearch = {};
   var changes = state.changes.filter(function(c) {
     if (c.kind !== "new" || now - c.at > WIDGET_WINDOW || !open[c.search + "|" + c.key]) return false;
-    var first = !listed[c.key];
-    (listed[c.key] = listed[c.key] || {})[c.search] = true;
+    var first = !listed[c.key], on = listed[c.key] = listed[c.key] || {};
+    if (!on[c.search]) (bySearch[c.search] = bySearch[c.search] || []).push(c);
+    on[c.search] = true;
     return first;
   }).map(function(c) {
     var k = keyParts(c.key);
@@ -1767,8 +1771,16 @@ async function widgetUpdates(request) {
              kind: c.kind, at: iso(c.at), cls: k.fc, date: k.date, flight: k.flight, from: k.from, to: k.to, seats: c.seats || 0 };
   });
   return jsonResponse({ dataAt: iso(state.dataAt),
-                        changes: changes,
-                        searches: state.searches.map(function(s){ return { name: s.name, detail: s.detail, out: s.out, back: s.back }; }) });
+                        newCount: changes.length,
+                        changes: changes,          // for app builds from before the page per search
+                        searches: state.searches.map(function(s) {
+                          var mine = bySearch[s.id] || [];
+                          return { name: s.name, detail: s.detail, out: s.out, back: s.back, newCount: mine.length,
+                                   flights: mine.slice(0, WIDGET_PAGE_FLIGHTS).map(function(c) {
+                                     var k = keyParts(c.key);
+                                     return { cls: k.fc, date: k.date, from: k.from, to: k.to, seats: c.seats || 0 };
+                                   }) };
+                        }) });
   function iso(ms) { return new Date(ms).toISOString().slice(0, 19) + "Z"; }
 }
 
