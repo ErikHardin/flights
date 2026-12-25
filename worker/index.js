@@ -1776,10 +1776,11 @@ async function widgetUpdates(request) {
                         searches: state.searches.map(function(s) {
                           var mine = bySearch[s.id] || [];
                           return { name: s.name, detail: s.detail, out: s.out, back: s.back, newCount: mine.length,
+                                   // The newest, by date.
                                    flights: mine.slice(0, WIDGET_PAGE_FLIGHTS).map(function(c) {
                                      var k = keyParts(c.key);
-                                     return { cls: k.fc, date: k.date, from: k.from, to: k.to, seats: c.seats || 0 };
-                                   }) };
+                                     return { cls: k.fc, date: k.date, flight: k.flight, from: k.from, to: k.to, seats: c.seats || 0 };
+                                   }).sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }) };
                         }) });
   function iso(ms) { return new Date(ms).toISOString().slice(0, 19) + "Z"; }
 }

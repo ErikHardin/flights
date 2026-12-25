@@ -3,12 +3,12 @@
 *{box-sizing:border-box}
 body{margin:0;background:#111113;font-family:'DM Sans',sans-serif;color:#ededed;padding:28px 16px 40px}
 h1{font-size:22px;margin:0 auto 4px;max-width:800px}.intro{max-width:800px;margin:0 auto 24px;color:#b4b4b8;font-size:14px;line-height:1.5}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,370px));gap:28px 30px;justify-content:center;max-width:800px;margin:0 auto}
-@media(max-width:760px){.row{grid-template-columns:minmax(0,370px)}}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,381px));gap:28px 24px;justify-content:center;max-width:800px;margin:0 auto}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,381px)}}
 h2{font-size:15px;margin:0 0 3px}.row p{font-size:13px;color:#b4b4b8;line-height:1.45;margin:0 0 11px;min-height:38px}
 .home{background:linear-gradient(160deg,#27405f,#3b2a55 55%,#5a3340);border-radius:26px;padding:16px;display:flex;justify-content:center}
 .home.day{background:linear-gradient(160deg,#a9cdec,#c9c3e6 55%,#f0cfc4)}
-/* colours are the Trips widgets', the same in light and dark; 338x158 is the real medium size */
+/* colours are the Trips widgets', the same in light and dark; 349x163 is the medium size on the phone it was checked on */
 .w{--s:#333d37;--b:#5b6b60;--t:#eaf0ec;--g:#b0bcb3;--blue:#eb9163;--on:#9fd3a8;--onb:#414d45;--off:#eb9163;--offb:#414d45;
 width:338px;height:158px;flex:none;background:var(--s);color:var(--t);border-radius:22px;padding:12px 14px 10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.35)}
 .hd,.ft{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--g)}
@@ -26,24 +26,29 @@ width:338px;height:158px;flex:none;background:var(--s);color:var(--t);border-rad
 .ft{margin-top:auto;height:15px}.ft span:last-child{color:var(--blue);font-weight:600}
 .q{flex:1;display:flex;flex-direction:column;justify-content:center;border-top:1px solid var(--b)}.q b{font-size:15px}.q span{font-size:12px;color:var(--g);margin-top:3px}
 .top{display:flex;justify-content:space-between;align-items:center;height:16px}.top .a{min-width:0}
-.nw{color:var(--on)}.w{padding-bottom:7px}.w .hd{height:16px}
+.nw{color:var(--on)}.w{padding-bottom:7px}.w .hd{height:16px}.w{width:349px;height:163px}
 .pg{border-top:1px solid var(--b);padding-top:3px;flex:1;display:flex;flex-direction:column}
 .fl{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;margin-top:3px}
 .fl div{font-size:10.5px;line-height:13px;display:flex;white-space:nowrap;color:var(--g)}.fl b{color:var(--t);font-weight:600;margin-right:5px}.fl i{font-style:normal;margin-left:auto;color:var(--on);font-weight:600}
 .no{flex:1;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--g)}
-</style></head><body>
+.tb{display:grid;grid-template-columns:1fr 1fr;column-gap:13px;margin-top:2px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:10px}th{font-size:8.5px;font-weight:500;color:var(--g);text-align:left;line-height:10px;padding:0}
+td{padding:0;line-height:12px;white-space:nowrap;color:var(--g)}
+th:nth-child(1){width:27px}th:nth-child(3){width:36px}th:nth-child(4){width:25px;text-align:right}
+td:nth-child(1){color:var(--blue);font-weight:600}td:nth-child(2){color:var(--t);font-weight:600}td:nth-child(4){color:var(--on);font-weight:600;text-align:right}
+tr.g td{border-top:1px solid var(--b)}</style></head><body>
 <h1>Saved search updates widget</h1>
 <div class="intro">Medium iPhone widget, at real size. Each alerted saved search has a page. Flights are sample data.</div>
 <div class="row">
-<div><h2>What's new</h2><p>How many flights have space, and up to 10 that opened in the last 24 hours, newest first.</p><div class="home"><div class="w" data-k="a"></div></div></div>
+<div><h2>What's new</h2><p>How many flights have space, and the newest 10 that opened in the last 24 hours, by date.</p><div class="home"><div class="w" data-k="a"></div></div></div>
 <div><h2>A search with nothing new</h2><p>Its open count still shows. ‹ and › go to the other searches.</p><div class="home"><div class="w" data-k="q"></div></div></div>
 <div><h2>On a light Home Screen</h2><p>The same colors in light and dark mode, as in Trips.</p><div class="home day"><div class="w" data-k="a"></div></div></div>
 </div>
 <script>
 const t=(n,w)=>`<b class="${n?'':'z'}">${n} ${w}</b>`;
-const F=['IAD → LHR|Jan 12|PZ 9','CDG → ORD|Jan 14|PZ 9','EWR → DUB|Jan 11|PZ 2','EWR → LHR|Jan 12|PZ 4','FRA → IAD|Jan 14|PZ 6','ORD → AMS|Jan 11|PZ 3','LHR → SFO|Jan 14|PZ 9','MUC → DEN|Jan 14|PZ 1','IAH → FRA|Jan 12|PZ 5','AMS → EWR|Jan 14|PZ 2'].map(x=>x.split('|'));
+const F=['EWR → DUB|UA23|1/11|PZ 2','IAD → FRA|UA932|1/11|PZ 9','IAD → LHR|UA918|1/12|PZ 9','IAD → FRA|UA989|1/12|PZ 9','CDG → ORD|UA986|1/14|PZ 9','CDG → IAD|UA914|1/14|PZ 9','FRA → ORD|UA906|1/14|PZ 9','FRA → ORD|UA945|1/14|PZ 9','FRA → IAD|UA933|1/14|PZ 9','FRA → IAD|UA988|1/14|PZ 9'].map(x=>x.split('|'));
 const pg=(name,route,counts,label,body,n)=>`<div class="hd"><b>✈ United Upgrades</b><span>Updated 7:00 AM</span></div><div class="pg"><div class="top"><div class="a">${name}</div><span class="k">${counts}</span></div><div class="l"><span class="c">${route}</span><span class="k nw">${label}</span></div>${body}</div><div class="ft"><span>22 new in 24 hours</span><span>‹ &nbsp; ${n} of 7 &nbsp; ›</span></div>`;
-const v={a:pg('January long weekend','North America (US) ⇄ Europe · PZ',t(14,'OUT')+t(11,'BACK'),'10 of 14 new','<div class="fl">'+F.map(x=>`<div><b>${x[0]}</b>${x[1]}<i>${x[2]}</i></div>`).join('')+'</div>',1),
+const v={a:pg('January long weekend','North America (US) ⇄ Europe · PZ',t(14,'OUT')+t(11,'BACK'),'10 of 14 new','<div class="tb">'+[0,5].map(o=>'<table><tr><th>Date</th><th>Route</th><th>Flight</th><th>Seats</th></tr>'+F.slice(o,o+5).map((x,n)=>{const f=!n||F[o+n-1][2]!==x[2];return `<tr class="${f?'g':''}"><td>${f?x[2]:''}</td><td>${x[0]}</td><td>${x[1]}</td><td>${x[3]}</td></tr>`}).join('')+'</table>').join('')+'</div>',1),
 q:pg('Spring trip to Asia PZ+IN','North America → Asia · PZ, IN',t(5,'OPEN'),'','<div class="no">Nothing new</div>',2)};
 document.querySelectorAll('.w').forEach(w=>w.innerHTML=v[w.dataset.k]);
 </script></body></html>

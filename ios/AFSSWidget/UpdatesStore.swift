@@ -4,6 +4,7 @@ import Foundation
 struct NewFlight: Codable, Hashable {
     let cls: String
     let date: String
+    let flight: String
     let from: String
     let to: String
     let seats: Int
@@ -17,7 +18,8 @@ struct SearchSummary: Codable, Hashable {
     let out: Int?
     /// nil for a one-way.
     let back: Int?
-    /// How many opened in the last 24 hours. `flights` has the newest of them.
+    /// How many opened in the last 24 hours. `flights` has the newest of
+    /// them, in date order.
     let newCount: Int
     let flights: [NewFlight]
 }
