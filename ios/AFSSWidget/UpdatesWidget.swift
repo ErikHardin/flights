@@ -84,9 +84,9 @@ extension UpdatesEntry {
     static var sample: UpdatesEntry {
         let now = Date()
         let flights = [
-            NewFlight(cls: "PZ", date: "2027-03-03", flight: "UA901", from: "SFO", to: "LHR", seats: 2),
-            NewFlight(cls: "PZ", date: "2027-03-03", flight: "UA918", from: "IAD", to: "LHR", seats: 4),
-            NewFlight(cls: "PZ", date: "2027-03-08", flight: "UA883", from: "LHR", to: "EWR", seats: 9),
+            NewFlight(cls: "PZ", date: "2027-03-03", flight: "UA901", from: "SFO", to: "LHR", seats: 2, dep: "13:05", arr: "07:25"),
+            NewFlight(cls: "PZ", date: "2027-03-03", flight: "UA918", from: "IAD", to: "LHR", seats: 4, dep: "18:20", arr: "06:40"),
+            NewFlight(cls: "PZ", date: "2027-03-08", flight: "UA883", from: "LHR", to: "EWR", seats: 9, dep: "09:00", arr: "12:10"),
         ]
         let search = SearchSummary(name: "London long weekend", detail: "North America (US) ⇄ Europe · PZ",
                                    out: 6, back: 9, newCount: flights.count, flights: flights)
@@ -241,7 +241,7 @@ private struct SearchPage: View {
                     .foregroundStyle(Palette.muted)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                HStack(spacing: 13) {
+                HStack(spacing: 9) {
                     FlightTable(flights: Array(search.flights.prefix(FlightTable.rows)))
                     FlightTable(flights: Array(search.flights.dropFirst(FlightTable.rows).prefix(FlightTable.rows)))
                 }
@@ -285,8 +285,9 @@ private struct SearchPage: View {
     }
 }
 
-/// Date, route, flight and seats. A date shows on its first flight only, under a
-/// line. Empty when there are no flights for it.
+/// Date, route, local times and seats; the flight number where the times aren't
+/// known. A date shows on its first flight only, under a line. Empty when there
+/// are no flights for it.
 private struct FlightTable: View {
     static let rows = 5
     let flights: [NewFlight]
@@ -294,7 +295,7 @@ private struct FlightTable: View {
     var body: some View {
         VStack(spacing: 0) {
             if !flights.isEmpty {
-                line(date: Text("Date"), route: Text("Route"), flight: Text("Flight"), seats: Text("Seats"))
+                line(date: Text("Date"), route: Text("Route"), times: Text("Times"), seats: Text("Seats"))
                     .font(.system(size: 8.5, weight: .medium))
                     .foregroundStyle(Palette.muted)
                     .frame(height: 10)
@@ -312,11 +313,13 @@ private struct FlightTable: View {
 
     private func row(_ i: Int) -> some View {
         let f = flights[i]
+        let times = f.dep.isEmpty || f.arr.isEmpty ? "" : "\(clock12(f.dep))–\(clock12(f.arr))"
         let startsDate = i == 0 || flights[i - 1].date != f.date
         return line(
             date: Text(startsDate ? day(f) : "").fontWeight(.semibold).foregroundColor(Palette.terracotta),
-            route: Text("\(f.from) → \(f.to)").fontWeight(.semibold).foregroundColor(Palette.ink),
-            flight: Text(f.flight).foregroundColor(Palette.muted),
+            route: Text("\(f.from)–\(f.to)").fontWeight(.semibold).foregroundColor(Palette.ink),
+            times: (times.isEmpty ? Text(f.flight).foregroundColor(Palette.muted) : Text(times).foregroundColor(Palette.ink))
+                .font(.system(size: 8.8)),
             seats: Text("\(f.cls) \(f.seats)").fontWeight(.semibold).foregroundColor(Palette.green))
             .font(.system(size: 10))
             .minimumScaleFactor(0.8)
@@ -326,16 +329,23 @@ private struct FlightTable: View {
                 if startsDate { Palette.divider.frame(height: 1) }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(day(f)), \(f.from) to \(f.to), \(f.flight), \(f.cls) \(f.seats)")
+            .accessibilityLabel("\(day(f)), \(f.from) to \(f.to), \(f.flight), \(times), \(f.cls) \(f.seats)")
     }
 
-    private func line(date: Text, route: Text, flight: Text, seats: Text) -> some View {
+    private func line(date: Text, route: Text, times: Text, seats: Text) -> some View {
         HStack(spacing: 0) {
-            date.frame(width: 28, alignment: .leading)
-            route.frame(maxWidth: .infinity, alignment: .leading)
-            flight.frame(width: 35, alignment: .leading)
-            seats.frame(width: 25, alignment: .trailing)
+            date.frame(width: 24, alignment: .leading)
+            route.padding(.trailing, 2).frame(maxWidth: .infinity, alignment: .leading)
+            times.padding(.trailing, 1).frame(width: 58, alignment: .leading)
+            seats.frame(width: 22, alignment: .trailing)
         }
+    }
+
+    /// "20:05" as "8:05p".
+    private func clock12(_ time: String) -> String {
+        let parts = time.split(separator: ":")
+        guard parts.count == 2, let hour = Int(parts[0]) else { return time }
+        return "\(hour % 12 == 0 ? 12 : hour % 12):\(parts[1])\(hour >= 12 ? "p" : "a")"
     }
 
     /// "2027-03-03" as "3/3".

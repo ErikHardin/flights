@@ -1770,17 +1770,22 @@ async function widgetUpdates(request) {
     return { search: names[c.search] || "", also: Object.keys(listed[c.key]).length - 1,
              kind: c.kind, at: iso(c.at), cls: k.fc, date: k.date, flight: k.flight, from: k.from, to: k.to, seats: c.seats || 0 };
   });
+  var times = changes.length ? await flightTimesSource() : null;
   return jsonResponse({ dataAt: iso(state.dataAt),
                         newCount: changes.length,
                         changes: changes,          // for app builds from before the page per search
                         searches: state.searches.map(function(s) {
                           var mine = bySearch[s.id] || [];
                           return { name: s.name, detail: s.detail, out: s.out, back: s.back, newCount: mine.length,
-                                   // The newest, by date.
+                                   // The newest, by date and departure. Local times, "" when not known.
                                    flights: mine.slice(0, WIDGET_PAGE_FLIGHTS).map(function(c) {
-                                     var k = keyParts(c.key);
-                                     return { cls: k.fc, date: k.date, flight: k.flight, from: k.from, to: k.to, seats: c.seats || 0 };
-                                   }).sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }) };
+                                     var k = keyParts(c.key), t = times(c.key) || { dep: "", arr: "" };
+                                     return { cls: k.fc, date: k.date, flight: k.flight, from: k.from, to: k.to, seats: c.seats || 0,
+                                              dep: t.dep, arr: t.arr };
+                                   }).sort(function(a, b) {
+                                     var x = a.date + (a.dep || "~"), y = b.date + (b.dep || "~");
+                                     return x < y ? -1 : x > y ? 1 : 0;
+                                   }) };
                         }) });
   function iso(ms) { return new Date(ms).toISOString().slice(0, 19) + "Z"; }
 }

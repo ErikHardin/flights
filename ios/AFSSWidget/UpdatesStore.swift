@@ -8,6 +8,9 @@ struct NewFlight: Codable, Hashable {
     let from: String
     let to: String
     let seats: Int
+    /// Local times, "20:05". Empty when they aren't known.
+    let dep: String
+    let arr: String
 }
 
 /// A saved search: how many of its flights have space now, and the newest.
@@ -19,7 +22,7 @@ struct SearchSummary: Codable, Hashable {
     /// nil for a one-way.
     let back: Int?
     /// How many opened in the last 24 hours. `flights` has the newest of
-    /// them, in date order.
+    /// them, by date and departure.
     let newCount: Int
     let flights: [NewFlight]
 }
