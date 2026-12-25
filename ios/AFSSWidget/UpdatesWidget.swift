@@ -22,7 +22,7 @@ struct UpdatesWidget: Widget {
     }
 }
 
-/// The ‹ and › buttons. The widget redraws by itself once this returns.
+/// The ‹ and › buttons, and the plane, which goes to the first page. The widget redraws by itself once this returns.
 struct TurnPageIntent: AppIntent {
     static var title: LocalizedStringResource = "Turn page"
     static var isDiscoverable = false
@@ -103,9 +103,17 @@ struct UpdatesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Label("United Upgrades", systemImage: "airplane")
-                    .font(.system(size: 12.5, weight: .bold))
-                    .foregroundStyle(Palette.muted)
+                // Back to the first page. The title is part of it: a tap that
+                // misses a button opens the app.
+                Button(intent: TurnPageIntent(page: 0)) {
+                    Label("United Upgrades", systemImage: "airplane")
+                        .font(.system(size: 12.5, weight: .bold))
+                        .foregroundStyle(Palette.muted)
+                        .frame(maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Goes to the first page")
                 Spacer()
                 if let headerTime {
                     Text(headerTime)
