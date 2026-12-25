@@ -36,19 +36,20 @@ table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:10px}th{f
 td{padding:0;line-height:12px;white-space:nowrap;color:var(--g)}
 th:nth-child(1){width:27px}th:nth-child(3){width:36px}th:nth-child(4){width:25px;text-align:right}
 td:nth-child(1){color:var(--blue);font-weight:600}td:nth-child(2){color:var(--t);font-weight:600}td:nth-child(4){color:var(--on);font-weight:600;text-align:right}
-tr.g td{border-top:1px solid var(--b)}</style></head><body>
+tr.g td{border-top:1px solid var(--b)}.tb{column-gap:11px}.tb table{letter-spacing:-.1px}.tb th:nth-child(1){width:25px}.tb th:nth-child(3){width:22px}.tb th:nth-child(4){width:34px;text-align:left}.tb th:nth-child(5){width:23px;text-align:right}
+.tb td:nth-child(4){color:var(--t);font-weight:400;text-align:left}td:nth-child(5){color:var(--on);font-weight:600;text-align:right}</style></head><body>
 <h1>Saved search updates widget</h1>
 <div class="intro">Medium iPhone widget, at real size. Each alerted saved search has a page. Flights are sample data.</div>
 <div class="row">
-<div><h2>What's new</h2><p>How many flights have space, and the newest 10 that opened in the last 24 hours, by date.</p><div class="home"><div class="w" data-k="a"></div></div></div>
+<div><h2>What's new</h2><p>How many flights have space, and the newest 10 that opened in the last 24 hours, by date and departure.</p><div class="home"><div class="w" data-k="a"></div></div></div>
 <div><h2>A search with nothing new</h2><p>Its open count still shows. ‹ and › go to the other searches.</p><div class="home"><div class="w" data-k="q"></div></div></div>
 <div><h2>On a light Home Screen</h2><p>The same colors in light and dark mode, as in Trips.</p><div class="home day"><div class="w" data-k="a"></div></div></div>
 </div>
 <script>
 const t=(n,w)=>`<b class="${n?'':'z'}">${n} ${w}</b>`;
-const F=['EWR → DUB|UA23|1/11|PZ 2','IAD → FRA|UA932|1/11|PZ 9','IAD → LHR|UA918|1/12|PZ 9','IAD → FRA|UA989|1/12|PZ 9','CDG → ORD|UA986|1/14|PZ 9','CDG → IAD|UA914|1/14|PZ 9','FRA → ORD|UA906|1/14|PZ 9','FRA → ORD|UA945|1/14|PZ 9','FRA → IAD|UA933|1/14|PZ 9','FRA → IAD|UA988|1/14|PZ 9'].map(x=>x.split('|'));
+const F=['EWR → DUB|UA23|1/11|PZ 2|8:05p|7:30a','IAD → FRA|UA932|1/11|PZ 9|10:10p|12:00p','IAD → FRA|UA989|1/12|PZ 9|5:30p|7:25a','IAD → LHR|UA918|1/12|PZ 9|6:20p|6:40a','FRA → ORD|UA945|1/14|PZ 9|8:40a|11:05a','FRA → IAD|UA988|1/14|PZ 9|11:30a|2:35p','CDG → ORD|UA986|1/14|PZ 9|11:55a|2:05p','CDG → IAD|UA914|1/14|PZ 9|12:15p|3:00p','FRA → ORD|UA906|1/14|PZ 9|12:55p|3:20p','FRA → IAD|UA933|1/14|PZ 9|5:00p|8:05p'].map(x=>x.split('|'));
 const pg=(name,route,counts,label,body,n)=>`<div class="hd"><b>✈ United Upgrades</b><span>Updated 7:00 AM</span></div><div class="pg"><div class="top"><div class="a">${name}</div><span class="k">${counts}</span></div><div class="l"><span class="c">${route}</span><span class="k nw">${label}</span></div>${body}</div><div class="ft"><span>22 new in 24 hours</span><span>‹ &nbsp; ${n} of 7 &nbsp; ›</span></div>`;
-const v={a:pg('January long weekend','North America (US) ⇄ Europe · PZ',t(14,'OUT')+t(11,'BACK'),'10 of 14 new','<div class="tb">'+[0,5].map(o=>'<table><tr><th>Date</th><th>Route</th><th>Flight</th><th>Seats</th></tr>'+F.slice(o,o+5).map((x,n)=>{const f=!n||F[o+n-1][2]!==x[2];return `<tr class="${f?'g':''}"><td>${f?x[2]:''}</td><td>${x[0]}</td><td>${x[1]}</td><td>${x[3]}</td></tr>`}).join('')+'</table>').join('')+'</div>',1),
+const v={a:pg('January long weekend','North America (US) ⇄ Europe · PZ',t(14,'OUT')+t(11,'BACK'),'10 of 14 new','<div class="tb">'+[0,5].map(o=>'<table><tr><th>Date</th><th>Route</th><th>UA</th><th>Leaves</th><th>Seats</th></tr>'+F.slice(o,o+5).map((x,n)=>{const f=!n||F[o+n-1][2]!==x[2];return `<tr class="${f?'g':''}"><td>${f?x[2]:''}</td><td>${x[0].replace(' → ','–')}</td><td>${x[1].slice(2)}</td><td>${x[4]}</td><td>${x[3]}</td></tr>`}).join('')+'</table>').join('')+'</div>',1),
 q:pg('Spring trip to Asia PZ+IN','North America → Asia · PZ, IN',t(5,'OPEN'),'','<div class="no">Nothing new</div>',2)};
 document.querySelectorAll('.w').forEach(w=>w.innerHTML=v[w.dataset.k]);
 </script></body></html>
