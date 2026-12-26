@@ -1745,6 +1745,7 @@ async function summaryForUser(user, saved, token, geo, times, calls) {
 //                             (none in an hour when the upgrade file is fresh)
 var WIDGET_WINDOW = 24 * 3600e3;   // for app builds from before the layout
 var WIDGET_NEW = 12 * 3600e3;      // how long the layout lists a flight
+var WIDGET_JUST = 2 * 3600e3;      // and how long it stands out
 var WIDGET_RECHECK = 600e3;        // a check older than this is done again when the widget asks
 var WIDGET_RECHECK_CALLS = 400;    // past this many calls a day, only the hourly checks go on
 var WIDGET_WAIT = 15e3;            // the widget gives up after 25 seconds, so it gets the last results by then
@@ -1832,7 +1833,7 @@ async function widgetUpdates(request, ctx) {
         (bySearch[s.id] || []).forEach(function(c) {
           if (now - c.at > WIDGET_NEW || shown[c.key]) return;
           shown[c.key] = true;
-          legs[(seen.back || []).indexOf(c.key) < 0 ? "out" : "back"].push(row(c.key, (seen.seats || {})[c.key] || c.seats));
+          legs[(seen.back || []).indexOf(c.key) < 0 ? "out" : "back"].push(Object.assign(row(c.key, (seen.seats || {})[c.key] || c.seats), { just: now - c.at <= WIDGET_JUST }));
         });
         return { name: s.name, roundTrip: !!seen.back, out: legs.out.sort(byDeparture), back: legs.back.sort(byDeparture) };
       }) });
@@ -1864,7 +1865,8 @@ async function widgetUpdates(request, ctx) {
 var WIDGET_COLORS = { background: "#333D37", orange: "#EB9163", ink: "#EAF0EC", muted: "#B0BCB3", line: "#5B6B60", green: "#9FD3A8" };
 
 // What opened in the last 12 hours, under the name of its search; a round trip's
-// flights out, then those back. d.searches: { name, roundTrip, out, back }.
+// flights out, then those back. The last two hours' (just) are in bold, the
+// rest regular and gray. d.searches: { name, roundTrip, out, back }.
 function widgetLayout(d) {
   var C = WIDGET_COLORS, ROWS = 7;       // rows in each of the two columns
   var el = function(type, props, children) { return Object.assign({ type: type }, props, children ? { children: children } : {}); };
@@ -1897,12 +1899,12 @@ function widgetLayout(d) {
   };
   var flight = function(f, dated) {      // date, route, times, seats
     var day = +f.date.slice(5, 7) + "/" + +f.date.slice(8, 10), seats = f.cls + (f.seats ? " " + f.seats : "");
-    var times = f.dep && f.arr ? clock12(f.dep) + "–" + clock12(f.arr) : "";
-    return el("row", { fixed: "v", grow: "v", label: [day, f.from + " to " + f.to, f.flight, times, seats].filter(Boolean).join(", ") }, [
-      text(dated ? day : "", 10, C.orange, { weight: "semibold", width: 26, at: "leading", shrink: 0.8 }),
-      text(f.from + "–" + f.to, 10, C.ink, { pad: [0, 0, 0, 2], grow: "h", at: "leading", shrink: 0.8 }),
-      text(times || f.flight, 8.1, C.ink, { pad: [0, 0, 0, 1], width: 57, at: "leading", shrink: 0.8 }),
-      text(seats, 10, C.green, { weight: "semibold", fixed: "h", width: 22, at: "trailing" })
+    var times = f.dep && f.arr ? clock12(f.dep) + "–" + clock12(f.arr) : "", color = f.just ? C.ink : C.muted, weight = f.just ? "bold" : "regular";
+    return el("row", { fixed: "v", grow: "v", label: [f.just ? "Just opened" : "", day, f.from + " to " + f.to, f.flight, times, seats].filter(Boolean).join(", ") }, [
+      text(dated ? day : "", 10, C.orange, { weight: weight, width: 26, at: "leading", shrink: 0.8 }),
+      text(f.from + "–" + f.to, 10, color, { weight: weight, pad: [0, 0, 0, 2], grow: "h", at: "leading", shrink: 0.8 }),
+      text(times || f.flight, 8.1, color, { weight: weight, pad: [0, 0, 0, 1], width: 57, at: "leading", shrink: 0.8 }),
+      text(seats, 10, C.green, { weight: weight, fixed: "h", width: 22, at: "trailing" })
     ]);
   };
 
