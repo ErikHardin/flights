@@ -5,7 +5,7 @@
 "UA1117":[["TPA", "EWR", "BOS", 0]],
 "UA1151":[["DCA", "ORD", "DEN", 0]],
 "UA1156":[["LGA", "ORD", "DEN", 0]],
-"UA1168":[["DFW", "IAD", "EWR", 0]],
+"UA1168":[["BZN", "IAD", "EWR", 0], ["DFW", "IAD", "EWR", 0]],
 "UA1209":[["SLC", "ORD", "EWR", 0], ["YVR", "ORD", "EWR", 0]],
 "UA1210":[["BWI", "LAX", "SFO", 0]],
 "UA1228":[["RDU", "ORD", "DEN", 0]],
