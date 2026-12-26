@@ -4,7 +4,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-26,4 days ago,UA1059,Boeing 737 MAX 9,CUN,IAH,PZ8
 2026-12-26,4 days ago,UA1061,Boeing 737-800,PDX,IAH,PZ2
 2026-12-26,8 hours ago,UA1083,Boeing 737-800,YVR,SFO,PZ1
-2026-12-26,23 hours ago,UA109,Boeing 787-8,MUC,IAD,PZ2
+2026-12-26,1 day ago,UA109,Boeing 787-8,MUC,IAD,PZ2
 2026-12-26,1 day ago,UA1105,Boeing 737 MAX 9,MCO,EWR,PZ9
 2026-12-26,4 days ago,UA1108,Boeing 737-800,DEN,MSN,PZ1
 2026-12-26,8 hours ago,UA1125,Boeing 737 MAX 9,ORD,SMF,PZ1
@@ -55,6 +55,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-26,19 hours ago,UA1467,Boeing 737 MAX 9,SAL,IAH,PZ3
 2026-12-26,18 hours ago,UA147,Boeing 767-300,LHR,EWR,PZ7
 2026-12-26,11 hours ago,UA1472,Boeing 737 MAX 9,SDQ,EWR,PZ9
+2026-12-26,Just now,UA1488,Boeing 737-900,LAS,IAH,PZ1
 2026-12-26,7 hours ago,UA1492,Boeing 737-800,DJT,ORD,PZ2
 2026-12-26,2 hours ago,UA1492,Boeing 737-700w,ORD,CMH,PZ2
 2026-12-26,4 days ago,UA1495,Airbus A321,RSW,ORD,PZ2
@@ -73,6 +74,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-26,2 days ago,UA1608,Boeing 737-900,IAH,TUL,PZ5
 2026-12-26,1 day ago,UA1613,Boeing 737 MAX 8,LAX,SMF,PZ1
 2026-12-26,7 hours ago,UA1616,Boeing 737-800,DJT,ORD,PZ1
+2026-12-26,Just now,UA1627,Boeing 737-900,LAS,IAH,PZ2
 2026-12-26,1 day ago,UA1631,Boeing 737 MAX 9,LAX,SMF,PZ2
 2026-12-26,4 days ago,UA1635,Boeing 737-900,RSW,ORD,PZ2
 2026-12-26,1 day ago,UA1638,Boeing 737-800,MSY,DEN,PZ5
@@ -171,6 +173,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-26,4 days ago,UA2440,Airbus A321,RSW,ORD,PZ9
 2026-12-26,2 hours ago,UA2445,Boeing 737 MAX 8,LAX,TPA,PZ2
 2026-12-26,2 days ago,UA2447,Boeing 737 MAX 8,DEN,PHL,PZ6
+2026-12-26,Just now,UA2449,Boeing 737-900,LAS,IAH,PZ4
 2026-12-26,2 days ago,UA2455,Boeing 737-900,RSW,EWR,PZ9
 2026-12-26,2 days ago,UA2456,Airbus A321,IAH,ORD,PZ6
 2026-12-26,4 days ago,UA2462,Boeing 737-900,RSW,ORD,PZ4
@@ -773,9 +776,10 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-27,4 days ago,UA4435,Bombardier CRJ550,ORD,STL,PZ2
 2026-12-27,4 days ago,UA4437,Bombardier CRJ550,ORD,STL,PZ5
 2026-12-27,2 days ago,UA444,Boeing 737 MAX 8,IAD,BDL,PZ8
+2026-12-27,Just now,UA4469,Bombardier CRJ550,EWR,CVG,PZ3
 2026-12-27,2 days ago,UA4477,Bombardier CRJ550,IAH,LFT,PZ1
 2026-12-27,1 day ago,UA4508,Bombardier CRJ550,GSO,EWR,PZ1
-2026-12-27,20 hours ago,UA451,Boeing 737 MAX 8,SFO,PHX,PZ2
+2026-12-27,21 hours ago,UA451,Boeing 737 MAX 8,SFO,PHX,PZ2
 2026-12-27,4 days ago,UA4518,Bombardier CRJ550,ORD,STL,PZ2
 2026-12-27,4 days ago,UA4526,Bombardier CRJ550,EWR,GSP,PZ2
 2026-12-27,4 days ago,UA4539,Bombardier CRJ550,ORD,STL,PZ3
@@ -944,8 +948,8 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-27,1 hour ago,UA867,Boeing 787-8,ORD,NRT,PZ2
 2026-12-27,7 hours ago,UA868,Boeing 787-8,NRT,ORD,PZ9
 2026-12-27,9 hours ago,UA870,Boeing 787-9,SYD,SFO,PZ9
-2026-12-26,4 hours ago,UA872,Boeing 777-300ER,TPE,SFO,PZ5
 2026-12-27,5 hours ago,UA872,Boeing 777-300ER,TPE,SFO,PZ5
+2026-12-26,4 hours ago,UA872,Boeing 777-300ER,TPE,SFO,PZ5
 2026-12-27,5 hours ago,UA875,Boeing 777,SFO,HND,PZ6
 2026-12-27,5 hours ago,UA876,Boeing 777,HND,SFO,PZ2
 2026-12-27,10 hours ago,UA878,Boeing 777-300ER,HKG,SFO,PZ9
@@ -1208,7 +1212,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-28,2 days ago,UA3635,Embraer E175,ORD,MCI,PZ6
 2026-12-28,19 hours ago,UA3643,Embraer E175,IAD,BOS,PZ2
 2026-12-28,4 hours ago,UA3644,Embraer E175,BOS,IAD,PZ2
-2026-12-28,1 hour ago,UA3646,Embraer E175,IAD,CMH,PZ5
+2026-12-28,2 hours ago,UA3646,Embraer E175,IAD,CMH,PZ5
 2026-12-28,19 hours ago,UA3647,Embraer E175,IAD,BOS,PZ1
 2026-12-28,2 days ago,UA3656,Embraer E175,DTW,IAD,PZ4
 2026-12-28,4 hours ago,UA3679,Embraer E175,PIT,IAD,PZ2
@@ -1824,7 +1828,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-29,1 day ago,UA317,Boeing 757-200,EWR,DUB,PZ7
 2026-12-29,3 hours ago,UA32,Boeing 787-9,LAX,NRT,PZ9
 2026-12-29,1 day ago,UA329,Boeing 737 MAX 9,ORD,DEN,PZ2
-2026-12-29,5 hours ago,UA33,Boeing 787-9,NRT,LAX,PZ9
+2026-12-29,6 hours ago,UA33,Boeing 787-9,NRT,LAX,PZ9
 2026-12-29,14 hours ago,UA333,Boeing 737-800,DEN,ELP,PZ4
 2026-12-29,2 days ago,UA337,Airbus A321,PHX,DEN,PZ3
 2026-12-29,1 day ago,UA339,Boeing 737 MAX 9,SAL,EWR,PZ4
@@ -2065,7 +2069,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-29,4 days ago,UA5259,Embraer E175,LAX,EGE,PZ1
 2026-12-29,2 days ago,UA5270,Bombardier CRJ550,MCI,ORD,PZ1
 2026-12-29,4 days ago,UA5275,Bombardier CRJ550,ORD,DLH,PZ3
-2026-12-29,18 hours ago,UA5281,Bombardier CRJ550,GRR,ORD,PZ6
+2026-12-29,19 hours ago,UA5281,Bombardier CRJ550,GRR,ORD,PZ6
 2026-12-29,2 hours ago,UA5288,Bombardier CRJ550,ORD,CMH,PZ5
 2026-12-29,1 day ago,UA529,Airbus A321,DEN,ORD,PZ5
 2026-12-29,17 hours ago,UA5291,Bombardier CRJ550,COS,DEN,PZ1
@@ -2092,7 +2096,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-29,4 days ago,UA5430,Embraer E175,GEG,DEN,PZ2
 2026-12-29,3 days ago,UA5431,Bombardier CRJ550,LNK,DEN,PZ4
 2026-12-29,2 days ago,UA5441,Embraer E175,DEN,PSC,PZ6
-2026-12-29,18 hours ago,UA5443,Bombardier CRJ550,GRR,ORD,PZ2
+2026-12-29,19 hours ago,UA5443,Bombardier CRJ550,GRR,ORD,PZ2
 2026-12-29,4 days ago,UA5444,Embraer E175,DEN,ASE,PZ3
 2026-12-29,6 hours ago,UA545,Boeing 737 MAX 9,RSW,EWR,PZ6
 2026-12-29,2 days ago,UA5453,Embraer E175,IAH,LFT,PZ7
@@ -2137,7 +2141,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-29,4 days ago,UA5770,Embraer E175,ASE,DEN,PZ4
 2026-12-29,4 days ago,UA5772,Embraer E175,ASE,DEN,PZ2
 2026-12-29,4 days ago,UA5778,Embraer E175,ASE,DEN,PZ6
-2026-12-29,18 hours ago,UA5788,Bombardier CRJ550,GRR,ORD,PZ2
+2026-12-29,19 hours ago,UA5788,Bombardier CRJ550,GRR,ORD,PZ2
 2026-12-29,4 days ago,UA579,Boeing 737 MAX 9,SJD,IAH,PZ8
 2026-12-29,4 days ago,UA5795,Embraer E175,ORD,TUL,PZ5
 2026-12-29,2 days ago,UA58,Boeing 777,SFO,FRA,PZ9
@@ -2178,7 +2182,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-29,Just now,UA6,Boeing 787-9,NRT,IAH,PZ2
 2026-12-29,2 hours ago,UA6005,Bombardier CRJ550,CLE,ORD,PZ4
 2026-12-29,16 hours ago,UA6006,Embraer E175,TUS,SFO,PZ4
-2026-12-29,18 hours ago,UA6013,Embraer E175,GRR,IAH,PZ1
+2026-12-29,19 hours ago,UA6013,Embraer E175,GRR,IAH,PZ1
 2026-12-29,2 days ago,UA6016,Embraer E175,PNS,ORD,PZ4
 2026-12-29,1 hour ago,UA6021,Bombardier CRJ550,CMH,ORD,PZ3
 2026-12-29,1 day ago,UA6038,Embraer E175,RDD,DEN,PZ2
@@ -2213,7 +2217,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-29,3 days ago,UA637,Airbus A319,IAD,AUS,PZ1
 2026-12-29,9 hours ago,UA643,Boeing 737 MAX 8,LAS,SFO,PZ2
 2026-12-29,2 days ago,UA651,Boeing 737-900,FLL,ORD,PZ3
-2026-12-29,18 hours ago,UA661,Boeing 737-900,GRR,ORD,PZ2
+2026-12-29,19 hours ago,UA661,Boeing 737-900,GRR,ORD,PZ2
 2026-12-29,9 hours ago,UA675,Boeing 737-900,ORD,BWI,PZ2
 2026-12-29,4 days ago,UA678,Boeing 737-900,MFE,IAH,PZ3
 2026-12-29,1 day ago,UA689,Boeing 737 MAX 9,IAD,MCO,PZ7
@@ -2281,7 +2285,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-30,1 day ago,UA1110,Boeing 737-800,DEN,GJT,PZ7
 2026-12-30,21 hours ago,UA1112,Boeing 737 MAX 9,SFO,TPA,PZ9
 2026-12-30,1 hour ago,UA1114,Boeing 737 MAX 9,IAH,CUN,PZ1
-2026-12-30,Just now,UA1124,Airbus A321,ORD,LAX,PZ8
+2026-12-30,1 hour ago,UA1124,Airbus A321,ORD,LAX,PZ8
 2026-12-30,7 hours ago,UA1128,Boeing 737-800,DJT,ORD,PZ9
 2026-12-30,19 hours ago,UA1128,Boeing 737-900,ORD,IAD,PZ1
 2026-12-30,1 hour ago,UA1139,Boeing 737-800,CMH,ORD,PZ2
@@ -2362,7 +2366,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-30,2 days ago,UA1833,Boeing 737-900,BOS,EWR,PZ2
 2026-12-30,12 hours ago,UA1841,Airbus A320,SMF,DEN,PZ6
 2026-12-30,1 hour ago,UA1843,Boeing 737 MAX 9,DEN,CMH,PZ1
-2026-12-30,2 hours ago,UA1862,Boeing 737 MAX 9,ORD,PUJ,PZ1
+2026-12-30,3 hours ago,UA1862,Boeing 737 MAX 9,ORD,PUJ,PZ1
 2026-12-30,13 hours ago,UA1864,Boeing 737 MAX 9,MIA,EWR,PZ9
 2026-12-30,19 hours ago,UA1870,Boeing 737 MAX 8,ORD,IAD,PZ1
 2026-12-30,13 hours ago,UA1875,Boeing 737 MAX 8,MIA,EWR,PZ3
@@ -2958,7 +2962,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-30,6 hours ago,UA915,Boeing 777,IAD,CDG,PZ9
 2026-12-30,1 day ago,UA918,Boeing 777,IAD,LHR,PZ9
 2026-12-30,1 day ago,UA920,Boeing 767-300,ORD,LHR,PZ9
-2026-12-30,10 hours ago,UA923,Boeing 787-9,LAX,LHR,PZ9
+2026-12-30,11 hours ago,UA923,Boeing 787-9,LAX,LHR,PZ9
 2026-12-30,1 day ago,UA924,Boeing 767-400,IAD,LHR,PZ9
 2026-12-30,10 hours ago,UA926,Boeing 777,SFO,FRA,PZ9
 2026-12-30,1 day ago,UA929,Boeing 767-300,ORD,LHR,PZ9
@@ -3012,7 +3016,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,2 days ago,UA1200,Boeing 737-700,IAH,QRO,PZ7
 2026-12-31,3 days ago,UA1202,Boeing 737 MAX 8,LAX,SJO,PZ6
 2026-12-31,Just now,UA1205,Boeing 737 MAX 9,EWR,FLL,PZ5
-2026-12-31,18 hours ago,UA1207,Boeing 737-900,LAX,ORD,PZ7
+2026-12-31,19 hours ago,UA1207,Boeing 737-900,LAX,ORD,PZ7
 2026-12-31,17 hours ago,UA1209,Boeing 737-900,IAH,MCO,PZ6
 2026-12-31,2 days ago,UA1213,Boeing 737-900,EWR,MCO,PZ4
 2026-12-31,2 days ago,UA1214,Boeing 737-700,IAH,QRO,PZ9
@@ -3114,7 +3118,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,3 days ago,UA1586,Airbus A320,DFW,IAH,PZ2
 2026-12-31,19 hours ago,UA1586,Boeing 737-900,IAH,DJT,PZ4
 2026-12-31,1 day ago,UA1593,Boeing 737-800,LAX,LAS,PZ1
-2026-12-31,18 hours ago,UA1594,Airbus A321,LAX,ORD,PZ8
+2026-12-31,19 hours ago,UA1594,Airbus A321,LAX,ORD,PZ8
 2026-12-31,6 hours ago,UA1596,Boeing 737 MAX 9,ORD,MIA,PZ6
 2026-12-31,4 days ago,UA1597,Boeing 737-800,TPA,IAH,PZ3
 2026-12-31,11 hours ago,UA16,Boeing 767-300,EWR,LHR,PZ9
@@ -3257,7 +3261,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,2 days ago,UA2215,Boeing 737 MAX 9,EWR,MCO,PZ1
 2026-12-31,1 day ago,UA2223,Boeing 737-800,CLE,TPA,PZ5
 2026-12-31,14 hours ago,UA2223,Boeing 737-900,ORD,EWR,PZ3
-2026-12-31,18 hours ago,UA2231,Boeing 737 MAX 9,LAX,ORD,PZ4
+2026-12-31,19 hours ago,UA2231,Boeing 737 MAX 9,LAX,ORD,PZ4
 2026-12-31,17 hours ago,UA2245,Boeing 737 MAX 9,IAH,MCO,PZ3
 2026-12-31,2 days ago,UA2247,Boeing 737 MAX 8,IAH,MEX,PZ9
 2026-12-31,10 hours ago,UA2249,Boeing 737 MAX 8,EWR,MIA,PZ4
@@ -3358,7 +3362,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,3 days ago,UA2775,Boeing 737-800,YYZ,ORD,PZ8
 2026-12-31,4 days ago,UA2776,Boeing 737-900,TPA,IAH,PZ1
 2026-12-31,2 days ago,UA2779,Boeing 737 MAX 9,EWR,MCO,PZ2
-2026-12-31,18 hours ago,UA2780,Boeing 737 MAX 9,LAX,ORD,PZ5
+2026-12-31,19 hours ago,UA2780,Boeing 737 MAX 9,LAX,ORD,PZ5
 2026-12-31,16 hours ago,UA2781,Boeing 737-800,SAN,LAX,PZ5
 2026-12-31,4 hours ago,UA2784,Boeing 737 MAX 9,ORD,IAH,PZ5
 2026-12-31,3 days ago,UA2799,Boeing 737-700,EWR,STL,PZ3
@@ -3430,7 +3434,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,4 days ago,UA352,Boeing 737-800,MTJ,DEN,PZ3
 2026-12-31,1 hour ago,UA3524,Embraer E175,CMH,ORD,PZ6
 2026-12-31,2 days ago,UA3529,Embraer E175,YOW,EWR,PZ3
-2026-12-31,18 hours ago,UA353,Airbus A321,LAX,ORD,PZ1
+2026-12-31,19 hours ago,UA353,Airbus A321,LAX,ORD,PZ1
 2026-12-31,1 day ago,UA3533,Embraer E175,GSP,EWR,PZ3
 2026-12-31,2 days ago,UA3535,Embraer E175,LGA,IAD,PZ2
 2026-12-31,2 days ago,UA3536,Embraer E175,DTW,ORD,PZ5
@@ -3644,7 +3648,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,2 days ago,UA5241,Bombardier CRJ550,PIA,ORD,PZ5
 2026-12-31,11 hours ago,UA5255,Bombardier CRJ550,PIT,ORD,PZ1
 2026-12-31,1 day ago,UA5275,Bombardier CRJ550,ORD,DLH,PZ6
-2026-12-31,1 hour ago,UA5276,Embraer E175,TUL,DEN,PZ4
+2026-12-31,2 hours ago,UA5276,Embraer E175,TUL,DEN,PZ4
 2026-12-31,3 days ago,UA5279,Embraer E175,OKC,ORD,PZ6
 2026-12-31,1 day ago,UA5281,Bombardier CRJ550,GRR,ORD,PZ4
 2026-12-31,2 hours ago,UA5288,Bombardier CRJ550,ORD,CMH,PZ4
@@ -3754,10 +3758,10 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,2 days ago,UA5901,Embraer E175,ORD,MSP,PZ3
 2026-12-31,3 days ago,UA5906,Embraer E175,DEN,MCI,PZ5
 2026-12-31,2 days ago,UA5907,Embraer E175,ORD,OMA,PZ5
-2026-12-31,1 hour ago,UA5914,Embraer E175,TUL,DEN,PZ2
+2026-12-31,2 hours ago,UA5914,Embraer E175,TUL,DEN,PZ2
 2026-12-31,2 hours ago,UA5918,Bombardier CRJ550,ORD,CMH,PZ6
 2026-12-31,4 days ago,UA5920,Embraer E175,SFO,MTJ,PZ3
-2026-12-31,1 hour ago,UA5926,Embraer E175,TUL,DEN,PZ5
+2026-12-31,2 hours ago,UA5926,Embraer E175,TUL,DEN,PZ5
 2026-12-31,1 hour ago,UA5932,Embraer E175,MSP,DEN,PZ3
 2026-12-31,11 hours ago,UA5934,Bombardier CRJ550,PIT,ORD,PZ3
 2026-12-31,4 days ago,UA5936,Embraer E175,SFO,RDM,PZ1
@@ -3815,7 +3819,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,2 days ago,UA675,Boeing 737-900,ORD,BWI,PZ7
 2026-12-31,4 days ago,UA678,Boeing 737-900,MFE,IAH,PZ8
 2026-12-31,18 hours ago,UA697,Boeing 737-900,IAH,SAT,PZ4
-2026-12-31,18 hours ago,UA698,Airbus A321,LAX,ORD,PZ9
+2026-12-31,19 hours ago,UA698,Airbus A321,LAX,ORD,PZ9
 2026-12-31,2 hours ago,UA7,Boeing 787-9,IAH,NRT,PZ9
 2026-12-31,1 day ago,UA70,Boeing 767-300,EWR,AMS,PZ9
 2026-12-31,1 day ago,UA701,Boeing 737 MAX 9,IAH,SJU,PZ7
@@ -4003,7 +4007,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-01,19 hours ago,UA1652,Airbus A321,ORD,MCO,PZ4
 2027-01-01,4 days ago,UA1657,Boeing 737-800,ORD,LGA,PZ2
 2027-01-01,2 days ago,UA1658,Airbus A321,ORD,IAH,PZ2
-2027-01-01,7 hours ago,UA1658,Boeing 737 MAX 9,PHX,ORD,PZ5
+2027-01-01,8 hours ago,UA1658,Boeing 737 MAX 9,PHX,ORD,PZ5
 2027-01-01,3 days ago,UA1660,Boeing 737-800,IAH,SJO,PZ9
 2027-01-01,20 hours ago,UA1661,Boeing 737 MAX 9,IAD,PUJ,PZ7
 2027-01-01,14 hours ago,UA1671,Boeing 737 MAX 9,ORD,CUN,PZ9
@@ -4074,7 +4078,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-01,4 days ago,UA2092,Boeing 737 MAX 8,ORD,LGA,PZ1
 2027-01-01,16 hours ago,UA2096,Boeing 737 MAX 9,EWR,DJT,PZ9
 2027-01-01,1 day ago,UA2096,Boeing 737-800,PHX,LAX,PZ2
-2027-01-01,7 hours ago,UA2097,Boeing 737-900,PHX,ORD,PZ4
+2027-01-01,8 hours ago,UA2097,Boeing 737-900,PHX,ORD,PZ4
 2027-01-01,Just now,UA2109,Boeing 737-800,IAH,GDL,PZ9
 2027-01-01,1 day ago,UA2113,Boeing 737 MAX 9,MCO,LAX,PZ3
 2027-01-01,11 hours ago,UA2117,Boeing 737 MAX 9,SFO,DEN,PZ2
@@ -4235,7 +4239,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-01,7 hours ago,UA354,Airbus A321,IAD,DEN,PZ1
 2027-01-01,4 days ago,UA3546,Embraer E175,EWR,GSP,PZ6
 2027-01-01,1 day ago,UA3556,Embraer E175,ORD,STL,PZ3
-2027-01-01,7 hours ago,UA356,Boeing 737-900,PHX,ORD,PZ3
+2027-01-01,8 hours ago,UA356,Boeing 737-900,PHX,ORD,PZ3
 2027-01-01,16 hours ago,UA3572,Embraer E175,EWR,BNA,PZ6
 2027-01-01,1 hour ago,UA3573,Embraer E175,CMH,EWR,PZ2
 2027-01-01,4 days ago,UA3580,Embraer E175,EWR,GRR,PZ6
@@ -4246,7 +4250,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-01,1 hour ago,UA360,Airbus A321,LAX,DEN,PZ4
 2027-01-01,1 day ago,UA3606,Embraer E175,DTW,EWR,PZ6
 2027-01-01,4 days ago,UA3620,Embraer E175,EWR,GSP,PZ6
-2027-01-01,15 hours ago,UA3634,Embraer E175,ATL,EWR,PZ5
+2027-01-01,16 hours ago,UA3634,Embraer E175,ATL,EWR,PZ5
 2027-01-01,4 days ago,UA3636,Embraer E175,RDU,EWR,PZ3
 2027-01-01,2 hours ago,UA3638,Embraer E175,EWR,CMH,PZ4
 2027-01-01,1 day ago,UA3643,Embraer E175,IAD,BOS,PZ2
@@ -4260,7 +4264,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-01,2 hours ago,UA3671,Embraer E175,ORD,CMH,PZ3
 2027-01-01,Just now,UA3688,Embraer E175,ORD,MSP,PZ5
 2027-01-01,11 hours ago,UA3695,Embraer E175,PIT,ORD,PZ4
-2027-01-01,7 hours ago,UA370,Boeing 737 MAX 9,PHX,ORD,PZ2
+2027-01-01,8 hours ago,UA370,Boeing 737 MAX 9,PHX,ORD,PZ2
 2027-01-01,16 hours ago,UA3701,Embraer E175,EWR,BNA,PZ3
 2027-01-01,1 day ago,UA3704,Embraer E175,IAD,MSP,PZ4
 2027-01-01,18 hours ago,UA3704,Embraer E175,RDU,IAD,PZ3
@@ -5361,7 +5365,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-03,2 days ago,UA3997,Embraer E175,HRL,IAH,PZ6
 2027-01-03,4 days ago,UA4014,Embraer E175,BNA,IAD,PZ4
 2027-01-03,2 days ago,UA4016,Embraer E175,HRL,IAH,PZ5
-2027-01-03,1 hour ago,UA4025,Embraer E175,IAD,CMH,PZ2
+2027-01-03,2 hours ago,UA4025,Embraer E175,IAD,CMH,PZ2
 2027-01-03,2 days ago,UA4026,Embraer E175,IAH,HRL,PZ4
 2027-01-03,2 days ago,UA4037,Embraer E175,DFW,IAH,PZ4
 2027-01-03,18 hours ago,UA404,Boeing 737 MAX 9,SAT,IAH,PZ1
@@ -6645,7 +6649,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-05,2 days ago,UA787,Airbus A321,IAH,ORD,PZ3
 2027-01-05,3 days ago,UA800,Airbus A319,ORD,OKC,PZ3
 2027-01-05,1 hour ago,UA803,Boeing 777,IAD,HND,PZ9
-2027-01-05,Just now,UA805,Boeing 777,SFO,ICN,PZ9
+2027-01-05,1 hour ago,UA805,Boeing 777,SFO,ICN,PZ9
 2027-01-05,2 days ago,UA821,Boeing 787-9,BKK,HKG,PZ7
 2027-01-05,4 days ago,UA825,Boeing 737 MAX 8,NRT,SPN,PZ1
 2027-01-05,5 hours ago,UA829,Boeing 787-9,SFO,SYD,PZ9
@@ -6656,7 +6660,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-05,13 hours ago,UA861,Boeing 767-400,IAD,GRU,PZ9
 2027-01-05,5 hours ago,UA863,Boeing 787-9,SFO,SYD,PZ9
 2027-01-05,9 hours ago,UA875,Boeing 777,SFO,HND,PZ9
-2027-01-05,Just now,UA893,Boeing 777,SFO,ICN,PZ9
+2027-01-05,1 hour ago,UA893,Boeing 777,SFO,ICN,PZ9
 2027-01-05,1 day ago,UA909,Boeing 767-300,ORD,AMS,PZ9
 2027-01-05,6 hours ago,UA915,Boeing 777,IAD,CDG,PZ9
 2027-01-05,1 day ago,UA918,Boeing 777,IAD,LHR,PZ9
@@ -7714,7 +7718,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-07,2 hours ago,UA509,Boeing 737 MAX 9,DEN,BWI,PZ1
 2027-01-07,18 hours ago,UA513,Boeing 737-800,SYR,DEN,PZ2
 2027-01-07,1 day ago,UA514,Boeing 737-900,CID,DEN,PZ7
-2027-01-07,1 hour ago,UA518,Boeing 737 MAX 9,CMH,IAH,PZ3
+2027-01-07,2 hours ago,UA518,Boeing 737 MAX 9,CMH,IAH,PZ3
 2027-01-07,3 days ago,UA519,Boeing 737-800,SAN,DEN,PZ3
 2027-01-07,4 days ago,UA520,Boeing 737-800,RNO,LAX,PZ5
 2027-01-07,4 days ago,UA5217,Embraer E175,GEG,SFO,PZ5
@@ -8494,7 +8498,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-09,2 days ago,UA1093,Boeing 737-900,LAX,BWI,PZ4
 2027-01-09,1 day ago,UA1110,Boeing 737-800,DEN,GJT,PZ4
 2027-01-09,11 hours ago,UA1139,Boeing 737-800,ORD,PIT,PZ5
-2027-01-09,7 hours ago,UA115,Boeing 787-9,SFO,PPT,PZ7
+2027-01-09,8 hours ago,UA115,Boeing 787-9,SFO,PPT,PZ7
 2027-01-09,3 hours ago,UA1174,Boeing 737 MAX 9,SFO,LAX,PZ7
 2027-01-09,4 hours ago,UA1178,Airbus A321,ORD,FLL,PZ4
 2027-01-09,2 days ago,UA1190,Boeing 737 MAX 9,EWR,MCO,PZ3
@@ -10113,7 +10117,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-12,9 hours ago,UA123,Boeing 777,LHR,EWR,PZ9
 2027-01-12,2 days ago,UA1245,Boeing 737 MAX 8,DTW,EWR,PZ5
 2027-01-12,4 days ago,UA1285,Boeing 737-800,HDN,DEN,PZ3
-2027-01-12,20 hours ago,UA1300,Boeing 737-900,SFO,PHX,PZ1
+2027-01-12,21 hours ago,UA1300,Boeing 737-900,SFO,PHX,PZ1
 2027-01-12,1 day ago,UA1302,Boeing 737-800,SAN,SFO,PZ8
 2027-01-12,2 days ago,UA1307,Boeing 737-900,BOS,EWR,PZ9
 2027-01-12,4 days ago,UA1325,Airbus A319,DCA,ORD,PZ1
@@ -10214,7 +10218,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-12,1 day ago,UA2322,Boeing 737 MAX 9,SAN,SFO,PZ5
 2027-01-12,18 hours ago,UA2344,Airbus A319,IAD,RDU,PZ1
 2027-01-12,4 days ago,UA2359,Boeing 737-700,EWR,RDU,PZ1
-2027-01-12,20 hours ago,UA2374,Boeing 737 MAX 8,SFO,PHX,PZ1
+2027-01-12,21 hours ago,UA2374,Boeing 737 MAX 8,SFO,PHX,PZ1
 2027-01-12,4 days ago,UA2383,Boeing 737-800,IAH,MFE,PZ1
 2027-01-12,2 days ago,UA2389,Airbus A319,ORD,CLE,PZ3
 2027-01-12,4 days ago,UA2390,Airbus A320,SFO,RDM,PZ4
@@ -10611,7 +10615,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-12,4 hours ago,UA934,Boeing 767-300,EWR,LHR,PZ5
 2027-01-12,1 day ago,UA938,Boeing 767-300,ORD,LHR,PZ9
 2027-01-12,2 days ago,UA959,Boeing 767-300,LHR,ORD,PZ7
-2027-01-12,16 hours ago,UA981,Boeing 767-300,DUB,ORD,PZ9
+2027-01-12,17 hours ago,UA981,Boeing 767-300,DUB,ORD,PZ9
 2027-01-12,1 day ago,UA988,Boeing 777-300ER,FRA,IAD,PZ9
 2027-01-12,1 day ago,UA989,Boeing 777-300ER,IAD,FRA,PZ9
 2027-01-12,3 days ago,UA995,Boeing 787-10,BRU,EWR,PZ3
@@ -10635,7 +10639,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-13,1 hour ago,UA1279,Airbus A321,PHX,DEN,PZ6
 2027-01-13,18 hours ago,UA1282,Boeing 737-800,SAT,IAH,PZ4
 2027-01-13,1 day ago,UA1291,Boeing 737-800,LAS,DEN,PZ7
-2027-01-13,20 hours ago,UA1300,Boeing 737-900,SFO,PHX,PZ1
+2027-01-13,21 hours ago,UA1300,Boeing 737-900,SFO,PHX,PZ1
 2027-01-13,1 day ago,UA1304,Boeing 737-800,ORD,SAT,PZ8
 2027-01-13,2 days ago,UA1307,Boeing 737 MAX 8,BOS,EWR,PZ1
 2027-01-13,1 day ago,UA1317,Boeing 737 MAX 8,IAD,MIA,PZ1
@@ -11100,9 +11104,9 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-14,19 hours ago,UA1397,Boeing 737 MAX 9,IAH,EWR,PZ1
 2027-01-14,1 hour ago,UA1445,Boeing 737-900,IAD,CMH,PZ3
 2027-01-14,2 days ago,UA1453,Airbus A320,BUR,SFO,PZ1
-2027-01-14,13 hours ago,UA147,Boeing 767-300,LHR,EWR,PZ9
+2027-01-14,14 hours ago,UA147,Boeing 767-300,LHR,EWR,PZ9
 2027-01-14,2 hours ago,UA1492,Boeing 737-800,ORD,CMH,PZ7
-2027-01-14,13 hours ago,UA15,Boeing 767-300,LHR,EWR,PZ9
+2027-01-14,14 hours ago,UA15,Boeing 767-300,LHR,EWR,PZ9
 2027-01-14,2 days ago,UA1502,Boeing 737-800,SLC,ORD,PZ3
 2027-01-14,3 days ago,UA153,Boeing 787-9,SGN,HKG,PZ9
 2027-01-14,1 hour ago,UA1555,Boeing 737-900,PHX,DEN,PZ3
@@ -11144,7 +11148,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-14,4 days ago,UA2249,Boeing 737-700,MFE,IAH,PZ1
 2027-01-14,18 hours ago,UA2250,Airbus A320,IAH,SAT,PZ5
 2027-01-14,1 hour ago,UA2272,Airbus A321,PHX,DEN,PZ4
-2027-01-14,21 hours ago,UA2288,Boeing 737 MAX 9,EWR,TPA,PZ4
+2027-01-14,22 hours ago,UA2288,Boeing 737 MAX 9,EWR,TPA,PZ4
 2027-01-14,1 day ago,UA2304,Boeing 737-800,ORD,TVC,PZ2
 2027-01-14,1 hour ago,UA231,Boeing 737-800,DEN,CMH,PZ4
 2027-01-14,4 days ago,UA233,Boeing 737 MAX 8,ORD,BNA,PZ3
@@ -11165,7 +11169,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-14,18 hours ago,UA2621,Boeing 737-900,SAT,IAH,PZ8
 2027-01-14,9 hours ago,UA2650,Boeing 737-800,ORD,LGA,PZ1
 2027-01-14,1 day ago,UA2677,Airbus A319,DCA,ORD,PZ1
-2027-01-14,21 hours ago,UA274,Boeing 737 MAX 9,EWR,TPA,PZ3
+2027-01-14,22 hours ago,UA274,Boeing 737 MAX 9,EWR,TPA,PZ3
 2027-01-14,4 days ago,UA2801,Boeing 737-800,MRY,LAX,PZ2
 2027-01-14,3 days ago,UA2850,Boeing 737 MAX 8,SFO,ONT,PZ3
 2027-01-14,1 day ago,UA31,Boeing 777,MUC,EWR,PZ9
@@ -11429,7 +11433,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-14,3 days ago,UA800,Airbus A319,ORD,OKC,PZ3
 2027-01-14,9 hours ago,UA830,Boeing 787-9,SYD,SFO,PZ3
 2027-01-14,9 hours ago,UA870,Boeing 787-9,SYD,SFO,PZ5
-2027-01-14,13 hours ago,UA905,Boeing 767-300,LHR,EWR,PZ9
+2027-01-14,14 hours ago,UA905,Boeing 767-300,LHR,EWR,PZ9
 2027-01-14,1 day ago,UA906,Boeing 787-10,FRA,ORD,PZ9
 2027-01-14,1 day ago,UA908,Boeing 767-300,AMS,ORD,PZ9
 2027-01-14,1 day ago,UA914,Boeing 777,CDG,IAD,PZ9
@@ -13457,7 +13461,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-21,3 days ago,UA4559,Bombardier CRJ550,SCE,ORD,PZ3
 2027-01-21,2 days ago,UA4565,Bombardier CRJ550,BTR,IAH,PZ3
 2027-01-21,2 days ago,UA4579,Bombardier CRJ550,BTR,IAH,PZ1
-2027-01-21,21 hours ago,UA4590,Bombardier CRJ550,HSV,IAH,PZ1
+2027-01-21,22 hours ago,UA4590,Bombardier CRJ550,HSV,IAH,PZ1
 2027-01-21,1 hour ago,UA4655,Embraer E175,CMH,ORD,PZ1
 2027-01-21,1 day ago,UA4666,Bombardier CRJ550,CPR,DEN,PZ2
 2027-01-21,1 day ago,UA4669,Bombardier CRJ550,DLH,ORD,PZ3
@@ -13931,7 +13935,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-23,1 day ago,UA1942,Boeing 737 MAX 8,DEN,AUS,PZ2
 2027-01-23,3 days ago,UA1949,Boeing 737 MAX 9,IAH,DFW,PZ1
 2027-01-23,Just now,UA1992,Boeing 737-900,EWR,TPA,PZ1
-2027-01-23,20 hours ago,UA2019,Boeing 737-900,SFO,PHX,PZ2
+2027-01-23,21 hours ago,UA2019,Boeing 737-900,SFO,PHX,PZ2
 2027-01-23,3 days ago,UA2034,Boeing 737 MAX 9,IND,ORD,PZ2
 2027-01-23,4 days ago,UA2043,Boeing 737 MAX 9,IAH,RTB,PZ7
 2027-01-23,19 hours ago,UA2094,Boeing 737 MAX 9,EWR,MSY,PZ2
@@ -14055,7 +14059,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-23,2 days ago,UA4501,Bombardier CRJ550,IAH,CRP,PZ2
 2027-01-23,3 days ago,UA4504,Bombardier CRJ550,SCE,ORD,PZ2
 2027-01-23,21 hours ago,UA4505,Bombardier CRJ550,ORD,HSV,PZ2
-2027-01-23,20 hours ago,UA451,Boeing 737-800,SFO,PHX,PZ1
+2027-01-23,21 hours ago,UA451,Boeing 737-800,SFO,PHX,PZ1
 2027-01-23,2 days ago,UA4512,Bombardier CRJ550,IAH,CRP,PZ2
 2027-01-23,2 days ago,UA4532,Bombardier CRJ550,IAH,BTR,PZ1
 2027-01-23,2 days ago,UA4537,Bombardier CRJ550,XNA,IAH,PZ2
@@ -14221,7 +14225,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-24,2 days ago,UA1448,Airbus A319,OMA,ORD,PZ2
 2027-01-24,4 days ago,UA1461,Boeing 737 MAX 9,IAH,SAL,PZ8
 2027-01-24,2 hours ago,UA1492,Boeing 737-800,ORD,CMH,PZ3
-2027-01-24,3 hours ago,UA152,Boeing 787-9,HKG,SGN,PZ9
+2027-01-24,4 hours ago,UA152,Boeing 787-9,HKG,SGN,PZ9
 2027-01-24,22 hours ago,UA1547,Boeing 737-800,PIT,LAX,PZ3
 2027-01-24,4 days ago,UA1578,Airbus A320,SFO,SBA,PZ2
 2027-01-24,4 days ago,UA1591,Boeing 737-800,LAX,MRY,PZ3
@@ -14520,7 +14524,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-25,2 hours ago,UA1492,Boeing 737 MAX 9,ORD,CMH,PZ1
 2027-01-25,8 hours ago,UA15,Boeing 767-300,LHR,EWR,PZ3
 2027-01-25,17 hours ago,UA1517,Airbus A319,DFW,ORD,PZ1
-2027-01-25,3 hours ago,UA152,Boeing 787-9,HKG,SGN,PZ9
+2027-01-25,4 hours ago,UA152,Boeing 787-9,HKG,SGN,PZ9
 2027-01-25,4 days ago,UA1536,Airbus A319,RDU,EWR,PZ1
 2027-01-25,4 days ago,UA1544,Airbus A319,SFO,SBP,PZ1
 2027-01-25,2 days ago,UA155,Boeing 737 MAX 8,MAJ,HNL,PZ2
@@ -18226,7 +18230,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-05,3 days ago,UA1949,Boeing 737 MAX 9,IAH,DFW,PZ2
 2027-02-05,2 days ago,UA1962,Boeing 737-800,LAX,FLL,PZ3
 2027-02-05,1 day ago,UA1969,Boeing 737-700,EWR,CLE,PZ2
-2027-02-05,1 day ago,UA1982,Boeing 737-900,FLL,CLE,PZ2
+2027-02-05,2 days ago,UA1982,Boeing 737-900,FLL,CLE,PZ2
 2027-02-05,2 days ago,UA2036,Boeing 737 MAX 9,SJU,EWR,PZ2
 2027-02-05,1 day ago,UA2048,Boeing 737-800,YVR,ORD,PZ2
 2027-02-05,2 days ago,UA2060,Boeing 737-900,BOS,EWR,PZ5
@@ -18509,7 +18513,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-06,1 day ago,UA2004,Boeing 737 MAX 8,SFO,ATL,PZ2
 2027-02-06,3 days ago,UA2009,Boeing 737-900,LAS,IAH,PZ1
 2027-02-06,2 hours ago,UA2012,Boeing 737-800,BWI,DEN,PZ2
-2027-02-06,20 hours ago,UA2019,Boeing 737-900,SFO,PHX,PZ2
+2027-02-06,21 hours ago,UA2019,Boeing 737-900,SFO,PHX,PZ2
 2027-02-06,3 days ago,UA2034,Boeing 737 MAX 8,IND,ORD,PZ1
 2027-02-06,2 days ago,UA2046,Boeing 737-800,IAH,LGA,PZ1
 2027-02-06,1 day ago,UA2048,Boeing 737-800,YVR,ORD,PZ8
@@ -19390,7 +19394,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-09,1 hour ago,UA3603,Embraer E175,CMH,EWR,PZ1
 2027-02-09,2 hours ago,UA3614,Embraer E175,ORD,CMH,PZ2
 2027-02-09,1 day ago,UA3635,Embraer E175,ORD,TVC,PZ1
-2027-02-09,1 hour ago,UA3656,Embraer E175,IAD,CMH,PZ1
+2027-02-09,2 hours ago,UA3656,Embraer E175,IAD,CMH,PZ1
 2027-02-09,1 hour ago,UA3675,Embraer E175,CMH,EWR,PZ1
 2027-02-09,2 hours ago,UA3692,Embraer E175,EWR,CMH,PZ2
 2027-02-09,4 days ago,UA3698,Embraer E175,BTV,IAD,PZ1
@@ -21025,7 +21029,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-16,3 days ago,UA3597,Embraer E175,ORD,DTW,PZ2
 2027-02-16,1 hour ago,UA3626,Embraer E175,CMH,EWR,PZ2
 2027-02-16,18 hours ago,UA3630,Embraer E175,IAD,RDU,PZ2
-2027-02-16,1 hour ago,UA3656,Embraer E175,IAD,CMH,PZ1
+2027-02-16,2 hours ago,UA3656,Embraer E175,IAD,CMH,PZ1
 2027-02-16,2 hours ago,UA3662,Embraer E175,CMH,IAD,PZ1
 2027-02-16,4 days ago,UA3662,Embraer E175,IAD,PWM,PZ1
 2027-02-16,1 hour ago,UA3675,Embraer E175,CMH,EWR,PZ2
@@ -22960,7 +22964,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-02,4 days ago,UA419,Boeing 737-700,EWR,SRQ,PZ1
 2027-03-02,2 days ago,UA4405,Bombardier CRJ550,IAD,PHL,PZ1
 2027-03-02,2 days ago,UA4410,Bombardier CRJ550,IAD,PHL,PZ1
-2027-03-02,22 hours ago,UA446,Boeing 737-800,EWR,RDU,PZ3
+2027-03-02,23 hours ago,UA446,Boeing 737-800,EWR,RDU,PZ3
 2027-03-02,2 days ago,UA4539,Bombardier CRJ550,IAD,PHL,PZ1
 2027-03-02,4 days ago,UA506,Boeing 737 MAX 9,EWR,SRQ,PZ2
 2027-03-02,Just now,UA5220,Embraer E175,SFO,SMF,PZ1
@@ -22981,7 +22985,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-02,2 days ago,UA729,Boeing 777,LAX,ORD,PZ1
 2027-03-02,3 days ago,UA749,Boeing 767-300,GVA,IAD,PZ2
 2027-03-02,15 hours ago,UA750,Boeing 737 MAX 9,YYC,IAH,PZ9
-2027-03-02,22 hours ago,UA754,Boeing 737 MAX 8,EWR,RDU,PZ3
+2027-03-02,23 hours ago,UA754,Boeing 737 MAX 8,EWR,RDU,PZ3
 2027-03-02,5 hours ago,UA820,Boeing 787-9,HKG,BKK,PZ9
 2027-03-02,1 day ago,UA837,Boeing 737 MAX 8,NRT,KHH,PZ3
 2027-03-02,1 day ago,UA838,Boeing 737 MAX 8,KHH,NRT,PZ1
@@ -23037,7 +23041,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-03,3 days ago,UA4396,Bombardier CRJ550,IAD,HSV,PZ2
 2027-03-03,2 days ago,UA4410,Bombardier CRJ550,IAD,PHL,PZ1
 2027-03-03,2 days ago,UA4411,Bombardier CRJ550,PHL,IAD,PZ1
-2027-03-03,22 hours ago,UA446,Boeing 737-900,EWR,RDU,PZ4
+2027-03-03,23 hours ago,UA446,Boeing 737-900,EWR,RDU,PZ4
 2027-03-03,2 days ago,UA4539,Bombardier CRJ550,IAD,PHL,PZ1
 2027-03-03,3 days ago,UA47,Boeing 777,FRA,IAH,PZ4
 2027-03-03,1 day ago,UA4701,Embraer E175,DCA,ORD,PZ2
@@ -23103,10 +23107,9 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-04,4 days ago,UA5595,Bombardier CRJ550,ORD,FNT,PZ1
 2027-03-04,1 day ago,UA5879,Embraer E175,DEN,SHV,PZ1
 2027-03-04,22 hours ago,UA5905,Embraer E175,MTJ,LAX,PZ1
-2027-03-04,22 hours ago,UA597,Boeing 737-800,EWR,RDU,PZ2
+2027-03-04,23 hours ago,UA597,Boeing 737-800,EWR,RDU,PZ2
 2027-03-04,4 days ago,UA604,Boeing 737-900,MIA,CLE,PZ2
-2027-03-04,4 days ago,UA751,Boeing 737-800,SFO,ONT,PZ2
-2027-03-04,4 days ago,UA796,Airbus A319,SFO,ONT,PZ1
+2027-03-04,Just now,UA751,Boeing 737-800,SFO,ONT,PZ2
 2027-03-04,1 day ago,UA806,Boeing 787-9,ICN,SFO,PZ9
 2027-03-04,2 days ago,UA838,Boeing 737 MAX 8,KHH,NRT,PZ2
 2027-03-04,1 day ago,UA892,Boeing 787-9,ICN,SFO,PZ7
@@ -23265,7 +23268,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-07,6 hours ago,UA3685,Embraer E175,DCA,ORD,PZ1
 2027-03-07,4 days ago,UA392,Boeing 737 MAX 9,EWR,PTY,PZ3
 2027-03-07,14 hours ago,UA4022,Embraer E175,DTW,IAH,PZ1
-2027-03-07,22 hours ago,UA411,Boeing 737-700,EWR,RDU,PZ1
+2027-03-07,23 hours ago,UA411,Boeing 737-700,EWR,RDU,PZ1
 2027-03-07,3 days ago,UA4408,Bombardier CRJ550,DCA,EWR,PZ1
 2027-03-07,21 hours ago,UA4437,Bombardier CRJ550,CHO,EWR,PZ1
 2027-03-07,2 days ago,UA4442,Bombardier CRJ550,IAD,AVP,PZ1
@@ -23286,7 +23289,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-07,6 hours ago,UA5874,Embraer E175,DCA,ORD,PZ1
 2027-03-07,4 days ago,UA5936,Embraer E175,SAT,IAH,PZ1
 2027-03-07,3 days ago,UA5953,Embraer E175,SFO,SNA,PZ1
-2027-03-07,22 hours ago,UA597,Boeing 737-800,EWR,RDU,PZ2
+2027-03-07,23 hours ago,UA597,Boeing 737-800,EWR,RDU,PZ2
 2027-03-07,21 hours ago,UA635,Boeing 737-900,IAD,ORD,PZ1
 2027-03-07,3 days ago,UA667,Boeing 737 MAX 9,ATL,EWR,PZ2
 2027-03-07,3 days ago,UA751,Boeing 737-800,SFO,ONT,PZ2
@@ -23337,7 +23340,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-08,21 hours ago,UA5441,Embraer E175,TUL,IAH,PZ1
 2027-03-08,21 hours ago,UA5460,Embraer E175,TUL,IAH,PZ1
 2027-03-08,3 days ago,UA5463,Embraer E175,SFO,ONT,PZ1
-2027-03-08,22 hours ago,UA551,Boeing 737-800,EWR,RDU,PZ2
+2027-03-08,23 hours ago,UA551,Boeing 737-800,EWR,RDU,PZ2
 2027-03-08,1 day ago,UA5551,Embraer E175,PIT,ORD,PZ1
 2027-03-08,18 hours ago,UA5577,Embraer E175,ONT,SFO,PZ1
 2027-03-08,3 days ago,UA5592,Embraer E175,SFO,ONT,PZ1
@@ -23445,7 +23448,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-09,1 day ago,UA5425,Embraer E175,SLC,ORD,PZ1
 2027-03-09,1 day ago,UA5437,Embraer E175,SLC,SFO,PZ1
 2027-03-09,3 days ago,UA5498,Embraer E175,SFO,BUR,PZ2
-2027-03-09,22 hours ago,UA551,Boeing 737-800,EWR,RDU,PZ3
+2027-03-09,23 hours ago,UA551,Boeing 737-800,EWR,RDU,PZ3
 2027-03-09,1 day ago,UA5548,Embraer E175,LAX,SEA,PZ2
 2027-03-09,2 days ago,UA5582,Embraer E175,ORD,DCA,PZ2
 2027-03-09,4 days ago,UA5595,Bombardier CRJ550,ORD,FNT,PZ2
@@ -23572,7 +23575,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-10,1 day ago,UA5827,Embraer E175,ORD,DCA,PZ2
 2027-03-10,21 hours ago,UA5836,Embraer E175,DCA,ORD,PZ2
 2027-03-10,1 day ago,UA5879,Embraer E175,DEN,SHV,PZ2
-2027-03-10,22 hours ago,UA597,Boeing 737 MAX 9,EWR,RDU,PZ3
+2027-03-10,23 hours ago,UA597,Boeing 737 MAX 9,EWR,RDU,PZ3
 2027-03-10,1 day ago,UA6125,Embraer E175,IAH,ATL,PZ2
 2027-03-10,4 days ago,UA6182,Embraer E175,BJX,IAH,PZ5
 2027-03-10,4 days ago,UA6199,Embraer E175,BJX,IAH,PZ5
@@ -23980,7 +23983,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-18,2 hours ago,UA1046,Boeing 737 MAX 8,IAH,CCS,PZ6
 2027-03-18,1 day ago,UA1144,Boeing 737-800,EWR,MSP,PZ2
 2027-03-18,1 day ago,UA1227,Boeing 737-800,SFO,SEA,PZ1
-2027-03-18,20 hours ago,UA1246,Boeing 737 MAX 9,DEN,CLT,PZ2
+2027-03-18,21 hours ago,UA1246,Boeing 737 MAX 9,DEN,CLT,PZ2
 2027-03-18,4 days ago,UA1384,Boeing 737 MAX 9,LAS,LAX,PZ1
 2027-03-18,21 hours ago,UA1405,Boeing 737-800,IAH,ATL,PZ1
 2027-03-18,1 day ago,UA153,Boeing 787-9,SGN,HKG,PZ9
@@ -24763,7 +24766,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-28,3 days ago,UA738,Boeing 737-900,BOS,IAD,PZ1
 2027-03-28,1 day ago,UA886,Boeing 757-200,IAH,LIM,PZ5
 2027-03-28,3 hours ago,UA918,Boeing 777,IAD,LHR,PZ1
-2027-03-28,1 day ago,UA929,Boeing 767-300,ORD,LHR,PZ2
+2027-03-28,2 days ago,UA929,Boeing 767-300,ORD,LHR,PZ2
 2027-03-28,3 days ago,UA932,Boeing 777,IAD,FRA,PZ4
 2027-03-28,1 day ago,UA946,Boeing 767-300,IAD,AMS,PZ1
 2027-03-28,8 hours ago,UA980,Boeing 767-300,ORD,DUB,PZ7
@@ -24809,12 +24812,12 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-29,5 hours ago,UA4429,Bombardier CRJ550,EWR,BUF,PZ1
 2027-03-29,2 days ago,UA4494,Bombardier CRJ550,SCE,IAD,PZ1
 2027-03-29,2 hours ago,UA450,Boeing 737-800,ORD,YYZ,PZ7
-2027-03-29,22 hours ago,UA4512,Bombardier CRJ550,ORD,LIT,PZ1
+2027-03-29,23 hours ago,UA4512,Bombardier CRJ550,ORD,LIT,PZ1
 2027-03-29,2 hours ago,UA466,Boeing 737-900,ORD,YYZ,PZ9
 2027-03-29,4 days ago,UA4714,Bombardier CRJ550,FNT,ORD,PZ1
 2027-03-29,2 days ago,UA4716,Embraer E175,CMH,ORD,PZ1
 2027-03-29,4 days ago,UA4746,Bombardier CRJ,ORD,FNT,PZ1
-2027-03-29,22 hours ago,UA4749,Embraer E175,ORD,LIT,PZ1
+2027-03-29,23 hours ago,UA4749,Embraer E175,ORD,LIT,PZ1
 2027-03-29,3 days ago,UA4805,Embraer E175,SFO,SLC,PZ1
 2027-03-29,3 days ago,UA499,Boeing 737-800,BNA,IAD,PZ2
 2027-03-29,1 day ago,UA5349,Embraer E175,FAT,SFO,PZ1
@@ -26144,8 +26147,8 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-24,12 hours ago,UA3616,Embraer E175,RDU,EWR,PZ2
 2027-04-24,15 hours ago,UA3635,Embraer E175,IAD,IND,PZ2
 2027-04-24,4 days ago,UA3983,Embraer E175,DFW,IAH,PZ1
-2027-04-24,20 hours ago,UA4053,Embraer E175,OKC,IAH,PZ2
-2027-04-24,20 hours ago,UA4063,Embraer E175,OKC,IAH,PZ2
+2027-04-24,21 hours ago,UA4053,Embraer E175,OKC,IAH,PZ2
+2027-04-24,21 hours ago,UA4063,Embraer E175,OKC,IAH,PZ2
 2027-04-24,1 hour ago,UA4183,Bombardier CRJ550,STL,ORD,PZ1
 2027-04-24,3 days ago,UA4389,Bombardier CRJ550,HSV,IAD,PZ1
 2027-04-24,1 day ago,UA4391,Bombardier CRJ550,FSD,ORD,PZ2
@@ -26164,7 +26167,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-24,1 day ago,UA4629,Embraer E175,AUS,LAX,PZ2
 2027-04-24,15 hours ago,UA466,Boeing 737-900,ORD,YYZ,PZ9
 2027-04-24,4 days ago,UA4714,Bombardier CRJ550,FNT,ORD,PZ2
-2027-04-24,20 hours ago,UA4774,Embraer E175,OKC,IAH,PZ2
+2027-04-24,21 hours ago,UA4774,Embraer E175,OKC,IAH,PZ2
 2027-04-24,1 day ago,UA4809,Bombardier CRJ550,FSD,DEN,PZ2
 2027-04-24,2 days ago,UA511,Boeing 737 MAX 9,MCO,EWR,PZ2
 2027-04-24,1 day ago,UA5214,Bombardier CRJ550,FSD,ORD,PZ2
@@ -26172,7 +26175,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-24,4 days ago,UA5362,Bombardier CRJ,FNT,ORD,PZ1
 2027-04-24,4 days ago,UA5414,Bombardier CRJ550,DSM,ORD,PZ2
 2027-04-24,4 days ago,UA5434,Bombardier CRJ550,DSM,ORD,PZ2
-2027-04-24,20 hours ago,UA5442,Embraer E175,OKC,IAH,PZ2
+2027-04-24,21 hours ago,UA5442,Embraer E175,OKC,IAH,PZ2
 2027-04-24,1 day ago,UA5518,Bombardier CRJ550,FSD,ORD,PZ2
 2027-04-24,1 day ago,UA5701,Embraer E175,FSD,DEN,PZ1
 2027-04-24,1 day ago,UA5848,Embraer E175,FSD,DEN,PZ2
@@ -29181,10 +29184,10 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-09-21,2 days ago,UA2354,Boeing 737 MAX 9,MCO,LAX,PZ2
 2027-09-21,1 day ago,UA2359,Airbus A319,SFO,PDX,PZ2
 2027-09-21,4 days ago,UA3416,Embraer E175,IAD,SBN,PZ2
-2027-09-21,2 hours ago,UA3423,Embraer E175,CVG,EWR,PZ2
+2027-09-21,3 hours ago,UA3423,Embraer E175,CVG,EWR,PZ2
 2027-09-21,19 hours ago,UA3567,Embraer E175,IND,EWR,PZ2
 2027-09-21,19 hours ago,UA3571,Embraer E175,IND,EWR,PZ2
-2027-09-21,2 hours ago,UA3627,Embraer E175,CVG,EWR,PZ2
+2027-09-21,3 hours ago,UA3627,Embraer E175,CVG,EWR,PZ2
 2027-09-21,19 hours ago,UA3685,Embraer E175,IND,EWR,PZ2
 2027-09-21,2 days ago,UA4015,Embraer E175,IAD,PHL,PZ1
 2027-09-21,19 hours ago,UA447,Boeing 737-900,ORD,EWR,PZ1
@@ -29538,7 +29541,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-26,4 days ago,UA1061,Boeing 737-800,PDX,IAH,PN3
 2026-12-26,23 hours ago,UA1064,Boeing 737 MAX 8,MEX,EWR,PN2
 2026-12-26,8 hours ago,UA1083,Boeing 737-800,YVR,SFO,PN1
-2026-12-26,23 hours ago,UA109,Boeing 787-8,MUC,IAD,PN2
+2026-12-26,1 day ago,UA109,Boeing 787-8,MUC,IAD,PN2
 2026-12-26,1 day ago,UA1105,Boeing 737 MAX 9,MCO,EWR,PN9
 2026-12-26,4 days ago,UA1108,Boeing 737-800,DEN,MSN,PN5
 2026-12-26,8 hours ago,UA1125,Boeing 737 MAX 9,ORD,SMF,PN1
@@ -29612,6 +29615,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-26,11 hours ago,UA1472,Boeing 737 MAX 9,SDQ,EWR,PN9
 2026-12-26,11 hours ago,UA1473,Boeing 737-900,SDQ,EWR,PN3
 2026-12-26,14 hours ago,UA1484,Boeing 737 MAX 8,LAX,CLE,PN5
+2026-12-26,Just now,UA1488,Boeing 737-900,LAS,IAH,PN1
 2026-12-26,7 hours ago,UA1492,Boeing 737-800,DJT,ORD,PN2
 2026-12-26,2 hours ago,UA1492,Boeing 737-700w,ORD,CMH,PN2
 2026-12-26,4 days ago,UA1495,Airbus A321,RSW,ORD,PN2
@@ -29638,6 +29642,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-26,1 day ago,UA1611,Boeing 737 MAX 9,EWR,CLE,PN3
 2026-12-26,1 day ago,UA1613,Boeing 737 MAX 8,LAX,SMF,PN1
 2026-12-26,7 hours ago,UA1616,Boeing 737-800,DJT,ORD,PN1
+2026-12-26,Just now,UA1627,Boeing 737-900,LAS,IAH,PN2
 2026-12-26,1 day ago,UA1631,Boeing 737 MAX 9,LAX,SMF,PN2
 2026-12-26,4 days ago,UA1633,Boeing 737 MAX 8,GUA,IAH,PN3
 2026-12-26,4 days ago,UA1635,Boeing 737-900,RSW,ORD,PN2
@@ -29798,6 +29803,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-26,8 hours ago,UA2445,Boeing 757-200,EWR,LAX,PN2
 2026-12-26,2 hours ago,UA2445,Boeing 737 MAX 8,LAX,TPA,PN2
 2026-12-26,2 days ago,UA2447,Boeing 737 MAX 8,DEN,PHL,PN8
+2026-12-26,Just now,UA2449,Boeing 737-900,LAS,IAH,PN5
 2026-12-26,11 hours ago,UA2450,Boeing 737 MAX 9,SAP,EWR,PN1
 2026-12-26,2 days ago,UA2455,Boeing 737-900,RSW,EWR,PN9
 2026-12-26,2 days ago,UA2456,Airbus A321,IAH,ORD,PN6
@@ -30277,7 +30283,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-26,1 hour ago,UA721,Boeing 737 MAX 9,BOS,IAD,PN3
 2026-12-26,2 days ago,UA727,Boeing 737 MAX 9,PTY,EWR,PN9
 2026-12-26,9 hours ago,UA733,Airbus A321,ORD,LAS,PN1
-2026-12-26,18 hours ago,UA739,Boeing 737-900,IAD,LAS,PN2
+2026-12-26,19 hours ago,UA739,Boeing 737-900,IAD,LAS,PN2
 2026-12-26,8 hours ago,UA755,Boeing 737-900,SFO,IAD,PN1
 2026-12-26,4 days ago,UA76,Boeing 737 MAX 8,SPN,GUM,PN9
 2026-12-26,1 hour ago,UA771,Boeing 787-9,LAX,PEK,PN8
@@ -30424,7 +30430,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-27,4 days ago,UA1613,Boeing 737 MAX 8,LAX,SMF,PN8
 2026-12-27,4 hours ago,UA1614,Boeing 737 MAX 9,PUJ,IAD,PN2
 2026-12-27,12 hours ago,UA1620,Boeing 737-800,LAX,CLE,PN2
-2026-12-27,10 hours ago,UA1621,Boeing 737 MAX 9,MCO,SFO,PN3
+2026-12-27,11 hours ago,UA1621,Boeing 737 MAX 9,MCO,SFO,PN3
 2026-12-27,4 days ago,UA1631,Boeing 737 MAX 9,LAX,SMF,PN6
 2026-12-27,4 days ago,UA1633,Boeing 737 MAX 8,GUA,IAH,PN5
 2026-12-27,15 hours ago,UA1637,Boeing 737 MAX 9,PHX,DEN,PN3
@@ -30563,7 +30569,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-27,2 days ago,UA2691,Boeing 737-900,EWR,BOS,PN2
 2026-12-27,1 hour ago,UA27,Boeing 787-9,DEN,LHR,PN1
 2026-12-27,3 days ago,UA270,Boeing 737 MAX 8,TPA,SFO,PN1
-2026-12-27,1 day ago,UA2725,Boeing 737 MAX 8,FLL,CLE,PN5
+2026-12-27,2 days ago,UA2725,Boeing 737 MAX 8,FLL,CLE,PN5
 2026-12-27,1 day ago,UA2729,Airbus A321,IAH,ORD,PN1
 2026-12-27,12 hours ago,UA2739,Boeing 737 MAX 8,IAD,ATL,PN1
 2026-12-27,10 hours ago,UA274,Boeing 737 MAX 9,EWR,TPA,PN2
@@ -30713,12 +30719,13 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-27,4 days ago,UA4435,Bombardier CRJ550,ORD,STL,PN3
 2026-12-27,4 days ago,UA4437,Bombardier CRJ550,ORD,STL,PN6
 2026-12-27,2 days ago,UA444,Boeing 737 MAX 8,IAD,BDL,PN8
+2026-12-27,Just now,UA4469,Bombardier CRJ550,EWR,CVG,PN3
 2026-12-27,2 days ago,UA4477,Bombardier CRJ550,IAH,LFT,PN4
 2026-12-27,2 days ago,UA4477,Bombardier CRJ550,XNA,IAH,PN1
 2026-12-27,12 hours ago,UA4485,Bombardier CRJ550,EWR,DCA,PN1
 2026-12-27,1 day ago,UA450,Boeing 737-800,DEN,AUS,PN2
 2026-12-27,1 day ago,UA4508,Bombardier CRJ550,GSO,EWR,PN4
-2026-12-27,20 hours ago,UA451,Boeing 737 MAX 8,SFO,PHX,PN6
+2026-12-27,21 hours ago,UA451,Boeing 737 MAX 8,SFO,PHX,PN6
 2026-12-27,4 days ago,UA4518,Bombardier CRJ550,ORD,STL,PN3
 2026-12-27,4 days ago,UA4526,Bombardier CRJ550,EWR,GSP,PN5
 2026-12-27,14 hours ago,UA4535,Bombardier CRJ550,TUL,ORD,PN3
@@ -31310,7 +31317,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-28,8 hours ago,UA274,Boeing 737 MAX 9,EWR,TPA,PN4
 2026-12-28,10 hours ago,UA2743,Boeing 757-200,LAX,EWR,PN4
 2026-12-28,2 days ago,UA2744,Airbus A320,MSY,IAH,PN2
-2026-12-28,18 hours ago,UA2745,Boeing 737-800,GRR,DEN,PN2
+2026-12-28,19 hours ago,UA2745,Boeing 737-800,GRR,DEN,PN2
 2026-12-28,4 days ago,UA275,Boeing 737 MAX 8,IAH,GUA,PN9
 2026-12-28,3 days ago,UA2752,Boeing 737-800,CVG,ORD,PN2
 2026-12-28,18 hours ago,UA2753,Boeing 737-900,EWR,ORD,PN3
@@ -31428,7 +31435,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-28,2 days ago,UA3635,Embraer E175,ORD,MCI,PN6
 2026-12-28,19 hours ago,UA3643,Embraer E175,IAD,BOS,PN2
 2026-12-28,4 hours ago,UA3644,Embraer E175,BOS,IAD,PN2
-2026-12-28,1 hour ago,UA3646,Embraer E175,IAD,CMH,PN6
+2026-12-28,2 hours ago,UA3646,Embraer E175,IAD,CMH,PN6
 2026-12-28,19 hours ago,UA3647,Embraer E175,IAD,BOS,PN1
 2026-12-28,2 days ago,UA3656,Embraer E175,DTW,IAD,PN4
 2026-12-28,4 hours ago,UA3679,Embraer E175,PIT,IAD,PN3
@@ -31456,7 +31463,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-28,2 days ago,UA4016,Embraer E175,HRL,IAH,PN8
 2026-12-28,1 day ago,UA4016,Embraer E175,IAH,ATL,PN3
 2026-12-28,2 days ago,UA4019,Embraer E175,IAH,HRL,PN6
-2026-12-28,1 hour ago,UA4025,Embraer E175,IAD,CMH,PN2
+2026-12-28,2 hours ago,UA4025,Embraer E175,IAD,CMH,PN2
 2026-12-28,2 days ago,UA4026,Embraer E175,IAH,HRL,PN9
 2026-12-28,4 days ago,UA4037,Embraer E175,DFW,IAH,PN3
 2026-12-28,15 hours ago,UA4038,Embraer E175,LGA,IAD,PN1
@@ -31539,7 +31546,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-28,22 hours ago,UA4528,Bombardier CRJ550,HSV,IAH,PN7
 2026-12-28,2 days ago,UA4535,Bombardier CRJ550,ORD,CVG,PN1
 2026-12-28,3 days ago,UA4553,Bombardier CRJ550,GSP,EWR,PN7
-2026-12-28,1 hour ago,UA4559,Bombardier CRJ550,IAD,CMH,PN1
+2026-12-28,2 hours ago,UA4559,Bombardier CRJ550,IAD,CMH,PN1
 2026-12-28,3 days ago,UA4571,Bombardier CRJ550,STL,ORD,PN1
 2026-12-28,22 hours ago,UA4573,Bombardier CRJ550,IAH,HSV,PN4
 2026-12-28,4 hours ago,UA4577,Bombardier CRJ550,PHL,IAD,PN3
@@ -31879,7 +31886,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-29,1 day ago,UA1076,Airbus A321,FLL,DEN,PN3
 2026-12-29,2 days ago,UA1077,Airbus A319,ORD,DCA,PN4
 2026-12-29,21 hours ago,UA1112,Boeing 737 MAX 9,SFO,TPA,PN8
-2026-12-29,18 hours ago,UA1113,Boeing 737-700,GRR,ORD,PN4
+2026-12-29,19 hours ago,UA1113,Boeing 737-700,GRR,ORD,PN4
 2026-12-29,1 day ago,UA1117,Boeing 737 MAX 9,PHL,ORD,PN8
 2026-12-29,2 days ago,UA1124,Airbus A321,ORD,LAX,PN1
 2026-12-29,3 days ago,UA1125,Airbus A320,IND,ORD,PN2
@@ -32272,7 +32279,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-29,2 days ago,UA2829,Boeing 737-900,FLL,EWR,PN4
 2026-12-29,2 days ago,UA2830,Airbus A319,IAH,DFW,PN4
 2026-12-29,4 hours ago,UA2833,Boeing 737-900,ORD,IAH,PN1
-2026-12-29,18 hours ago,UA2838,Boeing 737-800,GRR,DEN,PN4
+2026-12-29,19 hours ago,UA2838,Boeing 737-800,GRR,DEN,PN4
 2026-12-29,22 hours ago,UA2841,Airbus A319,MSY,EWR,PN5
 2026-12-29,12 hours ago,UA285,Boeing 787-9,EWR,ICN,PN7
 2026-12-29,17 hours ago,UA2852,Boeing 737-900,MIA,DEN,PN8
@@ -32292,7 +32299,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-29,3 hours ago,UA32,Boeing 787-9,LAX,NRT,PN9
 2026-12-29,Just now,UA325,Boeing 737 MAX 8,MCO,LAX,PN1
 2026-12-29,1 day ago,UA329,Boeing 737 MAX 9,ORD,DEN,PN4
-2026-12-29,5 hours ago,UA33,Boeing 787-9,NRT,LAX,PN9
+2026-12-29,6 hours ago,UA33,Boeing 787-9,NRT,LAX,PN9
 2026-12-29,9 hours ago,UA331,Airbus A320,ORD,BWI,PN4
 2026-12-29,Just now,UA332,Airbus A319,IAH,GDL,PN2
 2026-12-29,14 hours ago,UA333,Boeing 737-800,DEN,ELP,PN4
@@ -32605,7 +32612,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-29,2 days ago,UA5270,Bombardier CRJ550,MCI,ORD,PN4
 2026-12-29,4 days ago,UA5274,Embraer E175,ASE,IAH,PN3
 2026-12-29,4 days ago,UA5275,Bombardier CRJ550,ORD,DLH,PN4
-2026-12-29,18 hours ago,UA5281,Bombardier CRJ550,GRR,ORD,PN9
+2026-12-29,19 hours ago,UA5281,Bombardier CRJ550,GRR,ORD,PN9
 2026-12-29,2 hours ago,UA5288,Bombardier CRJ550,ORD,CMH,PN8
 2026-12-29,1 day ago,UA529,Airbus A321,DEN,ORD,PN6
 2026-12-29,17 hours ago,UA5291,Bombardier CRJ550,COS,DEN,PN1
@@ -32638,7 +32645,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-29,3 days ago,UA5431,Bombardier CRJ550,LNK,DEN,PN5
 2026-12-29,3 days ago,UA5439,Embraer E175,TUL,ORD,PN1
 2026-12-29,2 days ago,UA5441,Embraer E175,DEN,PSC,PN7
-2026-12-29,18 hours ago,UA5443,Bombardier CRJ550,GRR,ORD,PN5
+2026-12-29,19 hours ago,UA5443,Bombardier CRJ550,GRR,ORD,PN5
 2026-12-29,4 days ago,UA5444,Embraer E175,DEN,ASE,PN4
 2026-12-29,6 hours ago,UA545,Boeing 737 MAX 9,RSW,EWR,PN8
 2026-12-29,2 days ago,UA5453,Embraer E175,IAH,LFT,PN7
@@ -32703,7 +32710,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-29,4 days ago,UA5775,Embraer E175,DEN,ASE,PN1
 2026-12-29,4 days ago,UA5778,Embraer E175,ASE,DEN,PN7
 2026-12-29,4 days ago,UA5779,Embraer E175,DEN,ASE,PN2
-2026-12-29,18 hours ago,UA5788,Bombardier CRJ550,GRR,ORD,PN5
+2026-12-29,19 hours ago,UA5788,Bombardier CRJ550,GRR,ORD,PN5
 2026-12-29,4 days ago,UA579,Boeing 737 MAX 9,SJD,IAH,PN8
 2026-12-29,4 days ago,UA5795,Embraer E175,ORD,TUL,PN5
 2026-12-29,1 day ago,UA5798,Embraer E175,DSM,ORD,PN4
@@ -32760,7 +32767,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-29,Just now,UA6,Boeing 787-9,NRT,IAH,PN7
 2026-12-29,2 hours ago,UA6005,Bombardier CRJ550,CLE,ORD,PN5
 2026-12-29,16 hours ago,UA6006,Embraer E175,TUS,SFO,PN4
-2026-12-29,18 hours ago,UA6013,Embraer E175,GRR,IAH,PN5
+2026-12-29,19 hours ago,UA6013,Embraer E175,GRR,IAH,PN5
 2026-12-29,2 days ago,UA6016,Embraer E175,PNS,ORD,PN5
 2026-12-29,4 days ago,UA6018,Embraer E175,MRY,LAX,PN4
 2026-12-29,1 hour ago,UA6021,Bombardier CRJ550,CMH,ORD,PN6
@@ -32806,7 +32813,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-29,9 hours ago,UA643,Boeing 737 MAX 8,LAS,SFO,PN3
 2026-12-29,2 hours ago,UA648,Boeing 757-200,EWR,SFO,PN8
 2026-12-29,2 days ago,UA651,Boeing 737-900,FLL,ORD,PN9
-2026-12-29,18 hours ago,UA661,Boeing 737-900,GRR,ORD,PN8
+2026-12-29,19 hours ago,UA661,Boeing 737-900,GRR,ORD,PN8
 2026-12-29,2 hours ago,UA675,Airbus A321,DEN,BWI,PN4
 2026-12-29,9 hours ago,UA675,Boeing 737-900,ORD,BWI,PN8
 2026-12-29,1 day ago,UA677,Boeing 737-800,SEA,SFO,PN1
@@ -32890,7 +32897,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-30,1 day ago,UA1110,Boeing 737-800,DEN,GJT,PN7
 2026-12-30,21 hours ago,UA1112,Boeing 737 MAX 9,SFO,TPA,PN9
 2026-12-30,1 hour ago,UA1114,Boeing 737 MAX 9,IAH,CUN,PN5
-2026-12-30,Just now,UA1124,Airbus A321,ORD,LAX,PN8
+2026-12-30,1 hour ago,UA1124,Airbus A321,ORD,LAX,PN8
 2026-12-30,7 hours ago,UA1128,Boeing 737-800,DJT,ORD,PN9
 2026-12-30,19 hours ago,UA1128,Boeing 737-900,ORD,IAD,PN6
 2026-12-30,4 days ago,UA1130,Boeing 737 MAX 9,SAL,IAH,PN2
@@ -33031,7 +33038,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-30,8 hours ago,UA1855,Boeing 757-200,LAX,EWR,PN4
 2026-12-30,19 hours ago,UA1857,Airbus A321,ORD,MCO,PN6
 2026-12-30,4 days ago,UA1859,Boeing 737-700,PIT,IAH,PN2
-2026-12-30,2 hours ago,UA1862,Boeing 737 MAX 9,ORD,PUJ,PN3
+2026-12-30,3 hours ago,UA1862,Boeing 737 MAX 9,ORD,PUJ,PN3
 2026-12-30,13 hours ago,UA1864,Boeing 737 MAX 9,MIA,EWR,PN9
 2026-12-30,19 hours ago,UA1870,Boeing 737 MAX 8,ORD,IAD,PN5
 2026-12-30,13 hours ago,UA1875,Boeing 737 MAX 8,MIA,EWR,PN4
@@ -33275,7 +33282,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-30,1 day ago,UA2865,Airbus A319,SBA,DEN,PN3
 2026-12-30,9 hours ago,UA29,Boeing 787-9,SFO,SIN,PN9
 2026-12-30,4 days ago,UA295,Airbus A320,DEN,GEG,PN1
-2026-12-30,Just now,UA297,Airbus A321,ORD,LAX,PN1
+2026-12-30,1 hour ago,UA297,Airbus A321,ORD,LAX,PN1
 2026-12-30,8 hours ago,UA299,Boeing 737-900,ATL,EWR,PN2
 2026-12-30,14 hours ago,UA301,Airbus A321,SFO,DEN,PN9
 2026-12-30,20 hours ago,UA307,Boeing 737-800,MSP,ORD,PN4
@@ -33819,7 +33826,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-30,6 hours ago,UA915,Boeing 777,IAD,CDG,PN9
 2026-12-30,1 day ago,UA918,Boeing 777,IAD,LHR,PN9
 2026-12-30,1 day ago,UA920,Boeing 767-300,ORD,LHR,PN9
-2026-12-30,10 hours ago,UA923,Boeing 787-9,LAX,LHR,PN9
+2026-12-30,11 hours ago,UA923,Boeing 787-9,LAX,LHR,PN9
 2026-12-30,1 day ago,UA924,Boeing 767-400,IAD,LHR,PN9
 2026-12-30,10 hours ago,UA926,Boeing 777,SFO,FRA,PN9
 2026-12-30,1 day ago,UA929,Boeing 767-300,ORD,LHR,PN9
@@ -33895,7 +33902,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,3 days ago,UA1203,Boeing 737 MAX 9,IAD,AUA,PN3
 2026-12-31,Just now,UA1205,Boeing 737 MAX 9,EWR,FLL,PN7
 2026-12-31,8 hours ago,UA1205,Boeing 777,SFO,EWR,PN9
-2026-12-31,18 hours ago,UA1207,Boeing 737-900,LAX,ORD,PN7
+2026-12-31,19 hours ago,UA1207,Boeing 737-900,LAX,ORD,PN7
 2026-12-31,17 hours ago,UA1209,Boeing 737-900,IAH,MCO,PN9
 2026-12-31,2 days ago,UA1213,Boeing 737-900,EWR,MCO,PN6
 2026-12-31,2 days ago,UA1214,Boeing 737-700,IAH,QRO,PN9
@@ -34035,7 +34042,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,19 hours ago,UA1586,Boeing 737-900,IAH,DJT,PN9
 2026-12-31,2 hours ago,UA1587,Airbus A321,IAD,DEN,PN1
 2026-12-31,1 day ago,UA1593,Boeing 737-800,LAX,LAS,PN3
-2026-12-31,18 hours ago,UA1594,Airbus A321,LAX,ORD,PN8
+2026-12-31,19 hours ago,UA1594,Airbus A321,LAX,ORD,PN8
 2026-12-31,6 hours ago,UA1596,Boeing 737 MAX 9,ORD,MIA,PN8
 2026-12-31,4 days ago,UA1597,Boeing 737-800,TPA,IAH,PN5
 2026-12-31,11 hours ago,UA16,Boeing 767-300,EWR,LHR,PN9
@@ -34267,7 +34274,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,6 hours ago,UA2226,Boeing 737-800,ORD,MIA,PN3
 2026-12-31,10 hours ago,UA2229,Boeing 737 MAX 9,SFO,KOA,PN9
 2026-12-31,2 days ago,UA2230,Boeing 737 MAX 9,MIA,ORD,PN2
-2026-12-31,18 hours ago,UA2231,Boeing 737 MAX 9,LAX,ORD,PN4
+2026-12-31,19 hours ago,UA2231,Boeing 737 MAX 9,LAX,ORD,PN4
 2026-12-31,17 hours ago,UA2245,Boeing 737 MAX 9,IAH,MCO,PN7
 2026-12-31,2 days ago,UA2247,Boeing 737 MAX 8,IAH,MEX,PN9
 2026-12-31,10 hours ago,UA2249,Boeing 737 MAX 8,EWR,MIA,PN4
@@ -34369,7 +34376,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,4 hours ago,UA2483,Airbus A321,ORD,AUS,PN1
 2026-12-31,4 hours ago,UA2483,Airbus A321,ORD,IAH,PN3
 2026-12-31,2 days ago,UA2484,Boeing 737 MAX 9,SAP,IAH,PN9
-2026-12-31,18 hours ago,UA2487,Airbus A321,LAX,ORD,PN1
+2026-12-31,19 hours ago,UA2487,Airbus A321,LAX,ORD,PN1
 2026-12-31,11 hours ago,UA2489,Boeing 737 MAX 9,SDQ,EWR,PN1
 2026-12-31,1 day ago,UA249,Boeing 737 MAX 9,BNA,ORD,PN9
 2026-12-31,2 days ago,UA2496,Boeing 737-800,ORD,YYZ,PN9
@@ -34433,7 +34440,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,4 days ago,UA2776,Boeing 737-900,TPA,IAH,PN3
 2026-12-31,4 days ago,UA2777,Boeing 737 MAX 9,EWR,TPA,PN1
 2026-12-31,2 days ago,UA2779,Boeing 737 MAX 9,EWR,MCO,PN4
-2026-12-31,18 hours ago,UA2780,Boeing 737 MAX 9,LAX,ORD,PN5
+2026-12-31,19 hours ago,UA2780,Boeing 737 MAX 9,LAX,ORD,PN5
 2026-12-31,16 hours ago,UA2781,Boeing 737-800,SAN,LAX,PN6
 2026-12-31,4 hours ago,UA2784,Boeing 737 MAX 9,ORD,IAH,PN9
 2026-12-31,11 hours ago,UA2788,Airbus A321,EWR,ORD,PN2
@@ -34536,7 +34543,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,4 days ago,UA352,Boeing 737-800,MTJ,DEN,PN3
 2026-12-31,1 hour ago,UA3524,Embraer E175,CMH,ORD,PN6
 2026-12-31,2 days ago,UA3529,Embraer E175,YOW,EWR,PN4
-2026-12-31,18 hours ago,UA353,Airbus A321,LAX,ORD,PN1
+2026-12-31,19 hours ago,UA353,Airbus A321,LAX,ORD,PN1
 2026-12-31,1 day ago,UA3533,Embraer E175,GSP,EWR,PN4
 2026-12-31,2 days ago,UA3535,Embraer E175,LGA,IAD,PN3
 2026-12-31,2 days ago,UA3536,Embraer E175,DTW,ORD,PN6
@@ -34725,7 +34732,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,1 hour ago,UA4559,Bombardier CRJ550,IAD,CMH,PN1
 2026-12-31,2 days ago,UA4564,Bombardier CRJ550,LFT,IAH,PN6
 2026-12-31,22 hours ago,UA4565,Bombardier CRJ550,HSV,IAH,PN5
-2026-12-31,18 hours ago,UA457,Boeing 757-300,LAX,ORD,PN1
+2026-12-31,19 hours ago,UA457,Boeing 757-300,LAX,ORD,PN1
 2026-12-31,1 day ago,UA4571,Bombardier CRJ550,ORD,GSO,PN6
 2026-12-31,2 days ago,UA4571,Bombardier CRJ550,STL,ORD,PN1
 2026-12-31,22 hours ago,UA4573,Bombardier CRJ550,IAH,HSV,PN4
@@ -34810,7 +34817,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,11 hours ago,UA5255,Bombardier CRJ550,PIT,ORD,PN1
 2026-12-31,4 days ago,UA5274,Embraer E175,ASE,IAH,PN1
 2026-12-31,1 day ago,UA5275,Bombardier CRJ550,ORD,DLH,PN6
-2026-12-31,1 hour ago,UA5276,Embraer E175,TUL,DEN,PN7
+2026-12-31,2 hours ago,UA5276,Embraer E175,TUL,DEN,PN7
 2026-12-31,3 days ago,UA5279,Embraer E175,OKC,ORD,PN7
 2026-12-31,1 day ago,UA5281,Bombardier CRJ550,GRR,ORD,PN5
 2026-12-31,2 hours ago,UA5288,Bombardier CRJ550,ORD,CMH,PN4
@@ -34959,11 +34966,11 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,2 days ago,UA5901,Embraer E175,ORD,MSP,PN4
 2026-12-31,3 days ago,UA5906,Embraer E175,DEN,MCI,PN6
 2026-12-31,2 days ago,UA5907,Embraer E175,ORD,OMA,PN6
-2026-12-31,1 hour ago,UA5914,Embraer E175,TUL,DEN,PN5
+2026-12-31,2 hours ago,UA5914,Embraer E175,TUL,DEN,PN5
 2026-12-31,2 hours ago,UA5918,Bombardier CRJ550,ORD,CMH,PN6
 2026-12-31,4 days ago,UA5920,Embraer E175,SFO,MTJ,PN4
 2026-12-31,2 days ago,UA5924,Embraer E175,ORD,MSP,PN1
-2026-12-31,1 hour ago,UA5926,Embraer E175,TUL,DEN,PN8
+2026-12-31,2 hours ago,UA5926,Embraer E175,TUL,DEN,PN8
 2026-12-31,1 hour ago,UA5932,Embraer E175,MSP,DEN,PN5
 2026-12-31,11 hours ago,UA5934,Bombardier CRJ550,PIT,ORD,PN3
 2026-12-31,4 days ago,UA5936,Embraer E175,SFO,RDM,PN3
@@ -35046,7 +35053,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,4 days ago,UA678,Boeing 737-900,MFE,IAH,PN9
 2026-12-31,1 day ago,UA688,Airbus A319,IAD,BOS,PN2
 2026-12-31,18 hours ago,UA697,Boeing 737-900,IAH,SAT,PN9
-2026-12-31,18 hours ago,UA698,Airbus A321,LAX,ORD,PN9
+2026-12-31,19 hours ago,UA698,Airbus A321,LAX,ORD,PN9
 2026-12-31,2 hours ago,UA7,Boeing 787-9,IAH,NRT,PN9
 2026-12-31,1 day ago,UA70,Boeing 767-300,EWR,AMS,PN9
 2026-12-31,4 days ago,UA700,Boeing 737-900,IAH,EWR,PN1
@@ -35058,7 +35065,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,2 days ago,UA721,Boeing 737 MAX 9,BOS,IAD,PN3
 2026-12-31,2 hours ago,UA722,Airbus A320,IAH,CMH,PN1
 2026-12-31,1 hour ago,UA728,Boeing 737 MAX 9,CMH,DEN,PN6
-2026-12-31,18 hours ago,UA729,Boeing 777,LAX,ORD,PN1
+2026-12-31,19 hours ago,UA729,Boeing 777,LAX,ORD,PN1
 2026-12-31,1 day ago,UA734,Boeing 737 MAX 9,DEN,NAS,PN2
 2026-12-31,18 hours ago,UA737,Boeing 737 MAX 9,SFO,MCO,PN9
 2026-12-31,4 days ago,UA742,Boeing 737 MAX 9,IAH,SAL,PN9
@@ -35306,7 +35313,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-01,19 hours ago,UA1652,Airbus A321,ORD,MCO,PN6
 2027-01-01,4 days ago,UA1657,Boeing 737-800,ORD,LGA,PN4
 2027-01-01,2 days ago,UA1658,Airbus A321,ORD,IAH,PN4
-2027-01-01,7 hours ago,UA1658,Boeing 737 MAX 9,PHX,ORD,PN7
+2027-01-01,8 hours ago,UA1658,Boeing 737 MAX 9,PHX,ORD,PN7
 2027-01-01,3 days ago,UA1660,Boeing 737-800,IAH,SJO,PN9
 2027-01-01,20 hours ago,UA1661,Boeing 737 MAX 9,IAD,PUJ,PN7
 2027-01-01,15 hours ago,UA1669,Boeing 737-700,STL,EWR,PN2
@@ -35429,7 +35436,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-01,11 hours ago,UA2095,Boeing 737 MAX 9,LAX,IAH,PN1
 2027-01-01,16 hours ago,UA2096,Boeing 737 MAX 9,EWR,DJT,PN9
 2027-01-01,1 day ago,UA2096,Boeing 737-800,PHX,LAX,PN4
-2027-01-01,7 hours ago,UA2097,Boeing 737-900,PHX,ORD,PN6
+2027-01-01,8 hours ago,UA2097,Boeing 737-900,PHX,ORD,PN6
 2027-01-01,1 day ago,UA2108,Boeing 737-900,LAS,DEN,PN1
 2027-01-01,Just now,UA2109,Boeing 737-800,IAH,GDL,PN9
 2027-01-01,1 day ago,UA2110,Airbus A319,SFO,BNA,PN1
@@ -35692,7 +35699,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-01,12 hours ago,UA3555,Embraer E175,EWR,YYZ,PN9
 2027-01-01,1 day ago,UA3556,Embraer E175,ORD,STL,PN4
 2027-01-01,1 day ago,UA356,Airbus A319,ORD,ATL,PN2
-2027-01-01,7 hours ago,UA356,Boeing 737-900,PHX,ORD,PN5
+2027-01-01,8 hours ago,UA356,Boeing 737-900,PHX,ORD,PN5
 2027-01-01,4 days ago,UA3562,Embraer E175,RDU,EWR,PN2
 2027-01-01,18 hours ago,UA3566,Embraer E175,IAD,RDU,PN2
 2027-01-01,16 hours ago,UA3572,Embraer E175,EWR,BNA,PN7
@@ -35713,7 +35720,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-01,4 days ago,UA3620,Embraer E175,EWR,GSP,PN7
 2027-01-01,12 hours ago,UA3622,Embraer E175,EWR,YYZ,PN8
 2027-01-01,2 days ago,UA3629,Embraer E175,YYZ,IAD,PN2
-2027-01-01,15 hours ago,UA3634,Embraer E175,ATL,EWR,PN6
+2027-01-01,16 hours ago,UA3634,Embraer E175,ATL,EWR,PN6
 2027-01-01,4 days ago,UA3636,Embraer E175,RDU,EWR,PN4
 2027-01-01,2 days ago,UA3637,Embraer E175,YYZ,IAD,PN1
 2027-01-01,2 hours ago,UA3638,Embraer E175,EWR,CMH,PN4
@@ -35732,7 +35739,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-01,21 hours ago,UA369,Boeing 737 MAX 8,DCA,SFO,PN2
 2027-01-01,11 hours ago,UA3693,Embraer E175,ORD,PIT,PN2
 2027-01-01,11 hours ago,UA3695,Embraer E175,PIT,ORD,PN5
-2027-01-01,7 hours ago,UA370,Boeing 737 MAX 9,PHX,ORD,PN4
+2027-01-01,8 hours ago,UA370,Boeing 737 MAX 9,PHX,ORD,PN4
 2027-01-01,16 hours ago,UA3701,Embraer E175,EWR,BNA,PN4
 2027-01-01,1 day ago,UA3704,Embraer E175,IAD,MSP,PN5
 2027-01-01,18 hours ago,UA3704,Embraer E175,RDU,IAD,PN4
@@ -37224,7 +37231,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-03,1 day ago,UA4015,Embraer E175,IAH,JAX,PN1
 2027-01-03,2 days ago,UA4016,Embraer E175,HRL,IAH,PN6
 2027-01-03,2 days ago,UA4019,Embraer E175,IAH,HRL,PN2
-2027-01-03,1 hour ago,UA4025,Embraer E175,IAD,CMH,PN3
+2027-01-03,2 hours ago,UA4025,Embraer E175,IAD,CMH,PN3
 2027-01-03,2 days ago,UA4026,Embraer E175,IAH,HRL,PN5
 2027-01-03,1 day ago,UA4032,Embraer E175,IAD,LGA,PN1
 2027-01-03,2 days ago,UA4037,Embraer E175,DFW,IAH,PN5
@@ -39108,7 +39115,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-05,4 days ago,UA795,Boeing 737-800,LGA,IAH,PN3
 2027-01-05,3 days ago,UA800,Airbus A319,ORD,OKC,PN4
 2027-01-05,1 hour ago,UA803,Boeing 777,IAD,HND,PN9
-2027-01-05,Just now,UA805,Boeing 777,SFO,ICN,PN9
+2027-01-05,1 hour ago,UA805,Boeing 777,SFO,ICN,PN9
 2027-01-05,2 days ago,UA821,Boeing 787-9,BKK,HKG,PN8
 2027-01-05,4 days ago,UA825,Boeing 737 MAX 8,NRT,SPN,PN3
 2027-01-05,5 hours ago,UA829,Boeing 787-9,SFO,SYD,PN9
@@ -39119,7 +39126,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-05,13 hours ago,UA861,Boeing 767-400,IAD,GRU,PN9
 2027-01-05,5 hours ago,UA863,Boeing 787-9,SFO,SYD,PN9
 2027-01-05,9 hours ago,UA875,Boeing 777,SFO,HND,PN9
-2027-01-05,Just now,UA893,Boeing 777,SFO,ICN,PN9
+2027-01-05,1 hour ago,UA893,Boeing 777,SFO,ICN,PN9
 2027-01-05,1 day ago,UA909,Boeing 767-300,ORD,AMS,PN9
 2027-01-05,6 hours ago,UA915,Boeing 777,IAD,CDG,PN9
 2027-01-05,1 day ago,UA918,Boeing 777,IAD,LHR,PN9
@@ -39920,7 +39927,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-06,2 days ago,UA604,Boeing 737 MAX 9,SFO,IAH,PN1
 2027-01-06,1 day ago,UA6040,Bombardier CRJ550,DSM,ORD,PN4
 2027-01-06,6 hours ago,UA607,Boeing 737-800,LAX,PHX,PN3
-2027-01-06,18 hours ago,UA608,Boeing 737 MAX 8,SFO,YYZ,PN3
+2027-01-06,19 hours ago,UA608,Boeing 737 MAX 8,SFO,YYZ,PN3
 2027-01-06,6 hours ago,UA609,Boeing 737 MAX 8,ORD,MIA,PN6
 2027-01-06,4 days ago,UA6110,Embraer E175,IAH,LGA,PN6
 2027-01-06,4 days ago,UA6119,Embraer E175,IAH,MFE,PN7
@@ -40502,7 +40509,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-07,4 days ago,UA4055,Embraer E175,MFE,IAH,PN3
 2027-01-07,4 days ago,UA4058,Embraer E175,MFE,IAH,PN4
 2027-01-07,4 days ago,UA4062,Embraer E175,IAD,LGA,PN4
-2027-01-07,1 hour ago,UA4065,Embraer E175,CMH,IAH,PN1
+2027-01-07,2 hours ago,UA4065,Embraer E175,CMH,IAH,PN1
 2027-01-07,21 hours ago,UA4070,Embraer E175,IAD,TYS,PN7
 2027-01-07,2 days ago,UA4072,Embraer E175,IAH,BTR,PN6
 2027-01-07,2 days ago,UA4074,Embraer E175,IAH,BRO,PN5
@@ -40621,7 +40628,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-07,4 days ago,UA4780,Embraer E175,AVL,ORD,PN3
 2027-01-07,1 day ago,UA4784,Embraer E175,ORD,DSM,PN2
 2027-01-07,3 days ago,UA479,Airbus A320,CVG,DEN,PN1
-2027-01-07,1 hour ago,UA480,Airbus A320,CMH,IAH,PN1
+2027-01-07,2 hours ago,UA480,Airbus A320,CMH,IAH,PN1
 2027-01-07,1 hour ago,UA480,Boeing 737-800,DEN,CMH,PN2
 2027-01-07,1 hour ago,UA4802,Embraer E175,CMH,ORD,PN4
 2027-01-07,1 day ago,UA4804,Embraer E175,LAX,BFL,PN6
@@ -40636,7 +40643,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-07,18 hours ago,UA513,Boeing 737-800,SYR,DEN,PN4
 2027-01-07,1 day ago,UA514,Boeing 737-900,CID,DEN,PN9
 2027-01-07,2 days ago,UA517,Boeing 737-800,DEN,TPA,PN2
-2027-01-07,1 hour ago,UA518,Boeing 737 MAX 9,CMH,IAH,PN5
+2027-01-07,2 hours ago,UA518,Boeing 737 MAX 9,CMH,IAH,PN5
 2027-01-07,3 days ago,UA519,Boeing 737-800,SAN,DEN,PN5
 2027-01-07,4 days ago,UA520,Boeing 737-800,RNO,LAX,PN7
 2027-01-07,4 days ago,UA5217,Embraer E175,GEG,SFO,PN6
@@ -41840,7 +41847,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-09,11 hours ago,UA1139,Boeing 737-800,ORD,PIT,PN6
 2027-01-09,2 days ago,UA1141,Boeing 787-9,SFO,EWR,PN9
 2027-01-09,2 days ago,UA1149,Airbus A321,SFO,EWR,PN6
-2027-01-09,7 hours ago,UA115,Boeing 787-9,SFO,PPT,PN9
+2027-01-09,8 hours ago,UA115,Boeing 787-9,SFO,PPT,PN9
 2027-01-09,3 hours ago,UA1174,Boeing 737 MAX 9,SFO,LAX,PN9
 2027-01-09,4 hours ago,UA1178,Airbus A321,ORD,FLL,PN6
 2027-01-09,1 day ago,UA1182,Boeing 737 MAX 9,MSY,DEN,PN2
@@ -44232,7 +44239,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-12,2 days ago,UA1273,Airbus A321,TPA,DEN,PN3
 2027-01-12,1 hour ago,UA1279,Airbus A321,PHX,DEN,PN4
 2027-01-12,4 days ago,UA1285,Boeing 737-800,HDN,DEN,PN6
-2027-01-12,20 hours ago,UA1300,Boeing 737-900,SFO,PHX,PN3
+2027-01-12,21 hours ago,UA1300,Boeing 737-900,SFO,PHX,PN3
 2027-01-12,1 day ago,UA1302,Boeing 737-800,SAN,SFO,PN9
 2027-01-12,2 days ago,UA1307,Boeing 737-900,BOS,EWR,PN9
 2027-01-12,3 days ago,UA1311,Airbus A321,FLL,DEN,PN1
@@ -44417,7 +44424,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-12,18 hours ago,UA2344,Airbus A319,IAD,RDU,PN2
 2027-01-12,4 days ago,UA2359,Boeing 737-700,EWR,RDU,PN5
 2027-01-12,3 days ago,UA237,Boeing 737-800,DFW,IAH,PN2
-2027-01-12,20 hours ago,UA2374,Boeing 737 MAX 8,SFO,PHX,PN4
+2027-01-12,21 hours ago,UA2374,Boeing 737 MAX 8,SFO,PHX,PN4
 2027-01-12,4 days ago,UA2383,Boeing 737-800,IAH,MFE,PN6
 2027-01-12,2 days ago,UA2389,Airbus A319,ORD,CLE,PN5
 2027-01-12,4 days ago,UA2390,Airbus A320,SFO,RDM,PN5
@@ -44844,7 +44851,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-12,4 days ago,UA5728,Bombardier CRJ550,ORD,SYR,PN3
 2027-01-12,1 day ago,UA5730,Embraer E175,DEN,JAC,PN7
 2027-01-12,2 days ago,UA5735,Embraer E175,OMA,ORD,PN6
-2027-01-12,20 hours ago,UA574,Boeing 737-800,SFO,PHX,PN1
+2027-01-12,21 hours ago,UA574,Boeing 737-800,SFO,PHX,PN1
 2027-01-12,2 days ago,UA5747,Embraer E175,ORD,OMA,PN6
 2027-01-12,1 day ago,UA5755,Bombardier CRJ550,GJT,DEN,PN7
 2027-01-12,3 days ago,UA5757,Embraer E175,MCI,DEN,PN6
@@ -44973,7 +44980,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-12,3 days ago,UA949,Boeing 787-9,LHR,SFO,PN1
 2027-01-12,2 days ago,UA959,Boeing 767-300,LHR,ORD,PN9
 2027-01-12,1 day ago,UA963,Boeing 767-400,BER,EWR,PN5
-2027-01-12,16 hours ago,UA981,Boeing 767-300,DUB,ORD,PN9
+2027-01-12,17 hours ago,UA981,Boeing 767-300,DUB,ORD,PN9
 2027-01-12,1 day ago,UA986,Boeing 787-10,CDG,ORD,PN9
 2027-01-12,1 day ago,UA988,Boeing 777-300ER,FRA,IAD,PN9
 2027-01-12,1 day ago,UA989,Boeing 777-300ER,IAD,FRA,PN9
@@ -45015,7 +45022,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-13,3 days ago,UA1293,Boeing 737-800,LAX,SFO,PN4
 2027-01-13,1 hour ago,UA1297,Boeing 737 MAX 8,PHX,DEN,PN1
 2027-01-13,1 day ago,UA1298,Boeing 737-800,RIC,DEN,PN2
-2027-01-13,20 hours ago,UA1300,Boeing 737-900,SFO,PHX,PN4
+2027-01-13,21 hours ago,UA1300,Boeing 737-900,SFO,PHX,PN4
 2027-01-13,1 day ago,UA1304,Boeing 737-800,ORD,SAT,PN9
 2027-01-13,2 days ago,UA1307,Boeing 737 MAX 8,BOS,EWR,PN6
 2027-01-13,1 day ago,UA1317,Boeing 737 MAX 8,IAD,MIA,PN3
@@ -45126,7 +45133,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-13,1 day ago,UA2037,Boeing 737 MAX 9,ORD,EWR,PN7
 2027-01-13,4 days ago,UA2045,Boeing 737-800,MIA,DEN,PN3
 2027-01-13,1 day ago,UA2048,Boeing 737-800,YVR,ORD,PN5
-2027-01-13,20 hours ago,UA2051,Boeing 737-800,SFO,PHX,PN1
+2027-01-13,21 hours ago,UA2051,Boeing 737-800,SFO,PHX,PN1
 2027-01-13,10 hours ago,UA2058,Boeing 737-800,PHX,SFO,PN9
 2027-01-13,2 days ago,UA2060,Boeing 737 MAX 9,BOS,EWR,PN9
 2027-01-13,16 hours ago,UA2061,Boeing 737-900,LAX,DEN,PN2
@@ -45185,7 +45192,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-13,4 days ago,UA2347,Boeing 737 MAX 9,RSW,ORD,PN3
 2027-01-13,4 days ago,UA2356,Boeing 737 MAX 9,LAS,SFO,PN2
 2027-01-13,2 days ago,UA2361,Boeing 737 MAX 9,ORD,LAX,PN4
-2027-01-13,20 hours ago,UA2374,Boeing 737 MAX 8,SFO,PHX,PN3
+2027-01-13,21 hours ago,UA2374,Boeing 737 MAX 8,SFO,PHX,PN3
 2027-01-13,4 days ago,UA2383,Boeing 737-800,IAH,MFE,PN5
 2027-01-13,4 days ago,UA2390,Airbus A320,SFO,RDM,PN1
 2027-01-13,2 days ago,UA2394,Boeing 737-900,BOS,EWR,PN6
@@ -45745,7 +45752,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-14,4 days ago,UA1259,Airbus A320,RDM,SFO,PN1
 2027-01-14,2 days ago,UA1261,Boeing 737 MAX 8,EWR,BNA,PN5
 2027-01-14,19 hours ago,UA1267,Boeing 737-800,LAS,SFO,PN4
-2027-01-14,21 hours ago,UA1273,Boeing 737 MAX 8,EWR,TPA,PN2
+2027-01-14,22 hours ago,UA1273,Boeing 737 MAX 8,EWR,TPA,PN2
 2027-01-14,18 hours ago,UA1282,Boeing 737-800,SAT,IAH,PN8
 2027-01-14,4 days ago,UA1285,Boeing 737-800,HDN,DEN,PN2
 2027-01-14,2 days ago,UA1287,Boeing 737 MAX 9,LAX,LAS,PN2
@@ -45766,12 +45773,12 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-14,23 hours ago,UA1431,Airbus A319,SFO,RNO,PN1
 2027-01-14,1 hour ago,UA1445,Boeing 737-900,IAD,CMH,PN5
 2027-01-14,2 days ago,UA1453,Airbus A320,BUR,SFO,PN3
-2027-01-14,13 hours ago,UA147,Boeing 767-300,LHR,EWR,PN9
+2027-01-14,14 hours ago,UA147,Boeing 767-300,LHR,EWR,PN9
 2027-01-14,1 day ago,UA1484,Boeing 737-900,SAN,IAH,PN2
 2027-01-14,2 hours ago,UA1486,Boeing 737-700,ORD,IAD,PN1
 2027-01-14,4 days ago,UA1492,Boeing 737 MAX 8,HDN,ORD,PN3
 2027-01-14,2 hours ago,UA1492,Boeing 737-800,ORD,CMH,PN9
-2027-01-14,13 hours ago,UA15,Boeing 767-300,LHR,EWR,PN9
+2027-01-14,14 hours ago,UA15,Boeing 767-300,LHR,EWR,PN9
 2027-01-14,2 days ago,UA1502,Boeing 737-800,SLC,ORD,PN6
 2027-01-14,3 days ago,UA153,Boeing 787-9,SGN,HKG,PN9
 2027-01-14,2 days ago,UA1536,Airbus A319,RDU,EWR,PN1
@@ -45828,7 +45835,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-14,3 days ago,UA1970,Airbus A320,SFO,ONT,PN3
 2027-01-14,1 day ago,UA1984,Boeing 737-700,CLE,EWR,PN2
 2027-01-14,3 days ago,UA1985,Boeing 737 MAX 9,EWR,BDA,PN2
-2027-01-14,21 hours ago,UA1992,Boeing 737-900,EWR,TPA,PN1
+2027-01-14,22 hours ago,UA1992,Boeing 737-900,EWR,TPA,PN1
 2027-01-14,1 day ago,UA1996,Boeing 737 MAX 9,BWI,ORD,PN3
 2027-01-14,1 day ago,UA20,Boeing 767-300,IAH,AMS,PN9
 2027-01-14,2 days ago,UA2019,Boeing 737-800,LAX,SFO,PN3
@@ -45861,7 +45868,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-14,4 days ago,UA2262,Airbus A319,RDM,SFO,PN2
 2027-01-14,1 hour ago,UA2269,Airbus A321,PHX,DEN,PN3
 2027-01-14,1 hour ago,UA2272,Airbus A321,PHX,DEN,PN6
-2027-01-14,21 hours ago,UA2288,Boeing 737 MAX 9,EWR,TPA,PN6
+2027-01-14,22 hours ago,UA2288,Boeing 737 MAX 9,EWR,TPA,PN6
 2027-01-14,1 day ago,UA2293,Boeing 737-800,IAH,JAX,PN1
 2027-01-14,1 day ago,UA2304,Boeing 737-800,ORD,TVC,PN4
 2027-01-14,1 hour ago,UA231,Boeing 737-800,DEN,CMH,PN6
@@ -45900,7 +45907,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-14,2 hours ago,UA2675,Airbus A319,ORD,ATL,PN1
 2027-01-14,1 day ago,UA2677,Airbus A319,DCA,ORD,PN2
 2027-01-14,19 hours ago,UA2721,Boeing 737-900,LAS,SFO,PN2
-2027-01-14,21 hours ago,UA274,Boeing 737 MAX 9,EWR,TPA,PN5
+2027-01-14,22 hours ago,UA274,Boeing 737 MAX 9,EWR,TPA,PN5
 2027-01-14,4 days ago,UA2761,Boeing 737-800,BNA,ORD,PN1
 2027-01-14,9 hours ago,UA2783,Boeing 737-800,ORD,LGA,PN1
 2027-01-14,3 days ago,UA2793,Boeing 737-800,DEN,MCI,PN1
@@ -46285,7 +46292,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-14,3 days ago,UA800,Airbus A319,ORD,OKC,PN4
 2027-01-14,9 hours ago,UA830,Boeing 787-9,SYD,SFO,PN3
 2027-01-14,9 hours ago,UA870,Boeing 787-9,SYD,SFO,PN5
-2027-01-14,13 hours ago,UA905,Boeing 767-300,LHR,EWR,PN9
+2027-01-14,14 hours ago,UA905,Boeing 767-300,LHR,EWR,PN9
 2027-01-14,1 day ago,UA906,Boeing 787-10,FRA,ORD,PN9
 2027-01-14,1 day ago,UA908,Boeing 767-300,AMS,ORD,PN9
 2027-01-14,1 day ago,UA914,Boeing 777,CDG,IAD,PN9
@@ -47263,7 +47270,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-16,1 day ago,UA4784,Embraer E175,ORD,DSM,PN4
 2027-01-16,2 days ago,UA479,Boeing 737-900,DEN,PHX,PN3
 2027-01-16,3 days ago,UA4793,Bombardier CRJ550,DEN,COS,PN2
-2027-01-16,1 hour ago,UA480,Airbus A319,CMH,IAH,PN2
+2027-01-16,2 hours ago,UA480,Airbus A319,CMH,IAH,PN2
 2027-01-16,4 days ago,UA4800,Embraer E175,DEN,ASE,PN2
 2027-01-16,1 hour ago,UA4802,Embraer E175,CMH,ORD,PN3
 2027-01-16,1 day ago,UA4804,Embraer E175,LAX,BFL,PN6
@@ -50037,9 +50044,9 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-21,3 days ago,UA4555,Bombardier CRJ550,SCE,ORD,PN4
 2027-01-21,3 days ago,UA4559,Bombardier CRJ550,SCE,ORD,PN4
 2027-01-21,2 days ago,UA4565,Bombardier CRJ550,BTR,IAH,PN4
-2027-01-21,21 hours ago,UA4572,Bombardier CRJ550,HSV,IAH,PN2
+2027-01-21,22 hours ago,UA4572,Bombardier CRJ550,HSV,IAH,PN2
 2027-01-21,2 days ago,UA4579,Bombardier CRJ550,BTR,IAH,PN2
-2027-01-21,21 hours ago,UA4590,Bombardier CRJ550,HSV,IAH,PN2
+2027-01-21,22 hours ago,UA4590,Bombardier CRJ550,HSV,IAH,PN2
 2027-01-21,2 days ago,UA4615,Bombardier CRJ550,BTR,IAH,PN1
 2027-01-21,2 days ago,UA4618,Bombardier CRJ550,EWR,ILM,PN2
 2027-01-21,2 days ago,UA464,Boeing 737-800,RSW,CLE,PN1
@@ -50865,7 +50872,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-23,2 hours ago,UA2012,Boeing 737-800,BWI,DEN,PN1
 2027-01-23,1 day ago,UA2013,Boeing 737-800,SJC,DEN,PN2
 2027-01-23,4 days ago,UA2014,Airbus A320,PIT,DEN,PN1
-2027-01-23,20 hours ago,UA2019,Boeing 737-900,SFO,PHX,PN5
+2027-01-23,21 hours ago,UA2019,Boeing 737-900,SFO,PHX,PN5
 2027-01-23,14 hours ago,UA2026,Boeing 737-800,MTY,IAH,PN2
 2027-01-23,17 hours ago,UA2032,Airbus A319,ORD,DFW,PN2
 2027-01-23,3 days ago,UA2034,Boeing 737 MAX 9,IND,ORD,PN4
@@ -50875,7 +50882,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-23,1 day ago,UA2049,Airbus A321,SFO,DEN,PN2
 2027-01-23,4 days ago,UA2049,Airbus A321,SFO,HDN,PN2
 2027-01-23,1 day ago,UA2059,Boeing 737 MAX 9,YVR,SFO,PN2
-2027-01-23,1 day ago,UA2067,Boeing 737 MAX 9,FLL,CLE,PN4
+2027-01-23,2 days ago,UA2067,Boeing 737 MAX 9,FLL,CLE,PN4
 2027-01-23,2 hours ago,UA2086,Boeing 737 MAX 9,IAH,CMH,PN2
 2027-01-23,19 hours ago,UA2094,Boeing 737 MAX 9,EWR,MSY,PN5
 2027-01-23,1 day ago,UA210,Airbus A321,FLL,ORD,PN2
@@ -51137,7 +51144,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-23,2 days ago,UA4501,Bombardier CRJ550,IAH,CRP,PN5
 2027-01-23,3 days ago,UA4504,Bombardier CRJ550,SCE,ORD,PN5
 2027-01-23,21 hours ago,UA4505,Bombardier CRJ550,ORD,HSV,PN5
-2027-01-23,20 hours ago,UA451,Boeing 737-800,SFO,PHX,PN4
+2027-01-23,21 hours ago,UA451,Boeing 737-800,SFO,PHX,PN4
 2027-01-23,2 days ago,UA4511,Bombardier CRJ550,EWR,ILM,PN2
 2027-01-23,2 days ago,UA4512,Bombardier CRJ550,IAH,CRP,PN5
 2027-01-23,4 days ago,UA4515,Bombardier CRJ550,DCA,EWR,PN2
@@ -51435,7 +51442,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-24,4 days ago,UA1461,Boeing 737 MAX 9,IAH,SAL,PN9
 2027-01-24,4 days ago,UA1470,Boeing 737-800,SFO,LAX,PN1
 2027-01-24,2 hours ago,UA1492,Boeing 737-800,ORD,CMH,PN5
-2027-01-24,3 hours ago,UA152,Boeing 787-9,HKG,SGN,PN9
+2027-01-24,4 hours ago,UA152,Boeing 787-9,HKG,SGN,PN9
 2027-01-24,1 day ago,UA1543,Boeing 737 MAX 9,EWR,SJU,PN3
 2027-01-24,22 hours ago,UA1547,Boeing 737-800,PIT,LAX,PN5
 2027-01-24,2 days ago,UA1551,Boeing 737-900,BOS,EWR,PN1
@@ -51894,7 +51901,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-25,8 hours ago,UA15,Boeing 767-300,LHR,EWR,PN3
 2027-01-25,3 days ago,UA1508,Airbus A319,BUR,SFO,PN2
 2027-01-25,17 hours ago,UA1517,Airbus A319,DFW,ORD,PN4
-2027-01-25,3 hours ago,UA152,Boeing 787-9,HKG,SGN,PN9
+2027-01-25,4 hours ago,UA152,Boeing 787-9,HKG,SGN,PN9
 2027-01-25,4 days ago,UA1536,Airbus A319,RDU,EWR,PN3
 2027-01-25,1 day ago,UA1543,Boeing 737 MAX 9,EWR,SJU,PN5
 2027-01-25,4 days ago,UA1544,Airbus A319,SFO,SBP,PN3
@@ -51934,7 +51941,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-25,4 days ago,UA1913,Boeing 737 MAX 9,EWR,RDU,PN4
 2027-01-25,3 days ago,UA1949,Boeing 737 MAX 9,IAH,DFW,PN3
 2027-01-25,3 days ago,UA1970,Airbus A320,SFO,ONT,PN4
-2027-01-25,1 day ago,UA1982,Boeing 737-900,FLL,CLE,PN4
+2027-01-25,2 days ago,UA1982,Boeing 737-900,FLL,CLE,PN4
 2027-01-25,1 day ago,UA1989,Boeing 737-800,ORD,RDU,PN3
 2027-01-25,3 days ago,UA2003,Boeing 737 MAX 8,EWR,DTW,PN6
 2027-01-25,4 days ago,UA2019,Boeing 737-800,LAX,SFO,PN6
@@ -53669,7 +53676,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-27,14 hours ago,UA6327,Embraer E175,MTY,IAH,PN2
 2027-01-27,Just now,UA637,Boeing 737 MAX 9,SFO,LAX,PN8
 2027-01-27,3 days ago,UA6375,Embraer E175,DFW,IAH,PN1
-2027-01-27,7 hours ago,UA657,Airbus A321,EWR,DEN,PN2
+2027-01-27,8 hours ago,UA657,Airbus A321,EWR,DEN,PN2
 2027-01-27,3 days ago,UA673,Boeing 737 MAX 9,EWR,MCO,PN5
 2027-01-27,14 hours ago,UA676,Boeing 737 MAX 9,FLL,EWR,PN3
 2027-01-27,4 days ago,UA678,Boeing 737-800,MFE,IAH,PN1
@@ -54731,7 +54738,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-30,1 day ago,UA1524,Boeing 767-300,IAD,IAH,PN2
 2027-01-30,4 days ago,UA1525,Airbus A321,EWR,ORD,PN4
 2027-01-30,2 days ago,UA1532,Boeing 737 MAX 9,IAH,SFO,PN4
-2027-01-30,2 days ago,UA1532,Airbus A320,MSY,SFO,PN4
+2027-01-30,3 days ago,UA1532,Airbus A320,MSY,SFO,PN4
 2027-01-30,1 day ago,UA1533,Boeing 737 MAX 9,IAD,CTG,PN9
 2027-01-30,21 hours ago,UA1534,Boeing 737 MAX 9,CTG,IAD,PN4
 2027-01-30,1 hour ago,UA1555,Boeing 737-900,PHX,DEN,PN5
@@ -58150,7 +58157,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-05,2 days ago,UA1962,Boeing 737-800,LAX,FLL,PN5
 2027-02-05,1 day ago,UA1969,Boeing 737-700,EWR,CLE,PN3
 2027-02-05,16 hours ago,UA198,Boeing 787-9,LAX,PVG,PN1
-2027-02-05,1 day ago,UA1982,Boeing 737-900,FLL,CLE,PN4
+2027-02-05,2 days ago,UA1982,Boeing 737-900,FLL,CLE,PN4
 2027-02-05,4 days ago,UA2024,Boeing 737 MAX 9,SJU,IAD,PN2
 2027-02-05,2 days ago,UA2036,Boeing 737 MAX 9,SJU,EWR,PN9
 2027-02-05,1 day ago,UA2048,Boeing 737-800,YVR,ORD,PN5
@@ -58612,7 +58619,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-06,1 day ago,UA2004,Boeing 737 MAX 8,SFO,ATL,PN4
 2027-02-06,3 days ago,UA2009,Boeing 737-900,LAS,IAH,PN3
 2027-02-06,2 hours ago,UA2012,Boeing 737-800,BWI,DEN,PN4
-2027-02-06,20 hours ago,UA2019,Boeing 737-900,SFO,PHX,PN5
+2027-02-06,21 hours ago,UA2019,Boeing 737-900,SFO,PHX,PN5
 2027-02-06,3 days ago,UA2034,Boeing 737 MAX 8,IND,ORD,PN2
 2027-02-06,2 days ago,UA2046,Boeing 737-800,IAH,LGA,PN1
 2027-02-06,1 day ago,UA2048,Boeing 737-800,YVR,ORD,PN8
@@ -58854,7 +58861,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-06,2 days ago,UA4477,Bombardier CRJ550,XNA,IAH,PN5
 2027-02-06,3 days ago,UA4504,Bombardier CRJ550,SCE,ORD,PN1
 2027-02-06,21 hours ago,UA4505,Bombardier CRJ550,ORD,HSV,PN5
-2027-02-06,20 hours ago,UA451,Boeing 737-800,SFO,PHX,PN3
+2027-02-06,21 hours ago,UA451,Boeing 737-800,SFO,PHX,PN3
 2027-02-06,2 days ago,UA4511,Bombardier CRJ550,EWR,ILM,PN3
 2027-02-06,3 days ago,UA4517,Bombardier CRJ550,ORD,SCE,PN1
 2027-02-06,3 days ago,UA4519,Bombardier CRJ550,ORD,SCE,PN3
@@ -60115,7 +60122,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-09,3 days ago,UA35,Boeing 777,SFO,KIX,PN2
 2027-02-09,2 days ago,UA3515,Embraer E175,IAD,YYZ,PN3
 2027-02-09,3 days ago,UA3516,Embraer E175,IAD,CLT,PN3
-2027-02-09,1 hour ago,UA3521,Embraer E175,IAD,CMH,PN2
+2027-02-09,2 hours ago,UA3521,Embraer E175,IAD,CMH,PN2
 2027-02-09,3 days ago,UA3527,Embraer E175,IND,ORD,PN2
 2027-02-09,11 hours ago,UA3533,Embraer E175,PIT,ORD,PN4
 2027-02-09,3 days ago,UA3534,Embraer E175,CLT,IAD,PN4
@@ -60128,7 +60135,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-09,1 hour ago,UA3573,Embraer E175,CMH,EWR,PN3
 2027-02-09,4 days ago,UA3576,Embraer E175,EWR,MCI,PN3
 2027-02-09,2 hours ago,UA3578,Embraer E175,CMH,IAD,PN2
-2027-02-09,1 hour ago,UA3582,Embraer E175,IAD,CMH,PN1
+2027-02-09,2 hours ago,UA3582,Embraer E175,IAD,CMH,PN1
 2027-02-09,1 hour ago,UA3587,Embraer E175,CMH,EWR,PN2
 2027-02-09,11 hours ago,UA3591,Embraer E175,PIT,ORD,PN2
 2027-02-09,2 hours ago,UA3596,Embraer E175,EWR,CMH,PN4
@@ -60138,8 +60145,8 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-09,1 day ago,UA3635,Embraer E175,ORD,TVC,PN2
 2027-02-09,2 days ago,UA3637,Embraer E175,YYZ,IAD,PN4
 2027-02-09,2 hours ago,UA3641,Embraer E175,EWR,CMH,PN2
-2027-02-09,1 hour ago,UA3646,Embraer E175,IAD,CMH,PN1
-2027-02-09,1 hour ago,UA3656,Embraer E175,IAD,CMH,PN2
+2027-02-09,2 hours ago,UA3646,Embraer E175,IAD,CMH,PN1
+2027-02-09,2 hours ago,UA3656,Embraer E175,IAD,CMH,PN2
 2027-02-09,1 day ago,UA367,Airbus A320,SJC,DEN,PN2
 2027-02-09,1 hour ago,UA3675,Embraer E175,CMH,EWR,PN3
 2027-02-09,2 hours ago,UA3692,Embraer E175,EWR,CMH,PN4
@@ -61852,7 +61859,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-13,2 days ago,UA4000,Embraer E175,LFT,IAH,PN4
 2027-02-13,2 days ago,UA4007,Embraer E175,LGA,IAD,PN2
 2027-02-13,2 days ago,UA401,Airbus A321,DEN,PHX,PN1
-2027-02-13,1 hour ago,UA4018,Embraer E175,CMH,IAH,PN2
+2027-02-13,2 hours ago,UA4018,Embraer E175,CMH,IAH,PN2
 2027-02-13,4 days ago,UA4019,Embraer E175,MFE,IAH,PN4
 2027-02-13,4 days ago,UA4021,Embraer E175,IAH,MFE,PN2
 2027-02-13,2 days ago,UA4024,Embraer E175,BTR,IAH,PN2
@@ -61982,7 +61989,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-13,4 days ago,UA493,Airbus A321,DEN,LAS,PN2
 2027-02-13,1 day ago,UA505,Boeing 737 MAX 9,ORD,IAD,PN2
 2027-02-13,2 days ago,UA506,Boeing 737 MAX 9,EWR,SRQ,PN2
-2027-02-13,1 hour ago,UA518,Boeing 737 MAX 9,CMH,IAH,PN1
+2027-02-13,2 hours ago,UA518,Boeing 737 MAX 9,CMH,IAH,PN1
 2027-02-13,1 day ago,UA5219,Bombardier CRJ550,ORD,ATW,PN3
 2027-02-13,1 day ago,UA5221,Bombardier CRJ550,AMA,DEN,PN2
 2027-02-13,4 days ago,UA5222,Embraer E175,ORD,BNA,PN4
@@ -63051,7 +63058,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-16,1 hour ago,UA3502,Embraer E175,CMH,EWR,PN1
 2027-02-16,1 day ago,UA3514,Embraer E175,ORD,DSM,PN4
 2027-02-16,2 days ago,UA3515,Embraer E175,IAD,YYZ,PN4
-2027-02-16,1 hour ago,UA3516,Embraer E175,IAD,CMH,PN2
+2027-02-16,2 hours ago,UA3516,Embraer E175,IAD,CMH,PN2
 2027-02-16,3 days ago,UA3517,Embraer E175,ORD,DTW,PN4
 2027-02-16,1 hour ago,UA3524,Embraer E175,CMH,ORD,PN4
 2027-02-16,3 days ago,UA3527,Embraer E175,IND,ORD,PN2
@@ -63067,7 +63074,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-16,3 days ago,UA3597,Embraer E175,ORD,DTW,PN4
 2027-02-16,1 hour ago,UA3626,Embraer E175,CMH,EWR,PN4
 2027-02-16,18 hours ago,UA3630,Embraer E175,IAD,RDU,PN4
-2027-02-16,1 hour ago,UA3656,Embraer E175,IAD,CMH,PN2
+2027-02-16,2 hours ago,UA3656,Embraer E175,IAD,CMH,PN2
 2027-02-16,2 hours ago,UA3662,Embraer E175,CMH,IAD,PN2
 2027-02-16,4 days ago,UA3662,Embraer E175,IAD,PWM,PN2
 2027-02-16,18 hours ago,UA3663,Embraer E175,RDU,IAD,PN1
@@ -63406,7 +63413,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-17,4 days ago,UA1081,Boeing 737 MAX 9,CUN,IAH,PN6
 2027-02-17,2 days ago,UA1085,Airbus A319,MEX,IAH,PN5
 2027-02-17,1 day ago,UA1114,Boeing 737-800,SFO,LAX,PN5
-2027-02-17,13 hours ago,UA1120,Boeing 737 MAX 9,ORD,LIR,PN4
+2027-02-17,14 hours ago,UA1120,Boeing 737 MAX 9,ORD,LIR,PN4
 2027-02-17,22 hours ago,UA1126,Boeing 737 MAX 9,MIA,IAD,PN5
 2027-02-17,1 day ago,UA1128,Boeing 737-800,IAD,SEA,PN2
 2027-02-17,1 day ago,UA1128,Boeing 737-700,ORD,IAD,PN1
@@ -63546,7 +63553,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-17,20 hours ago,UA2001,Airbus A320,MKE,DEN,PN2
 2027-02-17,11 hours ago,UA2005,Boeing 737-700,PIT,ORD,PN1
 2027-02-17,4 days ago,UA2017,Boeing 737 MAX 8,SNA,IAH,PN2
-2027-02-17,20 hours ago,UA2019,Boeing 737-900,SFO,PHX,PN1
+2027-02-17,21 hours ago,UA2019,Boeing 737-900,SFO,PHX,PN1
 2027-02-17,2 days ago,UA2029,Boeing 737 MAX 9,ORF,DEN,PN6
 2027-02-17,3 days ago,UA2034,Airbus A320,IND,ORD,PN2
 2027-02-17,2 days ago,UA2053,Boeing 737 MAX 9,EWR,FLL,PN3
@@ -63835,7 +63842,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-17,3 days ago,UA5353,Embraer E175,DTW,ORD,PN4
 2027-02-17,1 day ago,UA5360,Bombardier CRJ550,CHO,ORD,PN3
 2027-02-17,3 days ago,UA5368,Embraer E175,ASE,SFO,PN2
-2027-02-17,20 hours ago,UA537,Boeing 737-900,SFO,PHX,PN1
+2027-02-17,21 hours ago,UA537,Boeing 737-900,SFO,PHX,PN1
 2027-02-17,2 hours ago,UA5370,Embraer E175,ORD,CMH,PN3
 2027-02-17,3 days ago,UA5386,Bombardier CRJ550,ORD,LNK,PN3
 2027-02-17,1 day ago,UA5395,Bombardier CRJ550,ORD,DLH,PN3
@@ -65124,7 +65131,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-21,1 day ago,UA1033,Boeing 737 MAX 9,PTY,IAH,PN4
 2027-02-21,2 days ago,UA1075,Boeing 737 MAX 9,LAX,CUN,PN7
 2027-02-21,14 hours ago,UA1078,Boeing 737 MAX 9,EWR,POP,PN9
-2027-02-21,13 hours ago,UA1120,Boeing 737 MAX 9,ORD,LIR,PN4
+2027-02-21,14 hours ago,UA1120,Boeing 737 MAX 9,ORD,LIR,PN4
 2027-02-21,1 hour ago,UA1139,Boeing 737-700,CMH,ORD,PN2
 2027-02-21,8 hours ago,UA1221,Boeing 737-800,YYZ,ORD,PN8
 2027-02-21,1 day ago,UA1260,Boeing 737-800,SFO,LAX,PN1
@@ -66559,7 +66566,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-27,1 day ago,UA3447,Embraer E175,EWR,IND,PN2
 2027-02-27,4 days ago,UA3477,Embraer E175,EWR,SAV,PN4
 2027-02-27,2 days ago,UA3478,Embraer E175,IAD,MDT,PN4
-2027-02-27,22 hours ago,UA3485,Embraer E175,EWR,RDU,PN3
+2027-02-27,23 hours ago,UA3485,Embraer E175,EWR,RDU,PN3
 2027-02-27,23 hours ago,UA3486,Embraer E175,RDU,EWR,PN2
 2027-02-27,4 days ago,UA3489,Embraer E175,STL,EWR,PN4
 2027-02-27,3 days ago,UA3498,Embraer E175,ORD,CVG,PN4
@@ -66599,9 +66606,9 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-27,13 hours ago,UA442,Boeing 737 MAX 9,SFO,LAX,PN3
 2027-02-27,4 days ago,UA4439,Bombardier CRJ550,STL,ORD,PN2
 2027-02-27,3 days ago,UA444,Boeing 737-900,SFO,SAN,PN4
-2027-02-27,22 hours ago,UA4447,Bombardier CRJ550,EWR,RDU,PN1
+2027-02-27,23 hours ago,UA4447,Bombardier CRJ550,EWR,RDU,PN1
 2027-02-27,13 hours ago,UA445,Boeing 737-800,LAS,SFO,PN1
-2027-02-27,22 hours ago,UA446,Boeing 737-800,EWR,RDU,PN2
+2027-02-27,23 hours ago,UA446,Boeing 737-800,EWR,RDU,PN2
 2027-02-27,3 days ago,UA4492,Bombardier CRJ550,ORD,CVG,PN2
 2027-02-27,4 days ago,UA4493,Bombardier CRJ550,STL,ORD,PN1
 2027-02-27,4 days ago,UA4506,Bombardier CRJ550,STL,IAD,PN3
@@ -66869,7 +66876,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-01,2 days ago,UA4009,Embraer E175,IAH,ELP,PN2
 2027-03-01,4 days ago,UA4045,Embraer E175,STL,IAH,PN2
 2027-03-01,14 hours ago,UA4066,Embraer E175,DTW,IAH,PN1
-2027-03-01,22 hours ago,UA411,Boeing 737-700,EWR,RDU,PN1
+2027-03-01,23 hours ago,UA411,Boeing 737-700,EWR,RDU,PN1
 2027-03-01,7 hours ago,UA412,Boeing 737 MAX 8,SFO,MEX,PN1
 2027-03-01,4 days ago,UA419,Boeing 737-700,STL,EWR,PN1
 2027-03-01,4 hours ago,UA421,Boeing 737-900,IAD,ORD,PN3
@@ -67027,7 +67034,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-02,2 days ago,UA3478,Embraer E175,IAD,MDT,PN4
 2027-03-02,2 days ago,UA3479,Embraer E175,IND,ORD,PN2
 2027-03-02,2 days ago,UA3484,Embraer E175,IND,ORD,PN1
-2027-03-02,22 hours ago,UA3485,Embraer E175,EWR,RDU,PN2
+2027-03-02,23 hours ago,UA3485,Embraer E175,EWR,RDU,PN2
 2027-03-02,3 days ago,UA3506,Embraer E175,EWR,YOW,PN4
 2027-03-02,3 days ago,UA3520,Embraer E175,SDF,ORD,PN2
 2027-03-02,2 days ago,UA3527,Embraer E175,IND,ORD,PN2
@@ -67051,7 +67058,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-02,4 days ago,UA419,Boeing 737-700,EWR,SRQ,PN2
 2027-03-02,2 days ago,UA4405,Bombardier CRJ550,IAD,PHL,PN2
 2027-03-02,2 days ago,UA4410,Bombardier CRJ550,IAD,PHL,PN2
-2027-03-02,22 hours ago,UA446,Boeing 737-800,EWR,RDU,PN5
+2027-03-02,23 hours ago,UA446,Boeing 737-800,EWR,RDU,PN5
 2027-03-02,3 days ago,UA4522,Bombardier CRJ550,HSV,IAD,PN2
 2027-03-02,2 days ago,UA4539,Bombardier CRJ550,IAD,PHL,PN2
 2027-03-02,4 days ago,UA463,Boeing 737-900,EWR,RSW,PN3
@@ -67082,7 +67089,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-02,2 days ago,UA729,Boeing 777,LAX,ORD,PN3
 2027-03-02,3 days ago,UA749,Boeing 767-300,GVA,IAD,PN6
 2027-03-02,15 hours ago,UA750,Boeing 737 MAX 9,YYC,IAH,PN9
-2027-03-02,22 hours ago,UA754,Boeing 737 MAX 8,EWR,RDU,PN5
+2027-03-02,23 hours ago,UA754,Boeing 737 MAX 8,EWR,RDU,PN5
 2027-03-02,3 days ago,UA761,Boeing 787-9,MUC,DEN,PN5
 2027-03-02,2 days ago,UA785,Boeing 737-900,LAX,ORD,PN1
 2027-03-02,5 hours ago,UA820,Boeing 787-9,HKG,BKK,PN9
@@ -67209,7 +67216,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-03,3 days ago,UA4396,Bombardier CRJ550,IAD,HSV,PN3
 2027-03-03,2 days ago,UA4410,Bombardier CRJ550,IAD,PHL,PN2
 2027-03-03,2 days ago,UA4411,Bombardier CRJ550,PHL,IAD,PN2
-2027-03-03,22 hours ago,UA446,Boeing 737-900,EWR,RDU,PN6
+2027-03-03,23 hours ago,UA446,Boeing 737-900,EWR,RDU,PN6
 2027-03-03,3 days ago,UA4522,Bombardier CRJ550,HSV,IAD,PN1
 2027-03-03,2 days ago,UA4539,Bombardier CRJ550,IAD,PHL,PN2
 2027-03-03,2 days ago,UA4578,Bombardier CRJ550,PHL,IAD,PN1
@@ -67254,7 +67261,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-03,2 days ago,UA680,Boeing 737 MAX 9,DEN,ORF,PN4
 2027-03-03,3 days ago,UA683,Boeing 737 MAX 9,IAD,TPA,PN2
 2027-03-03,3 days ago,UA732,Boeing 737 MAX 9,SFO,DEN,PN2
-2027-03-03,22 hours ago,UA754,Boeing 737 MAX 8,EWR,RDU,PN5
+2027-03-03,23 hours ago,UA754,Boeing 737 MAX 8,EWR,RDU,PN5
 2027-03-03,2 days ago,UA790,Boeing 737-800,SFO,EUG,PN4
 2027-03-03,21 hours ago,UA796,Boeing 737 MAX 9,BWI,ORD,PN5
 2027-03-03,3 hours ago,UA806,Boeing 787-9,ICN,SFO,PN9
@@ -67349,7 +67356,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-04,1 day ago,UA3701,Embraer E175,SDF,EWR,PN1
 2027-03-04,20 hours ago,UA3980,Embraer E175,IAD,SDF,PN2
 2027-03-04,3 days ago,UA3981,Embraer E175,IAD,SAV,PN2
-2027-03-04,22 hours ago,UA411,Boeing 737-700,EWR,RDU,PN2
+2027-03-04,23 hours ago,UA411,Boeing 737-700,EWR,RDU,PN2
 2027-03-04,2 days ago,UA421,Boeing 737-900,IAD,ORD,PN2
 2027-03-04,Just now,UA430,Boeing 737 MAX 9,ONT,SFO,PN1
 2027-03-04,3 days ago,UA4459,Bombardier CRJ550,IAD,HSV,PN2
@@ -67359,7 +67366,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-04,3 days ago,UA4701,Embraer E175,ORD,YYZ,PN5
 2027-03-04,4 days ago,UA4714,Bombardier CRJ550,FNT,ORD,PN2
 2027-03-04,1 day ago,UA4717,Embraer E175,MRY,LAX,PN2
-2027-03-04,4 days ago,UA4733,Embraer E175,SFO,ONT,PN1
+2027-03-04,Just now,UA4733,Embraer E175,SFO,ONT,PN1
 2027-03-04,4 days ago,UA5253,Embraer E175,DEN,DSM,PN2
 2027-03-04,16 hours ago,UA53,Boeing 767-300,ZRH,IAD,PN2
 2027-03-04,4 days ago,UA5389,Embraer E175,DEN,DSM,PN2
@@ -67367,7 +67374,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-04,4 days ago,UA5440,Embraer E175,SFO,SNA,PN1
 2027-03-04,23 hours ago,UA5466,Embraer E175,PHX,LAX,PN2
 2027-03-04,1 day ago,UA5498,Embraer E175,SFO,BUR,PN2
-2027-03-04,22 hours ago,UA551,Boeing 737-800,EWR,RDU,PN1
+2027-03-04,23 hours ago,UA551,Boeing 737-800,EWR,RDU,PN1
 2027-03-04,1 day ago,UA5548,Embraer E175,SEA,LAX,PN2
 2027-03-04,Just now,UA5577,Embraer E175,ONT,SFO,PN2
 2027-03-04,8 hours ago,UA5590,Embraer E175,SFO,SLC,PN2
@@ -67382,7 +67389,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-04,3 days ago,UA5892,Embraer E175,ORD,YYZ,PN4
 2027-03-04,22 hours ago,UA5905,Embraer E175,MTJ,LAX,PN2
 2027-03-04,4 days ago,UA5953,Embraer E175,SFO,SNA,PN2
-2027-03-04,22 hours ago,UA597,Boeing 737-800,EWR,RDU,PN2
+2027-03-04,23 hours ago,UA597,Boeing 737-800,EWR,RDU,PN2
 2027-03-04,1 day ago,UA5976,Bombardier CRJ550,DSM,ORD,PN2
 2027-03-04,4 days ago,UA604,Boeing 737-900,MIA,CLE,PN3
 2027-03-04,4 days ago,UA6131,Embraer E175,DFW,IAH,PN2
@@ -67392,8 +67399,8 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-04,2 days ago,UA635,Boeing 737-900,IAD,ORD,PN1
 2027-03-04,3 days ago,UA675,Boeing 737-800,ORD,YYZ,PN4
 2027-03-04,1 day ago,UA749,Boeing 767-300,GVA,IAD,PN4
-2027-03-04,4 days ago,UA751,Boeing 737-800,SFO,ONT,PN2
-2027-03-04,4 days ago,UA796,Airbus A319,SFO,ONT,PN2
+2027-03-04,Just now,UA751,Boeing 737-800,SFO,ONT,PN2
+2027-03-04,Just now,UA796,Airbus A319,SFO,ONT,PN2
 2027-03-04,1 day ago,UA806,Boeing 787-9,ICN,SFO,PN9
 2027-03-04,2 days ago,UA838,Boeing 737 MAX 8,KHH,NRT,PN4
 2027-03-04,1 day ago,UA892,Boeing 787-9,ICN,SFO,PN9
@@ -67816,7 +67823,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-07,1 day ago,UA4020,Embraer E175,IAH,DFW,PN2
 2027-03-07,14 hours ago,UA4022,Embraer E175,DTW,IAH,PN2
 2027-03-07,1 day ago,UA4041,Embraer E175,MCI,IAH,PN1
-2027-03-07,22 hours ago,UA411,Boeing 737-700,EWR,RDU,PN2
+2027-03-07,23 hours ago,UA411,Boeing 737-700,EWR,RDU,PN2
 2027-03-07,3 days ago,UA412,Boeing 737 MAX 8,SFO,MEX,PN1
 2027-03-07,3 days ago,UA4180,Bombardier CRJ550,DCA,EWR,PN2
 2027-03-07,18 hours ago,UA430,Boeing 737 MAX 9,ONT,SFO,PN3
@@ -67843,7 +67850,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-07,19 hours ago,UA5390,Embraer E175,SMF,LAX,PN2
 2027-03-07,18 hours ago,UA5408,Embraer E175,SLC,LAX,PN2
 2027-03-07,3 days ago,UA5440,Embraer E175,SFO,SNA,PN2
-2027-03-07,22 hours ago,UA551,Boeing 737-800,EWR,RDU,PN2
+2027-03-07,23 hours ago,UA551,Boeing 737-800,EWR,RDU,PN2
 2027-03-07,19 hours ago,UA5532,Embraer E175,SMF,LAX,PN2
 2027-03-07,11 hours ago,UA5548,Embraer E175,SEA,LAX,PN2
 2027-03-07,1 day ago,UA5561,Embraer E175,SHV,DEN,PN1
@@ -67862,7 +67869,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-07,6 hours ago,UA5874,Embraer E175,DCA,ORD,PN2
 2027-03-07,4 days ago,UA5936,Embraer E175,SAT,IAH,PN2
 2027-03-07,3 days ago,UA5953,Embraer E175,SFO,SNA,PN2
-2027-03-07,22 hours ago,UA597,Boeing 737-800,EWR,RDU,PN2
+2027-03-07,23 hours ago,UA597,Boeing 737-800,EWR,RDU,PN2
 2027-03-07,3 days ago,UA6193,Embraer E175,IAD,SAV,PN2
 2027-03-07,21 hours ago,UA635,Boeing 737-900,IAD,ORD,PN2
 2027-03-07,4 days ago,UA657,Airbus A320,SAT,IAH,PN2
@@ -67877,7 +67884,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-07,3 hours ago,UA872,Boeing 777-300ER,TPE,SFO,PN6
 2027-03-07,8 hours ago,UA978,Boeing 757-200,IAD,EDI,PN2
 2027-03-08,21 hours ago,UA1002,Airbus A319,DCA,ORD,PN2
-2027-03-08,22 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,PN1
+2027-03-08,23 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,PN1
 2027-03-08,4 days ago,UA1058,Boeing 737 MAX 9,CUN,IAH,PN3
 2027-03-08,22 hours ago,UA1073,Boeing 737-900,IAD,MIA,PN3
 2027-03-08,21 hours ago,UA1074,Boeing 737-700,DCA,ORD,PN2
@@ -67967,7 +67974,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-08,10 hours ago,UA400,Boeing 737 MAX 9,YYC,DEN,PN3
 2027-03-08,14 hours ago,UA4022,Embraer E175,DTW,IAH,PN2
 2027-03-08,4 days ago,UA4052,Embraer E175,SBN,IAD,PN2
-2027-03-08,22 hours ago,UA411,Boeing 737-700,EWR,RDU,PN2
+2027-03-08,23 hours ago,UA411,Boeing 737-700,EWR,RDU,PN2
 2027-03-08,2 days ago,UA412,Boeing 737 MAX 8,SFO,MEX,PN1
 2027-03-08,18 hours ago,UA430,Boeing 737-900,ONT,SFO,PN1
 2027-03-08,3 days ago,UA431,Airbus A320,BZN,DEN,PN2
@@ -68005,7 +68012,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-08,21 hours ago,UA5460,Embraer E175,TUL,IAH,PN2
 2027-03-08,3 days ago,UA5463,Embraer E175,SFO,ONT,PN2
 2027-03-08,3 days ago,UA5498,Embraer E175,SFO,BUR,PN2
-2027-03-08,22 hours ago,UA551,Boeing 737-800,EWR,RDU,PN2
+2027-03-08,23 hours ago,UA551,Boeing 737-800,EWR,RDU,PN2
 2027-03-08,4 days ago,UA5521,Embraer E175,CVG,ORD,PN2
 2027-03-08,1 day ago,UA5551,Embraer E175,PIT,ORD,PN2
 2027-03-08,23 hours ago,UA5568,Embraer E175,PHX,LAX,PN2
@@ -68027,7 +68034,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-08,3 days ago,UA589,Boeing 737-800,SFO,SNA,PN2
 2027-03-08,1 day ago,UA5895,Embraer E175,PIT,ORD,PN2
 2027-03-08,3 days ago,UA5953,Embraer E175,SFO,SNA,PN2
-2027-03-08,22 hours ago,UA597,Boeing 737-800,EWR,RDU,PN2
+2027-03-08,23 hours ago,UA597,Boeing 737-800,EWR,RDU,PN2
 2027-03-08,1 day ago,UA613,Boeing 787-8,LOS,IAD,PN4
 2027-03-08,1 day ago,UA6152,Embraer E175,IAH,MCI,PN2
 2027-03-08,4 days ago,UA6183,Embraer E175,IAH,MSP,PN2
@@ -68068,7 +68075,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-08,12 hours ago,UA973,Boeing 787-10,BRU,ORD,PN9
 2027-03-08,7 hours ago,UA980,Boeing 767-300,ORD,DUB,PN6
 2027-03-08,2 days ago,UA981,Boeing 767-300,DUB,ORD,PN5
-2027-03-09,22 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,PN4
+2027-03-09,23 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,PN4
 2027-03-09,21 hours ago,UA1034,Boeing 737 MAX 9,IAH,PTY,PN6
 2027-03-09,Just now,UA1046,Boeing 737 MAX 8,IAH,CCS,PN6
 2027-03-09,4 days ago,UA1058,Boeing 737 MAX 9,CUN,IAH,PN9
@@ -68265,7 +68272,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-09,3 days ago,UA5466,Embraer E175,SFO,ONT,PN2
 2027-03-09,3 days ago,UA5498,Embraer E175,SFO,BUR,PN4
 2027-03-09,4 days ago,UA55,Boeing 777,CDG,EWR,PN9
-2027-03-09,22 hours ago,UA551,Boeing 737-800,EWR,RDU,PN5
+2027-03-09,23 hours ago,UA551,Boeing 737-800,EWR,RDU,PN5
 2027-03-09,1 day ago,UA5548,Embraer E175,LAX,SEA,PN4
 2027-03-09,1 day ago,UA5561,Embraer E175,SHV,DEN,PN1
 2027-03-09,3 days ago,UA5572,Embraer E175,SFO,LAX,PN4
@@ -68283,7 +68290,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-09,1 day ago,UA583,Boeing 737 MAX 8,PIT,SFO,PN2
 2027-03-09,1 day ago,UA5879,Embraer E175,DEN,SHV,PN4
 2027-03-09,15 hours ago,UA5953,Embraer E175,SFO,SNA,PN4
-2027-03-09,22 hours ago,UA597,Boeing 737-800,EWR,RDU,PN2
+2027-03-09,23 hours ago,UA597,Boeing 737-800,EWR,RDU,PN2
 2027-03-09,4 days ago,UA602,Airbus A321,ORD,PHX,PN3
 2027-03-09,4 days ago,UA606,Boeing 737 MAX 9,EWR,FLL,PN3
 2027-03-09,7 hours ago,UA61,Boeing 787-9,MEL,SFO,PN1
@@ -68341,7 +68348,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-09,12 hours ago,UA973,Boeing 787-10,BRU,ORD,PN6
 2027-03-09,2 days ago,UA981,Boeing 767-300,DUB,ORD,PN9
 2027-03-09,6 hours ago,UA986,Boeing 787-10,CDG,ORD,PN9
-2027-03-10,22 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,PN3
+2027-03-10,23 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,PN3
 2027-03-10,1 hour ago,UA1046,Boeing 737 MAX 8,IAH,CCS,PN7
 2027-03-10,1 day ago,UA1054,Airbus A321,ORD,DEN,PN2
 2027-03-10,4 days ago,UA1072,Airbus A319,BJX,IAH,PN2
@@ -68511,7 +68518,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-10,1 hour ago,UA5381,Embraer E175,DTW,ORD,PN4
 2027-03-10,10 hours ago,UA5390,Embraer E175,SMF,LAX,PN4
 2027-03-10,4 days ago,UA5471,Embraer E175,SFO,ABQ,PN2
-2027-03-10,22 hours ago,UA551,Boeing 737-800,EWR,RDU,PN4
+2027-03-10,23 hours ago,UA551,Boeing 737-800,EWR,RDU,PN4
 2027-03-10,10 hours ago,UA552,Boeing 737-900,SMF,LAX,PN6
 2027-03-10,2 days ago,UA5545,Embraer E175,SFO,SBA,PN3
 2027-03-10,1 day ago,UA5561,Embraer E175,SHV,DEN,PN1
@@ -68529,7 +68536,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-10,21 hours ago,UA5874,Embraer E175,DCA,ORD,PN1
 2027-03-10,1 day ago,UA5879,Embraer E175,DEN,SHV,PN4
 2027-03-10,1 hour ago,UA594,Airbus A319,DTW,SFO,PN2
-2027-03-10,22 hours ago,UA597,Boeing 737 MAX 9,EWR,RDU,PN5
+2027-03-10,23 hours ago,UA597,Boeing 737 MAX 9,EWR,RDU,PN5
 2027-03-10,1 day ago,UA6054,Bombardier CRJ550,MDT,ORD,PN2
 2027-03-10,1 day ago,UA606,Boeing 737 MAX 9,EWR,FLL,PN1
 2027-03-10,1 day ago,UA6125,Embraer E175,IAH,ATL,PN4
@@ -68661,7 +68668,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-11,1 day ago,UA5464,Embraer E175,SFO,SBA,PN1
 2027-03-11,1 day ago,UA5484,Embraer E175,ORD,DCA,PN2
 2027-03-11,2 days ago,UA55,Boeing 777,CDG,EWR,PN9
-2027-03-11,22 hours ago,UA551,Boeing 737-800,EWR,RDU,PN2
+2027-03-11,23 hours ago,UA551,Boeing 737-800,EWR,RDU,PN2
 2027-03-11,1 day ago,UA5545,Embraer E175,SFO,SBA,PN2
 2027-03-11,1 day ago,UA5561,Embraer E175,SHV,DEN,PN2
 2027-03-11,23 hours ago,UA5568,Embraer E175,PHX,LAX,PN1
@@ -68677,7 +68684,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-11,1 day ago,UA5827,Embraer E175,ORD,DCA,PN2
 2027-03-11,21 hours ago,UA5874,Embraer E175,DCA,ORD,PN2
 2027-03-11,2 days ago,UA5893,Embraer E175,LAX,SBA,PN2
-2027-03-11,22 hours ago,UA597,Boeing 737-800,EWR,RDU,PN1
+2027-03-11,23 hours ago,UA597,Boeing 737-800,EWR,RDU,PN1
 2027-03-11,4 days ago,UA5992,Embraer E175,CMH,ORD,PN2
 2027-03-11,4 days ago,UA604,Boeing 737-900,MIA,CLE,PN1
 2027-03-11,7 hours ago,UA61,Boeing 787-9,MEL,SFO,PN4
@@ -68830,7 +68837,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-12,1 day ago,UA837,Boeing 737 MAX 8,NRT,KHH,PN2
 2027-03-12,4 days ago,UA838,Boeing 737 MAX 8,KHH,NRT,PN5
 2027-03-12,10 hours ago,UA99,Boeing 787-9,MEL,LAX,PN9
-2027-03-13,22 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,PN4
+2027-03-13,23 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,PN4
 2027-03-13,2 days ago,UA1028,Airbus A319,IAH,MEX,PN7
 2027-03-13,1 day ago,UA1034,Boeing 737 MAX 9,IAH,PTY,PN2
 2027-03-13,2 days ago,UA1046,Boeing 737 MAX 8,IAH,CCS,PN7
@@ -69008,7 +69015,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-13,2 days ago,UA589,Boeing 737-800,SFO,SNA,PN5
 2027-03-13,4 days ago,UA593,Airbus A321,SFO,ORD,PN3
 2027-03-13,2 days ago,UA5953,Embraer E175,SFO,SNA,PN4
-2027-03-13,22 hours ago,UA597,Boeing 737-800,EWR,RDU,PN4
+2027-03-13,23 hours ago,UA597,Boeing 737-800,EWR,RDU,PN4
 2027-03-13,2 days ago,UA5986,Embraer E175,SFO,SUN,PN2
 2027-03-13,3 days ago,UA5992,Embraer E175,CMH,ORD,PN1
 2027-03-13,4 days ago,UA604,Boeing 737-900,MIA,CLE,PN4
@@ -69568,7 +69575,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-17,21 hours ago,UA2756,Boeing 737 MAX 9,IAH,IAD,PN3
 2027-03-17,3 days ago,UA2788,Boeing 737-900,EWR,ORD,PN2
 2027-03-17,1 day ago,UA2865,Boeing 737-800,SBA,DEN,PN2
-2027-03-17,9 hours ago,UA29,Boeing 787-9,SFO,SIN,PN1
+2027-03-17,10 hours ago,UA29,Boeing 787-9,SFO,SIN,PN1
 2027-03-17,4 days ago,UA316,Boeing 757-200,DUB,EWR,PN1
 2027-03-17,21 hours ago,UA337,Boeing 737 MAX 9,BWI,ORD,PN2
 2027-03-17,3 days ago,UA3453,Embraer E175,IAD,YYZ,PN2
@@ -69619,7 +69626,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-17,3 days ago,UA500,Airbus A319,IND,SFO,PN2
 2027-03-17,2 days ago,UA519,Boeing 737 MAX 9,DEN,MCO,PN2
 2027-03-17,21 hours ago,UA5288,Embraer E175,DCA,ORD,PN4
-2027-03-17,16 hours ago,UA53,Boeing 767-300,ZRH,IAD,PN4
+2027-03-17,17 hours ago,UA53,Boeing 767-300,ZRH,IAD,PN4
 2027-03-17,12 hours ago,UA5307,Embraer E175,LAX,SLC,PN2
 2027-03-17,2 days ago,UA5328,Embraer E175,RNO,LAX,PN4
 2027-03-17,3 days ago,UA5408,Embraer E175,SLC,LAX,PN4
@@ -69669,7 +69676,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-18,1 day ago,UA1144,Boeing 737-800,EWR,MSP,PN2
 2027-03-18,4 hours ago,UA12,Boeing 767-300,ZRH,ORD,PN9
 2027-03-18,1 day ago,UA1227,Boeing 737-800,SFO,SEA,PN2
-2027-03-18,20 hours ago,UA1246,Boeing 737 MAX 9,DEN,CLT,PN3
+2027-03-18,21 hours ago,UA1246,Boeing 737 MAX 9,DEN,CLT,PN3
 2027-03-18,1 hour ago,UA135,Boeing 767-300,ZRH,EWR,PN1
 2027-03-18,4 days ago,UA1384,Boeing 737 MAX 9,LAS,LAX,PN3
 2027-03-18,1 day ago,UA1403,Boeing 737 MAX 8,SFO,RNO,PN2
@@ -69776,7 +69783,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-19,12 hours ago,UA1171,Boeing 737 MAX 9,PHL,ORD,PN3
 2027-03-19,1 day ago,UA1227,Boeing 737-800,SFO,SEA,PN1
 2027-03-19,4 days ago,UA1229,Boeing 737-800,BUR,SFO,PN2
-2027-03-19,20 hours ago,UA1246,Boeing 737 MAX 9,DEN,CLT,PN3
+2027-03-19,21 hours ago,UA1246,Boeing 737 MAX 9,DEN,CLT,PN3
 2027-03-19,4 days ago,UA1250,Boeing 737 MAX 9,IAH,PTY,PN7
 2027-03-19,3 days ago,UA1261,Boeing 737 MAX 9,EWR,BNA,PN3
 2027-03-19,1 day ago,UA1403,Boeing 737 MAX 8,SFO,RNO,PN2
@@ -71596,7 +71603,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-28,1 day ago,UA886,Boeing 757-200,IAH,LIM,PN6
 2027-03-28,12 hours ago,UA909,Boeing 767-300,ORD,AMS,PN7
 2027-03-28,3 hours ago,UA918,Boeing 777,IAD,LHR,PN9
-2027-03-28,1 day ago,UA929,Boeing 767-300,ORD,LHR,PN9
+2027-03-28,2 days ago,UA929,Boeing 767-300,ORD,LHR,PN9
 2027-03-28,3 days ago,UA932,Boeing 777,IAD,FRA,PN8
 2027-03-28,1 day ago,UA946,Boeing 767-300,IAD,AMS,PN4
 2027-03-28,8 hours ago,UA980,Boeing 767-300,ORD,DUB,PN9
@@ -71705,8 +71712,8 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-29,5 hours ago,UA4429,Bombardier CRJ550,EWR,BUF,PN2
 2027-03-29,2 days ago,UA4494,Bombardier CRJ550,SCE,IAD,PN2
 2027-03-29,2 hours ago,UA450,Boeing 737-800,ORD,YYZ,PN9
-2027-03-29,22 hours ago,UA4512,Bombardier CRJ550,ORD,LIT,PN2
-2027-03-29,22 hours ago,UA4542,Bombardier CRJ550,ORD,LIT,PN1
+2027-03-29,23 hours ago,UA4512,Bombardier CRJ550,ORD,LIT,PN2
+2027-03-29,23 hours ago,UA4542,Bombardier CRJ550,ORD,LIT,PN1
 2027-03-29,2 hours ago,UA466,Boeing 737-900,ORD,YYZ,PN9
 2027-03-29,1 day ago,UA4711,Embraer E175,ORD,MKE,PN1
 2027-03-29,4 days ago,UA4714,Bombardier CRJ550,FNT,ORD,PN2
@@ -71714,7 +71721,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-29,1 day ago,UA4717,Embraer E175,MRY,LAX,PN1
 2027-03-29,1 hour ago,UA4729,Embraer E175,SLC,SFO,PN2
 2027-03-29,4 days ago,UA4746,Bombardier CRJ,ORD,FNT,PN1
-2027-03-29,22 hours ago,UA4749,Embraer E175,ORD,LIT,PN2
+2027-03-29,23 hours ago,UA4749,Embraer E175,ORD,LIT,PN2
 2027-03-29,4 days ago,UA4801,Embraer E175,DEN,HSV,PN2
 2027-03-29,3 days ago,UA4805,Embraer E175,SFO,SLC,PN2
 2027-03-29,3 days ago,UA482,Airbus A319,ORD,DCA,PN1
@@ -72752,7 +72759,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-05,7 hours ago,UA921,Boeing 767-300,LHR,EWR,PN8
 2027-04-05,4 hours ago,UA925,Boeing 767-300,LHR,IAD,PN3
 2027-04-05,2 days ago,UA929,Boeing 767-300,ORD,LHR,PN9
-2027-04-05,16 hours ago,UA935,Boeing 787-9,LHR,LAX,PN6
+2027-04-05,Just now,UA935,Boeing 787-9,LHR,LAX,PN6
 2027-04-05,3 days ago,UA980,Boeing 767-300,ORD,DUB,PN5
 2027-04-06,4 days ago,UA1017,Boeing 737 MAX 9,CUN,IAH,PN1
 2027-04-06,4 days ago,UA1049,Boeing 737-800,CLT,DEN,PN2
@@ -74792,7 +74799,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-21,21 hours ago,UA790,Boeing 737 MAX 9,DFW,SFO,PN2
 2027-04-21,1 day ago,UA838,Boeing 737 MAX 8,KHH,NRT,PN4
 2027-04-21,1 day ago,UA844,Boeing 787-10,GRU,ORD,PN5
-2027-04-21,3 hours ago,UA853,Boeing 777,SFO,TPE,PN5
+2027-04-21,4 hours ago,UA853,Boeing 777,SFO,TPE,PN5
 2027-04-21,2 days ago,UA879,Boeing 787-9,LHR,IAH,PN9
 2027-04-21,1 day ago,UA906,Boeing 787-10,FRA,ORD,PN9
 2027-04-21,4 hours ago,UA919,Boeing 777,LHR,IAD,PN6
@@ -75131,9 +75138,9 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-24,15 hours ago,UA3635,Embraer E175,IAD,IND,PN4
 2027-04-24,4 days ago,UA3983,Embraer E175,DFW,IAH,PN3
 2027-04-24,4 days ago,UA399,Airbus A321,DEN,LAS,PN1
-2027-04-24,20 hours ago,UA4053,Embraer E175,OKC,IAH,PN4
+2027-04-24,21 hours ago,UA4053,Embraer E175,OKC,IAH,PN4
 2027-04-24,4 days ago,UA4058,Embraer E175,SBN,IAD,PN4
-2027-04-24,20 hours ago,UA4063,Embraer E175,OKC,IAH,PN4
+2027-04-24,21 hours ago,UA4063,Embraer E175,OKC,IAH,PN4
 2027-04-24,12 hours ago,UA4070,Embraer E175,RDU,IAD,PN2
 2027-04-24,1 hour ago,UA4183,Bombardier CRJ550,STL,ORD,PN2
 2027-04-24,2 days ago,UA4386,Bombardier CRJ550,GSP,EWR,PN2
@@ -75159,7 +75166,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-24,1 day ago,UA4685,Embraer E175,ORD,TUS,PN3
 2027-04-24,10 hours ago,UA469,Boeing 737-800,LAX,SFO,PN5
 2027-04-24,4 days ago,UA4714,Bombardier CRJ550,FNT,ORD,PN3
-2027-04-24,20 hours ago,UA4774,Embraer E175,OKC,IAH,PN4
+2027-04-24,21 hours ago,UA4774,Embraer E175,OKC,IAH,PN4
 2027-04-24,4 days ago,UA4789,Bombardier CRJ550,DSM,ORD,PN2
 2027-04-24,1 day ago,UA4809,Bombardier CRJ550,FSD,DEN,PN3
 2027-04-24,2 days ago,UA511,Boeing 737 MAX 9,MCO,EWR,PN3
@@ -75171,11 +75178,11 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-24,1 day ago,UA539,Boeing 737-800,IAH,SEA,PN2
 2027-04-24,4 days ago,UA5414,Bombardier CRJ550,DSM,ORD,PN3
 2027-04-24,4 days ago,UA5434,Bombardier CRJ550,DSM,ORD,PN3
-2027-04-24,20 hours ago,UA5442,Embraer E175,OKC,IAH,PN4
+2027-04-24,21 hours ago,UA5442,Embraer E175,OKC,IAH,PN4
 2027-04-24,21 hours ago,UA549,Boeing 737-800,DFW,SFO,PN1
-2027-04-24,20 hours ago,UA5503,Embraer E175,OKC,IAH,PN1
+2027-04-24,21 hours ago,UA5503,Embraer E175,OKC,IAH,PN1
 2027-04-24,1 day ago,UA5518,Bombardier CRJ550,FSD,ORD,PN3
-2027-04-24,20 hours ago,UA5531,Embraer E175,OKC,IAH,PN4
+2027-04-24,21 hours ago,UA5531,Embraer E175,OKC,IAH,PN4
 2027-04-24,10 hours ago,UA562,Boeing 737-900,LAX,SFO,PN4
 2027-04-24,15 hours ago,UA5635,Embraer E175,SFO,PDX,PN2
 2027-04-24,11 hours ago,UA564,Airbus A319,GSP,IAH,PN2
@@ -86534,6 +86541,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-08-17,2 days ago,UA307,Boeing 737-900,MSP,ORD,PN5
 2027-08-17,1 day ago,UA313,Boeing 737 MAX 8,IAH,DJT,PN1
 2027-08-17,1 day ago,UA331,Boeing 777,CDG,IAD,PN1
+2027-08-17,Just now,UA361,Boeing 737-800,AUS,DEN,PN1
 2027-08-17,4 days ago,UA3663,Embraer E175,SBN,IAD,PN3
 2027-08-17,2 days ago,UA4015,Embraer E175,IAD,PHL,PN2
 2027-08-17,2 days ago,UA4040,Embraer E175,PHL,IAD,PN2
@@ -86873,7 +86881,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-08-24,1 day ago,UA2132,Boeing 737-900,DEN,SMF,PN3
 2027-08-24,2 days ago,UA2143,Boeing 767-400,EWR,SJU,PN2
 2027-08-24,1 day ago,UA2149,Airbus A320,DEN,SMF,PN2
-2027-08-24,13 hours ago,UA2201,Boeing 737 MAX 8,BNA,DEN,PN1
+2027-08-24,14 hours ago,UA2201,Boeing 737 MAX 8,BNA,DEN,PN1
 2027-08-24,4 days ago,UA2211,Boeing 737 MAX 8,ORD,SEA,PN2
 2027-08-24,Just now,UA2274,Boeing 737 MAX 9,SAN,SFO,PN4
 2027-08-24,Just now,UA2278,Boeing 737-800,SAN,SFO,PN3
@@ -88164,19 +88172,19 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-09-21,1 day ago,UA2795,Airbus A321,ORD,MCO,PN1
 2027-09-21,19 hours ago,UA3415,Embraer E175,IND,EWR,PN3
 2027-09-21,4 days ago,UA3416,Embraer E175,IAD,SBN,PN3
-2027-09-21,2 hours ago,UA3423,Embraer E175,CVG,EWR,PN3
-2027-09-21,2 hours ago,UA3455,Embraer E175,CVG,EWR,PN1
+2027-09-21,3 hours ago,UA3423,Embraer E175,CVG,EWR,PN3
+2027-09-21,3 hours ago,UA3455,Embraer E175,CVG,EWR,PN1
 2027-09-21,2 days ago,UA3475,Embraer E175,MCI,EWR,PN2
 2027-09-21,2 days ago,UA3503,Embraer E175,MCI,EWR,PN2
-2027-09-21,2 hours ago,UA3520,Embraer E175,SDF,EWR,PN1
+2027-09-21,3 hours ago,UA3520,Embraer E175,SDF,EWR,PN1
 2027-09-21,19 hours ago,UA3567,Embraer E175,IND,EWR,PN3
 2027-09-21,19 hours ago,UA3571,Embraer E175,IND,EWR,PN3
-2027-09-21,2 hours ago,UA3594,Embraer E175,SDF,EWR,PN3
-2027-09-21,2 hours ago,UA3627,Embraer E175,CVG,EWR,PN3
+2027-09-21,3 hours ago,UA3594,Embraer E175,SDF,EWR,PN3
+2027-09-21,3 hours ago,UA3627,Embraer E175,CVG,EWR,PN3
 2027-09-21,2 days ago,UA3647,Embraer E175,MCI,EWR,PN3
 2027-09-21,19 hours ago,UA3677,Embraer E175,IND,EWR,PN3
-2027-09-21,2 hours ago,UA3682,Embraer E175,SDF,EWR,PN3
-2027-09-21,2 hours ago,UA3684,Embraer E175,CVG,EWR,PN3
+2027-09-21,3 hours ago,UA3682,Embraer E175,SDF,EWR,PN3
+2027-09-21,3 hours ago,UA3684,Embraer E175,CVG,EWR,PN3
 2027-09-21,19 hours ago,UA3685,Embraer E175,IND,EWR,PN3
 2027-09-21,19 hours ago,UA3699,Embraer E175,IND,EWR,PN2
 2027-09-21,2 days ago,UA4015,Embraer E175,IAD,PHL,PN2
@@ -88581,7 +88589,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-10-01,3 days ago,UA3423,Embraer E175,EWR,BGR,PN2
 2027-10-01,3 days ago,UA3482,Embraer E175,EWR,BGR,PN2
 2027-10-01,4 days ago,UA3663,Embraer E175,SBN,IAD,PN1
-2027-10-01,19 hours ago,UA3680,Embraer E175,EWR,MSP,PN2
+2027-10-01,20 hours ago,UA3680,Embraer E175,EWR,MSP,PN2
 2027-10-01,4 days ago,UA4185,Bombardier CRJ550,BHM,ORD,PN1
 2027-10-01,2 days ago,UA429,Airbus A319,IAH,MEX,PN1
 2027-10-01,2 days ago,UA4662,Embraer E175,EUG,SFO,PN2
@@ -88644,7 +88652,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-10-02,1 day ago,UA3611,Embraer E175,DTW,EWR,PN1
 2027-10-02,1 day ago,UA3652,Embraer E175,DTW,EWR,PN1
 2027-10-02,4 days ago,UA3663,Embraer E175,SBN,IAD,PN1
-2027-10-02,19 hours ago,UA3680,Embraer E175,EWR,MSP,PN2
+2027-10-02,20 hours ago,UA3680,Embraer E175,EWR,MSP,PN2
 2027-10-02,16 hours ago,UA4051,Embraer E175,IAH,PWM,PN1
 2027-10-02,4 days ago,UA4185,Bombardier CRJ550,BHM,ORD,PN3
 2027-10-02,2 days ago,UA429,Airbus A319,IAH,MEX,PN9
@@ -89715,7 +89723,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-10-27,4 days ago,UA950,Boeing 777-300ER,IAD,BRU,PN1
 2027-10-27,1 day ago,UA956,Boeing 767-300,EWR,GVA,PN4
 2027-10-27,7 hours ago,UA958,Boeing 767-300,LHR,ORD,PN4
-2027-10-27,4 hours ago,UA972,Boeing 787-10,ORD,BRU,PN3
+2027-10-27,5 hours ago,UA972,Boeing 787-10,ORD,BRU,PN3
 2027-10-27,2 days ago,UA981,Boeing 787-8,DUB,ORD,PN3
 2027-10-27,2 days ago,UA989,Boeing 777-300ER,IAD,FRA,PN4
 2027-10-28,1 day ago,UA1221,Boeing 737-800,LAX,MRY,PN2
@@ -90574,7 +90582,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-11-16,20 hours ago,UA921,Boeing 767-300,LHR,EWR,PN4
 2027-11-16,1 day ago,UA923,Boeing 787-9,LAX,LHR,PN1
 2027-11-16,4 hours ago,UA925,Boeing 767-300,LHR,IAD,PN2
-2027-11-16,15 hours ago,UA926,Boeing 777,SFO,FRA,PN2
+2027-11-16,16 hours ago,UA926,Boeing 777,SFO,FRA,PN2
 2027-11-16,3 days ago,UA927,Boeing 777,FRA,SFO,PN4
 2027-11-16,1 day ago,UA928,Boeing 767-300,LHR,ORD,PN4
 2027-11-16,2 days ago,UA929,Boeing 767-300,ORD,LHR,PN4
@@ -90855,7 +90863,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-11-24,5 hours ago,UA670,Airbus A321,EWR,DEN,PN3
 2027-11-24,1 day ago,UA906,Boeing 787-10,FRA,ORD,PN9
 2027-11-24,12 hours ago,UA909,Boeing 767-300,ORD,AMS,PN9
-2027-11-24,3 hours ago,UA918,Boeing 777,IAD,LHR,PN9
+2027-11-24,4 hours ago,UA918,Boeing 777,IAD,LHR,PN9
 2027-11-24,4 hours ago,UA925,Boeing 767-300,LHR,IAD,PN8
 2027-11-24,2 hours ago,UA929,Boeing 767-300,ORD,LHR,PN9
 2027-11-24,1 day ago,UA945,Boeing 787-10,FRA,ORD,PN9
@@ -90932,7 +90940,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-26,5 hours ago,UA838,Boeing 777-300ER,NRT,SFO,RN7
 2026-12-26,1 hour ago,UA839,Boeing 787-9,LAX,SYD,RN8
 2026-12-26,1 hour ago,UA844,Boeing 787-10,GRU,ORD,RN5
-2026-12-26,2 hours ago,UA846,Boeing 767-300,SCL,IAH,RN9
+2026-12-26,3 hours ago,UA846,Boeing 767-300,SCL,IAH,RN9
 2026-12-26,5 hours ago,UA847,Boeing 767-300,IAH,SCL,RN4
 2026-12-26,4 hours ago,UA852,Boeing 777,TPE,SFO,RN5
 2026-12-26,2 hours ago,UA863,Boeing 787-9,SFO,SYD,RN2
@@ -91230,7 +91238,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-29,8 hours ago,UA286,Boeing 787-9,ICN,EWR,RN1
 2026-12-29,11 hours ago,UA30,Boeing 777,EWR,MUC,RN9
 2026-12-29,3 hours ago,UA32,Boeing 787-9,LAX,NRT,RN2
-2026-12-29,5 hours ago,UA33,Boeing 787-9,NRT,LAX,RN5
+2026-12-29,6 hours ago,UA33,Boeing 787-9,NRT,LAX,RN5
 2026-12-29,1 day ago,UA35,Boeing 777,SFO,KIX,RN6
 2026-12-29,1 hour ago,UA39,Boeing 787-10,LAX,HND,RN2
 2026-12-29,1 day ago,UA4,Boeing 777,LHR,IAH,RN9
@@ -91322,7 +91330,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-30,1 day ago,UA208,Boeing 787-9,ADL,SFO,RN9
 2026-12-30,1 day ago,UA23,Boeing 777,EWR,DUB,RN9
 2026-12-30,1 day ago,UA260,Boeing 767-300,IAD,MAD,RN9
-2026-12-30,10 hours ago,UA27,Boeing 787-9,DEN,LHR,RN9
+2026-12-30,11 hours ago,UA27,Boeing 787-9,DEN,LHR,RN9
 2026-12-30,5 hours ago,UA28,Boeing 787-9,SIN,SFO,RN5
 2026-12-30,9 hours ago,UA29,Boeing 787-9,SFO,SIN,RN3
 2026-12-30,2 days ago,UA30,Boeing 777,EWR,MUC,RN9
@@ -91378,7 +91386,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-30,15 hours ago,UA917,Boeing 777,SFO,AKL,RN9
 2026-12-30,1 day ago,UA918,Boeing 777,IAD,LHR,RN9
 2026-12-30,1 day ago,UA920,Boeing 767-300,ORD,LHR,RN9
-2026-12-30,10 hours ago,UA923,Boeing 787-9,LAX,LHR,RN9
+2026-12-30,11 hours ago,UA923,Boeing 787-9,LAX,LHR,RN9
 2026-12-30,1 day ago,UA924,Boeing 767-400,IAD,LHR,RN9
 2026-12-30,10 hours ago,UA926,Boeing 777,SFO,FRA,RN9
 2026-12-30,1 day ago,UA929,Boeing 767-300,ORD,LHR,RN9
@@ -91739,7 +91747,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-05,1 day ago,UA64,Boeing 787-10,EWR,LIS,RN9
 2027-01-05,13 hours ago,UA771,Boeing 787-9,LAX,PEK,RN7
 2027-01-05,1 hour ago,UA79,Boeing 787-9,EWR,NRT,RN6
-2027-01-05,Just now,UA805,Boeing 777,SFO,ICN,RN5
+2027-01-05,1 hour ago,UA805,Boeing 777,SFO,ICN,RN5
 2027-01-05,2 days ago,UA821,Boeing 787-9,BKK,HKG,RN7
 2027-01-05,5 hours ago,UA829,Boeing 787-9,SFO,SYD,RN9
 2027-01-05,6 hours ago,UA837,Boeing 777-300ER,SFO,NRT,RN9
@@ -91752,7 +91760,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-05,8 hours ago,UA871,Boeing 777-300ER,SFO,TPE,RN4
 2027-01-05,9 hours ago,UA875,Boeing 777,SFO,HND,RN5
 2027-01-05,2 days ago,UA888,Boeing 777,SFO,PEK,RN6
-2027-01-05,Just now,UA893,Boeing 777,SFO,ICN,RN9
+2027-01-05,1 hour ago,UA893,Boeing 777,SFO,ICN,RN9
 2027-01-05,1 day ago,UA909,Boeing 767-300,ORD,AMS,RN9
 2027-01-05,6 hours ago,UA915,Boeing 777,IAD,CDG,RN9
 2027-01-05,2 days ago,UA917,Boeing 777,SFO,AKL,RN4
@@ -91908,7 +91916,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-08,15 hours ago,UA959,Boeing 767-300,LHR,ORD,RN9
 2027-01-08,13 hours ago,UA96,Boeing 777,SFO,BNE,RN8
 2027-01-08,7 hours ago,UA98,Boeing 787-9,LAX,MEL,RN7
-2027-01-09,7 hours ago,UA115,Boeing 787-9,SFO,PPT,RN9
+2027-01-09,8 hours ago,UA115,Boeing 787-9,SFO,PPT,RN9
 2027-01-09,5 hours ago,UA122,Boeing 777,EWR,LHR,RN9
 2027-01-09,3 hours ago,UA123,Boeing 777,LHR,EWR,RN9
 2027-01-09,11 hours ago,UA285,Boeing 787-9,EWR,ICN,RN1
@@ -92056,7 +92064,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-12,2 days ago,UA959,Boeing 767-300,LHR,ORD,RN9
 2027-01-12,1 day ago,UA963,Boeing 767-400,BER,EWR,RN9
 2027-01-12,4 hours ago,UA97,Boeing 777,BNE,SFO,RN7
-2027-01-12,16 hours ago,UA981,Boeing 767-300,DUB,ORD,RN9
+2027-01-12,17 hours ago,UA981,Boeing 767-300,DUB,ORD,RN9
 2027-01-12,1 day ago,UA986,Boeing 787-10,CDG,ORD,RN6
 2027-01-12,1 day ago,UA988,Boeing 777-300ER,FRA,IAD,RN9
 2027-01-12,1 day ago,UA989,Boeing 777-300ER,IAD,FRA,RN9
@@ -92133,10 +92141,10 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-14,8 hours ago,UA100,Boeing 787-9,SYD,IAH,RN9
 2027-01-14,11 hours ago,UA115,Boeing 787-9,SFO,PPT,RN5
 2027-01-14,4 hours ago,UA122,Boeing 777,EWR,LHR,RN9
-2027-01-14,13 hours ago,UA147,Boeing 767-300,LHR,EWR,RN9
-2027-01-14,13 hours ago,UA15,Boeing 767-300,LHR,EWR,RN9
+2027-01-14,14 hours ago,UA147,Boeing 767-300,LHR,EWR,RN9
+2027-01-14,14 hours ago,UA15,Boeing 767-300,LHR,EWR,RN9
 2027-01-14,3 days ago,UA153,Boeing 787-9,SGN,HKG,RN9
-2027-01-14,13 hours ago,UA17,Boeing 777,LHR,EWR,RN9
+2027-01-14,14 hours ago,UA17,Boeing 777,LHR,EWR,RN9
 2027-01-14,1 day ago,UA20,Boeing 767-300,IAH,AMS,RN9
 2027-01-14,1 day ago,UA21,Boeing 767-300,AMS,IAH,RN9
 2027-01-14,1 day ago,UA22,Boeing 777,DUB,EWR,RN8
@@ -92160,7 +92168,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-14,1 hour ago,UA880,Boeing 787-9,IAH,LHR,RN9
 2027-01-14,10 hours ago,UA881,Boeing 787-10,ORD,HND,RN1
 2027-01-14,1 day ago,UA900,Boeing 787-9,LHR,SFO,RN8
-2027-01-14,13 hours ago,UA905,Boeing 767-300,LHR,EWR,RN9
+2027-01-14,14 hours ago,UA905,Boeing 767-300,LHR,EWR,RN9
 2027-01-14,1 day ago,UA906,Boeing 787-10,FRA,ORD,RN8
 2027-01-14,1 day ago,UA908,Boeing 767-300,AMS,ORD,RN9
 2027-01-14,1 day ago,UA909,Boeing 767-300,ORD,AMS,RN7
@@ -92347,7 +92355,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-19,1 day ago,UA30,Boeing 777,EWR,MUC,RN4
 2027-01-19,15 hours ago,UA32,Boeing 787-9,LAX,NRT,RN9
 2027-01-19,2 hours ago,UA33,Boeing 787-9,NRT,LAX,RN4
-2027-01-19,Just now,UA35,Boeing 777,SFO,KIX,RN4
+2027-01-19,1 hour ago,UA35,Boeing 777,SFO,KIX,RN4
 2027-01-19,2 hours ago,UA38,Boeing 787-10,HND,LAX,RN1
 2027-01-19,7 hours ago,UA39,Boeing 787-10,LAX,HND,RN3
 2027-01-19,1 day ago,UA40,Boeing 777,EWR,FCO,RN7
@@ -92672,7 +92680,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-24,17 hours ago,UA100,Boeing 787-9,SYD,IAH,RN8
 2027-01-24,1 day ago,UA101,Boeing 787-9,IAH,SYD,RN7
 2027-01-24,8 hours ago,UA123,Boeing 777,LHR,EWR,RN2
-2027-01-24,3 hours ago,UA152,Boeing 787-9,HKG,SGN,RN9
+2027-01-24,4 hours ago,UA152,Boeing 787-9,HKG,SGN,RN9
 2027-01-24,3 hours ago,UA188,Boeing 787-9,EWR,JNB,RN3
 2027-01-24,1 day ago,UA20,Boeing 767-300,IAH,AMS,RN7
 2027-01-24,15 hours ago,UA21,Boeing 767-300,AMS,IAH,RN9
@@ -92720,7 +92728,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-25,7 hours ago,UA131,Boeing 787-9,EWR,HND,RN2
 2027-01-25,1 day ago,UA14,Boeing 767-300,EWR,LHR,RN1
 2027-01-25,8 hours ago,UA15,Boeing 767-300,LHR,EWR,RN9
-2027-01-25,3 hours ago,UA152,Boeing 787-9,HKG,SGN,RN9
+2027-01-25,4 hours ago,UA152,Boeing 787-9,HKG,SGN,RN9
 2027-01-25,6 hours ago,UA152,Boeing 787-9,LAX,HKG,RN4
 2027-01-25,8 hours ago,UA17,Boeing 777,LHR,EWR,RN9
 2027-01-25,1 day ago,UA19,Boeing 777,EWR,MXP,RN9
@@ -93052,7 +93060,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-28,8 hours ago,UA829,Boeing 787-9,SFO,SYD,RN4
 2027-01-28,1 hour ago,UA830,Boeing 787-9,SYD,SFO,RN9
 2027-01-28,1 hour ago,UA837,Boeing 777-300ER,SFO,NRT,RN2
-2027-01-28,8 hours ago,UA839,Boeing 787-9,LAX,SYD,RN3
+2027-01-28,9 hours ago,UA839,Boeing 787-9,LAX,SYD,RN3
 2027-01-28,3 hours ago,UA855,Boeing 767-300,LIM,IAH,RN9
 2027-01-28,7 hours ago,UA869,Boeing 777-300ER,SFO,HKG,RN7
 2027-01-28,1 hour ago,UA870,Boeing 787-9,SYD,SFO,RN9
@@ -93133,7 +93141,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-30,3 hours ago,UA21,Boeing 767-300,AMS,IAH,RN6
 2027-01-30,14 hours ago,UA22,Boeing 777,DUB,EWR,RN9
 2027-01-30,6 hours ago,UA23,Boeing 777,EWR,DUB,RN9
-2027-01-30,10 hours ago,UA285,Boeing 787-9,EWR,ICN,RN9
+2027-01-30,11 hours ago,UA285,Boeing 787-9,EWR,ICN,RN9
 2027-01-30,3 hours ago,UA32,Boeing 787-9,LAX,NRT,RN2
 2027-01-30,21 hours ago,UA35,Boeing 777,SFO,KIX,RN4
 2027-01-30,4 hours ago,UA39,Boeing 787-10,LAX,HND,RN3
@@ -93144,7 +93152,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-30,6 hours ago,UA71,Boeing 767-300,AMS,EWR,RN4
 2027-01-30,11 hours ago,UA829,Boeing 787-9,SFO,SYD,RN9
 2027-01-30,6 hours ago,UA839,Boeing 787-9,LAX,SYD,RN4
-2027-01-30,15 hours ago,UA842,Boeing 787-9,SYD,LAX,RN1
+2027-01-30,16 hours ago,UA842,Boeing 787-9,SYD,LAX,RN1
 2027-01-30,11 hours ago,UA863,Boeing 787-9,SFO,SYD,RN9
 2027-01-30,3 hours ago,UA879,Boeing 787-9,LHR,IAH,RN9
 2027-01-30,16 hours ago,UA880,Boeing 787-9,IAH,LHR,RN1
@@ -93735,7 +93743,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-06,1 hour ago,UA97,Boeing 777,BNE,SFO,RN4
 2027-02-06,1 day ago,UA989,Boeing 777-300ER,IAD,FRA,RN9
 2027-02-06,2 days ago,UA997,Boeing 787-8,ACC,IAD,RN4
-2027-02-07,14 hours ago,UA101,Boeing 787-9,IAH,SYD,RN5
+2027-02-07,15 hours ago,UA101,Boeing 787-9,IAH,SYD,RN5
 2027-02-07,6 hours ago,UA123,Boeing 777,LHR,EWR,RN7
 2027-02-07,10 hours ago,UA130,Boeing 787-9,HND,EWR,RN2
 2027-02-07,2 hours ago,UA131,Boeing 787-9,EWR,HND,RN6
@@ -93762,7 +93770,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-07,14 hours ago,UA60,Boeing 787-9,SFO,MEL,RN4
 2027-02-07,3 days ago,UA612,Boeing 787-8,IAD,LOS,RN8
 2027-02-07,1 day ago,UA70,Boeing 767-300,EWR,AMS,RN9
-2027-02-07,12 hours ago,UA748,Boeing 767-300,IAD,GVA,RN2
+2027-02-07,13 hours ago,UA748,Boeing 767-300,IAD,GVA,RN2
 2027-02-07,10 hours ago,UA79,Boeing 787-9,EWR,NRT,RN7
 2027-02-07,1 day ago,UA803,Boeing 777,IAD,HND,RN5
 2027-02-07,1 day ago,UA804,Boeing 777,HND,IAD,RN6
@@ -93800,7 +93808,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-07,1 day ago,UA944,Boeing 787-10,ORD,FRA,RN5
 2027-02-07,4 days ago,UA951,Boeing 777,BRU,IAD,RN9
 2027-02-07,12 hours ago,UA96,Boeing 777,SFO,BNE,RN2
-2027-02-07,3 hours ago,UA972,Boeing 787-10,ORD,BRU,RN9
+2027-02-07,4 hours ago,UA972,Boeing 787-10,ORD,BRU,RN9
 2027-02-07,3 hours ago,UA973,Boeing 787-10,BRU,ORD,RN5
 2027-02-07,20 hours ago,UA98,Boeing 787-9,LAX,MEL,RN5
 2027-02-07,1 day ago,UA989,Boeing 777-300ER,IAD,FRA,RN9
@@ -94158,7 +94166,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-12,4 days ago,UA195,Boeing 777,MUC,SFO,RN5
 2027-02-12,12 hours ago,UA199,Boeing 787-9,PVG,LAX,RN5
 2027-02-12,2 hours ago,UA285,Boeing 787-9,EWR,ICN,RN2
-2027-02-12,6 hours ago,UA286,Boeing 787-9,ICN,EWR,RN8
+2027-02-12,7 hours ago,UA286,Boeing 787-9,ICN,EWR,RN8
 2027-02-12,6 hours ago,UA33,Boeing 787-9,NRT,LAX,RN9
 2027-02-12,1 day ago,UA34,Boeing 777,KIX,SFO,RN1
 2027-02-12,1 day ago,UA4,Boeing 777,LHR,IAH,RN7
@@ -94761,7 +94769,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-21,14 hours ago,UA194,Boeing 777,SFO,MUC,RN8
 2027-02-21,1 day ago,UA20,Boeing 767-300,IAH,AMS,RN9
 2027-02-21,1 day ago,UA23,Boeing 777,EWR,DUB,RN5
-2027-02-21,9 hours ago,UA285,Boeing 787-9,EWR,ICN,RN6
+2027-02-21,10 hours ago,UA285,Boeing 787-9,EWR,ICN,RN6
 2027-02-21,2 hours ago,UA32,Boeing 787-9,LAX,NRT,RN5
 2027-02-21,19 hours ago,UA35,Boeing 777,SFO,KIX,RN5
 2027-02-21,1 day ago,UA40,Boeing 777-300ER,EWR,FCO,RN6
@@ -95023,7 +95031,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-24,21 hours ago,UA101,Boeing 787-9,IAH,SYD,RN9
 2027-02-24,19 hours ago,UA102,Boeing 777,IAH,MUC,RN9
 2027-02-24,1 day ago,UA12,Boeing 767-300,ZRH,ORD,RN9
-2027-02-24,10 hours ago,UA121,Boeing 767-400,BCN,EWR,RN2
+2027-02-24,11 hours ago,UA121,Boeing 767-400,BCN,EWR,RN2
 2027-02-24,7 hours ago,UA122,Boeing 777,EWR,LHR,RN9
 2027-02-24,5 hours ago,UA123,Boeing 777,LHR,EWR,RN9
 2027-02-24,5 hours ago,UA128,Boeing 767-300,GIG,IAH,RN8
@@ -95575,7 +95583,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-07,1 day ago,UA951,Boeing 777-300ER,BRU,IAD,RN6
 2027-03-07,1 day ago,UA97,Boeing 777,BNE,SFO,RN6
 2027-03-07,1 day ago,UA99,Boeing 787-9,MEL,LAX,RN1
-2027-03-08,1 hour ago,UA101,Boeing 787-9,IAH,SYD,RN6
+2027-03-08,2 hours ago,UA101,Boeing 787-9,IAH,SYD,RN6
 2027-03-08,23 hours ago,UA115,Boeing 787-9,SFO,PPT,RN4
 2027-03-08,3 days ago,UA123,Boeing 777,LHR,EWR,RN6
 2027-03-08,11 hours ago,UA128,Boeing 767-300,GIG,IAH,RN2
@@ -95715,7 +95723,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-09,1 day ago,UA97,Boeing 777,BNE,SFO,RN4
 2027-03-09,12 hours ago,UA973,Boeing 787-10,BRU,ORD,RN9
 2027-03-09,9 hours ago,UA98,Boeing 787-9,LAX,MEL,RN1
-2027-03-09,15 hours ago,UA980,Boeing 767-300,ORD,DUB,RN9
+2027-03-09,16 hours ago,UA980,Boeing 767-300,ORD,DUB,RN9
 2027-03-09,2 days ago,UA981,Boeing 767-300,DUB,ORD,RN9
 2027-03-09,2 days ago,UA984,Boeing 777,CDG,SFO,RN3
 2027-03-09,6 hours ago,UA986,Boeing 787-10,CDG,ORD,RN9
@@ -95966,11 +95974,11 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-17,4 days ago,UA200,Boeing 777-300ER,GUM,HNL,RN9
 2027-03-17,4 days ago,UA22,Boeing 777,DUB,EWR,RN9
 2027-03-17,14 hours ago,UA28,Boeing 787-9,SIN,SFO,RN3
-2027-03-17,9 hours ago,UA29,Boeing 787-9,SFO,SIN,RN3
+2027-03-17,10 hours ago,UA29,Boeing 787-9,SFO,SIN,RN3
 2027-03-17,2 days ago,UA4,Boeing 777,LHR,IAH,RN9
 2027-03-17,4 days ago,UA43,Boeing 777-300ER,FRA,EWR,RN9
 2027-03-17,3 days ago,UA47,Boeing 777,FRA,IAH,RN9
-2027-03-17,16 hours ago,UA53,Boeing 767-300,ZRH,IAD,RN6
+2027-03-17,17 hours ago,UA53,Boeing 767-300,ZRH,IAD,RN6
 2027-03-17,4 hours ago,UA56,Boeing 777,CDG,EWR,RN9
 2027-03-17,1 day ago,UA60,Boeing 787-9,SFO,MEL,RN4
 2027-03-17,21 hours ago,UA62,Boeing 787-9,IAH,GRU,RN9
@@ -96249,7 +96257,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-28,3 days ago,UA863,Boeing 787-9,SFO,SYD,RN1
 2027-03-28,12 hours ago,UA909,Boeing 767-300,ORD,AMS,RN5
 2027-03-28,16 hours ago,UA926,Boeing 777,SFO,FRA,RN9
-2027-03-28,1 day ago,UA929,Boeing 767-300,ORD,LHR,RN6
+2027-03-28,2 days ago,UA929,Boeing 767-300,ORD,LHR,RN6
 2027-03-28,3 days ago,UA932,Boeing 777,IAD,FRA,RN9
 2027-03-28,1 day ago,UA946,Boeing 767-300,IAD,AMS,RN6
 2027-03-28,22 hours ago,UA96,Boeing 777,SFO,BNE,RN5
@@ -96406,7 +96414,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-01,9 hours ago,UA153,Boeing 787-9,SGN,HKG,RN9
 2027-04-01,1 hour ago,UA169,Boeing 767-400,VCE,EWR,RN6
 2027-04-01,1 day ago,UA178,Boeing 787-9,FCO,DEN,RN9
-2027-04-01,22 hours ago,UA195,Boeing 777,MUC,SFO,RN3
+2027-04-01,23 hours ago,UA195,Boeing 777,MUC,SFO,RN3
 2027-04-01,3 days ago,UA21,Boeing 767-300,AMS,IAH,RN9
 2027-04-01,3 days ago,UA22,Boeing 777,DUB,EWR,RN9
 2027-04-01,3 days ago,UA261,Boeing 767-400,MAD,IAD,RN3
@@ -96486,7 +96494,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-05,4 hours ago,UA925,Boeing 767-300,LHR,IAD,RN8
 2027-04-05,2 days ago,UA929,Boeing 767-300,ORD,LHR,RN3
 2027-04-05,1 day ago,UA933,Boeing 777,FRA,IAD,RN9
-2027-04-05,16 hours ago,UA935,Boeing 787-9,LHR,LAX,RN4
+2027-04-05,Just now,UA935,Boeing 787-9,LHR,LAX,RN4
 2027-04-05,3 days ago,UA946,Boeing 767-300,IAD,AMS,RN9
 2027-04-05,7 hours ago,UA947,Boeing 767-300,AMS,IAD,RN4
 2027-04-05,1 day ago,UA958,Boeing 767-300,LHR,ORD,RN9
@@ -96566,7 +96574,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-07,2 days ago,UA4,Boeing 777,LHR,IAH,RN7
 2027-04-07,12 hours ago,UA415,Boeing 787-10,MXP,ORD,RN9
 2027-04-07,4 days ago,UA43,Boeing 777-300ER,FRA,EWR,RN9
-2027-04-07,16 hours ago,UA53,Boeing 767-300,ZRH,IAD,RN9
+2027-04-07,17 hours ago,UA53,Boeing 767-300,ZRH,IAD,RN9
 2027-04-07,4 hours ago,UA56,Boeing 777,CDG,EWR,RN4
 2027-04-07,4 days ago,UA61,Boeing 787-9,MEL,SFO,RN1
 2027-04-07,1 day ago,UA62,Boeing 787-9,IAH,GRU,RN9
@@ -96839,7 +96847,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-19,2 days ago,UA938,Boeing 767-300,ORD,LHR,RN3
 2027-04-19,1 day ago,UA958,Boeing 767-300,LHR,ORD,RN9
 2027-04-19,1 day ago,UA959,Boeing 767-300,LHR,ORD,RN3
-2027-04-20,9 hours ago,UA102,Boeing 777,IAH,MUC,RN3
+2027-04-20,10 hours ago,UA102,Boeing 777,IAH,MUC,RN3
 2027-04-20,1 day ago,UA123,Boeing 777,LHR,EWR,RN9
 2027-04-20,1 day ago,UA147,Boeing 777,LHR,EWR,RN9
 2027-04-20,1 day ago,UA15,Boeing 767-300,LHR,EWR,RN9
@@ -96895,7 +96903,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-21,19 hours ago,UA818,Boeing 777,EZE,IAH,RN3
 2027-04-21,1 day ago,UA839,Boeing 787-9,LAX,SYD,RN1
 2027-04-21,1 day ago,UA844,Boeing 787-10,GRU,ORD,RN9
-2027-04-21,3 hours ago,UA853,Boeing 777,SFO,TPE,RN1
+2027-04-21,4 hours ago,UA853,Boeing 777,SFO,TPE,RN1
 2027-04-21,2 hours ago,UA863,Boeing 787-9,SFO,SYD,RN3
 2027-04-21,1 day ago,UA867,Boeing 787-8,ORD,NRT,RN5
 2027-04-21,2 days ago,UA879,Boeing 787-9,LHR,IAH,RN9
@@ -97023,7 +97031,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-27,1 day ago,UA62,Boeing 787-9,IAH,GRU,RN9
 2027-04-27,1 day ago,UA63,Boeing 787-9,GRU,IAH,RN5
 2027-04-27,1 day ago,UA749,Boeing 767-300,GVA,IAD,RN1
-2027-04-27,19 hours ago,UA801,Boeing 787-9,LAX,KIX,RN7
+2027-04-27,20 hours ago,UA801,Boeing 787-9,LAX,KIX,RN7
 2027-04-27,8 hours ago,UA805,Boeing 777,SFO,ICN,RN1
 2027-04-27,1 day ago,UA82,Boeing 787-9,EWR,DEL,RN5
 2027-04-27,1 day ago,UA820,Boeing 787-9,HKG,BKK,RN3
@@ -97749,12 +97757,12 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-06-08,1 hour ago,UA879,Boeing 787-9,LHR,IAH,RN9
 2027-06-08,21 hours ago,UA917,Boeing 777,SFO,AKL,RN4
 2027-06-08,4 hours ago,UA925,Boeing 777,LHR,IAD,RN9
-2027-06-08,7 hours ago,UA933,Boeing 777,FRA,IAD,RN5
+2027-06-08,8 hours ago,UA933,Boeing 777,FRA,IAD,RN5
 2027-06-08,1 day ago,UA958,Boeing 767-300,LHR,ORD,RN9
 2027-06-08,4 days ago,UA963,Boeing 767-400,BER,EWR,RN1
-2027-06-08,7 hours ago,UA988,Boeing 777-300ER,FRA,IAD,RN8
+2027-06-08,8 hours ago,UA988,Boeing 777-300ER,FRA,IAD,RN8
 2027-06-09,7 hours ago,UA31,Boeing 767-400,MUC,EWR,RN3
-2027-06-09,16 hours ago,UA4,Boeing 777,LHR,IAH,RN3
+2027-06-09,Just now,UA4,Boeing 777,LHR,IAH,RN3
 2027-06-09,6 hours ago,UA60,Boeing 787-9,SFO,MEL,RN3
 2027-06-09,14 hours ago,UA61,Boeing 787-9,MEL,SFO,RN2
 2027-06-09,1 day ago,UA62,Boeing 787-9,IAH,GRU,RN9
@@ -97770,7 +97778,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-06-09,14 hours ago,UA988,Boeing 777-300ER,FRA,IAD,RN6
 2027-06-09,6 hours ago,UA99,Boeing 787-9,MEL,LAX,RN4
 2027-06-10,10 hours ago,UA129,Boeing 767-300,IAH,GIG,RN4
-2027-06-10,8 hours ago,UA61,Boeing 787-9,MEL,SFO,RN2
+2027-06-10,9 hours ago,UA61,Boeing 787-9,MEL,SFO,RN2
 2027-06-10,1 day ago,UA62,Boeing 787-9,IAH,GRU,RN9
 2027-06-10,8 hours ago,UA842,Boeing 787-9,SYD,LAX,RN1
 2027-06-10,11 hours ago,UA845,Boeing 787-10,ORD,GRU,RN9
@@ -98054,13 +98062,13 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-08-02,12 hours ago,UA842,Boeing 787-9,SYD,LAX,RN1
 2027-08-02,3 days ago,UA860,Boeing 767-400,GRU,IAD,RN9
 2027-08-02,1 day ago,UA880,Boeing 787-9,IAH,LHR,RN8
-2027-08-02,3 hours ago,UA924,Boeing 777,IAD,LHR,RN3
+2027-08-02,4 hours ago,UA924,Boeing 777,IAD,LHR,RN3
 2027-08-02,1 day ago,UA929,Boeing 767-300,ORD,LHR,RN6
-2027-08-02,8 hours ago,UA932,Boeing 777,IAD,FRA,RN9
+2027-08-02,9 hours ago,UA932,Boeing 777,IAD,FRA,RN9
 2027-08-02,1 day ago,UA938,Boeing 767-300,ORD,LHR,RN2
 2027-08-02,1 hour ago,UA946,Boeing 767-300,IAD,AMS,RN3
 2027-08-02,10 hours ago,UA96,Boeing 777,SFO,BNE,RN1
-2027-08-02,8 hours ago,UA989,Boeing 777-300ER,IAD,FRA,RN9
+2027-08-02,9 hours ago,UA989,Boeing 777-300ER,IAD,FRA,RN9
 2027-08-03,1 day ago,UA148,Boeing 787-9,GRU,EWR,RN2
 2027-08-03,4 days ago,UA198,Boeing 787-9,LAX,PVG,RN2
 2027-08-03,11 hours ago,UA200,Boeing 777-300ER,GUM,HNL,RN2
@@ -98267,7 +98275,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-08-19,15 hours ago,UA33,Boeing 787-9,NRT,LAX,RN2
 2027-08-19,1 day ago,UA62,Boeing 787-9,IAH,GRU,RN9
 2027-08-19,11 hours ago,UA63,Boeing 787-9,GRU,IAH,RN9
-2027-08-19,19 hours ago,UA801,Boeing 787-9,LAX,KIX,RN2
+2027-08-19,20 hours ago,UA801,Boeing 787-9,LAX,KIX,RN2
 2027-08-19,20 hours ago,UA833,Boeing 777,SFO,OKA,RN3
 2027-08-19,19 hours ago,UA842,Boeing 787-9,SYD,LAX,RN1
 2027-08-19,16 hours ago,UA844,Boeing 787-10,GRU,ORD,RN7
@@ -98897,7 +98905,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-09-21,1 day ago,UA331,Boeing 767-300,CDG,IAD,RN9
 2027-09-21,3 days ago,UA38,Boeing 787-9,HND,LAX,RN1
 2027-09-21,2 days ago,UA4,Boeing 777,LHR,IAH,RN1
-2027-09-21,21 hours ago,UA55,Boeing 767-400,CDG,EWR,RN5
+2027-09-21,22 hours ago,UA55,Boeing 767-400,CDG,EWR,RN5
 2027-09-21,1 day ago,UA62,Boeing 787-9,IAH,GRU,RN9
 2027-09-21,2 hours ago,UA63,Boeing 787-9,GRU,IAH,RN9
 2027-09-21,1 day ago,UA80,Boeing 737 MAX 8,EWR,GOH,RN1
@@ -99136,7 +99144,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-10-05,1 day ago,UA38,Boeing 787-9,HND,LAX,RN1
 2027-10-05,5 hours ago,UA46,Boeing 777,IAH,FRA,RN3
 2027-10-05,18 hours ago,UA5,Boeing 777,IAH,LHR,RN2
-2027-10-05,16 hours ago,UA53,Boeing 767-300,ZRH,IAD,RN1
+2027-10-05,17 hours ago,UA53,Boeing 767-300,ZRH,IAD,RN1
 2027-10-05,2 days ago,UA56,Boeing 777,CDG,EWR,RN2
 2027-10-05,2 days ago,UA58,Boeing 777,SFO,FRA,RN4
 2027-10-05,1 day ago,UA62,Boeing 787-9,IAH,GRU,RN9
@@ -99203,7 +99211,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-10-11,1 day ago,UA62,Boeing 787-9,IAH,GRU,RN9
 2027-10-11,1 day ago,UA748,Boeing 767-300,IAD,GVA,RN7
 2027-10-11,2 days ago,UA839,Boeing 787-9,LAX,SYD,RN1
-2027-10-11,7 hours ago,UA852,Boeing 777,TPE,SFO,RN2
+2027-10-11,8 hours ago,UA852,Boeing 777,TPE,SFO,RN2
 2027-10-11,1 hour ago,UA929,Boeing 767-300,ORD,LHR,RN3
 2027-10-11,11 hours ago,UA96,Boeing 777,SFO,BNE,RN1
 2027-10-12,5 hours ago,UA128,Boeing 767-300,GIG,IAH,RN3
@@ -99517,7 +99525,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-10-27,4 days ago,UA950,Boeing 777-300ER,IAD,BRU,RN9
 2027-10-27,1 day ago,UA956,Boeing 767-300,EWR,GVA,RN4
 2027-10-27,7 hours ago,UA958,Boeing 767-300,LHR,ORD,RN9
-2027-10-27,4 hours ago,UA972,Boeing 787-10,ORD,BRU,RN9
+2027-10-27,5 hours ago,UA972,Boeing 787-10,ORD,BRU,RN9
 2027-10-27,2 days ago,UA981,Boeing 787-8,DUB,ORD,RN4
 2027-10-27,2 days ago,UA989,Boeing 777-300ER,IAD,FRA,RN5
 2027-10-28,5 hours ago,UA129,Boeing 767-300,IAH,GIG,RN2
@@ -99867,7 +99875,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-11-16,3 days ago,UA52,Boeing 767-300,IAD,ZRH,RN2
 2027-11-16,17 hours ago,UA53,Boeing 767-300,ZRH,IAD,RN9
 2027-11-16,12 hours ago,UA56,Boeing 777,CDG,EWR,RN6
-2027-11-16,15 hours ago,UA58,Boeing 777,SFO,FRA,RN5
+2027-11-16,16 hours ago,UA58,Boeing 777,SFO,FRA,RN5
 2027-11-16,3 days ago,UA59,Boeing 777,FRA,SFO,RN4
 2027-11-16,2 hours ago,UA63,Boeing 787-9,GRU,IAH,RN9
 2027-11-16,16 hours ago,UA760,Boeing 787-9,DEN,MUC,RN8
@@ -99887,7 +99895,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-11-16,20 hours ago,UA921,Boeing 767-300,LHR,EWR,RN9
 2027-11-16,1 day ago,UA923,Boeing 787-9,LAX,LHR,RN2
 2027-11-16,4 hours ago,UA925,Boeing 767-300,LHR,IAD,RN9
-2027-11-16,15 hours ago,UA926,Boeing 777,SFO,FRA,RN9
+2027-11-16,16 hours ago,UA926,Boeing 777,SFO,FRA,RN9
 2027-11-16,3 days ago,UA927,Boeing 777,FRA,SFO,RN4
 2027-11-16,1 day ago,UA928,Boeing 767-300,LHR,ORD,RN9
 2027-11-16,2 days ago,UA929,Boeing 767-300,ORD,LHR,RN9
@@ -100052,7 +100060,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-11-24,16 hours ago,UA53,Boeing 767-300,ZRH,IAD,RN9
 2027-11-24,1 day ago,UA906,Boeing 787-10,FRA,ORD,RN9
 2027-11-24,12 hours ago,UA909,Boeing 767-300,ORD,AMS,RN4
-2027-11-24,3 hours ago,UA918,Boeing 777,IAD,LHR,RN9
+2027-11-24,4 hours ago,UA918,Boeing 777,IAD,LHR,RN9
 2027-11-24,4 hours ago,UA925,Boeing 767-300,LHR,IAD,RN9
 2027-11-24,2 hours ago,UA929,Boeing 767-300,ORD,LHR,RN9
 2027-11-24,1 day ago,UA945,Boeing 787-10,FRA,ORD,RN9
@@ -100110,6 +100118,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-26,1 day ago,UA1580,Airbus A320,DCA,ORD,IN4
 2026-12-26,7 hours ago,UA1594,Boeing 737 MAX 9,LAX,ORD,IN9
 2026-12-26,2 days ago,UA1608,Boeing 737-900,IAH,TUL,IN4
+2026-12-26,Just now,UA1627,Boeing 737-900,LAS,IAH,IN1
 2026-12-26,4 days ago,UA1635,Boeing 737-900,RSW,ORD,IN1
 2026-12-26,1 day ago,UA1651,Boeing 737-800,MCO,CLE,IN9
 2026-12-26,17 hours ago,UA1673,Boeing 737-800,MIA,CLE,IN1
@@ -100169,6 +100178,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-26,4 days ago,UA2440,Airbus A321,RSW,ORD,IN9
 2026-12-26,2 hours ago,UA2445,Boeing 737 MAX 8,LAX,TPA,IN1
 2026-12-26,2 days ago,UA2447,Boeing 737 MAX 8,DEN,PHL,IN3
+2026-12-26,Just now,UA2449,Boeing 737-900,LAS,IAH,IN3
 2026-12-26,2 days ago,UA2455,Boeing 737-900,RSW,EWR,IN9
 2026-12-26,2 days ago,UA2456,Airbus A321,IAH,ORD,IN3
 2026-12-26,4 days ago,UA2462,Boeing 737-900,RSW,ORD,IN2
@@ -100454,6 +100464,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-27,21 hours ago,UA4393,Bombardier CRJ550,HSV,ORD,IN1
 2026-12-27,4 days ago,UA4437,Bombardier CRJ550,ORD,STL,IN2
 2026-12-27,2 days ago,UA444,Boeing 737 MAX 8,IAD,BDL,IN6
+2026-12-27,Just now,UA4469,Bombardier CRJ550,EWR,CVG,IN2
 2026-12-27,1 day ago,UA4541,Bombardier CRJ550,ORD,ATW,IN4
 2026-12-27,18 hours ago,UA4586,Bombardier CRJ550,IAD,DTW,IN2
 2026-12-27,4 days ago,UA4619,Bombardier CRJ550,ORD,STL,IN1
@@ -100608,7 +100619,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-28,2 hours ago,UA3596,Embraer E175,EWR,CMH,IN3
 2026-12-28,1 day ago,UA361,Airbus A321,DEN,ORD,IN2
 2026-12-28,2 days ago,UA3635,Embraer E175,ORD,MCI,IN2
-2026-12-28,1 hour ago,UA3646,Embraer E175,IAD,CMH,IN1
+2026-12-28,2 hours ago,UA3646,Embraer E175,IAD,CMH,IN1
 2026-12-28,2 days ago,UA3696,Embraer E175,ORD,CVG,IN2
 2026-12-28,3 days ago,UA3706,Embraer E175,ORD,DTW,IN1
 2026-12-28,19 hours ago,UA371,Boeing 737-800,DEN,MIA,IN1
@@ -100990,7 +101001,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-30,1 day ago,UA1695,Boeing 737 MAX 8,DFW,ORD,IN4
 2026-12-30,2 days ago,UA1813,Boeing 737 MAX 9,ONT,ORD,IN4
 2026-12-30,18 hours ago,UA1832,Boeing 737-900,FLL,EWR,IN3
-2026-12-30,2 hours ago,UA1862,Boeing 737 MAX 9,ORD,PUJ,IN1
+2026-12-30,3 hours ago,UA1862,Boeing 737 MAX 9,ORD,PUJ,IN1
 2026-12-30,21 hours ago,UA1885,Boeing 737 MAX 8,SFO,TPA,IN6
 2026-12-30,12 hours ago,UA1889,Airbus A321,SMF,DEN,IN1
 2026-12-30,1 day ago,UA19,Boeing 787-10,EWR,MXP,IN9
@@ -101158,7 +101169,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-30,6 hours ago,UA915,Boeing 777,IAD,CDG,IN9
 2026-12-30,1 day ago,UA918,Boeing 777,IAD,LHR,IN9
 2026-12-30,1 day ago,UA920,Boeing 767-300,ORD,LHR,IN9
-2026-12-30,10 hours ago,UA923,Boeing 787-9,LAX,LHR,IN9
+2026-12-30,11 hours ago,UA923,Boeing 787-9,LAX,LHR,IN9
 2026-12-30,10 hours ago,UA926,Boeing 777,SFO,FRA,IN9
 2026-12-30,1 day ago,UA929,Boeing 767-300,ORD,LHR,IN9
 2026-12-30,1 day ago,UA932,Boeing 777,IAD,FRA,IN9
@@ -101198,7 +101209,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,2 days ago,UA1200,Boeing 737-700,IAH,QRO,IN3
 2026-12-31,3 days ago,UA1202,Boeing 737 MAX 8,LAX,SJO,IN4
 2026-12-31,Just now,UA1205,Boeing 737 MAX 9,EWR,FLL,IN4
-2026-12-31,18 hours ago,UA1207,Boeing 737-900,LAX,ORD,IN5
+2026-12-31,19 hours ago,UA1207,Boeing 737-900,LAX,ORD,IN5
 2026-12-31,17 hours ago,UA1209,Boeing 737-900,IAH,MCO,IN4
 2026-12-31,2 days ago,UA1213,Boeing 737-900,EWR,MCO,IN3
 2026-12-31,2 days ago,UA1214,Boeing 737-700,IAH,QRO,IN9
@@ -101253,7 +101264,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,3 days ago,UA158,Boeing 737 MAX 8,ROR,GUM,IN9
 2026-12-31,1 day ago,UA1582,Boeing 737 MAX 9,NAS,DEN,IN7
 2026-12-31,19 hours ago,UA1586,Boeing 737-900,IAH,DJT,IN3
-2026-12-31,18 hours ago,UA1594,Airbus A321,LAX,ORD,IN4
+2026-12-31,19 hours ago,UA1594,Airbus A321,LAX,ORD,IN4
 2026-12-31,11 hours ago,UA16,Boeing 767-300,EWR,LHR,IN9
 2026-12-31,1 day ago,UA1611,Boeing 737 MAX 9,EWR,CLE,IN5
 2026-12-31,1 hour ago,UA1618,Boeing 737 MAX 9,IAD,CUN,IN5
@@ -101312,7 +101323,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,1 day ago,UA2209,Airbus A319,SFO,DTW,IN2
 2026-12-31,2 days ago,UA2214,Boeing 737-700,IAH,QRO,IN2
 2026-12-31,14 hours ago,UA2223,Boeing 737-900,ORD,EWR,IN2
-2026-12-31,18 hours ago,UA2231,Boeing 737 MAX 9,LAX,ORD,IN1
+2026-12-31,19 hours ago,UA2231,Boeing 737 MAX 9,LAX,ORD,IN1
 2026-12-31,2 days ago,UA2247,Boeing 737 MAX 8,IAH,MEX,IN6
 2026-12-31,10 hours ago,UA2249,Boeing 737 MAX 8,EWR,MIA,IN1
 2026-12-31,1 day ago,UA225,Boeing 737 MAX 8,PHL,SFO,IN3
@@ -101355,7 +101366,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,4 days ago,UA275,Boeing 737 MAX 8,IAH,GUA,IN3
 2026-12-31,18 hours ago,UA2754,Boeing 757-300,SFO,MCO,IN5
 2026-12-31,19 hours ago,UA2756,Airbus A321,SFO,ORD,IN8
-2026-12-31,18 hours ago,UA2780,Boeing 737 MAX 9,LAX,ORD,IN3
+2026-12-31,19 hours ago,UA2780,Boeing 737 MAX 9,LAX,ORD,IN3
 2026-12-31,4 hours ago,UA2784,Boeing 737 MAX 9,ORD,IAH,IN3
 2026-12-31,2 days ago,UA2812,Boeing 737 MAX 9,ORD,YYZ,IN1
 2026-12-31,1 day ago,UA2823,Boeing 737-900,EWR,DJT,IN3
@@ -101373,7 +101384,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,11 hours ago,UA3464,Embraer E175,ORD,PIT,IN2
 2026-12-31,1 hour ago,UA3487,Embraer E175,CMH,ORD,IN1
 2026-12-31,21 hours ago,UA35,Boeing 777,SFO,KIX,IN9
-2026-12-31,18 hours ago,UA353,Airbus A321,LAX,ORD,IN1
+2026-12-31,19 hours ago,UA353,Airbus A321,LAX,ORD,IN1
 2026-12-31,4 days ago,UA3541,Embraer E175,EWR,RDU,IN3
 2026-12-31,4 days ago,UA3550,Embraer E175,EWR,RIC,IN2
 2026-12-31,1 day ago,UA3589,Embraer E175,EWR,MYR,IN2
@@ -101463,7 +101474,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2026-12-31,12 hours ago,UA628,Boeing 767-300,EWR,RAK,IN9
 2026-12-31,20 hours ago,UA6375,Embraer E175,IAH,OAX,IN4
 2026-12-31,1 day ago,UA64,Boeing 787-10,EWR,LIS,IN9
-2026-12-31,18 hours ago,UA698,Airbus A321,LAX,ORD,IN7
+2026-12-31,19 hours ago,UA698,Airbus A321,LAX,ORD,IN7
 2026-12-31,1 day ago,UA70,Boeing 767-300,EWR,AMS,IN9
 2026-12-31,1 day ago,UA701,Boeing 737 MAX 9,IAH,SJU,IN4
 2026-12-31,3 hours ago,UA71,Boeing 767-300,AMS,EWR,IN8
@@ -101580,7 +101591,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-01,3 days ago,UA1618,Boeing 737 MAX 9,IAD,CUN,IN8
 2027-01-01,16 hours ago,UA1622,Boeing 737-800,IAH,PVR,IN9
 2027-01-01,1 day ago,UA1638,Boeing 737-900,DEN,LAX,IN1
-2027-01-01,7 hours ago,UA1658,Boeing 737 MAX 9,PHX,ORD,IN4
+2027-01-01,8 hours ago,UA1658,Boeing 737 MAX 9,PHX,ORD,IN4
 2027-01-01,3 days ago,UA1660,Boeing 737-800,IAH,SJO,IN9
 2027-01-01,20 hours ago,UA1661,Boeing 737 MAX 9,IAD,PUJ,IN5
 2027-01-01,14 hours ago,UA1671,Boeing 737 MAX 9,ORD,CUN,IN9
@@ -101665,7 +101676,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-01,3 days ago,UA3533,Embraer E175,GSP,EWR,IN2
 2027-01-01,7 hours ago,UA354,Airbus A321,IAD,DEN,IN1
 2027-01-01,4 days ago,UA3546,Embraer E175,EWR,GSP,IN3
-2027-01-01,7 hours ago,UA356,Boeing 737-900,PHX,ORD,IN1
+2027-01-01,8 hours ago,UA356,Boeing 737-900,PHX,ORD,IN1
 2027-01-01,16 hours ago,UA3572,Embraer E175,EWR,BNA,IN5
 2027-01-01,2 hours ago,UA3596,Embraer E175,EWR,CMH,IN1
 2027-01-01,1 hour ago,UA360,Airbus A321,LAX,DEN,IN1
@@ -102478,14 +102489,14 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-05,1 day ago,UA6189,Embraer E175,MSP,IAD,IN1
 2027-01-05,3 days ago,UA683,Boeing 737 MAX 8,IAD,TPA,IN1
 2027-01-05,4 days ago,UA743,Boeing 737-800,ORD,BNA,IN2
-2027-01-05,Just now,UA805,Boeing 777,SFO,ICN,IN4
+2027-01-05,1 hour ago,UA805,Boeing 777,SFO,ICN,IN4
 2027-01-05,5 hours ago,UA829,Boeing 787-9,SFO,SYD,IN9
 2027-01-05,4 hours ago,UA837,Boeing 737 MAX 8,NRT,KHH,IN4
 2027-01-05,6 hours ago,UA837,Boeing 777-300ER,SFO,NRT,IN9
 2027-01-05,5 hours ago,UA839,Boeing 787-9,LAX,SYD,IN9
 2027-01-05,13 hours ago,UA861,Boeing 767-400,IAD,GRU,IN9
 2027-01-05,5 hours ago,UA863,Boeing 787-9,SFO,SYD,IN8
-2027-01-05,Just now,UA893,Boeing 777,SFO,ICN,IN9
+2027-01-05,1 hour ago,UA893,Boeing 777,SFO,ICN,IN9
 2027-01-05,1 day ago,UA909,Boeing 767-300,ORD,AMS,IN7
 2027-01-05,6 hours ago,UA915,Boeing 777,IAD,CDG,IN9
 2027-01-05,1 day ago,UA918,Boeing 777,IAD,LHR,IN9
@@ -103131,7 +103142,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-12,2 days ago,UA2229,Boeing 737 MAX 8,LAX,BZN,IN3
 2027-01-12,1 day ago,UA2278,Boeing 737 MAX 9,SAN,SFO,IN6
 2027-01-12,18 hours ago,UA2344,Airbus A319,IAD,RDU,IN1
-2027-01-12,20 hours ago,UA2374,Boeing 737 MAX 8,SFO,PHX,IN1
+2027-01-12,21 hours ago,UA2374,Boeing 737 MAX 8,SFO,PHX,IN1
 2027-01-12,11 hours ago,UA2401,Boeing 737 MAX 9,ORD,NAS,IN6
 2027-01-12,1 day ago,UA246,Boeing 737-800,SEA,SFO,IN2
 2027-01-12,1 day ago,UA2463,Boeing 737-900,IAD,MCO,IN3
@@ -103181,7 +103192,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-12,1 day ago,UA909,Boeing 767-300,ORD,AMS,IN3
 2027-01-12,1 day ago,UA919,Boeing 777,LHR,IAD,IN4
 2027-01-12,1 day ago,UA933,Boeing 777,FRA,IAD,IN9
-2027-01-12,16 hours ago,UA981,Boeing 767-300,DUB,ORD,IN9
+2027-01-12,17 hours ago,UA981,Boeing 767-300,DUB,ORD,IN9
 2027-01-12,1 day ago,UA988,Boeing 777-300ER,FRA,IAD,IN9
 2027-01-13,1 day ago,UA1073,Boeing 737-900,IAD,MIA,IN3
 2027-01-13,1 day ago,UA1101,Boeing 737-900,IAD,MCO,IN1
@@ -103189,7 +103200,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-13,4 hours ago,UA122,Boeing 777,EWR,LHR,IN1
 2027-01-13,1 day ago,UA1228,Boeing 737-900,ORD,DEN,IN3
 2027-01-13,1 day ago,UA123,Boeing 777,LHR,EWR,IN7
-2027-01-13,20 hours ago,UA1300,Boeing 737-900,SFO,PHX,IN1
+2027-01-13,21 hours ago,UA1300,Boeing 737-900,SFO,PHX,IN1
 2027-01-13,1 day ago,UA1304,Boeing 737-800,ORD,SAT,IN5
 2027-01-13,1 day ago,UA1394,Boeing 737 MAX 9,ORD,SAT,IN5
 2027-01-13,1 day ago,UA1407,Boeing 737-900,DFW,EWR,IN1
@@ -103298,7 +103309,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-14,4 days ago,UA1059,Boeing 737 MAX 9,CUN,IAH,IN1
 2027-01-14,2 days ago,UA1194,Boeing 737-900,BOS,EWR,IN3
 2027-01-14,18 hours ago,UA1371,Boeing 737-800,IAH,SAT,IN2
-2027-01-14,13 hours ago,UA147,Boeing 767-300,LHR,EWR,IN9
+2027-01-14,14 hours ago,UA147,Boeing 767-300,LHR,EWR,IN9
 2027-01-14,3 days ago,UA153,Boeing 787-9,SGN,HKG,IN9
 2027-01-14,1 day ago,UA1611,Boeing 737-700,EWR,CLE,IN2
 2027-01-14,6 hours ago,UA1677,Boeing 737-900,ORD,EWR,IN1
@@ -104497,7 +104508,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-23,1 day ago,UA2008,Boeing 737-800,MCO,CLE,IN2
 2027-01-23,1 day ago,UA2013,Boeing 737-800,SJC,DEN,IN2
 2027-01-23,4 days ago,UA2014,Airbus A320,PIT,DEN,IN1
-2027-01-23,20 hours ago,UA2019,Boeing 737-900,SFO,PHX,IN5
+2027-01-23,21 hours ago,UA2019,Boeing 737-900,SFO,PHX,IN5
 2027-01-23,14 hours ago,UA2026,Boeing 737-800,MTY,IAH,IN2
 2027-01-23,17 hours ago,UA2032,Airbus A319,ORD,DFW,IN2
 2027-01-23,3 days ago,UA2034,Boeing 737 MAX 9,IND,ORD,IN4
@@ -104506,7 +104517,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-23,1 day ago,UA2049,Airbus A321,SFO,DEN,IN2
 2027-01-23,4 days ago,UA2049,Airbus A321,SFO,HDN,IN2
 2027-01-23,1 day ago,UA2059,Boeing 737 MAX 9,YVR,SFO,IN2
-2027-01-23,1 day ago,UA2067,Boeing 737 MAX 9,FLL,CLE,IN4
+2027-01-23,2 days ago,UA2067,Boeing 737 MAX 9,FLL,CLE,IN4
 2027-01-23,19 hours ago,UA2094,Boeing 737 MAX 9,EWR,MSY,IN5
 2027-01-23,1 day ago,UA210,Airbus A321,FLL,ORD,IN2
 2027-01-23,2 days ago,UA2118,Airbus A320,IAH,BJX,IN8
@@ -104728,7 +104739,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-23,2 days ago,UA4501,Bombardier CRJ550,IAH,CRP,IN5
 2027-01-23,3 days ago,UA4504,Bombardier CRJ550,SCE,ORD,IN5
 2027-01-23,21 hours ago,UA4505,Bombardier CRJ550,ORD,HSV,IN5
-2027-01-23,20 hours ago,UA451,Boeing 737-800,SFO,PHX,IN4
+2027-01-23,21 hours ago,UA451,Boeing 737-800,SFO,PHX,IN4
 2027-01-23,2 days ago,UA4511,Bombardier CRJ550,EWR,ILM,IN2
 2027-01-23,2 days ago,UA4512,Bombardier CRJ550,IAH,CRP,IN5
 2027-01-23,4 days ago,UA4515,Bombardier CRJ550,DCA,EWR,IN2
@@ -104994,7 +105005,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-24,4 days ago,UA1461,Boeing 737 MAX 9,IAH,SAL,IN9
 2027-01-24,4 days ago,UA1470,Boeing 737-800,SFO,LAX,IN1
 2027-01-24,2 hours ago,UA1492,Boeing 737-800,ORD,CMH,IN5
-2027-01-24,3 hours ago,UA152,Boeing 787-9,HKG,SGN,IN9
+2027-01-24,4 hours ago,UA152,Boeing 787-9,HKG,SGN,IN9
 2027-01-24,1 day ago,UA1543,Boeing 737 MAX 9,EWR,SJU,IN3
 2027-01-24,22 hours ago,UA1547,Boeing 737-800,PIT,LAX,IN5
 2027-01-24,2 days ago,UA1551,Boeing 737-900,BOS,EWR,IN1
@@ -105456,7 +105467,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-25,8 hours ago,UA15,Boeing 767-300,LHR,EWR,IN3
 2027-01-25,3 days ago,UA1508,Airbus A319,BUR,SFO,IN2
 2027-01-25,17 hours ago,UA1517,Airbus A319,DFW,ORD,IN4
-2027-01-25,3 hours ago,UA152,Boeing 787-9,HKG,SGN,IN9
+2027-01-25,4 hours ago,UA152,Boeing 787-9,HKG,SGN,IN9
 2027-01-25,4 days ago,UA1536,Airbus A319,RDU,EWR,IN3
 2027-01-25,17 hours ago,UA1542,Boeing 737 MAX 9,DEN,ONT,IN9
 2027-01-25,1 day ago,UA1543,Boeing 737 MAX 9,EWR,SJU,IN5
@@ -105497,7 +105508,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-25,4 days ago,UA1913,Boeing 737 MAX 9,EWR,RDU,IN4
 2027-01-25,3 days ago,UA1949,Boeing 737 MAX 9,IAH,DFW,IN3
 2027-01-25,3 days ago,UA1970,Airbus A320,SFO,ONT,IN4
-2027-01-25,1 day ago,UA1982,Boeing 737-900,FLL,CLE,IN4
+2027-01-25,2 days ago,UA1982,Boeing 737-900,FLL,CLE,IN4
 2027-01-25,1 day ago,UA1989,Boeing 737-800,ORD,RDU,IN3
 2027-01-25,3 days ago,UA2003,Boeing 737 MAX 8,EWR,DTW,IN6
 2027-01-25,4 days ago,UA2019,Boeing 737-800,LAX,SFO,IN6
@@ -107269,7 +107280,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-27,14 hours ago,UA6327,Embraer E175,MTY,IAH,IN2
 2027-01-27,Just now,UA637,Boeing 737 MAX 9,SFO,LAX,IN8
 2027-01-27,3 days ago,UA6375,Embraer E175,DFW,IAH,IN1
-2027-01-27,7 hours ago,UA657,Airbus A321,EWR,DEN,IN2
+2027-01-27,8 hours ago,UA657,Airbus A321,EWR,DEN,IN2
 2027-01-27,3 days ago,UA673,Boeing 737 MAX 9,EWR,MCO,IN5
 2027-01-27,14 hours ago,UA676,Boeing 737 MAX 9,FLL,EWR,IN3
 2027-01-27,4 days ago,UA678,Boeing 737-800,MFE,IAH,IN1
@@ -108362,7 +108373,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-01-30,1 day ago,UA1524,Boeing 767-300,IAD,IAH,IN2
 2027-01-30,4 days ago,UA1525,Airbus A321,EWR,ORD,IN4
 2027-01-30,2 days ago,UA1532,Boeing 737 MAX 9,IAH,SFO,IN4
-2027-01-30,2 days ago,UA1532,Airbus A320,MSY,SFO,IN4
+2027-01-30,3 days ago,UA1532,Airbus A320,MSY,SFO,IN4
 2027-01-30,1 day ago,UA1533,Boeing 737 MAX 9,IAD,CTG,IN9
 2027-01-30,21 hours ago,UA1534,Boeing 737 MAX 9,CTG,IAD,IN4
 2027-01-30,1 hour ago,UA1555,Boeing 737-900,PHX,DEN,IN5
@@ -111839,7 +111850,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-05,2 days ago,UA1962,Boeing 737-800,LAX,FLL,IN5
 2027-02-05,1 day ago,UA1969,Boeing 737-700,EWR,CLE,IN3
 2027-02-05,16 hours ago,UA198,Boeing 787-9,LAX,PVG,IN1
-2027-02-05,1 day ago,UA1982,Boeing 737-900,FLL,CLE,IN4
+2027-02-05,2 days ago,UA1982,Boeing 737-900,FLL,CLE,IN4
 2027-02-05,4 days ago,UA2024,Boeing 737 MAX 9,SJU,IAD,IN2
 2027-02-05,2 days ago,UA2036,Boeing 737 MAX 9,SJU,EWR,IN9
 2027-02-05,1 day ago,UA2048,Boeing 737-800,YVR,ORD,IN5
@@ -112306,7 +112317,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-06,1 day ago,UA2004,Boeing 737 MAX 8,SFO,ATL,IN4
 2027-02-06,3 days ago,UA2009,Boeing 737-900,LAS,IAH,IN3
 2027-02-06,2 hours ago,UA2012,Boeing 737-800,BWI,DEN,IN4
-2027-02-06,20 hours ago,UA2019,Boeing 737-900,SFO,PHX,IN9
+2027-02-06,21 hours ago,UA2019,Boeing 737-900,SFO,PHX,IN9
 2027-02-06,3 days ago,UA2034,Boeing 737 MAX 8,IND,ORD,IN2
 2027-02-06,2 days ago,UA2046,Boeing 737-800,IAH,LGA,IN1
 2027-02-06,1 day ago,UA2048,Boeing 737-800,YVR,ORD,IN8
@@ -112551,7 +112562,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-06,2 days ago,UA4477,Bombardier CRJ550,XNA,IAH,IN5
 2027-02-06,3 days ago,UA4504,Bombardier CRJ550,SCE,ORD,IN1
 2027-02-06,21 hours ago,UA4505,Bombardier CRJ550,ORD,HSV,IN5
-2027-02-06,20 hours ago,UA451,Boeing 737-800,SFO,PHX,IN9
+2027-02-06,21 hours ago,UA451,Boeing 737-800,SFO,PHX,IN9
 2027-02-06,2 days ago,UA4511,Bombardier CRJ550,EWR,ILM,IN3
 2027-02-06,3 days ago,UA4517,Bombardier CRJ550,ORD,SCE,IN1
 2027-02-06,3 days ago,UA4519,Bombardier CRJ550,ORD,SCE,IN3
@@ -112702,7 +112713,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-06,3 days ago,UA5717,Embraer E175,ORD,DTW,IN3
 2027-02-06,4 days ago,UA5723,Embraer E175,ORD,CHS,IN2
 2027-02-06,4 days ago,UA5728,Bombardier CRJ550,ORD,SYR,IN1
-2027-02-06,20 hours ago,UA574,Boeing 737-800,SFO,PHX,IN2
+2027-02-06,21 hours ago,UA574,Boeing 737-800,SFO,PHX,IN2
 2027-02-06,4 days ago,UA5740,Embraer E175,SFO,SBA,IN4
 2027-02-06,2 days ago,UA5747,Embraer E175,ORD,OMA,IN4
 2027-02-06,1 day ago,UA5755,Bombardier CRJ550,GJT,DEN,IN5
@@ -113840,7 +113851,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-09,3 days ago,UA35,Boeing 777,SFO,KIX,IN2
 2027-02-09,2 days ago,UA3515,Embraer E175,IAD,YYZ,IN3
 2027-02-09,3 days ago,UA3516,Embraer E175,IAD,CLT,IN3
-2027-02-09,1 hour ago,UA3521,Embraer E175,IAD,CMH,IN2
+2027-02-09,2 hours ago,UA3521,Embraer E175,IAD,CMH,IN2
 2027-02-09,3 days ago,UA3527,Embraer E175,IND,ORD,IN2
 2027-02-09,11 hours ago,UA3533,Embraer E175,PIT,ORD,IN9
 2027-02-09,3 days ago,UA3534,Embraer E175,CLT,IAD,IN4
@@ -113853,7 +113864,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-09,1 hour ago,UA3573,Embraer E175,CMH,EWR,IN3
 2027-02-09,4 days ago,UA3576,Embraer E175,EWR,MCI,IN3
 2027-02-09,2 hours ago,UA3578,Embraer E175,CMH,IAD,IN2
-2027-02-09,1 hour ago,UA3582,Embraer E175,IAD,CMH,IN1
+2027-02-09,2 hours ago,UA3582,Embraer E175,IAD,CMH,IN1
 2027-02-09,1 hour ago,UA3587,Embraer E175,CMH,EWR,IN2
 2027-02-09,11 hours ago,UA3591,Embraer E175,PIT,ORD,IN8
 2027-02-09,2 hours ago,UA3596,Embraer E175,EWR,CMH,IN4
@@ -113863,8 +113874,8 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-09,1 day ago,UA3635,Embraer E175,ORD,TVC,IN2
 2027-02-09,2 days ago,UA3637,Embraer E175,YYZ,IAD,IN4
 2027-02-09,2 hours ago,UA3641,Embraer E175,EWR,CMH,IN2
-2027-02-09,1 hour ago,UA3646,Embraer E175,IAD,CMH,IN1
-2027-02-09,1 hour ago,UA3656,Embraer E175,IAD,CMH,IN2
+2027-02-09,2 hours ago,UA3646,Embraer E175,IAD,CMH,IN1
+2027-02-09,2 hours ago,UA3656,Embraer E175,IAD,CMH,IN2
 2027-02-09,1 day ago,UA367,Airbus A320,SJC,DEN,IN2
 2027-02-09,1 hour ago,UA3675,Embraer E175,CMH,EWR,IN3
 2027-02-09,2 hours ago,UA3692,Embraer E175,EWR,CMH,IN4
@@ -115625,7 +115636,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-13,2 days ago,UA4000,Embraer E175,LFT,IAH,IN4
 2027-02-13,2 days ago,UA4007,Embraer E175,LGA,IAD,IN2
 2027-02-13,2 days ago,UA401,Airbus A321,DEN,PHX,IN1
-2027-02-13,1 hour ago,UA4018,Embraer E175,CMH,IAH,IN2
+2027-02-13,2 hours ago,UA4018,Embraer E175,CMH,IAH,IN2
 2027-02-13,4 days ago,UA4019,Embraer E175,MFE,IAH,IN4
 2027-02-13,4 days ago,UA4021,Embraer E175,IAH,MFE,IN2
 2027-02-13,2 days ago,UA4024,Embraer E175,BTR,IAH,IN2
@@ -115756,7 +115767,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-13,4 days ago,UA493,Airbus A321,DEN,LAS,IN2
 2027-02-13,1 day ago,UA505,Boeing 737 MAX 9,ORD,IAD,IN2
 2027-02-13,2 days ago,UA506,Boeing 737 MAX 9,EWR,SRQ,IN2
-2027-02-13,1 hour ago,UA518,Boeing 737 MAX 9,CMH,IAH,IN1
+2027-02-13,2 hours ago,UA518,Boeing 737 MAX 9,CMH,IAH,IN1
 2027-02-13,1 day ago,UA5219,Bombardier CRJ550,ORD,ATW,IN3
 2027-02-13,1 day ago,UA5221,Bombardier CRJ550,AMA,DEN,IN2
 2027-02-13,4 days ago,UA5222,Embraer E175,ORD,BNA,IN4
@@ -116844,7 +116855,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-16,1 hour ago,UA3502,Embraer E175,CMH,EWR,IN1
 2027-02-16,1 day ago,UA3514,Embraer E175,ORD,DSM,IN4
 2027-02-16,2 days ago,UA3515,Embraer E175,IAD,YYZ,IN4
-2027-02-16,1 hour ago,UA3516,Embraer E175,IAD,CMH,IN2
+2027-02-16,2 hours ago,UA3516,Embraer E175,IAD,CMH,IN2
 2027-02-16,3 days ago,UA3517,Embraer E175,ORD,DTW,IN4
 2027-02-16,1 hour ago,UA3524,Embraer E175,CMH,ORD,IN4
 2027-02-16,3 days ago,UA3527,Embraer E175,IND,ORD,IN2
@@ -116861,7 +116872,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-16,2 days ago,UA361,Boeing 737 MAX 9,AUS,DEN,IN4
 2027-02-16,1 hour ago,UA3626,Embraer E175,CMH,EWR,IN4
 2027-02-16,18 hours ago,UA3630,Embraer E175,IAD,RDU,IN4
-2027-02-16,1 hour ago,UA3656,Embraer E175,IAD,CMH,IN2
+2027-02-16,2 hours ago,UA3656,Embraer E175,IAD,CMH,IN2
 2027-02-16,2 hours ago,UA3662,Embraer E175,CMH,IAD,IN2
 2027-02-16,4 days ago,UA3662,Embraer E175,IAD,PWM,IN2
 2027-02-16,18 hours ago,UA3663,Embraer E175,RDU,IAD,IN1
@@ -117205,7 +117216,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-17,4 days ago,UA1081,Boeing 737 MAX 9,CUN,IAH,IN6
 2027-02-17,2 days ago,UA1085,Airbus A319,MEX,IAH,IN5
 2027-02-17,1 day ago,UA1114,Boeing 737-800,SFO,LAX,IN5
-2027-02-17,13 hours ago,UA1120,Boeing 737 MAX 9,ORD,LIR,IN4
+2027-02-17,14 hours ago,UA1120,Boeing 737 MAX 9,ORD,LIR,IN4
 2027-02-17,22 hours ago,UA1126,Boeing 737 MAX 9,MIA,IAD,IN5
 2027-02-17,1 day ago,UA1128,Boeing 737-800,IAD,SEA,IN2
 2027-02-17,1 day ago,UA1128,Boeing 737-700,ORD,IAD,IN1
@@ -117328,7 +117339,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-17,2 days ago,UA1833,Boeing 737 MAX 9,BOS,EWR,IN6
 2027-02-17,20 hours ago,UA1836,Airbus A320,DEN,MKE,IN3
 2027-02-17,1 hour ago,UA1843,Boeing 737-800,DEN,CMH,IN1
-2027-02-17,20 hours ago,UA1844,Boeing 737 MAX 8,SFO,PHX,IN5
+2027-02-17,21 hours ago,UA1844,Boeing 737 MAX 8,SFO,PHX,IN5
 2027-02-17,13 hours ago,UA1856,Boeing 737-900,ORD,EWR,IN1
 2027-02-17,1 day ago,UA1868,Boeing 737-800,YVR,ORD,IN1
 2027-02-17,1 day ago,UA1877,Boeing 737-800,GJT,DEN,IN5
@@ -117353,7 +117364,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-17,20 hours ago,UA2001,Airbus A320,MKE,DEN,IN2
 2027-02-17,11 hours ago,UA2005,Boeing 737-700,PIT,ORD,IN2
 2027-02-17,4 days ago,UA2017,Boeing 737 MAX 8,SNA,IAH,IN2
-2027-02-17,20 hours ago,UA2019,Boeing 737-900,SFO,PHX,IN9
+2027-02-17,21 hours ago,UA2019,Boeing 737-900,SFO,PHX,IN9
 2027-02-17,2 days ago,UA2029,Boeing 737 MAX 9,ORF,DEN,IN6
 2027-02-17,3 days ago,UA2034,Airbus A320,IND,ORD,IN2
 2027-02-17,2 days ago,UA2053,Boeing 737 MAX 9,EWR,FLL,IN3
@@ -117648,7 +117659,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-17,3 days ago,UA5353,Embraer E175,DTW,ORD,IN4
 2027-02-17,1 day ago,UA5360,Bombardier CRJ550,CHO,ORD,IN3
 2027-02-17,3 days ago,UA5368,Embraer E175,ASE,SFO,IN2
-2027-02-17,20 hours ago,UA537,Boeing 737-900,SFO,PHX,IN4
+2027-02-17,21 hours ago,UA537,Boeing 737-900,SFO,PHX,IN4
 2027-02-17,2 hours ago,UA5370,Embraer E175,ORD,CMH,IN3
 2027-02-17,3 days ago,UA5386,Bombardier CRJ550,ORD,LNK,IN3
 2027-02-17,1 day ago,UA5395,Bombardier CRJ550,ORD,DLH,IN3
@@ -118973,7 +118984,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-21,1 day ago,UA1033,Boeing 737 MAX 9,PTY,IAH,IN4
 2027-02-21,2 days ago,UA1075,Boeing 737 MAX 9,LAX,CUN,IN7
 2027-02-21,14 hours ago,UA1078,Boeing 737 MAX 9,EWR,POP,IN9
-2027-02-21,13 hours ago,UA1120,Boeing 737 MAX 9,ORD,LIR,IN4
+2027-02-21,14 hours ago,UA1120,Boeing 737 MAX 9,ORD,LIR,IN4
 2027-02-21,1 hour ago,UA1139,Boeing 737-700,CMH,ORD,IN2
 2027-02-21,8 hours ago,UA1221,Boeing 737-800,YYZ,ORD,IN8
 2027-02-21,1 day ago,UA1260,Boeing 737-800,SFO,LAX,IN1
@@ -120439,7 +120450,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-27,1 day ago,UA3447,Embraer E175,EWR,IND,IN2
 2027-02-27,4 days ago,UA3477,Embraer E175,EWR,SAV,IN4
 2027-02-27,2 days ago,UA3478,Embraer E175,IAD,MDT,IN4
-2027-02-27,22 hours ago,UA3485,Embraer E175,EWR,RDU,IN3
+2027-02-27,23 hours ago,UA3485,Embraer E175,EWR,RDU,IN3
 2027-02-27,23 hours ago,UA3486,Embraer E175,RDU,EWR,IN2
 2027-02-27,4 days ago,UA3489,Embraer E175,STL,EWR,IN4
 2027-02-27,3 days ago,UA3498,Embraer E175,ORD,CVG,IN4
@@ -120479,9 +120490,9 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-02-27,13 hours ago,UA442,Boeing 737 MAX 9,SFO,LAX,IN3
 2027-02-27,4 days ago,UA4439,Bombardier CRJ550,STL,ORD,IN7
 2027-02-27,3 days ago,UA444,Boeing 737-900,SFO,SAN,IN4
-2027-02-27,22 hours ago,UA4447,Bombardier CRJ550,EWR,RDU,IN1
+2027-02-27,23 hours ago,UA4447,Bombardier CRJ550,EWR,RDU,IN1
 2027-02-27,13 hours ago,UA445,Boeing 737-800,LAS,SFO,IN1
-2027-02-27,22 hours ago,UA446,Boeing 737-800,EWR,RDU,IN2
+2027-02-27,23 hours ago,UA446,Boeing 737-800,EWR,RDU,IN2
 2027-02-27,3 days ago,UA4492,Bombardier CRJ550,ORD,CVG,IN2
 2027-02-27,4 days ago,UA4493,Bombardier CRJ550,STL,ORD,IN9
 2027-02-27,4 days ago,UA4506,Bombardier CRJ550,STL,IAD,IN3
@@ -120756,7 +120767,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-01,2 days ago,UA4009,Embraer E175,IAH,ELP,IN8
 2027-03-01,4 days ago,UA4045,Embraer E175,STL,IAH,IN2
 2027-03-01,14 hours ago,UA4066,Embraer E175,DTW,IAH,IN1
-2027-03-01,22 hours ago,UA411,Boeing 737-700,EWR,RDU,IN1
+2027-03-01,23 hours ago,UA411,Boeing 737-700,EWR,RDU,IN1
 2027-03-01,7 hours ago,UA412,Boeing 737 MAX 8,SFO,MEX,IN1
 2027-03-01,4 days ago,UA4183,Bombardier CRJ550,STL,ORD,IN4
 2027-03-01,4 days ago,UA419,Boeing 737-700,STL,EWR,IN1
@@ -120930,7 +120941,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-02,2 days ago,UA3478,Embraer E175,IAD,MDT,IN4
 2027-03-02,2 days ago,UA3479,Embraer E175,IND,ORD,IN9
 2027-03-02,2 days ago,UA3484,Embraer E175,IND,ORD,IN8
-2027-03-02,22 hours ago,UA3485,Embraer E175,EWR,RDU,IN2
+2027-03-02,23 hours ago,UA3485,Embraer E175,EWR,RDU,IN2
 2027-03-02,3 days ago,UA3506,Embraer E175,EWR,YOW,IN4
 2027-03-02,3 days ago,UA3520,Embraer E175,SDF,ORD,IN2
 2027-03-02,2 days ago,UA3527,Embraer E175,IND,ORD,IN9
@@ -120955,7 +120966,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-02,4 days ago,UA419,Boeing 737-700,EWR,SRQ,IN2
 2027-03-02,2 days ago,UA4405,Bombardier CRJ550,IAD,PHL,IN2
 2027-03-02,2 days ago,UA4410,Bombardier CRJ550,IAD,PHL,IN2
-2027-03-02,22 hours ago,UA446,Boeing 737-800,EWR,RDU,IN5
+2027-03-02,23 hours ago,UA446,Boeing 737-800,EWR,RDU,IN5
 2027-03-02,3 days ago,UA4522,Bombardier CRJ550,HSV,IAD,IN2
 2027-03-02,2 days ago,UA4539,Bombardier CRJ550,IAD,PHL,IN2
 2027-03-02,4 days ago,UA463,Boeing 737-900,EWR,RSW,IN3
@@ -120986,7 +120997,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-02,2 days ago,UA729,Boeing 777,LAX,ORD,IN3
 2027-03-02,3 days ago,UA749,Boeing 767-300,GVA,IAD,IN6
 2027-03-02,15 hours ago,UA750,Boeing 737 MAX 9,YYC,IAH,IN9
-2027-03-02,22 hours ago,UA754,Boeing 737 MAX 8,EWR,RDU,IN5
+2027-03-02,23 hours ago,UA754,Boeing 737 MAX 8,EWR,RDU,IN5
 2027-03-02,3 days ago,UA761,Boeing 787-9,MUC,DEN,IN5
 2027-03-02,2 days ago,UA785,Boeing 737-900,LAX,ORD,IN1
 2027-03-02,5 hours ago,UA820,Boeing 787-9,HKG,BKK,IN9
@@ -121115,7 +121126,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-03,3 days ago,UA4396,Bombardier CRJ550,IAD,HSV,IN3
 2027-03-03,2 days ago,UA4410,Bombardier CRJ550,IAD,PHL,IN2
 2027-03-03,2 days ago,UA4411,Bombardier CRJ550,PHL,IAD,IN2
-2027-03-03,22 hours ago,UA446,Boeing 737-900,EWR,RDU,IN6
+2027-03-03,23 hours ago,UA446,Boeing 737-900,EWR,RDU,IN6
 2027-03-03,3 days ago,UA4522,Bombardier CRJ550,HSV,IAD,IN1
 2027-03-03,2 days ago,UA4539,Bombardier CRJ550,IAD,PHL,IN2
 2027-03-03,2 days ago,UA4578,Bombardier CRJ550,PHL,IAD,IN1
@@ -121160,7 +121171,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-03,2 days ago,UA680,Boeing 737 MAX 9,DEN,ORF,IN4
 2027-03-03,3 days ago,UA683,Boeing 737 MAX 9,IAD,TPA,IN2
 2027-03-03,3 days ago,UA732,Boeing 737 MAX 9,SFO,DEN,IN2
-2027-03-03,22 hours ago,UA754,Boeing 737 MAX 8,EWR,RDU,IN5
+2027-03-03,23 hours ago,UA754,Boeing 737 MAX 8,EWR,RDU,IN5
 2027-03-03,2 days ago,UA790,Boeing 737-800,SFO,EUG,IN4
 2027-03-03,21 hours ago,UA796,Boeing 737 MAX 9,BWI,ORD,IN5
 2027-03-03,3 hours ago,UA806,Boeing 787-9,ICN,SFO,IN9
@@ -121256,7 +121267,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-04,1 day ago,UA3701,Embraer E175,SDF,EWR,IN1
 2027-03-04,20 hours ago,UA3980,Embraer E175,IAD,SDF,IN2
 2027-03-04,3 days ago,UA3981,Embraer E175,IAD,SAV,IN3
-2027-03-04,22 hours ago,UA411,Boeing 737-700,EWR,RDU,IN2
+2027-03-04,23 hours ago,UA411,Boeing 737-700,EWR,RDU,IN2
 2027-03-04,2 days ago,UA421,Boeing 737-900,IAD,ORD,IN2
 2027-03-04,Just now,UA430,Boeing 737 MAX 9,ONT,SFO,IN1
 2027-03-04,3 days ago,UA4459,Bombardier CRJ550,IAD,HSV,IN2
@@ -121266,7 +121277,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-04,3 days ago,UA4701,Embraer E175,ORD,YYZ,IN5
 2027-03-04,4 days ago,UA4714,Bombardier CRJ550,FNT,ORD,IN2
 2027-03-04,1 day ago,UA4717,Embraer E175,MRY,LAX,IN2
-2027-03-04,4 days ago,UA4733,Embraer E175,SFO,ONT,IN1
+2027-03-04,Just now,UA4733,Embraer E175,SFO,ONT,IN1
 2027-03-04,4 days ago,UA5253,Embraer E175,DEN,DSM,IN2
 2027-03-04,16 hours ago,UA53,Boeing 767-300,ZRH,IAD,IN2
 2027-03-04,4 days ago,UA5389,Embraer E175,DEN,DSM,IN2
@@ -121274,7 +121285,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-04,4 days ago,UA5440,Embraer E175,SFO,SNA,IN1
 2027-03-04,23 hours ago,UA5466,Embraer E175,PHX,LAX,IN2
 2027-03-04,1 day ago,UA5498,Embraer E175,SFO,BUR,IN2
-2027-03-04,22 hours ago,UA551,Boeing 737-800,EWR,RDU,IN1
+2027-03-04,23 hours ago,UA551,Boeing 737-800,EWR,RDU,IN1
 2027-03-04,1 day ago,UA5548,Embraer E175,SEA,LAX,IN2
 2027-03-04,Just now,UA5577,Embraer E175,ONT,SFO,IN2
 2027-03-04,8 hours ago,UA5590,Embraer E175,SFO,SLC,IN2
@@ -121289,7 +121300,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-04,3 days ago,UA5892,Embraer E175,ORD,YYZ,IN4
 2027-03-04,22 hours ago,UA5905,Embraer E175,MTJ,LAX,IN2
 2027-03-04,4 days ago,UA5953,Embraer E175,SFO,SNA,IN2
-2027-03-04,22 hours ago,UA597,Boeing 737-800,EWR,RDU,IN2
+2027-03-04,23 hours ago,UA597,Boeing 737-800,EWR,RDU,IN2
 2027-03-04,1 day ago,UA5976,Bombardier CRJ550,DSM,ORD,IN2
 2027-03-04,4 days ago,UA604,Boeing 737-900,MIA,CLE,IN3
 2027-03-04,4 days ago,UA6131,Embraer E175,DFW,IAH,IN2
@@ -121299,9 +121310,9 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-04,2 days ago,UA635,Boeing 737-900,IAD,ORD,IN1
 2027-03-04,3 days ago,UA675,Boeing 737-800,ORD,YYZ,IN4
 2027-03-04,1 day ago,UA749,Boeing 767-300,GVA,IAD,IN4
-2027-03-04,4 days ago,UA751,Boeing 737-800,SFO,ONT,IN2
+2027-03-04,Just now,UA751,Boeing 737-800,SFO,ONT,IN2
 2027-03-04,3 days ago,UA752,Boeing 737 MAX 9,MIA,ORD,IN9
-2027-03-04,4 days ago,UA796,Airbus A319,SFO,ONT,IN2
+2027-03-04,Just now,UA796,Airbus A319,SFO,ONT,IN2
 2027-03-04,1 day ago,UA806,Boeing 787-9,ICN,SFO,IN9
 2027-03-04,2 days ago,UA838,Boeing 737 MAX 8,KHH,NRT,IN4
 2027-03-04,1 day ago,UA892,Boeing 787-9,ICN,SFO,IN9
@@ -121732,7 +121743,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-07,1 day ago,UA4020,Embraer E175,IAH,DFW,IN2
 2027-03-07,14 hours ago,UA4022,Embraer E175,DTW,IAH,IN2
 2027-03-07,1 day ago,UA4041,Embraer E175,MCI,IAH,IN1
-2027-03-07,22 hours ago,UA411,Boeing 737-700,EWR,RDU,IN2
+2027-03-07,23 hours ago,UA411,Boeing 737-700,EWR,RDU,IN2
 2027-03-07,3 days ago,UA412,Boeing 737 MAX 8,SFO,MEX,IN1
 2027-03-07,3 days ago,UA4180,Bombardier CRJ550,DCA,EWR,IN2
 2027-03-07,18 hours ago,UA430,Boeing 737 MAX 9,ONT,SFO,IN3
@@ -121759,7 +121770,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-07,19 hours ago,UA5390,Embraer E175,SMF,LAX,IN2
 2027-03-07,18 hours ago,UA5408,Embraer E175,SLC,LAX,IN2
 2027-03-07,3 days ago,UA5440,Embraer E175,SFO,SNA,IN2
-2027-03-07,22 hours ago,UA551,Boeing 737-800,EWR,RDU,IN2
+2027-03-07,23 hours ago,UA551,Boeing 737-800,EWR,RDU,IN2
 2027-03-07,19 hours ago,UA5532,Embraer E175,SMF,LAX,IN2
 2027-03-07,11 hours ago,UA5548,Embraer E175,SEA,LAX,IN2
 2027-03-07,1 day ago,UA5561,Embraer E175,SHV,DEN,IN1
@@ -121778,7 +121789,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-07,6 hours ago,UA5874,Embraer E175,DCA,ORD,IN2
 2027-03-07,4 days ago,UA5936,Embraer E175,SAT,IAH,IN2
 2027-03-07,3 days ago,UA5953,Embraer E175,SFO,SNA,IN2
-2027-03-07,22 hours ago,UA597,Boeing 737-800,EWR,RDU,IN2
+2027-03-07,23 hours ago,UA597,Boeing 737-800,EWR,RDU,IN2
 2027-03-07,3 days ago,UA6193,Embraer E175,IAD,SAV,IN2
 2027-03-07,21 hours ago,UA635,Boeing 737-900,IAD,ORD,IN2
 2027-03-07,4 days ago,UA657,Airbus A320,SAT,IAH,IN2
@@ -121793,7 +121804,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-07,3 hours ago,UA872,Boeing 777-300ER,TPE,SFO,IN6
 2027-03-07,8 hours ago,UA978,Boeing 757-200,IAD,EDI,IN2
 2027-03-08,21 hours ago,UA1002,Airbus A319,DCA,ORD,IN2
-2027-03-08,22 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,IN1
+2027-03-08,23 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,IN1
 2027-03-08,4 days ago,UA1058,Boeing 737 MAX 9,CUN,IAH,IN3
 2027-03-08,22 hours ago,UA1073,Boeing 737-900,IAD,MIA,IN3
 2027-03-08,21 hours ago,UA1074,Boeing 737-700,DCA,ORD,IN2
@@ -121885,7 +121896,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-08,10 hours ago,UA400,Boeing 737 MAX 9,YYC,DEN,IN3
 2027-03-08,14 hours ago,UA4022,Embraer E175,DTW,IAH,IN2
 2027-03-08,4 days ago,UA4052,Embraer E175,SBN,IAD,IN2
-2027-03-08,22 hours ago,UA411,Boeing 737-700,EWR,RDU,IN2
+2027-03-08,23 hours ago,UA411,Boeing 737-700,EWR,RDU,IN2
 2027-03-08,2 days ago,UA412,Boeing 737 MAX 8,SFO,MEX,IN1
 2027-03-08,18 hours ago,UA430,Boeing 737-900,ONT,SFO,IN1
 2027-03-08,3 days ago,UA431,Airbus A320,BZN,DEN,IN2
@@ -121923,7 +121934,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-08,21 hours ago,UA5460,Embraer E175,TUL,IAH,IN2
 2027-03-08,3 days ago,UA5463,Embraer E175,SFO,ONT,IN2
 2027-03-08,3 days ago,UA5498,Embraer E175,SFO,BUR,IN2
-2027-03-08,22 hours ago,UA551,Boeing 737-800,EWR,RDU,IN2
+2027-03-08,23 hours ago,UA551,Boeing 737-800,EWR,RDU,IN2
 2027-03-08,4 days ago,UA5521,Embraer E175,CVG,ORD,IN2
 2027-03-08,1 day ago,UA5551,Embraer E175,PIT,ORD,IN8
 2027-03-08,23 hours ago,UA5568,Embraer E175,PHX,LAX,IN2
@@ -121946,7 +121957,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-08,3 days ago,UA589,Boeing 737-800,SFO,SNA,IN2
 2027-03-08,1 day ago,UA5895,Embraer E175,PIT,ORD,IN7
 2027-03-08,3 days ago,UA5953,Embraer E175,SFO,SNA,IN2
-2027-03-08,22 hours ago,UA597,Boeing 737-800,EWR,RDU,IN2
+2027-03-08,23 hours ago,UA597,Boeing 737-800,EWR,RDU,IN2
 2027-03-08,1 day ago,UA613,Boeing 787-8,LOS,IAD,IN4
 2027-03-08,1 day ago,UA6152,Embraer E175,IAH,MCI,IN2
 2027-03-08,4 days ago,UA6183,Embraer E175,IAH,MSP,IN2
@@ -121987,7 +121998,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-08,12 hours ago,UA973,Boeing 787-10,BRU,ORD,IN9
 2027-03-08,7 hours ago,UA980,Boeing 767-300,ORD,DUB,IN6
 2027-03-08,2 days ago,UA981,Boeing 767-300,DUB,ORD,IN5
-2027-03-09,22 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,IN4
+2027-03-09,23 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,IN4
 2027-03-09,21 hours ago,UA1034,Boeing 737 MAX 9,IAH,PTY,IN6
 2027-03-09,Just now,UA1046,Boeing 737 MAX 8,IAH,CCS,IN6
 2027-03-09,4 days ago,UA1058,Boeing 737 MAX 9,CUN,IAH,IN9
@@ -122190,7 +122201,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-09,3 days ago,UA5466,Embraer E175,SFO,ONT,IN2
 2027-03-09,3 days ago,UA5498,Embraer E175,SFO,BUR,IN4
 2027-03-09,4 days ago,UA55,Boeing 777,CDG,EWR,IN9
-2027-03-09,22 hours ago,UA551,Boeing 737-800,EWR,RDU,IN5
+2027-03-09,23 hours ago,UA551,Boeing 737-800,EWR,RDU,IN5
 2027-03-09,1 day ago,UA5548,Embraer E175,LAX,SEA,IN4
 2027-03-09,1 day ago,UA5561,Embraer E175,SHV,DEN,IN1
 2027-03-09,3 days ago,UA5572,Embraer E175,SFO,LAX,IN4
@@ -122208,7 +122219,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-09,1 day ago,UA583,Boeing 737 MAX 8,PIT,SFO,IN2
 2027-03-09,1 day ago,UA5879,Embraer E175,DEN,SHV,IN4
 2027-03-09,15 hours ago,UA5953,Embraer E175,SFO,SNA,IN4
-2027-03-09,22 hours ago,UA597,Boeing 737-800,EWR,RDU,IN2
+2027-03-09,23 hours ago,UA597,Boeing 737-800,EWR,RDU,IN2
 2027-03-09,4 days ago,UA602,Airbus A321,ORD,PHX,IN5
 2027-03-09,4 days ago,UA606,Boeing 737 MAX 9,EWR,FLL,IN3
 2027-03-09,7 hours ago,UA61,Boeing 787-9,MEL,SFO,IN1
@@ -122266,7 +122277,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-09,12 hours ago,UA973,Boeing 787-10,BRU,ORD,IN6
 2027-03-09,2 days ago,UA981,Boeing 767-300,DUB,ORD,IN9
 2027-03-09,6 hours ago,UA986,Boeing 787-10,CDG,ORD,IN9
-2027-03-10,22 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,IN3
+2027-03-10,23 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,IN3
 2027-03-10,1 hour ago,UA1046,Boeing 737 MAX 8,IAH,CCS,IN7
 2027-03-10,1 day ago,UA1054,Airbus A321,ORD,DEN,IN2
 2027-03-10,4 days ago,UA1072,Airbus A319,BJX,IAH,IN2
@@ -122437,7 +122448,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-10,1 hour ago,UA5381,Embraer E175,DTW,ORD,IN4
 2027-03-10,10 hours ago,UA5390,Embraer E175,SMF,LAX,IN4
 2027-03-10,4 days ago,UA5471,Embraer E175,SFO,ABQ,IN2
-2027-03-10,22 hours ago,UA551,Boeing 737-800,EWR,RDU,IN4
+2027-03-10,23 hours ago,UA551,Boeing 737-800,EWR,RDU,IN4
 2027-03-10,10 hours ago,UA552,Boeing 737-900,SMF,LAX,IN6
 2027-03-10,2 days ago,UA5545,Embraer E175,SFO,SBA,IN3
 2027-03-10,1 day ago,UA5561,Embraer E175,SHV,DEN,IN1
@@ -122455,7 +122466,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-10,21 hours ago,UA5874,Embraer E175,DCA,ORD,IN1
 2027-03-10,1 day ago,UA5879,Embraer E175,DEN,SHV,IN4
 2027-03-10,1 hour ago,UA594,Airbus A319,DTW,SFO,IN2
-2027-03-10,22 hours ago,UA597,Boeing 737 MAX 9,EWR,RDU,IN5
+2027-03-10,23 hours ago,UA597,Boeing 737 MAX 9,EWR,RDU,IN5
 2027-03-10,1 day ago,UA6054,Bombardier CRJ550,MDT,ORD,IN2
 2027-03-10,1 day ago,UA606,Boeing 737 MAX 9,EWR,FLL,IN1
 2027-03-10,1 day ago,UA6125,Embraer E175,IAH,ATL,IN4
@@ -122592,7 +122603,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-11,1 day ago,UA5464,Embraer E175,SFO,SBA,IN1
 2027-03-11,1 day ago,UA5484,Embraer E175,ORD,DCA,IN2
 2027-03-11,2 days ago,UA55,Boeing 777,CDG,EWR,IN9
-2027-03-11,22 hours ago,UA551,Boeing 737-800,EWR,RDU,IN2
+2027-03-11,23 hours ago,UA551,Boeing 737-800,EWR,RDU,IN2
 2027-03-11,1 day ago,UA5545,Embraer E175,SFO,SBA,IN2
 2027-03-11,1 day ago,UA5561,Embraer E175,SHV,DEN,IN2
 2027-03-11,23 hours ago,UA5568,Embraer E175,PHX,LAX,IN3
@@ -122608,7 +122619,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-11,1 day ago,UA5827,Embraer E175,ORD,DCA,IN2
 2027-03-11,21 hours ago,UA5874,Embraer E175,DCA,ORD,IN2
 2027-03-11,2 days ago,UA5893,Embraer E175,LAX,SBA,IN2
-2027-03-11,22 hours ago,UA597,Boeing 737-800,EWR,RDU,IN1
+2027-03-11,23 hours ago,UA597,Boeing 737-800,EWR,RDU,IN1
 2027-03-11,4 days ago,UA5992,Embraer E175,CMH,ORD,IN2
 2027-03-11,4 days ago,UA604,Boeing 737-900,MIA,CLE,IN1
 2027-03-11,7 hours ago,UA61,Boeing 787-9,MEL,SFO,IN4
@@ -122766,7 +122777,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-12,1 day ago,UA837,Boeing 737 MAX 8,NRT,KHH,IN2
 2027-03-12,4 days ago,UA838,Boeing 737 MAX 8,KHH,NRT,IN5
 2027-03-12,10 hours ago,UA99,Boeing 787-9,MEL,LAX,IN9
-2027-03-13,22 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,IN4
+2027-03-13,23 hours ago,UA1004,Boeing 737 MAX 8,EWR,RDU,IN4
 2027-03-13,2 days ago,UA1028,Airbus A319,IAH,MEX,IN7
 2027-03-13,1 day ago,UA1034,Boeing 737 MAX 9,IAH,PTY,IN2
 2027-03-13,2 days ago,UA1046,Boeing 737 MAX 8,IAH,CCS,IN7
@@ -122950,7 +122961,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-13,2 days ago,UA589,Boeing 737-800,SFO,SNA,IN5
 2027-03-13,4 days ago,UA593,Airbus A321,SFO,ORD,IN3
 2027-03-13,2 days ago,UA5953,Embraer E175,SFO,SNA,IN4
-2027-03-13,22 hours ago,UA597,Boeing 737-800,EWR,RDU,IN4
+2027-03-13,23 hours ago,UA597,Boeing 737-800,EWR,RDU,IN4
 2027-03-13,2 days ago,UA5986,Embraer E175,SFO,SUN,IN2
 2027-03-13,3 days ago,UA5992,Embraer E175,CMH,ORD,IN1
 2027-03-13,4 days ago,UA604,Boeing 737-900,MIA,CLE,IN4
@@ -123523,7 +123534,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-17,21 hours ago,UA2756,Boeing 737 MAX 9,IAH,IAD,IN3
 2027-03-17,3 days ago,UA2788,Boeing 737-900,EWR,ORD,IN2
 2027-03-17,1 day ago,UA2865,Boeing 737-800,SBA,DEN,IN2
-2027-03-17,9 hours ago,UA29,Boeing 787-9,SFO,SIN,IN1
+2027-03-17,10 hours ago,UA29,Boeing 787-9,SFO,SIN,IN1
 2027-03-17,4 days ago,UA316,Boeing 757-200,DUB,EWR,IN1
 2027-03-17,21 hours ago,UA337,Boeing 737 MAX 9,BWI,ORD,IN2
 2027-03-17,3 days ago,UA3453,Embraer E175,IAD,YYZ,IN2
@@ -123574,7 +123585,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-17,3 days ago,UA500,Airbus A319,IND,SFO,IN2
 2027-03-17,2 days ago,UA519,Boeing 737 MAX 9,DEN,MCO,IN7
 2027-03-17,21 hours ago,UA5288,Embraer E175,DCA,ORD,IN4
-2027-03-17,16 hours ago,UA53,Boeing 767-300,ZRH,IAD,IN4
+2027-03-17,17 hours ago,UA53,Boeing 767-300,ZRH,IAD,IN4
 2027-03-17,12 hours ago,UA5307,Embraer E175,LAX,SLC,IN2
 2027-03-17,2 days ago,UA5328,Embraer E175,RNO,LAX,IN7
 2027-03-17,3 days ago,UA5408,Embraer E175,SLC,LAX,IN4
@@ -123626,7 +123637,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-18,1 day ago,UA1144,Boeing 737-800,EWR,MSP,IN2
 2027-03-18,4 hours ago,UA12,Boeing 767-300,ZRH,ORD,IN9
 2027-03-18,1 day ago,UA1227,Boeing 737-800,SFO,SEA,IN2
-2027-03-18,20 hours ago,UA1246,Boeing 737 MAX 9,DEN,CLT,IN3
+2027-03-18,21 hours ago,UA1246,Boeing 737 MAX 9,DEN,CLT,IN3
 2027-03-18,1 hour ago,UA135,Boeing 767-300,ZRH,EWR,IN1
 2027-03-18,4 days ago,UA1384,Boeing 737 MAX 9,LAS,LAX,IN3
 2027-03-18,1 day ago,UA1403,Boeing 737 MAX 8,SFO,RNO,IN2
@@ -123743,7 +123754,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-19,12 hours ago,UA1171,Boeing 737 MAX 9,PHL,ORD,IN3
 2027-03-19,1 day ago,UA1227,Boeing 737-800,SFO,SEA,IN1
 2027-03-19,4 days ago,UA1229,Boeing 737-800,BUR,SFO,IN2
-2027-03-19,20 hours ago,UA1246,Boeing 737 MAX 9,DEN,CLT,IN3
+2027-03-19,21 hours ago,UA1246,Boeing 737 MAX 9,DEN,CLT,IN3
 2027-03-19,4 days ago,UA1250,Boeing 737 MAX 9,IAH,PTY,IN7
 2027-03-19,3 days ago,UA1261,Boeing 737 MAX 9,EWR,BNA,IN3
 2027-03-19,1 day ago,UA1403,Boeing 737 MAX 8,SFO,RNO,IN2
@@ -125640,7 +125651,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-28,1 day ago,UA886,Boeing 757-200,IAH,LIM,IN6
 2027-03-28,12 hours ago,UA909,Boeing 767-300,ORD,AMS,IN7
 2027-03-28,3 hours ago,UA918,Boeing 777,IAD,LHR,IN9
-2027-03-28,1 day ago,UA929,Boeing 767-300,ORD,LHR,IN9
+2027-03-28,2 days ago,UA929,Boeing 767-300,ORD,LHR,IN9
 2027-03-28,3 days ago,UA932,Boeing 777,IAD,FRA,IN8
 2027-03-28,1 day ago,UA946,Boeing 767-300,IAD,AMS,IN4
 2027-03-28,8 hours ago,UA980,Boeing 767-300,ORD,DUB,IN9
@@ -125760,8 +125771,8 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-29,5 hours ago,UA4429,Bombardier CRJ550,EWR,BUF,IN2
 2027-03-29,2 days ago,UA4494,Bombardier CRJ550,SCE,IAD,IN2
 2027-03-29,2 hours ago,UA450,Boeing 737-800,ORD,YYZ,IN9
-2027-03-29,22 hours ago,UA4512,Bombardier CRJ550,ORD,LIT,IN2
-2027-03-29,22 hours ago,UA4542,Bombardier CRJ550,ORD,LIT,IN1
+2027-03-29,23 hours ago,UA4512,Bombardier CRJ550,ORD,LIT,IN2
+2027-03-29,23 hours ago,UA4542,Bombardier CRJ550,ORD,LIT,IN1
 2027-03-29,2 hours ago,UA466,Boeing 737-900,ORD,YYZ,IN9
 2027-03-29,1 day ago,UA4711,Embraer E175,ORD,MKE,IN1
 2027-03-29,4 days ago,UA4714,Bombardier CRJ550,FNT,ORD,IN2
@@ -125769,7 +125780,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-03-29,1 day ago,UA4717,Embraer E175,MRY,LAX,IN1
 2027-03-29,1 hour ago,UA4729,Embraer E175,SLC,SFO,IN2
 2027-03-29,4 days ago,UA4746,Bombardier CRJ,ORD,FNT,IN1
-2027-03-29,22 hours ago,UA4749,Embraer E175,ORD,LIT,IN2
+2027-03-29,23 hours ago,UA4749,Embraer E175,ORD,LIT,IN2
 2027-03-29,4 days ago,UA4801,Embraer E175,DEN,HSV,IN2
 2027-03-29,3 days ago,UA4805,Embraer E175,SFO,SLC,IN2
 2027-03-29,3 days ago,UA482,Airbus A319,ORD,DCA,IN1
@@ -126842,7 +126853,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-05,7 hours ago,UA921,Boeing 767-300,LHR,EWR,IN8
 2027-04-05,4 hours ago,UA925,Boeing 767-300,LHR,IAD,IN3
 2027-04-05,2 days ago,UA929,Boeing 767-300,ORD,LHR,IN9
-2027-04-05,16 hours ago,UA935,Boeing 787-9,LHR,LAX,IN6
+2027-04-05,Just now,UA935,Boeing 787-9,LHR,LAX,IN6
 2027-04-05,3 days ago,UA980,Boeing 767-300,ORD,DUB,IN5
 2027-04-06,4 days ago,UA1017,Boeing 737 MAX 9,CUN,IAH,IN1
 2027-04-06,4 days ago,UA1049,Boeing 737-800,CLT,DEN,IN2
@@ -128960,7 +128971,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-21,21 hours ago,UA790,Boeing 737 MAX 9,DFW,SFO,IN2
 2027-04-21,1 day ago,UA838,Boeing 737 MAX 8,KHH,NRT,IN4
 2027-04-21,1 day ago,UA844,Boeing 787-10,GRU,ORD,IN5
-2027-04-21,3 hours ago,UA853,Boeing 777,SFO,TPE,IN5
+2027-04-21,4 hours ago,UA853,Boeing 777,SFO,TPE,IN5
 2027-04-21,2 days ago,UA879,Boeing 787-9,LHR,IAH,IN9
 2027-04-21,1 day ago,UA906,Boeing 787-10,FRA,ORD,IN9
 2027-04-21,4 hours ago,UA919,Boeing 777,LHR,IAD,IN6
@@ -129315,9 +129326,9 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-24,15 hours ago,UA3635,Embraer E175,IAD,IND,IN4
 2027-04-24,4 days ago,UA3983,Embraer E175,DFW,IAH,IN3
 2027-04-24,4 days ago,UA399,Airbus A321,DEN,LAS,IN1
-2027-04-24,20 hours ago,UA4053,Embraer E175,OKC,IAH,IN9
+2027-04-24,21 hours ago,UA4053,Embraer E175,OKC,IAH,IN9
 2027-04-24,4 days ago,UA4058,Embraer E175,SBN,IAD,IN4
-2027-04-24,20 hours ago,UA4063,Embraer E175,OKC,IAH,IN8
+2027-04-24,21 hours ago,UA4063,Embraer E175,OKC,IAH,IN8
 2027-04-24,12 hours ago,UA4070,Embraer E175,RDU,IAD,IN2
 2027-04-24,1 hour ago,UA4183,Bombardier CRJ550,STL,ORD,IN9
 2027-04-24,2 days ago,UA4386,Bombardier CRJ550,GSP,EWR,IN2
@@ -129344,7 +129355,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-24,1 day ago,UA4685,Embraer E175,ORD,TUS,IN4
 2027-04-24,10 hours ago,UA469,Boeing 737-800,LAX,SFO,IN5
 2027-04-24,4 days ago,UA4714,Bombardier CRJ550,FNT,ORD,IN3
-2027-04-24,20 hours ago,UA4774,Embraer E175,OKC,IAH,IN9
+2027-04-24,21 hours ago,UA4774,Embraer E175,OKC,IAH,IN9
 2027-04-24,4 days ago,UA4789,Bombardier CRJ550,DSM,ORD,IN7
 2027-04-24,1 day ago,UA4809,Bombardier CRJ550,FSD,DEN,IN3
 2027-04-24,2 days ago,UA511,Boeing 737 MAX 9,MCO,EWR,IN3
@@ -129356,11 +129367,11 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-04-24,1 day ago,UA539,Boeing 737-800,IAH,SEA,IN2
 2027-04-24,4 days ago,UA5414,Bombardier CRJ550,DSM,ORD,IN8
 2027-04-24,4 days ago,UA5434,Bombardier CRJ550,DSM,ORD,IN9
-2027-04-24,20 hours ago,UA5442,Embraer E175,OKC,IAH,IN8
+2027-04-24,21 hours ago,UA5442,Embraer E175,OKC,IAH,IN8
 2027-04-24,21 hours ago,UA549,Boeing 737-800,DFW,SFO,IN1
-2027-04-24,20 hours ago,UA5503,Embraer E175,OKC,IAH,IN3
+2027-04-24,21 hours ago,UA5503,Embraer E175,OKC,IAH,IN3
 2027-04-24,1 day ago,UA5518,Bombardier CRJ550,FSD,ORD,IN3
-2027-04-24,20 hours ago,UA5531,Embraer E175,OKC,IAH,IN5
+2027-04-24,21 hours ago,UA5531,Embraer E175,OKC,IAH,IN5
 2027-04-24,10 hours ago,UA562,Boeing 737-900,LAX,SFO,IN4
 2027-04-24,15 hours ago,UA5635,Embraer E175,SFO,PDX,IN2
 2027-04-24,11 hours ago,UA564,Airbus A319,GSP,IAH,IN2
@@ -140434,7 +140445,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-08-04,2 days ago,UA4783,Embraer E175,ORD,MLI,IN2
 2027-08-04,10 hours ago,UA4804,Embraer E175,LAX,BFL,IN3
 2027-08-04,4 days ago,UA5258,Bombardier CRJ550,ORD,FNT,IN1
-2027-08-04,15 hours ago,UA530,Airbus A319,ORD,CHS,IN2
+2027-08-04,16 hours ago,UA530,Airbus A319,ORD,CHS,IN2
 2027-08-04,2 days ago,UA5568,Embraer E175,ORD,MLI,IN3
 2027-08-04,4 days ago,UA602,Boeing 737-900,ORD,PHX,IN2
 2027-08-04,2 days ago,UA6211,Embraer E175,IAD,PHL,IN2
@@ -141206,6 +141217,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-08-17,2 days ago,UA312,Boeing 737-800,ORD,MSP,IN2
 2027-08-17,1 day ago,UA313,Boeing 737 MAX 8,IAH,DJT,IN1
 2027-08-17,1 day ago,UA331,Boeing 777,CDG,IAD,IN1
+2027-08-17,Just now,UA361,Boeing 737-800,AUS,DEN,IN1
 2027-08-17,4 days ago,UA3663,Embraer E175,SBN,IAD,IN3
 2027-08-17,2 days ago,UA4015,Embraer E175,IAD,PHL,IN2
 2027-08-17,2 days ago,UA4040,Embraer E175,PHL,IAD,IN2
@@ -141568,7 +141580,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-08-24,1 day ago,UA2132,Boeing 737-900,DEN,SMF,IN3
 2027-08-24,2 days ago,UA2143,Boeing 767-400,EWR,SJU,IN2
 2027-08-24,1 day ago,UA2149,Airbus A320,DEN,SMF,IN2
-2027-08-24,13 hours ago,UA2201,Boeing 737 MAX 8,BNA,DEN,IN1
+2027-08-24,14 hours ago,UA2201,Boeing 737 MAX 8,BNA,DEN,IN1
 2027-08-24,4 days ago,UA2211,Boeing 737 MAX 8,ORD,SEA,IN2
 2027-08-24,1 day ago,UA2221,Boeing 737 MAX 8,LAX,OGG,IN2
 2027-08-24,Just now,UA2274,Boeing 737 MAX 9,SAN,SFO,IN4
@@ -142955,19 +142967,19 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-09-21,17 hours ago,UA2797,Airbus A321,DEN,SFO,IN1
 2027-09-21,19 hours ago,UA3415,Embraer E175,IND,EWR,IN3
 2027-09-21,4 days ago,UA3416,Embraer E175,IAD,SBN,IN3
-2027-09-21,2 hours ago,UA3423,Embraer E175,CVG,EWR,IN3
-2027-09-21,2 hours ago,UA3455,Embraer E175,CVG,EWR,IN1
+2027-09-21,3 hours ago,UA3423,Embraer E175,CVG,EWR,IN3
+2027-09-21,3 hours ago,UA3455,Embraer E175,CVG,EWR,IN1
 2027-09-21,2 days ago,UA3475,Embraer E175,MCI,EWR,IN2
 2027-09-21,2 days ago,UA3503,Embraer E175,MCI,EWR,IN2
-2027-09-21,2 hours ago,UA3520,Embraer E175,SDF,EWR,IN1
+2027-09-21,3 hours ago,UA3520,Embraer E175,SDF,EWR,IN1
 2027-09-21,19 hours ago,UA3567,Embraer E175,IND,EWR,IN3
 2027-09-21,19 hours ago,UA3571,Embraer E175,IND,EWR,IN3
-2027-09-21,2 hours ago,UA3594,Embraer E175,SDF,EWR,IN3
-2027-09-21,2 hours ago,UA3627,Embraer E175,CVG,EWR,IN3
+2027-09-21,3 hours ago,UA3594,Embraer E175,SDF,EWR,IN3
+2027-09-21,3 hours ago,UA3627,Embraer E175,CVG,EWR,IN3
 2027-09-21,2 days ago,UA3647,Embraer E175,MCI,EWR,IN3
 2027-09-21,19 hours ago,UA3677,Embraer E175,IND,EWR,IN3
-2027-09-21,2 hours ago,UA3682,Embraer E175,SDF,EWR,IN3
-2027-09-21,2 hours ago,UA3684,Embraer E175,CVG,EWR,IN3
+2027-09-21,3 hours ago,UA3682,Embraer E175,SDF,EWR,IN3
+2027-09-21,3 hours ago,UA3684,Embraer E175,CVG,EWR,IN3
 2027-09-21,19 hours ago,UA3685,Embraer E175,IND,EWR,IN3
 2027-09-21,19 hours ago,UA3699,Embraer E175,IND,EWR,IN2
 2027-09-21,2 days ago,UA4015,Embraer E175,IAD,PHL,IN2
@@ -143404,7 +143416,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-10-01,3 days ago,UA3423,Embraer E175,EWR,BGR,IN2
 2027-10-01,3 days ago,UA3482,Embraer E175,EWR,BGR,IN2
 2027-10-01,4 days ago,UA3663,Embraer E175,SBN,IAD,IN1
-2027-10-01,19 hours ago,UA3680,Embraer E175,EWR,MSP,IN2
+2027-10-01,20 hours ago,UA3680,Embraer E175,EWR,MSP,IN2
 2027-10-01,4 days ago,UA4185,Bombardier CRJ550,BHM,ORD,IN1
 2027-10-01,2 days ago,UA429,Airbus A319,IAH,MEX,IN1
 2027-10-01,2 days ago,UA4662,Embraer E175,EUG,SFO,IN2
@@ -143468,7 +143480,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-10-02,1 day ago,UA3611,Embraer E175,DTW,EWR,IN1
 2027-10-02,1 day ago,UA3652,Embraer E175,DTW,EWR,IN1
 2027-10-02,4 days ago,UA3663,Embraer E175,SBN,IAD,IN1
-2027-10-02,19 hours ago,UA3680,Embraer E175,EWR,MSP,IN2
+2027-10-02,20 hours ago,UA3680,Embraer E175,EWR,MSP,IN2
 2027-10-02,16 hours ago,UA4051,Embraer E175,IAH,PWM,IN1
 2027-10-02,4 days ago,UA4185,Bombardier CRJ550,BHM,ORD,IN3
 2027-10-02,2 days ago,UA429,Airbus A319,IAH,MEX,IN9
@@ -144604,7 +144616,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-10-27,4 days ago,UA950,Boeing 777-300ER,IAD,BRU,IN1
 2027-10-27,1 day ago,UA956,Boeing 767-300,EWR,GVA,IN4
 2027-10-27,7 hours ago,UA958,Boeing 767-300,LHR,ORD,IN4
-2027-10-27,4 hours ago,UA972,Boeing 787-10,ORD,BRU,IN3
+2027-10-27,5 hours ago,UA972,Boeing 787-10,ORD,BRU,IN3
 2027-10-27,2 days ago,UA981,Boeing 787-8,DUB,ORD,IN3
 2027-10-27,2 days ago,UA989,Boeing 777-300ER,IAD,FRA,IN4
 2027-10-28,1 day ago,UA1221,Boeing 737-800,LAX,MRY,IN2
@@ -145502,7 +145514,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-11-16,20 hours ago,UA921,Boeing 767-300,LHR,EWR,IN4
 2027-11-16,1 day ago,UA923,Boeing 787-9,LAX,LHR,IN1
 2027-11-16,4 hours ago,UA925,Boeing 767-300,LHR,IAD,IN2
-2027-11-16,15 hours ago,UA926,Boeing 777,SFO,FRA,IN2
+2027-11-16,16 hours ago,UA926,Boeing 777,SFO,FRA,IN2
 2027-11-16,3 days ago,UA927,Boeing 777,FRA,SFO,IN4
 2027-11-16,1 day ago,UA928,Boeing 767-300,LHR,ORD,IN4
 2027-11-16,2 days ago,UA929,Boeing 767-300,ORD,LHR,IN4
@@ -145788,7 +145800,7 @@ departure_date,last_seen,flight_number,aircraft,origin_airport,destination_airpo
 2027-11-24,5 hours ago,UA670,Airbus A321,EWR,DEN,IN3
 2027-11-24,1 day ago,UA906,Boeing 787-10,FRA,ORD,IN9
 2027-11-24,12 hours ago,UA909,Boeing 767-300,ORD,AMS,IN9
-2027-11-24,3 hours ago,UA918,Boeing 777,IAD,LHR,IN9
+2027-11-24,4 hours ago,UA918,Boeing 777,IAD,LHR,IN9
 2027-11-24,4 hours ago,UA925,Boeing 767-300,LHR,IAD,IN8
 2027-11-24,2 hours ago,UA929,Boeing 767-300,ORD,LHR,IN9
 2027-11-24,1 day ago,UA945,Boeing 787-10,FRA,ORD,IN9
