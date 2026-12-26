@@ -134,7 +134,7 @@ async function handleRequest(request, ctx) {
   }
   // -- GET /widget-updates - what changed on that user's alerted searches in 24 hours --
   if (path === "widget-updates" && request.method === "GET") {
-    try { return await widgetUpdates(request); }
+    try { return await widgetUpdates(request, ctx); }
     catch(err) { return jsonResponse({ error: err.message }, err.status || 502); }
   }
 
@@ -1731,24 +1731,29 @@ async function summaryForUser(user, saved, token, geo, times, calls) {
 
 // ── The iPhone widget ──
 // The widget lists what opened on the user's alerted saved searches in the last
-// 24 hours and still has space. It keeps its own state, apart from the emails'.
+// 12 hours and still has space. It keeps its own state, apart from the emails'.
 // Every hour the scheduled job checks the searches of everyone whose widget has
-// asked for its list in the last few days. In SEATMAP_KV:
+// asked for its list in the last few days. In between, a widget that asks (a tap
+// on its plane) gets a new check when the last is over ten minutes old. In SEATMAP_KV:
 //   widget-key:<key>       -> user id. The key is the widget's only sign-in and
 //   widget-key-of:<user>   -> key.     opens nothing but that user's list.
 //   widget-active:<user>   -> when the widget last asked; expires by itself
 //   widget-updates:<user>  -> { checkedAt, dataAt, searches, seen, changes }
-//                             (searches: each one's flights with space now; the
-//                             widget gives each a page)
+//                             (seen: each search's flights with space now, and
+//                             which of them are on the way back)
 //   widget-calls:<day>     -> seats.aero calls made for widgets that UTC day
 //                             (none in an hour when the upgrade file is fresh)
-var WIDGET_WINDOW = 24 * 3600e3;
+var WIDGET_WINDOW = 24 * 3600e3;   // for app builds from before the layout
+var WIDGET_NEW = 12 * 3600e3;      // how long the layout lists a flight
+var WIDGET_RECHECK = 600e3;        // a check older than this is done again when the widget asks
+var WIDGET_RECHECK_CALLS = 400;    // past this many calls a day, only the hourly checks go on
+var WIDGET_WAIT = 15e3;            // the widget gives up after 25 seconds, so it gets the last results by then
 var WIDGET_ACTIVE_SECONDS = 3 * 86400;
 var WIDGET_DAILY_CALLS = 600;    // of the 1,000 a day the seats.aero account shares between everything
 var WIDGET_MAX_CHANGES = 1000;
 var WIDGET_PAGE_FLIGHTS = 10;    // as many as a page of the widget holds
 var WIDGET_OPEN_FLIGHTS = 100;   // the most sent for one search: a widget has little memory
-var WIDGET_STATE = 2;            // goes up when what a check keeps changes, so an older one is redone
+var WIDGET_STATE = 3;            // goes up when what a check keeps changes, so an older one is redone
 
 async function widgetKey(userId) {
   var key = await SEATMAP_KV.get("widget-key-of:" + userId);
@@ -1761,7 +1766,7 @@ async function widgetKey(userId) {
 }
 
 // GET /widget-updates, Authorization: Bearer <widget key>
-async function widgetUpdates(request) {
+async function widgetUpdates(request, ctx) {
   var key = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   var userId = /^[A-Za-z0-9_-]{16,}$/.test(key) ? await SEATMAP_KV.get("widget-key:" + key) : null;
   if (!userId || !(await approvedUsers()).some(function(u){ return u.id === userId; })) return jsonResponse({ error: "Not signed in" }, 401);
@@ -1770,10 +1775,17 @@ async function widgetUpdates(request) {
   if (now - active > 12 * 3600e3) await SEATMAP_KV.put("widget-active:" + userId, String(now), { expirationTtl: WIDGET_ACTIVE_SECONDS });
 
   var state = await SEATMAP_KV.get("widget-updates:" + userId, "json");
+  var drawn = !!new URL(request.url).searchParams.get("layout");   // an app build that draws the Worker's layout
   // A new widget, or one back after a break, doesn't wait for the hour.
-  if (!state || state.v !== WIDGET_STATE || now - state.checkedAt > 2 * 3600e3) {
-    try { state = (await widgetCheck([userId], {}))[userId] || state; }
-    catch (err) { console.error("Widget check failed:", err.message); }
+  var due = !state || state.v !== WIDGET_STATE || now - state.checkedAt > 2 * 3600e3;
+  if (!due && drawn && now - state.checkedAt > WIDGET_RECHECK)
+    due = (parseInt(await SEATMAP_KV.get(widgetCallsKey()), 10) || 0) < WIDGET_RECHECK_CALLS;
+  if (due) {
+    var job = widgetCheck([userId], {}).then(function(done){ return done[userId] || state; })
+      .catch(function(err){ console.error("Widget check failed:", err.message); return state; });
+    // A slow one goes on by itself, and its results are there for the next ask.
+    if (ctx && ctx.waitUntil) ctx.waitUntil(job);
+    state = await (state ? Promise.race([job, new Promise(function(ok){ setTimeout(function(){ ok(state); }, WIDGET_WAIT); })]) : job);
   }
   if (!state) return jsonResponse({ error: "Couldn't check the searches" }, 502);
 
@@ -1810,13 +1822,19 @@ async function widgetUpdates(request) {
     mine.forEach(function(c){ isNew[c.key] = true; });
     return seen.keys.map(function(k){ return Object.assign(row(k, seats[k]), { isNew: !!isNew[k] }); }).sort(byDeparture);
   };
-  // An app build that draws the Worker's layout asks with ?layout=1.
-  if (new URL(request.url).searchParams.get("layout")) {
+  if (drawn) {
     var out = { dataAt: iso(state.dataAt), searches: state.searches.map(function(s){ return { name: s.name, out: s.out, back: s.back }; }) };
     try {
-      out.layout = widgetLayout({ dataAt: out.dataAt, newCount: changes.length, searches: state.searches.map(function(s) {
-        var mine = bySearch[s.id] || [];
-        return { name: s.name, detail: s.detail, out: s.out, back: s.back, newCount: mine.length, open: openFlights(s.id, mine) };
+      // What's new, a flight once, under the first search that has it.
+      var shown = {};
+      out.layout = widgetLayout({ dataAt: out.dataAt, searches: state.searches.map(function(s) {
+        var seen = state.seen[s.id] || {}, legs = { out: [], back: [] };
+        (bySearch[s.id] || []).forEach(function(c) {
+          if (now - c.at > WIDGET_NEW || shown[c.key]) return;
+          shown[c.key] = true;
+          legs[(seen.back || []).indexOf(c.key) < 0 ? "out" : "back"].push(row(c.key, (seen.seats || {})[c.key] || c.seats));
+        });
+        return { name: s.name, roundTrip: !!seen.back, out: legs.out.sort(byDeparture), back: legs.back.sort(byDeparture) };
       }) });
     } catch (err) { console.error("Widget layout failed:", err.message); }    // the app has a plain list for this
     return jsonResponse(out);
@@ -1842,18 +1860,20 @@ async function widgetUpdates(request) {
 // new build. An element or field the app doesn't know is left out, and a field of
 // the wrong type makes it fall back to a plain list. The medium widget is about
 // 349 x 163 points, a little less on smaller iPhones.
-// screens[page][part]: a page per search, a part per ten of its flights.
+// screens[page][part]: the app can also page within a page; here each has one part.
 var WIDGET_COLORS = { background: "#333D37", orange: "#EB9163", ink: "#EAF0EC", muted: "#B0BCB3", line: "#5B6B60", green: "#9FD3A8" };
 
+// What opened in the last 12 hours, under the name of its search; a round trip's
+// flights out, then those back. d.searches: { name, roundTrip, out, back }.
 function widgetLayout(d) {
-  var C = WIDGET_COLORS, ROWS = 5, SIZE = ROWS * 2;
+  var C = WIDGET_COLORS, ROWS = 7;       // rows in each of the two columns
   var el = function(type, props, children) { return Object.assign({ type: type }, props, children ? { children: children } : {}); };
   var text = function(t, size, color, props) { return el("text", Object.assign({ text: t, size: size, color: color }, props)); };
   var gap = function(h) { return el("box", { height: h }); };
 
   var top = function(time) {
     return el("row", { height: 16 }, [
-      el("row", { spacing: 8, grow: "v", tap: { page: 0, part: 0, refresh: true }, label: "United Upgrades", hint: "Goes to the first page and checks for new results" }, [
+      el("row", { spacing: 8, grow: "v", tap: { page: 0, part: 0, refresh: true }, label: "United Upgrades", hint: "Checks for new results" }, [
         el("icon", { symbol: "airplane", size: 12.5, weight: "bold", color: C.muted }),
         text("United Upgrades", 12.5, C.muted, { weight: "bold" })
       ]),
@@ -1869,76 +1889,65 @@ function widgetLayout(d) {
     ])])]] };
   }
 
-  var counts = function(s) {
-    var n = function(k, label) { return text(k + " " + label, 10.5, k ? C.green : C.muted, { weight: "bold" }); };
-    if (s.out == null) return [text("Not checked", 10.5, C.muted)];
-    if (!s.out && !s.back) return [text("No space", 10.5, C.muted)];
-    return s.back == null ? [n(s.out, "OPEN")] : [n(s.out, "OUT"), n(s.back, "BACK")];
-  };
   var clock12 = function(t) { var h = +t.split(":")[0]; return (h % 12 || 12) + ":" + t.split(":")[1] + (h >= 12 ? "p" : "a"); };
-  var line = function(cells, props) {     // date, route, times, seats
-    var c = cells, set = function(cell, more) { return Object.assign(cell, more); };
-    return el("row", props, [set(c[0], { width: 26, at: "leading", shrink: 0.8 }), set(c[1], { pad: [0, 0, 0, 2], grow: "h", at: "leading", shrink: 0.8 }),
-                             set(c[2], { pad: [0, 0, 0, 1], width: 57, at: "leading", shrink: 0.8 }), set(c[3], { fixed: "h", width: 22, at: "trailing" })]);
+  var heading = function(name, leg, rule) {
+    return el("row", Object.assign({ grow: "hv", label: [name, leg === "BACK" ? "return" : leg === "OUT" ? "outbound" : ""].filter(Boolean).join(", ") }, rule ? { rule: C.line } : {}),
+      [text(name, 10, C.ink, { weight: "bold", shrink: 0.8, grow: "h", at: "leading" })]
+        .concat(leg ? [text(leg, 8.5, C.muted, { weight: "bold", fixed: "h", pad: [0, 5, 0, 0] })] : []));
   };
-  // Each date shows once, under a line, and again where the second table starts.
-  var table = function(flights) {
-    var rows = [], head = ["Date", "Route", "Times", "Seats"].map(function(t){ return text(t, 8.5, C.muted, { weight: "medium" }); });
-    for (var i = 0; i < ROWS; i++) {
-      var f = flights[i];
-      if (!f) { rows.push(el("box", { grow: "hv" })); continue; }
-      var starts = !i || flights[i - 1].date !== f.date, color = f.isNew ? C.ink : C.muted, day = +f.date.slice(5, 7) + "/" + +f.date.slice(8, 10);
-      var times = f.dep && f.arr ? clock12(f.dep) + "–" + clock12(f.arr) : "", seats = f.cls + (f.seats ? " " + f.seats : "");
-      rows.push(line([
-        text(starts ? day : "", 10, C.orange, { weight: "semibold" }),
-        text(f.from + "–" + f.to, 10, color, f.isNew ? { weight: "bold" } : {}),
-        text(times || f.flight, 8.1, color),
-        text(seats, 10, C.green, { weight: "semibold" })
-      ], Object.assign({ fixed: "v", grow: "v", label: [f.isNew ? "New" : "", day, f.from + " to " + f.to, f.flight, times, seats].filter(Boolean).join(", ") },
-                       starts ? { rule: C.line } : {})));
-    }
-    return el("col", { grow: "hv" }, [flights.length ? line(head, { height: 10, silent: true }) : gap(10)].concat(rows));
-  };
-  var foot = function(page) {
-    var pages = d.searches.length, turn = function(symbol, to, label) {
-      var can = to >= 0 && to < pages;
-      return el("icon", Object.assign({ symbol: symbol, size: 12, weight: "bold", color: can ? C.orange : C.line, width: 38, height: 20 },
-                                      can ? { tap: { page: to, part: 0 }, label: label } : { silent: true }));
-    };
-    return el("row", { height: 20 }, [text(d.newCount ? d.newCount + " new in 24 hours" : "Nothing new in 24 hours", 11, C.muted, { grow: "h", at: "leading" })]
-      .concat(pages < 2 ? [] : [turn("chevron.left", page - 1, "Previous search"),
-                                text((page + 1) + " of " + pages, 11, C.orange, { weight: "semibold" }),
-                                turn("chevron.right", page + 1, "Next search")]));
+  var flight = function(f, dated) {      // date, route, times, seats
+    var day = +f.date.slice(5, 7) + "/" + +f.date.slice(8, 10), seats = f.cls + (f.seats ? " " + f.seats : "");
+    var times = f.dep && f.arr ? clock12(f.dep) + "–" + clock12(f.arr) : "";
+    return el("row", { fixed: "v", grow: "v", label: [day, f.from + " to " + f.to, f.flight, times, seats].filter(Boolean).join(", ") }, [
+      text(dated ? day : "", 10, C.orange, { weight: "semibold", width: 26, at: "leading", shrink: 0.8 }),
+      text(f.from + "–" + f.to, 10, C.ink, { pad: [0, 0, 0, 2], grow: "h", at: "leading", shrink: 0.8 }),
+      text(times || f.flight, 8.1, C.ink, { pad: [0, 0, 0, 1], width: 57, at: "leading", shrink: 0.8 }),
+      text(seats, 10, C.green, { weight: "semibold", fixed: "h", width: 22, at: "trailing" })
+    ]);
   };
 
-  return { background: C.background, screens: d.searches.map(function(s, page) {
-    var open = s.open.slice(0, WIDGET_OPEN_FLIGHTS), parts = Math.max(Math.ceil(open.length / SIZE), 1), screens = [];
-    for (var part = 0; part < parts; part++) {
-      var flights = open.slice(part * SIZE, (part + 1) * SIZE);
-      // How many are new, since by date they can be on a later part.
-      var under = [];
-      if (s.newCount) under.push(text(s.newCount + " new", 10.5, C.ink, { weight: "bold" }));
-      if (parts > 1) under.push(text((part * SIZE + 1) + "–" + (part * SIZE + flights.length) + " of " + s.open.length + " ›", 10.5, C.orange, { weight: "semibold" }));
-      screens.push(screen([
-        top(d.dataAt), gap(3), el("box", { height: 1, grow: "h", rule: C.line }), gap(3),
-        el("row", { spacing: 9 }, [
-          el("col", { align: "leading", grow: "h", at: "leading" }, [
-            text(s.name, 13, C.ink, { weight: "semibold", shrink: 0.8, height: 16 }),
-            text(s.detail, 10.5, C.muted, { shrink: 0.8, height: 13 })
-          ]),
-          el("col", Object.assign({ align: "trailing", fixed: "h" }, parts > 1 ? { tap: { page: page, part: (part + 1) % parts } } : {}), [
-            el("row", { spacing: 9, height: 16 }, counts(s)),
-            under.length ? el("row", { spacing: 7, height: 13 }, under) : gap(13)
-          ])
-        ]),
-        gap(2),
-        flights.length ? el("row", { spacing: 9, grow: "hv" }, [table(flights.slice(0, ROWS)), table(flights.slice(ROWS))])
-          : text(s.out == null ? "" : "Nothing open right now", 11, C.muted, { grow: "hv" }),
-        foot(page)
-      ]));
-    }
-    return screens;
-  }) };
+  // Down one column, then the next. A heading stays with its first flight, and
+  // shows again where a list runs on into another column. Each date shows once.
+  var columns = [[]], total = 0;
+  d.searches.forEach(function(s) {
+    var named = null;                    // the column that has this search's name
+    [["OUT", s.out], ["BACK", s.back]].forEach(function(leg) {
+      leg[1].forEach(function(f, i) {
+        if (total++ >= WIDGET_OPEN_FLIGHTS) return;
+        var col = columns[columns.length - 1], dated = !i || leg[1][i - 1].date !== f.date;
+        if (col.length + (i ? 1 : 2) > ROWS) columns.push(col = []);
+        if (!i || !col.length) {
+          col.push(heading(named === col ? "" : s.name, s.roundTrip ? leg[0] : "", col.length && named !== col));
+          named = col; dated = true;
+        }
+        col.push(flight(f, dated));
+      });
+    });
+  });
+  var column = function(rows) {
+    rows = (rows || []).slice();
+    while (rows.length < ROWS) rows.push(el("box", { grow: "hv" }));
+    return el("col", { grow: "hv" }, rows);
+  };
+
+  var pages = Math.ceil(columns.length / 2), screens = [];
+  var turn = function(symbol, to, label) {
+    var can = to >= 0 && to < pages;
+    return el("icon", Object.assign({ symbol: symbol, size: 12, weight: "bold", color: can ? C.orange : C.line, width: 38, height: 20 },
+                                    can ? { tap: { page: to, part: 0 }, label: label } : { silent: true }));
+  };
+  for (var page = 0; page < pages; page++) {
+    screens.push([screen([
+      top(d.dataAt), gap(3), el("box", { height: 1, grow: "h", rule: C.line }), gap(3),
+      total ? el("row", { spacing: 9, grow: "hv" }, [column(columns[page * 2]), column(columns[page * 2 + 1])])
+        : text("Nothing new in the last 12 hours", 12, C.muted, { grow: "hv" }),
+      el("row", { height: 20 }, [text(total ? total + " new in 12 hours" : "", 11, C.muted, { grow: "h", at: "leading" })]
+        .concat(pages < 2 ? [] : [turn("chevron.left", page - 1, "Previous page"),
+                                  text((page + 1) + " of " + pages, 11, C.orange, { weight: "semibold" }),
+                                  turn("chevron.right", page + 1, "Next page")]))
+    ])]);
+  }
+  return { background: C.background, screens: screens };
 }
 
 async function widgetCheckAll(calls) {
@@ -1953,12 +1962,14 @@ async function widgetCheckAll(calls) {
   await widgetCheck(ids.filter(function(id){ return approved.some(function(u){ return u.id === id; }); }), calls);
 }
 
+function widgetCallsKey() { return "widget-calls:" + new Date().toISOString().slice(0, 10); }
+
 // Checks these users' searches now. Returns { userId: state } for those that worked.
 async function widgetCheck(userIds, calls) {
   var token = await seatmapAccessToken(false);
   if (!token && !(await freshUpgradeFile(calls, FILE_FRESH))) throw new Error("Live upgrade data is not connected");
   var geo = await geoSource(), done = {};
-  var dayKey = "widget-calls:" + new Date().toISOString().slice(0, 10);
+  var dayKey = widgetCallsKey();
   var start = WIDGET_DAILY_CALLS - (parseInt(await SEATMAP_KV.get(dayKey), 10) || 0), budget = { left: start };
   for (var i = 0; i < userIds.length; i++) {
     try { done[userIds[i]] = await widgetCheckUser(userIds[i], token, geo, calls, budget); }
@@ -1976,7 +1987,7 @@ async function widgetCheckUser(userId, token, geo, calls, budget) {
   var seen = {}, fresh = [], searches = [], dataAt = now, checked = 0, failed = "";
   var mine = widgetOrder(saved.searches, new Intl.DateTimeFormat("en-CA", { timeZone: saved.tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(now));
   for (var i = 0; i < mine.length; i++) {
-    var s = mine[i], legs = searchLegs(s, saved.min), rows = [], cut = false;
+    var s = mine[i], legs = searchLegs(s, saved.min), rows = [], cut = false, went = {}, back = {};
     var sig = JSON.stringify(legs), before = last.seen[s.id];
     if (before && before.sig !== sig) before = null;               // edited: start over
     var wasCut = !!(before && before.cut);
@@ -1989,6 +2000,7 @@ async function widgetCheckUser(userId, token, geo, calls, budget) {
       for (var j = 0; j < legs.length; j++) {
         var r = await legFlights(token, legs[j], geo, calls, budget);
         rows = rows.concat(r.flights); cut = cut || r.truncated;
+        r.flights.forEach(function(f){ if (!j) went[f.key] = true; else if (!went[f.key]) back[f.key] = true; });
         counts.push(flightCount(r.flights));
         dataAt = Math.min(dataAt, r.asOf);     // the file's time if any of it came from there
       }
@@ -2013,10 +2025,14 @@ async function widgetCheckUser(userId, token, geo, calls, budget) {
       // A list that was cut short can't say what's missing.
       if (cut) {
         keys = keys.concat(gone);
-        gone.forEach(function(k){ seats[k] = (before.seats || {})[k]; });
+        gone.forEach(function(k) {
+          seats[k] = (before.seats || {})[k];
+          if ((before.back || []).indexOf(k) >= 0) back[k] = true;
+        });
       }
     }
     seen[s.id] = { sig: sig, keys: keys, seats: seats, cut: cut && (!before || wasCut) };
+    if (legs.length > 1) seen[s.id].back = Object.keys(back);
   }
   if (failed && !checked) throw new Error(failed);
   fresh.sort(function(a, b){ var x = keyParts(a.key).date, y = keyParts(b.key).date; return x < y ? -1 : x > y ? 1 : 0; });
