@@ -146,6 +146,7 @@
 "UA580":[["LAX", "ORD", "BUF", 0]],
 "UA587":[["SNA", "ORD", "IAD", 0]],
 "UA590":[["BWI", "ORD", "DEN", 0]],
+"UA5912":[["LNK", "ORD", "DTW", 0]],
 "UA604":[["SFO", "IAH", "MIA", 0]],
 "UA622":[["DTW", "ORD", "AUS", 0]],
 "UA638":[["MCO", "ORD", "SFO", 0]],
