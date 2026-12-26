@@ -21,7 +21,8 @@
 // SEATMAP_KV (a KV namespace bound in wrangler.toml) keeps the seats.aero seat
 // map sign-in, a short cache of seat maps, the log of emails sent, the log of
 // upgrade data runs, what the iPhone widgets show (widget-*), an hour of hotel
-// answers (rooms:*) and how many AI plans each person made today (plans:*).
+// answers (rooms:*), how many AI plans each person made today (plans:*) and
+// the last good airport list (airport-regions).
 
 var CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -1554,12 +1555,13 @@ async function legFlights(token, leg, geo, calls, budget) {
     return { flights: out, truncated: false, asOf: file.at };
   }
 
+  // Without the airport list every flight would fail the country filter in add(),
+  // which reads as no space.
+  var picks = function(code, name, countries){ return !code && name === "USA" || !!(countries && countries.length); };
+  if (!geo.loaded && (picks(leg.origin, leg.originRegion, leg.originCountries) || picks(leg.dest, leg.destRegion, leg.destCountries)))
+    throw new Error("the airport list didn't load");
   // seats.aero has no USA region: ask for North America and keep the US airports.
-  var region = function(name) {
-    if (name !== "USA") return name;
-    if (!geo.loaded) throw new Error("the list of US airports didn't load");
-    return "North America";
-  };
+  var region = function(name){ return name === "USA" ? "North America" : name; };
   while (from <= to) {
     var end = addDays(from, 30); if (end > to) end = to;
     var args = { start_date: from, end_date: end, fare_classes: leg.classes };
@@ -1569,10 +1571,12 @@ async function legFlights(token, leg, geo, calls, budget) {
     var ask = JSON.stringify(args), data = calls[ask];
     if (!data) {
       if (budget && budget.left-- <= 0) throw new Error("today's widget lookups are used up");
-      data = calls[ask] = await seatsMcpCall(id++, "united_upgrade_space", args, token);
+      data = await seatsMcpCall(id++, "united_upgrade_space", args, token);
+      if (!data || !Array.isArray(data.flights)) throw new Error("the answer had no list of flights");
+      calls[ask] = data;
     }
     if (data.truncated) truncated = true;
-    add(data.flights || []);
+    add(data.flights);
     from = addDays(end, 1);
   }
   return { flights: out, truncated: truncated, asOf: Date.now() };
@@ -1613,11 +1617,30 @@ async function upgradeSummary(at, calls) {
   return results;
 }
 
+// The site's own list of where airports are: asked for twice, then the last good
+// copy in KV. Empty when there is neither, which geo.loaded tells.
+async function airportRegions() {
+  var good = function(r){ return !!(r && r.USA && r.NA && r.countries); }, kvKey = "airport-regions", why = "";
+  var kept = null;
+  try { kept = await SEATMAP_KV.get(kvKey); } catch (e) {}
+  for (var i = 0; i < 2; i++) {
+    try {
+      var res = await fetch(REGION_URL), text = await res.text();
+      if (!res.ok) throw new Error("GitHub " + res.status);
+      var regions = JSON.parse(text);
+      if (!good(regions)) throw new Error("not the airport list");
+      if (text !== kept) { try { await SEATMAP_KV.put(kvKey, text); } catch (e) { console.error("Airport list not kept: " + e.message); } }
+      return regions;
+    } catch (err) { why = err.message; }
+  }
+  console.error("Airport list: " + why + (kept ? "; using the last good copy" : ""));
+  try { return JSON.parse(kept) || {}; } catch (e) { return {}; }
+}
+
 // Where airports are, from the site's own list: countryOf(airport) and
 // inRegion(airport, region), region being a name or "USA" as in index.html.
 async function geoSource() {
-  var regions = {}, country = {}, sets = {};
-  try { regions = await (await fetch(REGION_URL)).json(); } catch (e) {}
+  var regions = await airportRegions(), country = {}, sets = {};
   Object.keys(regions.countries || {}).forEach(function(iso){ regions.countries[iso].split(" ").forEach(function(c){ country[c] = iso; }); });
   var names = { "North America": "NA", "South America": "SA", "Europe": "EU", "Asia": "AS", "Oceania": "OC", "Africa": "AF", "USA": "USA" };
   Object.keys(names).forEach(function(n){ sets[n] = {}; String(regions[names[n]] || "").split(" ").forEach(function(c){ sets[n][c] = true; }); });
