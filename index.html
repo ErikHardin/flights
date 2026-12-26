@@ -2936,7 +2936,6 @@ function ingestPZExport(rows) {
   });
   csvUpgradeData = byClass.PZ || [];
   csvUpgradeByClass = { PZ: csvUpgradeData };
-  homeDataAt = null;   // a new file: the dashboard asks again when it was saved
   UPGRADE_CLASSES.forEach(function(fc){
     if (fc !== "PZ" && byClass[fc]) csvUpgradeByClass[fc] = byClass[fc];
   });
@@ -2967,15 +2966,42 @@ async function fetchUpgradeExtraCSVs() {
   if (upgradeView === "odds" && document.getElementById("oddsResults"))    rerunOddsIfShown();
 }
 
+// When the upgrade file on screen was saved; null when that isn't known.
+var upgradeFileAt = null;
+
+// The newest save of the upgrade file: { text, at }. Read by its commit, because
+// GitHub can go on serving the file on main as it was for five minutes after a
+// save, whatever ?t= says. When GitHub won't name the commit, the file on main
+// has to do, and there is no telling how old it is (at: null).
+async function fetchUpgradeFile() {
+  try {
+    var last = await fetchLastUpgradeSave();
+    if (last) {
+      var byCommit = await fetch(CSV_URL.replace("/main/", "/" + last.sha + "/"));
+      if (byCommit.ok) return { text: await byCommit.text(), at: last.at };
+    }
+  } catch(e) { console.error("Upgrade file by commit:", e); }
+  var res = await fetch(CSV_URL + "?t=" + Date.now(), { cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return { text: await res.text(), at: null };
+}
+
+async function loadUpgradeFile() {
+  var file = await fetchUpgradeFile();
+  // Just after a save, the file on main may be older than the one already here.
+  if (!file.at && upgradeFileAt && Date.now() - new Date(upgradeFileAt).getTime() < 10 * 60000) return;
+  upgradeFileAt = file.at;
+  ingestPZExport(parseUpgradeCSV(file.text));
+  renderHomeSoon();   // its "As of" line
+}
+
 async function fetchUpgradeCSV() {
   try {
     document.getElementById("csvUpgradeLoading").style.display = "block";
     document.getElementById("csvUpgradeError").style.display = "none";
     document.getElementById("upgradeViews").style.display = "none";
 
-    var res = await fetch(CSV_URL + "?t=" + Date.now());
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    ingestPZExport(parseUpgradeCSV(await res.text()));
+    await loadUpgradeFile();
     showCSVUpgradeResults();
     renderAdminDataSummary();
     fetchUpgradeExtraCSVs();   // fire and forget; Hub Scan picks them up on arrival
@@ -4733,15 +4759,13 @@ function menuRefreshStatus(s){
 }
 var PAGE_STARTED_AT = Date.now();
 var nativeSeenSuccess = null;
-// GitHub can take a few seconds to list a brand-new commit, so if the date it
+// GitHub can take a few seconds to list a brand-new commit, so if the file it
 // gives is still from before the save, look again a couple of times.
-function refreshAfterNativeSave(savedAt, tries) {
-  if (tries < 2) reloadUpgradeDataInPlace();   // the file can lag the same way
+async function refreshAfterNativeSave(savedAt, tries) {
   if (document.getElementById("adminDataWrap").style.display !== "none") loadAdminDataStatus();
-  showUpgradeDataDate().then(function(at){
-    var behind = !at || new Date(at).getTime() < new Date(savedAt).getTime() - 120000;
-    if (behind && tries < 3) setTimeout(function(){ refreshAfterNativeSave(savedAt, tries + 1); }, 10000);
-  });
+  await reloadUpgradeDataInPlace();   // logs its own errors, never throws
+  var behind = !upgradeFileAt || new Date(upgradeFileAt).getTime() < new Date(savedAt).getTime() - 120000;
+  if (behind && tries < 3) setTimeout(function(){ refreshAfterNativeSave(savedAt, tries + 1); }, 10000);
 }
 function escapeHTMLText(t){ return String(t).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
 if (nativeApp) {
@@ -4882,36 +4906,39 @@ function showCSVUpgradeResults() {
   var el = document.getElementById("csvGitHubDateTop");
   if (el) el.textContent = immediateStr;
 
-  // Only fetch GitHub date if loading from cache (not fresh file)
+  // A file just loaded by hand has no save time yet
   if (!csvJustLoaded) showUpgradeDataDate();
 }
 
-// When the upgrade file was last committed. GitHub lets the phone reuse this
-// answer for a minute, so ask with no-store or a save just made won't show.
-function fetchUpgradeDataDate() {
-  return fetch("https://api.github.com/repos/ErikHardin/flights/commits?path=PNPZ_Data_PZ.csv&per_page=1", { cache: "no-store" })
+// The upgrade file's last commit, { sha, at }, or null. GitHub lets the phone reuse
+// this answer for a minute, so ask with no-store or a save just made won't show.
+// The file waits on this, so it gets eight seconds.
+function fetchLastUpgradeSave() {
+  var stop = new AbortController(), timer = setTimeout(function(){ stop.abort(); }, 8000);
+  return fetch("https://api.github.com/repos/ErikHardin/flights/commits?path=PNPZ_Data_PZ.csv&per_page=1", { cache: "no-store", signal: stop.signal })
     .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(c){ return (c && c[0] && c[0].commit && c[0].commit.committer && c[0].commit.committer.date) || null; });
+    .then(function(c){ return (c && c[0] && c[0].sha && c[0].commit && c[0].commit.committer) ? { sha: c[0].sha, at: c[0].commit.committer.date } : null; })
+    .finally(function(){ clearTimeout(timer); });
+}
+function fetchUpgradeDataDate() {
+  return fetchLastUpgradeSave().then(function(last){ return last && last.at; });
 }
 
-// The "Last updated" line on the Upgrades tab.
+// The "Last updated" line on the Upgrades tab: the save time of the file on screen.
 function showUpgradeDataDate() {
-  return fetchUpgradeDataDate().then(function(at){
-    var el = document.getElementById("csvGitHubDateTop");
-    if (!at || !el) return at;
-    var date = new Date(at);
-    el.textContent = "Last updated: " + date.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) + " at " + date.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
-    return at;
-  }).catch(function(){ return null; });
+  var el = document.getElementById("csvGitHubDateTop");
+  if (!el) return;
+  if (!upgradeFileAt) { el.textContent = "Last updated: couldn't check, may be a few minutes behind"; return; }
+  var date = new Date(upgradeFileAt);
+  el.textContent = "Last updated: " + date.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) + " at " + date.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
 }
 
 // Reload the upgrade files without rebuilding the Search panel, so filters
 // and any results on screen stay put and are just redrawn from the new data.
 async function reloadUpgradeDataInPlace() {
   try {
-    var res = await fetch(CSV_URL + "?t=" + Date.now(), { cache: "no-store" });
-    if (!res.ok) return;
-    ingestPZExport(parseUpgradeCSV(await res.text()));
+    await loadUpgradeFile();
+    showUpgradeDataDate();
     await fetchUpgradeExtraCSVs();   // also redraws the Admin summary, Hub and Odds
     if (csvSearchShown && document.getElementById("csvResultsList")) renderCSVResults();
     rerunHubScanIfShown();
@@ -11903,16 +11930,10 @@ function homeBookedRow(f,today){
 // with a region end shows the search's collapsed By city list, whose cities
 // open here (csvTripOpen, shared with the Upgrades tab).
 var HOME_DASH_ROWS=3;
-var homeDataAt=null, homeDataAtLoading=false;   // when the upgrade file was committed
-
+// When the upgrade file on screen was saved.
 function homeDataAtText(){
-  if(!homeDataAt&&!homeDataAtLoading){
-    homeDataAtLoading=true;
-    fetchUpgradeDataDate().then(function(at){ homeDataAt=at; }).catch(function(){})
-      .then(function(){ homeDataAtLoading=false; if(homeDataAt) renderHomeSoon(); });
-  }
-  if(!homeDataAt) return "";
-  var d=new Date(homeDataAt), t=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+  if(!upgradeFileAt) return "";
+  var d=new Date(upgradeFileAt), t=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
   return "As of "+(d.toDateString()===new Date().toDateString()?t:d.toLocaleDateString("en-US",{month:"short",day:"numeric"})+", "+t);
 }
 
