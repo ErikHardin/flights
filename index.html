@@ -7912,6 +7912,7 @@ function oddsControlsHTML() {
   '<button onclick="runOdds()" style="width:100%;padding:14px;background:var(--blue-dark);color:white;border:none;border-radius:var(--radius);font-size:15px;font-weight:700;cursor:pointer;margin-bottom:12px;">Check Odds</button>'+
   '<div class="results-header"><span>Upgrade Odds</span>'+
     '<div style="display:flex;align-items:center;gap:8px;">'+
+      '<button id="oddsShareBtn" onclick="shareOdds()" style="display:none;font-size:11px;font-weight:600;background:var(--blue-pale);color:var(--blue-dark);border:1px solid var(--blue-primary);border-radius:20px;padding:3px 10px;cursor:pointer;">📤 Share</button>'+
       '<button onclick="saveCurrentSearch(\'odds\')" style="font-size:11px;font-weight:600;background:var(--blue-pale);color:var(--blue-dark);border:1px solid var(--blue-primary);border-radius:20px;padding:3px 10px;cursor:pointer;">☆ Save</button>'+
       '<span class="results-count" id="oddsCount">—</span>'+
     '</div></div>'+
@@ -8094,6 +8095,7 @@ function runOdds() {
     out.innerHTML = '<div class="empty-state"><div class="empty-icon">✏️</div>'+msg+'</div>';
     if (cnt) cnt.textContent = "—";
     lastOdds = null;
+    setOddsShare("");
   }
   if (a.length !== 3 || b.length !== 3) return bail("Enter two 3-letter airport codes.");
   if (a === b) return bail("Enter two different airports.");
@@ -8256,10 +8258,41 @@ function forecastPair(pair, fc, len, startN) {
 
 function dayNumberISO(n) { return new Date(n * 864e5).toISOString().slice(0, 10); }
 
+// ── Share ──
+// The message for the forecast on screen: what the top box says, as text. The
+// button shows only while there is one, and always sends what's on screen, not
+// what has since been typed in the controls.
+var oddsShareMsg = "";
+function setOddsShare(text) {
+  oddsShareMsg = text;
+  var b = document.getElementById("oddsShareBtn");
+  if (b) b.style.display = text ? "" : "none";
+}
+function shareOdds() { if (oddsShareMsg) shareText(oddsShareMsg); }
+
+function oddsShareText(a, f, len, seenDays) {
+  var p = a.picked, seen = Object.keys(seenDays).sort();
+  var oc = AIRPORT_CITIES[a.origin], dc = AIRPORT_CITIES[a.dest];
+  return '⬆ United Upgrade Odds\n' +
+    a.origin + ' → ' + a.dest + '\n' +
+    (oc || dc ? (oc || a.origin) + ' → ' + (dc || a.dest) + '\n' : '') +
+    usDate(p.start) + (p.end !== p.start ? ' – ' + usDate(p.end) : '') +
+      (p.flex ? ', ± ' + p.flex + ' day' + (p.flex === 1 ? '' : 's') : '') + '\n\n' +
+    fmtPct(f.pct) + ' chance ' + oddsClass + ' opens on ' +
+      (len === 1 ? 'this day' : 'at least one of these ' + len + ' days') +
+      (a.min > 1 ? ' (' + a.min + '+ seats)' : '') + '\n' +
+    (len > 1 ? 'Any one date: ' + fmtPct(f.dayPct) + '\n' : '') +
+    (seen.length ? 'Already seen on ' + seen.slice(0, 16).map(usDate).join(', ') +
+      (seen.length > 16 ? ' and ' + (seen.length - 16) + ' more' : '') + '\n' : '') + '\n' +
+    (SHARE_CLASS_NAMES[oddsClass] ? oddsClass + ' = ' + SHARE_CLASS_NAMES[oddsClass] + '\n' : '') +
+    'Forecast from how often space opened on this route before. Not a guarantee.';
+}
+
 function renderOdds(a) {
   var out = document.getElementById("oddsResults");
   var cnt = document.getElementById("oddsCount");
   if (!out) return;
+  setOddsShare("");   // nothing to send until there's a forecast below
 
   // The forecast is built from the saved downloads, so there is nothing to
   // say until they arrive.
@@ -8326,6 +8359,8 @@ function renderOdds(a) {
     (mine && len > 1 ? '<div class="odds-frac">Any one date: '+fmtPct(mine.dayPct)+'</div>' : '')+
     oddsDatesHTML(seenDays, a.picked)+
   '</div>';
+
+  if (mine) setOddsShare(oddsShareText(a, mine, len, seenDays));
 
   // ── Never opened ───────────────────────────────────────────────────────────
   var notes = "";
