@@ -24,7 +24,8 @@ cleanly while some are absent.
 
 ## Who reads it
 
-The app reads the file for its searches. The Worker's upgrade emails read it too
+The app reads the file for its searches, by its latest commit: the file on `main`
+can be served up to five minutes stale. The Worker's upgrade emails read it too
 when it was saved within the last hour, and the iPhone widget's checks (hourly,
 and on a tap of its plane) when it was saved within the last 10 minutes; otherwise
 they ask seats.aero live, which counts toward the connected account's 1,000
