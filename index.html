@@ -1256,7 +1256,7 @@
       PlusPoints upgrade space on United flights, with three views:
     </p>
     <ul style="font-size:13px;color:var(--grey-text);line-height:1.7;margin-bottom:8px;padding-left:18px;">
-      <li><strong>Search</strong> &mdash; one way or round trip. Pick the upgrade classes, then an origin and destination (an airport, or tap Pick a region or country for a whole region), the dates (outbound and return for a round trip), and optionally a departure or arrival time window, a flight number, an aircraft type and a minimum number of seats. Results show as a List or a Calendar: tap a day to see its flights, and for a round trip tap the day you leave, then the day you return. A round trip shows whether both legs have space; with a region at one end you can group the results By city or see All flights, and &#9745; Select lets you pick several flights and share them in one message. Tap a plane type on a result to see its seat map: the live map for that flight when seat maps are connected, otherwise United&rsquo;s usual layout for that plane. If the data looks old, tap &#128225; Request Updated Data.</li>
+      <li><strong>Search</strong> &mdash; one way or round trip. Pick the upgrade classes, then an origin and destination (an airport, or tap Pick a region or country for a whole region), the dates (outbound and return for a round trip), and optionally a departure or arrival time window, a flight number, an aircraft type and a minimum number of seats. Results show as a List or a Calendar: tap a day to see its flights, and for a round trip tap the day you leave and the day you return, in either order. A round trip shows whether both legs have space; with a region at one end you can group the results By city or see All flights, and &#9745; Select lets you pick several flights and share them in one message. Tap a plane type on a result to see its seat map: the live map for that flight when seat maps are connected, otherwise United&rsquo;s usual layout for that plane. If the data looks old, tap &#128225; Request Updated Data.</li>
       <li><strong>Hub Scan</strong> &mdash; one city from every United hub at once. Pick a city or a whole region (narrowed to countries if you like), Hub &rarr; City or City &rarr; Hub, a date (with an optional window of up to &plusmn;30 days) and a minimum number of seats, tap the hub chips to narrow the list, then Scan Hubs. Results come back as a table per hub, one column per upgrade class.</li>
       <li><strong>Odds</strong> &mdash; a forecast of whether upgrade space will open, for any dates, whether they are next week or two years out. Enter two airport codes and the dates you could travel, choose how many nearby dates to include (&plusmn;3 days unless you change it), pick a class, and you get the chance that class opens on at least one of those dates, plus the chance for any one date, per flight and per weekday, and all four classes side by side. Tap a flight number to see when space has shown up on it in the past. The number comes from how often space opened on that route in past periods of the same length, at the same time of year when there is enough history; a past departure only counts once a download was saved in the two weeks before it, since United loads most space close in. Any space already seen for your dates is listed under the number. When a pair forecasts nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region.</li>
     </ul>
@@ -9831,8 +9831,8 @@ function renderCSVRoundTrip() {
 // ── Search results as a calendar ──
 // The same filtered flights as the list, a month at a time. One way: a day
 // carries the most seats on any one flight, per selected class. Round trip: a
-// day carries the best going out (→) and coming back (←); tap the day out, then
-// the day back. Drawn from csvCal, so a tap doesn't filter the export again.
+// day carries the same going out (→) and coming back (←); tap the day out and
+// the day back, in either order. Drawn from csvCal, so a tap doesn't filter the export again.
 var csvResultView = "list";   // "list" or "cal"
 var csvCal = { month:"", out:"", back:"", outBy:{}, backBy:{}, idx:new Map(), months:[], notes:"" };
 
@@ -9866,7 +9866,8 @@ function renderCSVCalendar(outF, backF, notes) {
 
   // Filters may have changed under the picks: drop any that no longer hold.
   if (!csvCal.outBy[csvCal.out]) csvCal.out = "";
-  if (!csvCal.out || !csvCal.backBy[csvCal.back] || !csvCalPair(csvCal.out, csvCal.back).back.length) csvCal.back = "";
+  if (!csvCal.backBy[csvCal.back]) csvCal.back = "";
+  if (csvCal.out && csvCal.back && !csvCalBackOn(csvCal.back).length) csvCal.back = "";
   if (csvCal.months.indexOf(csvCal.month) === -1) {
     csvCal.month = (Object.keys(csvCal.outBy).sort()[0] || dates[0]).slice(0, 7);
   }
@@ -9901,17 +9902,27 @@ function csvCalBackOn(date) {
 
 function setCsvCalMonth(ym) { csvCal.month = ym; drawCSVCalendar(); }
 
+// The flights out a day offers: any, unless only the day back is picked, then
+// only earlier days, to the same city.
+function csvCalOutOn(date) {
+  if (!csvCal.outBy[date]) return [];
+  if (csvCal.out || !csvCal.back) return csvCal.outBy[date];
+  return date < csvCal.back ? csvCalPair(date, csvCal.back).out : [];
+}
+
+// Every day showing space does something: it fills the leg still missing, or
+// moves the one it has. A day with both legs open starts as the day out.
 function pickCsvCalDay(date) {
-  if (csvTrip === "rt" && csvCal.out && !csvCal.back && csvCalBackOn(date).length) csvCal.back = date;
-  else if (csvCal.outBy[date]) { csvCal.out = date; csvCal.back = ""; }
-  else if (csvCalBackOn(date).length) csvCal.back = date;   // a different day back for the same day out
+  var c = csvCal, out = csvCalOutOn(date).length, back = csvCalBackOn(date).length;
+  if (c.out && !c.back && back) c.back = date;
+  else if (out) { if (c.out) c.back = ""; c.out = date; }
+  else if (back) c.back = date;
   drawCSVCalendar();
 }
 
 // Tapping the Out or Back box clears that pick, to choose it again.
 function repickCsvCal(leg) {
-  if (leg === "out") csvCal.out = "";
-  csvCal.back = "";
+  csvCal[leg] = "";
   drawCSVCalendar();
 }
 
@@ -9919,21 +9930,31 @@ function drawCSVCalendar() {
   var list = document.getElementById("csvResultsList");
   if (!list) return;
   var rt = csvTrip === "rt", c = csvCal, classes = csvCardClasses();
-  var choosingBack = rt && c.out && !c.back;
-  var most = function(flights){ return flights.reduce(function(m, f){ return Math.max(m, flightMaxSeats(f)); }, 0); };
+  var choosingBack = rt && c.out && !c.back, choosingOut = rt && !c.out;
   var plural = function(n, word){ return n + " " + word + (n === 1 ? "" : "s"); };
 
-  var backMost = {};
-  if (rt) Object.keys(c.backBy).forEach(function(d){ var n = most(csvCalBackOn(d)); if (n) backMost[d] = n; });
+  // What each day offers, given the leg already picked.
+  var outOn = {}, backOn = {};
+  Object.keys(c.outBy).forEach(function(d){ var l = csvCalOutOn(d); if (l.length) outOn[d] = l; });
+  Object.keys(c.backBy).forEach(function(d){ var l = csvCalBackOn(d); if (l.length) backOn[d] = l; });
+  // A line per class with space, "→PZ9": the most seats on any one flight.
+  var lines = function(flights, arrow, dim, says, word){
+    return classes.map(function(fc){
+      var n = flights.reduce(function(m, f){ return Math.max(m, f.cls[fc] || 0); }, 0);
+      if (!n) return "";
+      says.push(fc + " " + n + word);
+      return '<span class="cal-n '+seatTone(n)+(dim ? ' dim' : '')+'">'+arrow+fc+n+'</span>';
+    }).join("");
+  };
 
   var html = c.notes;
   if (rt) {
     html += '<div class="cal-pick">'+
-      '<button type="button" class="'+(c.out ? '' : 'on')+'" onclick="repickCsvCal(\'out\')"><small>Out</small>'+(c.out ? shortTripDate(c.out) : 'Tap a → day')+'</button>'+
+      '<button type="button" class="'+(choosingOut ? 'on' : '')+'" onclick="repickCsvCal(\'out\')"><small>Out</small>'+(c.out ? shortTripDate(c.out) : 'Tap a → day')+'</button>'+
       '<button type="button" class="'+(choosingBack ? 'on' : '')+'" onclick="repickCsvCal(\'back\')"><small>Back</small>'+(c.back ? shortTripDate(c.back) : 'Tap a ← day')+'</button></div>';
   }
 
-  var counted = Object.keys(choosingBack ? backMost : c.outBy);
+  var counted = Object.keys(choosingBack ? backOn : outOn);
   html += '<div class="cal-months" id="csvCalMonths">'+c.months.map(function(ym){
     var n = counted.filter(function(d){ return d.slice(0, 7) === ym; }).length;
     var name = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+ym.slice(5) - 1];
@@ -9947,25 +9968,14 @@ function drawCSVCalendar() {
   html += '<div class="cal-grid">'+["S","M","T","W","T","F","S"].map(function(d){ return '<span class="cal-dow">'+d+'</span>'; }).join("");
   for (var e = 0; e < lead; e++) html += '<span></span>';
   for (var day = 1; day <= days; day++) {
-    var date = c.month + "-" + String(day).padStart(2, "0"), out = c.outBy[date] || [], nb = backMost[date] || 0;
-    var cls = out.length || nb ? "box" : "empty", inner = "", says = [];
-    if (rt && cls === "box") {
-      var no = most(out);
-      inner = '<span class="cal-n '+seatTone(no)+(choosingBack && date > c.out ? ' dim' : '')+'">'+(no ? '→'+no : '')+'</span>'+
-              '<span class="cal-n '+seatTone(nb)+'">'+(nb ? '←'+nb : '')+'</span>';
-      if (no) says.push(plural(no, "seat") + " out");
-      if (nb) says.push(plural(nb, "seat") + " back");
-    } else if (cls === "box") {
-      inner = classes.map(function(fc){
-        var n = out.reduce(function(m, f){ return Math.max(m, f.cls[fc] || 0); }, 0);
-        if (n) says.push(fc + " " + n);
-        return '<span class="cal-n '+seatTone(n)+'">'+(n ? fc+n : '')+'</span>';
-      }).join("");
-    }
+    var date = c.month + "-" + String(day).padStart(2, "0"), out = outOn[date] || [], back = backOn[date] || [], says = [];
+    var cls = out.length || back.length ? "box" : "empty";
+    var inner = !rt ? lines(out, "", false, says, "")
+      : lines(out, "→", choosingBack && date > c.out, says, " out") +
+        lines(back, "←", choosingOut && c.back && date !== c.back, says, " back");
     if (date === c.out || date === c.back) cls += " sel";
-    else if (c.back && date > c.out && date < c.back) cls += " in";
-    var tappable = out.length || (c.out && nb);
-    html += '<button type="button" class="cal-day '+cls+'" data-date="'+date+'"'+(tappable ? '' : ' disabled')+
+    else if (c.out && c.back && date > c.out && date < c.back) cls += " in";
+    html += '<button type="button" class="cal-day '+cls+'" data-date="'+date+'"'+(cls.indexOf("empty") === 0 ? ' disabled' : '')+
             ' aria-label="'+shortTripDate(date)+(says.length ? ', '+says.join(', ') : ', no space')+'" onclick="pickCsvCalDay(\''+date+'\')">'+
             '<i>'+day+'</i>'+inner+'</button>';
   }
@@ -9981,14 +9991,16 @@ function drawCSVCalendar() {
     return '<div class="trip-cols">'+column(shown.filter(function(f, i){ return i % 2 === 0; }))+column(shown.filter(function(f, i){ return i % 2; }))+'</div>'+
            (flights.length > 400 ? '<div class="trip-more">First 400 of '+flights.length+'</div>' : '');
   };
-  if (!c.out) {
-    html += '<div class="trip-more">'+(!rt ? 'Tap a day to see its flights.'
-          : Object.keys(c.outBy).length ? 'Tap the day you want to leave.' : 'No space going out yet, only coming back.')+'</div>';
+  if (rt && !c.out && c.back) {
+    html += '<div class="trip-banner wait">Back '+shortTripDate(c.back)+'. '+
+            (Object.keys(outOn).length ? 'Now tap the day you leave.' : 'No space out before that day yet.')+'</div>'+oneLeg(c.backBy[c.back]);
+  } else if (!c.out) {
+    html += '<div class="trip-more">'+(!rt ? 'Tap a day to see its flights.' : 'Tap the day you leave or the day you return.')+'</div>';
   } else if (!rt) {
     html += '<div class="trip-banner ok">'+shortTripDate(c.out)+': '+plural(c.outBy[c.out].length, 'flight')+' with space</div>'+oneLeg(c.outBy[c.out]);
   } else if (!c.back) {
     html += '<div class="trip-banner wait">Out '+shortTripDate(c.out)+'. '+
-            (Object.keys(backMost).length ? 'Now tap the day you return.' : 'No space back after that day yet.')+'</div>'+oneLeg(c.outBy[c.out]);
+            (Object.keys(backOn).length ? 'Now tap the day you return.' : 'No space back after that day yet.')+'</div>'+oneLeg(c.outBy[c.out]);
   } else {
     var p = csvCalPair(c.out, c.back);
     html += '<div class="trip-banner ok">✓ Both ways open: '+shortTripDate(c.out)+' to '+shortTripDate(c.back)+', '+
