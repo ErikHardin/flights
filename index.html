@@ -521,6 +521,12 @@
     .cal-ban{display:flex;align-items:center;justify-content:space-between;gap:10px}
     .cal-ban button{flex:none;border:1px solid currentColor;border-radius:20px;background:none;color:inherit;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;padding:6px 12px;cursor:pointer}
     .trip-col.cal-col{background:none;padding:0}
+    .cal-gd{font-size:14px;font-weight:700;color:var(--text);margin:4px 0 2px}
+    .cal-gc{font-size:12.5px;font-weight:600;color:var(--blue-dark);margin:6px 0 5px}
+    .cal-gc span{font-family:'DM Mono',monospace;font-size:11.5px;font-weight:500;color:var(--grey-text);margin-left:5px}
+    .cal-tiles{display:grid;grid-template-columns:minmax(0,1fr);column-gap:8px}
+    .cal-tiles.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .cal-groups{margin-bottom:12px}
     .trip-sheet-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:1000;align-items:flex-end;justify-content:center}
     .trip-sheet{width:100%;max-width:560px;max-height:85vh;overflow-y:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:10px 12px calc(16px + var(--safe-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.2)}
     .trip-sheet-grab{width:38px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 10px;cursor:pointer}
@@ -1252,7 +1258,7 @@
       PlusPoints upgrade space on United flights, with three views:
     </p>
     <ul style="font-size:13px;color:var(--grey-text);line-height:1.7;margin-bottom:8px;padding-left:18px;">
-      <li><strong>Search</strong> &mdash; one way or round trip. Pick the upgrade classes, then an origin and destination (an airport, or tap Pick a region or country for a whole region), the dates (outbound and return for a round trip), and optionally a departure or arrival time window, a flight number, an aircraft type and a minimum number of seats. Results show as a List or a Calendar: tap a day to see its flights, and a round trip marks flights out with &rarr; and flights back with &larr;, and you can tap several days to see them together. A round trip shows whether both legs have space; with a region at one end you can group the results By city or see All flights, and &#9745; Select lets you pick several flights and share them in one message. Tap a plane type on a result to see its seat map: the live map for that flight when seat maps are connected, otherwise United&rsquo;s usual layout for that plane. If the data looks old, tap &#128225; Request Updated Data.</li>
+      <li><strong>Search</strong> &mdash; one way or round trip. Pick the upgrade classes, then an origin and destination (an airport, or tap Pick a region or country for a whole region), the dates (outbound and return for a round trip), and optionally a departure or arrival time window, a flight number, an aircraft type and a minimum number of seats. Results show as a List or a Calendar: tap a day to see its flights, and a round trip marks flights out with &rarr; and flights back with &larr;, and you can tap several days to see them together. Those flights are grouped by date, then city, in departure order. A round trip shows whether both legs have space; with a region at one end you can group the results By city or see All flights, and &#9745; Select lets you pick several flights and share them in one message. Tap a plane type on a result to see its seat map: the live map for that flight when seat maps are connected, otherwise United&rsquo;s usual layout for that plane. If the data looks old, tap &#128225; Request Updated Data.</li>
       <li><strong>Hub Scan</strong> &mdash; one city from every United hub at once. Pick a city or a whole region (narrowed to countries if you like), Hub &rarr; City or City &rarr; Hub, a date (with an optional window of up to &plusmn;30 days) and a minimum number of seats, tap the hub chips to narrow the list, then Scan Hubs. Results come back as a table per hub, one column per upgrade class.</li>
       <li><strong>Odds</strong> &mdash; a forecast of whether upgrade space will open, for any dates, whether they are next week or two years out. Enter two airport codes and the dates you could travel, choose how many nearby dates to include (&plusmn;3 days unless you change it), pick a class, and you get the chance that class opens on at least one of those dates, plus the chance for any one date, per flight and per weekday, and all four classes side by side. Tap a flight number to see when space has shown up on it in the past. The number comes from how often space opened on that route in past periods of the same length, at the same time of year when there is enough history; a past departure only counts once a download was saved in the two weeks before it, since United loads most space close in. Any space already seen for your dates is listed under the number. When a pair forecasts nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region.</li>
     </ul>
@@ -9885,6 +9891,36 @@ function pickCsvCalDay(date) {
 
 function clearCsvCalDays() { csvCal.picked = []; drawCSVCalendar(); }
 
+// The picked days' flights under the calendar: by date, then city, then
+// departure time (unknown times last). The city is the trip's destination end,
+// or the origin end when the destination is a single airport.
+function csvCalGroupsHTML(flights, isBack, wide) {
+  var v = function(id){ return (document.getElementById(id)||{}).value||""; };
+  var byOrigin = !!v("csvFilterDest") && !v("csvFilterOrigin");
+  var classes = csvCardClasses(), cap = wide ? 400 : 200, date = "", city = "", html = "";
+  var rows = flights.map(function(f){
+    var t = f.via ? null : getFlightTimes(f.flight, f.o, f.d, f.date);
+    var code = byOrigin !== isBack ? f.o : f.d;   // a flight back leaves from the destination end
+    return { f:f, code:code, city:stCity(code), time:t ? t.dep.padStart(5, "0") : "99" };
+  }).sort(function(a, b){
+    return a.f.date.localeCompare(b.f.date) || a.city.localeCompare(b.city) ||
+           a.time.localeCompare(b.time) || a.f.flight.localeCompare(b.f.flight);
+  });
+  rows.slice(0, cap).forEach(function(r, i, shown){
+    if (r.f.date !== date || r.city !== city) {
+      if (html) html += '</div>';
+      if (r.f.date !== date) html += '<div class="cal-gd">'+shortTripDate(r.f.date)+'</div>';
+      date = r.f.date; city = r.city;
+      var codes = shown.filter(function(x){ return x.f.date === date && x.city === city; })
+                       .map(function(x){ return x.code; }).filter(function(x, n, all){ return all.indexOf(x) === n; }).sort();
+      html += '<div class="cal-gc">'+city+(codes[0] === city ? '' : '<span>'+codes.join(' · ')+'</span>')+'</div>'+
+              '<div class="cal-tiles'+(wide ? ' two' : '')+'">';
+    }
+    html += tripTileHTML(r.f, csvCal.idx.get(r.f), classes);
+  });
+  return html + '</div>'+(rows.length > cap ? '<div class="trip-more">First '+cap+' of '+rows.length+'</div>' : '');
+}
+
 function drawCSVCalendar() {
   var list = document.getElementById("csvResultsList");
   if (!list) return;
@@ -9927,10 +9963,6 @@ function drawCSVCalendar() {
   }
   html += '</div><div class="cal-key"><span><b class="hi"></b>6+ seats</span><span><b class="mid"></b>3 to 5</span><span><b class="lo"></b>1 or 2</span></div>';
 
-  var column = function(flights){
-    return '<div class="trip-col cal-col">'+flights.slice(0, 200).map(function(f){ return tripTileHTML(f, c.idx.get(f), classes); }).join("")+
-           (flights.length > 200 ? '<div class="trip-more">First 200 of '+flights.length+'</div>' : '')+'</div>';
-  };
   var on = function(by){ return c.picked.reduce(function(all, d){ return all.concat(by[d] || []); }, []); };
   var out = on(c.outBy), back = on(c.backBy);
   if (!c.picked.length) {
@@ -9939,10 +9971,11 @@ function drawCSVCalendar() {
     html += '<div class="trip-banner ok cal-ban"><span>'+c.picked.map(shortTripDate).join(", ")+': '+
             (rt ? out.length+' out, '+back.length+' back' : plural(out.length, 'flight'))+'</span>'+
             (rt ? '<button type="button" onclick="clearCsvCalDays()">Clear</button>' : '')+'</div>';
-    // Out beside back when there are both; one leg alone fills both columns, reading across.
-    var one = out.length ? out : back, both = out.length && back.length;
-    html += '<div class="trip-cols">'+column(both ? out : one.filter(function(f, i){ return i % 2 === 0; }))+
-                                      column(both ? back : one.filter(function(f, i){ return i % 2; }))+'</div>';
+    // Out beside back when there are both; one leg alone uses the full width.
+    html += out.length && back.length
+      ? '<div class="trip-cols"><div class="trip-col cal-col">'+csvCalGroupsHTML(out, false, false)+'</div>'+
+                               '<div class="trip-col cal-col">'+csvCalGroupsHTML(back, true, false)+'</div></div>'
+      : '<div class="cal-groups">'+csvCalGroupsHTML(out.length ? out : back, !out.length, true)+'</div>';
   }
 
   var strip = document.getElementById("csvCalMonths"), x = strip ? strip.scrollLeft : 0;
