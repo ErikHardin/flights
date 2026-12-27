@@ -16,7 +16,7 @@
 //   ADMIN_EMAIL          where access requests and update requests go, and the
 //                        Google account that is the admin (isAdminRequest)
 //   ANTHROPIC_KEY        Claude API key (Compare tab lookups, Million Miler photos,
-//                        upgrade summary emails, the AI Assistant)
+//                        the AI Assistant)
 //
 // SEATMAP_KV (a KV namespace bound in wrangler.toml) keeps the seats.aero seat
 // map sign-in, a short cache of seat maps, the log of emails sent, the log of
@@ -1400,8 +1400,8 @@ async function readFlights(images) {
 // For every approved user who chose Email under Alert settings (alertDelivery
 // "email" on saved_searches/<id>) and has saved searches with an alert on, sees
 // what each search shows now (from the upgrade data file if it was saved within
-// the hour, else from seats.aero's upgrade tool with the seat map sign-in), has
-// Claude write a summary of what changed since the last run, and emails it to the address on their approved_users record. Each user's last
+// the hour, else from seats.aero's upgrade tool with the seat map sign-in), and
+// emails what changed since the last run, with everything open now, to the address on their approved_users record. Each user's last
 // run is kept in SEATMAP_KV; their first run compares against what the app
 // last showed them (alertSeen). Admin → Upgrade data → Send emails now runs
 // the same job on demand (POST /upgrade-summary-run {idToken}).
@@ -1712,15 +1712,10 @@ async function summaryForUser(user, saved, token, geo, times, calls) {
     keys.forEach(function(k){ var t = times(k); if (t) e.times[k] = t; });
   });
   var when = emailTime(new Date(), saved.tz);
-  var overview = report.map(fallbackOverview);
-  try {
-    var written = await claudeOverview(report);
-    overview = overview.map(function(o, i){ return written[i] || o; });
-  } catch (e) { console.error("Overview failed:", e.message); }
   var res = await sendEmail("upgrades", {
     from: "Hardin Flights UA Upgrades <support@ech-technicalsolutions.com>", to: [user.to],
     subject: "UA Upgrade Update " + when,
-    html: summaryHtml(report, overview, when), text: summaryText(report, overview, when)
+    html: summaryHtml(report, when), text: summaryText(report, when)
   });
   if (!res.ok) throw new Error("email failed: " + res.status + " " + (await res.text()).slice(0, 200));
   // Only remember this run once the email has gone, so a failed send is retried.
@@ -2078,8 +2073,8 @@ function legDetail(legs) {
 }
 
 // ── The summary email ──
-// Laid out here from the data, so it looks the same every time; Claude writes
-// a sentence or two per search for the boxes at the top (with a plain fallback).
+// Laid out here from the data, so it looks the same every time: the counts,
+// what changed, then a table per search.
 var EMAIL_TIME_ZONE = "America/Denver";   // for anyone who has no alertTz saved yet
 var APP_URL = "https://ech-technicalsolutions.com/flights/";
 var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -2189,7 +2184,7 @@ function changeCounts(report) {
   return { added: n, gone: g };
 }
 
-function summaryHtml(report, overview, when) {
+function summaryHtml(report, when) {
   var BLUE = "#1e5a9c", INK = "#1f2933", MUTED = "#6b7785", LINE = "#e3e8ef", FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
   var c = changeCounts(report);
   var th = function(t, right, cls){ return '<th' + (cls ? ' class="' + cls + '"' : '') + ' align="' + (right ? "right" : "left") + '" style="padding:8px 10px;font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:' + MUTED + ';border-bottom:1px solid ' + LINE + '">' + t + '</th>'; };
@@ -2221,20 +2216,6 @@ function summaryHtml(report, overview, when) {
         .join('<td width="8"></td>') +
     '</tr></table>' +
     '</td></tr>';
-
-  // A box per search: what changed and what's worth knowing, in a sentence or two
-  h += '<tr><td class="pad" style="padding:14px 28px 0">' + report.map(function(e, i) {
-    var added = (e.new_since_last || []).length, gone = (e.gone_since_last || []).length;
-    var edge = e.error ? "#b42318" : added ? "#1b7f3b" : gone ? "#d97706" : "#c3ccd8";
-    var tag = e.error ? badge("NOT CHECKED", "#fde8e7", "#b42318")
-            : added || gone ? (added ? badge(added + " NEW", "#e3f5e9", "#1b7f3b") + " " : "") + (gone ? badge(gone + " GONE", "#fde8e7", "#b42318") : "")
-            : badge("NO CHANGE", "#eef1f5", MUTED);
-    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;border-collapse:separate"><tr>' +
-      '<td style="background:#f7f9fc;border:1px solid ' + LINE + ';border-left:4px solid ' + edge + ';border-radius:8px;padding:12px 14px">' +
-        '<div style="font-size:14px;font-weight:700;color:' + INK + '">' + esc(e.name) + ' <span style="white-space:nowrap">' + tag + '</span></div>' +
-        '<div style="font-size:14px;line-height:1.5;color:' + INK + ';margin-top:5px">' + esc(overview[i] || "") + '</div>' +
-      '</td></tr></table>';
-  }).join("") + '</td></tr>';
 
   // What changed
   var changes = [];
@@ -2297,12 +2278,11 @@ function summaryHtml(report, overview, when) {
   return h;
 }
 
-function summaryText(report, overview, when) {
+function summaryText(report, when) {
   var c = changeCounts(report), lines = ["UA Upgrade Update " + when, ""];
   lines.push(c.added + " new, " + c.gone + " no longer available, " + report.length + " searches checked.");
-  report.forEach(function(e, i) {
+  report.forEach(function(e) {
     lines.push("", e.name + " (" + e.classes.join(", ") + ", " + e.min_seats + "+ seats)");
-    if (overview[i]) lines.push("  " + overview[i]);
     if (e.error) lines.push("  Couldn't check: " + e.error);
     (e.new_since_last || []).forEach(function(k){ var p = keyParts(k); lines.push("  NEW  " + niceDate(p.date) + "  " + p.flight + "  " + p.from + "-" + p.to + "  " + p.fc); });
     (e.gone_since_last || []).forEach(function(k){ var p = keyParts(k); lines.push("  GONE " + niceDate(p.date) + "  " + p.flight + "  " + p.from + "-" + p.to + "  " + p.fc); });
@@ -2319,38 +2299,6 @@ function summaryText(report, overview, when) {
   });
   lines.push("", APP_URL);
   return lines.join("\n");
-}
-
-// When Claude can't be reached: the counts, plainly.
-function fallbackOverview(e) {
-  if (e.error) return "Couldn't be checked this time.";
-  var added = (e.new_since_last || []).length, gone = (e.gone_since_last || []).length, n = 0;
-  Object.keys(e.legs).forEach(function(l){ n += e.legs[l].flights.length; });
-  var change = added || gone ? [added ? added + " new" : "", gone ? gone + " no longer available" : ""].filter(Boolean).join(", ") + "." : "No change since the last update.";
-  return change + " " + n + " flight" + (n === 1 ? "" : "s") + " with space.";
-}
-
-// A sentence or two per search, in the report's order.
-async function claudeOverview(report) {
-  var system = "You write short summaries for an email about United upgrade space on a traveller's saved searches. " +
-    "Keys read class|date|flight|from|to. For each search, in order, write one or two plain sentences: what opened " +
-    "(new_since_last) or closed (gone_since_last) since the last update, or plainly that nothing changed, then the most " +
-    "useful availability to know about. Name flights like UA70 EWR-AMS on Jan 14. Say so if a search couldn't be checked. " +
-    "The email shows full tables below, so don't list every flight. No markdown, no emoji. " +
-    "Answer with only a JSON array of strings, one per search, in the same order.";
-  var slim = report.map(function(e){ var c = Object.assign({}, e); delete c.times; return c; });
-  var r = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_KEY, "anthropic-version": "2026-10-21" },
-    body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 1200,
-                           system: system, messages: [{ role: "user", content: JSON.stringify(slim) }] })
-  });
-  if (!r.ok) throw new Error("Claude API " + r.status + ": " + (await r.text()).slice(0, 300));
-  var resp = await r.json();
-  var text = (resp.content || []).filter(function(b){ return b.type === "text"; }).map(function(b){ return b.text; }).join("");
-  var a = text.indexOf("["), z = text.lastIndexOf("]");
-  var list = a >= 0 && z > a ? JSON.parse(text.slice(a, z + 1)) : [];
-  return Array.isArray(list) ? list.map(function(x){ return typeof x === "string" ? x.trim() : ""; }) : [];
 }
 
 // ── Search → Hotels: hotel nights on points, from rooms.aero ──
