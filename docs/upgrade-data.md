@@ -497,8 +497,8 @@ approved user who chose **Email** under Alert settings a summary of upgrade
 space on their saved searches that have an alert on, to the email address on
 their `approved_users` record. It asks seats.aero's upgrade tool live, using
 the seat map sign-in (Admin → Upgrade data → Live seat maps), so it doesn't
-wait for a new CSV. Claude writes the summary, leading with what opened or
-closed since that user's last email. The Cron Trigger in
+wait for a new CSV. It leads with what opened or closed since that user's
+last email. The Cron Trigger in
 `worker/wrangler.toml` fires hourly, since Cloudflare schedules in UTC; each
 run emails only the people for whom it's one of `SEND_HOURS` locally, so
 daylight saving doesn't move it. A user's time zone is `alertTz` on their
@@ -508,9 +508,8 @@ the time in their zone.
 
 - The email is HTML with a plain-text copy. Its subject is "UA Upgrade Update"
   with the date and time in `EMAIL_TIME_ZONE` (`worker/index.js`, Mountain
-  time). The Worker lays out the email itself: an at-a-glance row, a box per
-  search with a sentence or two from Claude (counts instead, if that call
-  fails), what changed, and every search's flights. Flight times under each
+  time). The Worker lays out the email itself: an at-a-glance row, what
+  changed, and every search's flights. Flight times under each
   route are the ones the app shows: the same `ua_schedule.json` lookup as
   `getFlightTimes` in `index.html`.
 - **Admin → Upgrade data → Upgrade emails → Send emails now** runs it on
