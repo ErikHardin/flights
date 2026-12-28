@@ -1120,6 +1120,8 @@
     .dash-leg span{color:var(--green)}
     .dash-more{display:block;background:none;border:none;padding:6px 0 4px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:600;color:var(--blue-dark)}
     .dash-none{font-size:12px;color:var(--grey-text);padding:6px 0}
+    .bk-top{padding:0}
+    .bk-top[aria-expanded="false"] .dash-sum{padding-bottom:0}
     .bk-r{display:grid;grid-template-columns:48px 1fr 26px 26px 26px;gap:6px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
     .bk-r.bk-h{border-top:none;padding:0 0 5px;font-size:10.5px;font-weight:700;color:var(--grey-text);text-align:center}
     .bk-r small{display:block;font-size:11px;line-height:1.4;color:var(--grey-text)}
@@ -12152,6 +12154,11 @@ function renderHomeSoon(){
 // Upgrade seats on the upcoming UA-numbered flights in the Million Miler log,
 // for United Million Miler users only. Flights with no space aren't listed.
 var BOOKED_CLASSES=["PZ","PN","RN"];
+var homeBookedOpen=false;   // not saved: every visit starts closed
+function toggleHomeBooked(){
+  homeBookedOpen=!homeBookedOpen;
+  renderHome();
+}
 function homeBookedHTML(){
   mmHydrate();
   if(!mmScope||mmData.program!=="UA") return "";
@@ -12168,10 +12175,13 @@ function homeBookedHTML(){
   var hits=AlertMatch.hitsFor({ view:"csv", params:{ classes:BOOKED_CLASSES } }, alertData(), today, 1);
   var open=homeFlights(hits.filter(function(h){ return booked[h.date+"|"+h.flight+"|"+h.o+"|"+h.d]; }));
   if(!open.length) return card('<div class="dash-none">No upgrade availability on future flights</div>');
-  return card(
-    '<div class="dash-sum"><b>'+open.length+' of '+total+'</b> '+(open.length===1?'has':'have')+' upgrade space</div>'+
-    '<div class="bk-r bk-h"><span></span><span></span>'+BOOKED_CLASSES.map(function(fc){ return '<span>'+fc+'</span>'; }).join("")+'</div>'+
-    open.map(function(f){ return homeBookedRow(f,today); }).join(""));
+  // Closed until tapped: just the count.
+  return '<div class="card dash"><button type="button" class="dash-top bk-top" aria-expanded="'+homeBookedOpen+'" onclick="toggleHomeBooked()"><div class="dash-tl">'+
+    '<div class="card-label">My booked flights</div>'+
+    '<div class="dash-sum"><b>'+open.length+' of '+total+'</b> '+(open.length===1?'has':'have')+' upgrade space</div></div>'+
+    '<span class="dash-chev">'+(homeBookedOpen?'▾':'▸')+'</span></button>'+
+    (homeBookedOpen?'<div class="bk-r bk-h"><span></span><span></span>'+BOOKED_CLASSES.map(function(fc){ return '<span>'+fc+'</span>'; }).join("")+'</div>'+
+    open.map(function(f){ return homeBookedRow(f,today); }).join(""):'')+'</div>';
 }
 function homeBookedRow(f,today){
   var t=getFlightTimes(f.flight,f.o,f.d,f.date), days=isoDayNumber(f.date)-isoDayNumber(today);
