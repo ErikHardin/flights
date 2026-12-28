@@ -5640,6 +5640,8 @@ function rmAllianceLabel(id) {
 }
 function rmEsc(s) { return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function rmFmtMin(m) { if (!m) return "—"; var h = Math.floor(m/60), mm = m % 60; return (h ? h+"h " : "") + (mm < 10 && h ? "0" : "") + mm + "m"; }
+// Route data is in km; the page shows miles.
+function rmFmtMi(km) { return Math.round(km / 1.609344).toLocaleString(); }
 function rmPlace(code) {
   var a = routeMapData.airports[code];
   if (!a) return code;
@@ -5941,7 +5943,7 @@ function rmDrawMap(routes) {
 function rmPopupHTML(r) {
   var ft = rmFromTo(r), a = routeMapData.airports[r.dest];
   return '<div class="rm-pop"><b>'+ft[0]+' → '+ft[1]+'</b><br>'+rmEsc(a[4])+'<br><span>'+rmEsc(rmPlace(r.dest))+'</span>'+
-    '<div class="rm-pop-meta">'+rmFmtMin(r.min)+' · '+r.km.toLocaleString()+' km</div>'+
+    '<div class="rm-pop-meta">'+rmFmtMin(r.min)+' · '+rmFmtMi(r.km)+' mi</div>'+
     '<div class="rm-pop-carriers">'+r.carriers.map(function(c){ return '<span>'+rmEsc(rmAirlineName(c))+'</span>'; }).join("")+'</div>'+
     '<div class="rm-pop-actions"><button onclick="runRouteMap(\''+r.dest+'\')">Map '+r.dest+'</button>'+
     '<button onclick="rmSearchAwards(\''+ft[0]+'\',\''+ft[1]+'\')">Search awards</button></div></div>';
@@ -6004,7 +6006,7 @@ function rmRenderDests(routes) {
   document.getElementById("rmDests").innerHTML = list.map(function(r){
     return '<div class="rm-dest" id="rmDest-'+r.dest+'" onclick="rmFocus(\''+r.dest+'\')">'+
       '<div class="rm-dtop"><b>'+r.dest+'</b><span class="rm-dcity">'+rmEsc(rmPlace(r.dest))+'</span>'+
-        '<span class="rm-dmeta">'+rmFmtMin(r.min)+' · '+r.km.toLocaleString()+' km</span></div>'+
+        '<span class="rm-dmeta">'+rmFmtMin(r.min)+' · '+rmFmtMi(r.km)+' mi</span></div>'+
       rmCarrierTags(r.carriers)+
     '</div>';
   }).join("");
@@ -6029,7 +6031,7 @@ function rmRenderPair() {
       rmStat(leg ? '✓' : '—', leg ? 'Nonstop' : 'No nonstop')+
       rmStat(carriers.length, carriers.length === 1 ? "Airline" : "Airlines")+
       rmStat(leg ? rmFmtMin(leg.min) : "—", "Flight time")+
-      rmStat(km.toLocaleString(), "km")+
+      rmStat(rmFmtMi(km), "Miles")+
     '</div>';
 
   // Map: the route if it's flown, else just the two airports.
