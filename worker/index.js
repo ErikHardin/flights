@@ -1366,7 +1366,8 @@ function sleepWindows(legs, bed, night) {
     var from = l.dep + 120, to = l.arr - 60;
     for (var day = Math.floor(l.dep / 1440) - 1; day * 1440 < l.arr; day++) {
       var a = Math.max(from, day * 1440 + bed - SLEEP_EARLY), z = Math.min(to, day * 1440 + bed + night + SLEEP_LATE);
-      if (z - a >= 60) out.push({ start: a, end: z });
+      // Sleep already under way can run a little past the usual wake time, but not start after it.
+      if (z - a >= 60 && a < day * 1440 + bed + night) out.push({ start: a, end: z });
     }
   });
   return out;

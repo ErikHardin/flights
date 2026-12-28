@@ -14282,12 +14282,19 @@ function cmpClockDay(ms, airport) {
 function cmpNoTz(slot) {
   return slot.legs.reduce(function (o, l) { return o.concat(l.from, l.to); }, []).filter(function (a, k, all) { return !AIRPORT_TZ[a] && all.indexOf(a) === k; });
 }
+// Why a flight can't be planned, or "".
+function cmpNoSleep(slot) {
+  var tz = cmpNoTz(slot);
+  if (tz.length) return "The app doesn't know the time zone for " + tz.join(", ") + ", so it can't plan sleep for this flight.";
+  var late = cmpSummary(slot).conns.filter(function (c) { return cmpInstant(c.next.dep, c.next.from) < cmpInstant(c.prev.arr, c.prev.to); })[0];
+  return late ? late.next.flight + " leaves before " + late.prev.flight + " lands, so there's no sleep plan for this flight." : "";
+}
 // What the plan is made from: the flights it can plan, and the hours.
 function cmpSleepAsk(slots, hours) {
   var flights = [];
   cmpFilledOf(slots).forEach(function (i) {
     var slot = slots[i], s = cmpSummary(slot), home = s.first.from, dest = s.last.to;
-    if (cmpNoTz(slot).length) return;
+    if (cmpNoSleep(slot)) return;
     flights.push({ id: CMP_LETTERS[i], shift: cmpTzOffset(s.endMs, AIRPORT_TZ[dest]) - cmpTzOffset(s.endMs, AIRPORT_TZ[home]),
       legs: slot.legs.map(function (l) {
         return { flight: l.flight, from: cmpCity(l.from), to: cmpCity(l.to), cabin: l.cabin,
@@ -14397,11 +14404,11 @@ function cmpHoursText(h) { return cmpTime("2000-01-01T" + h.bed) + " – " + cmp
 function cmpSleepHTML(idx) {
   var ro = cmpReadOnly(), hours = cmpMyHours(), sl = cmpSleepPlan(), run = cmpSleepRun[cmpCur.id], h = "";
   if (ro && !sl) return '<div class="cmp-sm" style="margin:0 4px">' + cmpEsc(cmpShort(cmpCur.ownerName) || "The owner") + ' hasn\'t planned the sleep for these flights yet.</div>';
-  var noTz = idx.filter(function (i) { return cmpNoTz(cmpState.slots[i]).length; });
-  var skipped = noTz.map(function (i) {
-    return '<div class="card cmp-scard" style="border-left-color:' + CMP_COLORS[i] + '">' + cmpSleepWho(i) + '<div class="cmp-sm" style="margin-top:8px">The app doesn\'t know the time zone for ' + cmpEsc(cmpNoTz(cmpState.slots[i]).join(", ")) + ', so it can\'t plan sleep for this flight.</div></div>';
+  var cant = idx.filter(function (i) { return cmpNoSleep(cmpState.slots[i]); });
+  var skipped = cant.map(function (i) {
+    return '<div class="card cmp-scard" style="border-left-color:' + CMP_COLORS[i] + '">' + cmpSleepWho(i) + '<div class="cmp-sm" style="margin-top:8px">' + cmpEsc(cmpNoSleep(cmpState.slots[i])) + '</div></div>';
   }).join("");
-  if (noTz.length === idx.length) return skipped;
+  if (cant.length === idx.length) return skipped;
   if (!ro && (!hours || cmpHoursEdit)) {
     var v = hours || { bed: "22:30", wake: "06:30" };
     return '<div class="card"><div style="font-size:14px;font-weight:700;color:var(--text)">When do you usually sleep at home?</div>' +
