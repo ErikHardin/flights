@@ -15,7 +15,7 @@
 //   RESEND_API_KEY       sends the emails
 //   ADMIN_EMAIL          where access requests and update requests go, and the
 //                        Google account that is the admin (isAdminRequest)
-//   ANTHROPIC_KEY        Claude API key (Compare tab lookups, Million Miler photos,
+//   ANTHROPIC_KEY        Claude API key (Compare tab lookups and sleep plans, Million Miler photos,
 //                        the AI Assistant)
 //
 // SEATMAP_KV (a KV namespace bound in wrangler.toml) keeps the seats.aero seat
@@ -342,6 +342,17 @@ async function handleRequest(request, ctx) {
       return new Response(JSON.stringify({ error: "airport and connections are required" }), { status: 400, headers: CORS_HEADERS });
     }
     return streamJson(ctx, layoverLookup(airport, conns));
+  }
+
+  // -- POST /sleep - Compare tab: when to sleep on each flight and on the first night there --
+  if (path === "sleep" && request.method === "POST") {
+    var sb;
+    try { sb = await request.json(); } catch(e) { return jsonResponse({ error: "Invalid JSON" }, 400); }
+    if (!(await isUserRequest(sb))) return jsonResponse({ error: "Not signed in" }, 401);
+    if (typeof ANTHROPIC_KEY === "undefined" || !ANTHROPIC_KEY) return jsonResponse({ error: "ANTHROPIC_KEY secret is not set on the worker" }, 500);
+    var trip = sleepInput(sb);
+    if (!trip) return jsonResponse({ error: "Flights, bedtime and wake time are required" }, 400);
+    return streamJson(ctx, sleepPlan(trip));
   }
 
   // -- POST /flights - Compare tab "Advanced search": every nonstop flight on a route and date --
@@ -1265,6 +1276,193 @@ async function claudeJson(system, userText, maxSearches) {
   var a = text.indexOf("{"), z = text.lastIndexOf("}");
   if (a < 0 || z <= a) throw new Error("No JSON in Claude's answer");
   return JSON.parse(text.slice(a, z + 1));
+}
+
+// -- Compare tab: sleep plans --
+//
+// The app sends each flight's times on one clock, the departure airport's ("home"),
+// so everything here is plain subtraction. Claude picks the sleep; sleepProblems
+// checks it, and what fails goes back to Claude once.
+
+var SLEEP_SYSTEM =
+  "You plan when a traveller should sleep around each of up to three flights they are choosing between, the way " +
+  "a good jet lag adviser would. Plan each flight on its own, from the night before it leaves through the first " +
+  "night at the destination. Weigh how long they have been awake, their body clock (still on home time), how " +
+  "far the destination's clock is from home and which way they are shifting, and above all whether they will be " +
+  "able to sleep on the first night there.\n\n" +
+  "Every time you are given and every time you return is on the HOME clock, as YYYY-MM-DDTHH:MM. Landing is also " +
+  "given on the destination's clock, with the difference between the two.\n\n" +
+  "Sleep blocks, by kind:\n" +
+  "- before: the last night at home, only when it should differ from usual (such as an early departure). It " +
+  "ends in time to reach the airport.\n" +
+  "- plane: only inside the plane windows given for that flight. They already leave 2 hours after takeoff for " +
+  "the meal and an hour before landing, and keep to night time at home. Never plan plane sleep outside them. If " +
+  "a flight has no window, or sleeping would do more harm than good, plan none. Use as much of a window as makes " +
+  "sense: on a long overnight flight that is most of a night. Stop earlier only when they land in the evening " +
+  "and would otherwise lie awake that night; then still allow a useful stretch, leaving about 6 hours awake " +
+  "before bed.\n" +
+  "- nap: optional, one, after landing, at most 90 minutes, early afternoon there, only when they would " +
+  "otherwise be awake too long to reach bedtime.\n" +
+  "- hotel: always exactly one, the first night there, starting at a normal bedtime on the destination's clock, " +
+  "or soon after landing if they land late.\n\n" +
+  "Words: plain and friendly, addressed to 'you'. tag is at most 5 words, such as 'Best sleep on the plane'. " +
+  "summary is one sentence on the main trade-off. startNote, endNote, takeoffNote and landingNote are one short " +
+  "sentence each, the reason or what to do. limit is one short sentence on why to stop sleeping before the plane " +
+  "window ends, or an empty string if you use most of it. Do not state clock times or counts of hours in any of " +
+  "them; the app shows those next to your words. Name cities, not 'home clock' or 'destination'. No medicine or " +
+  "melatonin.\n\n" +
+  "bestPlane is the id of the flight with the best sleep on board. easiestAfter is the id of the flight that " +
+  "leaves the traveller in the best shape for the first day and night there. They can be the same.";
+
+var SLEEP_SCHEMA = (function(){
+  var str = { type: "string" };
+  var obj = function(props){ return { type: "object", properties: props, required: Object.keys(props), additionalProperties: false }; };
+  return obj({
+    bestPlane: str, easiestAfter: str,
+    flights: { type: "array", items: obj({
+      id: str, tag: str, summary: str, limit: str, takeoffNote: str, landingNote: str,
+      sleeps: { type: "array", items: obj({
+        kind: { type: "string", enum: ["before", "plane", "nap", "hotel"] }, start: str, end: str, startNote: str, endNote: str
+      }) }
+    }) }
+  });
+})();
+
+// "2027-03-12T18:45" -> minutes, and back. NaN if it isn't a time.
+function sleepMin(t) { return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(String(t)) ? Date.parse(t + ":00Z") / 60000 : NaN; }
+function sleepStamp(m) { return new Date(m * 60000).toISOString().slice(0, 16); }
+function sleepSpan(m) { return Math.floor(m / 60) + "h " + Math.round(m % 60) + "m"; }
+
+// The request, checked and in minutes. null if it can't be used.
+function sleepInput(b) {
+  var clock = function(t){ var m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(t || "")); return m ? +m[1] * 60 + +m[2] : null; };
+  var bed = clock(b && b.bed), wake = clock(b && b.wake);
+  if (bed === null || wake === null || bed === wake || !Array.isArray(b.flights) || !b.flights.length || b.flights.length > 3) return null;
+  var night = (wake - bed + 1440) % 1440, ok = true, ids = {};
+  var city = function(t){ return String(t || "").replace(/[^\p{L} .'-]/gu, "").slice(0, 40); };
+  var flights = b.flights.map(function(f){
+    f = f || {};
+    var legs = (Array.isArray(f.legs) ? f.legs : []).slice(0, 6).map(function(l){
+      l = l || {};
+      return { flight: String(l.flight || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 8), from: city(l.from), to: city(l.to),
+               cabin: String(l.cabin || "").replace(/[^a-z]/g, "").slice(0, 10), dep: sleepMin(l.dep), arr: sleepMin(l.arr) };
+    });
+    var id = String(f.id || ""), shift = +f.shift;
+    if (!/^[ABC]$/.test(id) || ids[id] || !legs.length || !isFinite(shift) || Math.abs(shift) > 1620) ok = false;
+    ids[id] = 1;
+    legs.forEach(function(l, i){ if (!(l.arr > l.dep) || l.arr - l.dep > 1440 || (i && l.dep < legs[i - 1].arr)) ok = false; });
+    return { id: id, legs: legs, shift: Math.round(shift), windows: ok ? sleepWindows(legs, bed, night) : [] };
+  });
+  return ok ? { bed: b.bed, wake: b.wake, flights: flights } : null;
+}
+
+// Where sleep on board is realistic: from 2 hours after takeoff (the meal) to an
+// hour before landing, while it's about night at home. Legs under 4 hours are skipped.
+var SLEEP_EARLY = 150, SLEEP_LATE = 180;
+function sleepWindows(legs, bed, night) {
+  var out = [];
+  legs.forEach(function(l){
+    if (l.arr - l.dep < 240) return;
+    var from = l.dep + 120, to = l.arr - 60;
+    for (var day = Math.floor(l.dep / 1440) - 1; day * 1440 < l.arr; day++) {
+      var a = Math.max(from, day * 1440 + bed - SLEEP_EARLY), z = Math.min(to, day * 1440 + bed + night + SLEEP_LATE);
+      if (z - a >= 60) out.push({ start: a, end: z });
+    }
+  });
+  return out;
+}
+
+// What's wrong with Claude's plan for one flight, in words Claude can act on.
+function sleepProblems(f, p) {
+  var bad = [], land = f.legs[f.legs.length - 1].arr, first = f.legs[0].dep, prev = -Infinity, n = { before: 0, plane: 0, nap: 0, hotel: 0 }, hotel = null;
+  p.sleeps.forEach(function(s){
+    var name = s.kind + " sleep " + s.start + " to " + s.end, len = s.z - s.a;
+    n[s.kind]++;
+    if (!(len > 0)) { bad.push(name + ": not a valid time range"); return; }
+    if (s.a < prev) bad.push(name + ": overlaps the sleep before it");
+    prev = s.z;
+    if (len > 660) bad.push(name + ": too long");
+    if (s.kind === "before" && (s.z > first - 60 || s.a < first - 2160)) bad.push(name + ": must end at least an hour before the first departure and be the night before it");
+    if (s.kind === "plane" && !f.windows.some(function(w){ return s.a >= w.start && s.z <= w.end; })) bad.push(name + ": not inside one of the plane windows");
+    if (s.kind === "nap" && (s.a < land + 60 || len > 120)) bad.push(name + ": a nap starts at least an hour after landing and lasts at most 90 minutes");
+    if (s.kind === "hotel") {
+      hotel = s;
+      var there = (((s.a + f.shift) % 1440) + 1440) % 1440;
+      if (s.a < land + 60 || s.a > land + 1500) bad.push(name + ": must be the first night, at least an hour after landing");
+      else if (there > 120 && there < 1170 && s.a > land + 240) bad.push(name + ": starts at " + sleepStamp(s.a + f.shift).slice(11) + " on the destination's clock, which isn't bedtime there");
+      if (len < 240) bad.push(name + ": too short");
+    }
+  });
+  if (n.hotel !== 1) bad.push("needs exactly one hotel sleep");
+  if (n.nap > 1 || n.before > 1) bad.push("at most one nap and one before sleep");
+  if (hotel) p.sleeps.forEach(function(s){ if (s !== hotel && s.z > hotel.a) bad.push(s.kind + " sleep must come before the hotel sleep"); });
+  return bad;
+}
+
+async function sleepPlan(trip) {
+  var text = "Usual sleep at home: " + trip.bed + " to " + trip.wake + ".\n\n" + trip.flights.map(function(f){
+    var last = f.legs[f.legs.length - 1];
+    return "Flight " + f.id + " (home is " + f.legs[0].from + ", destination is " + last.to + ", whose clock is " +
+      (f.shift === 0 ? "the same" : sleepSpan(Math.abs(f.shift)) + (f.shift > 0 ? " ahead" : " behind")) + ")\n" +
+      f.legs.map(function(l){ return "- " + l.flight + " " + l.from + " to " + l.to + ", " + (l.cabin || "economy") + ": " + sleepStamp(l.dep) + " to " + sleepStamp(l.arr) + " home clock (" + sleepSpan(l.arr - l.dep) + ")"; }).join("\n") +
+      "\n- Lands " + sleepStamp(last.arr + f.shift) + " on the destination's clock\n- Plane windows: " +
+      (f.windows.length ? f.windows.map(function(w){ return sleepStamp(w.start) + " to " + sleepStamp(w.end); }).join("; ") : "none, so no plane sleep");
+  }).join("\n\n");
+  var messages = [{ role: "user", content: text }];
+  for (var tries = 0; tries < 2; tries++) {
+    var raw = await sleepAsk(messages), bad = [];
+    var flights = trip.flights.map(function(f){
+      var p = raw.flights.filter(function(x){ return x.id === f.id; })[0];
+      if (!p) { bad.push("Flight " + f.id + ": missing"); return null; }
+      var words = function(t, n){ return String(t || "").slice(0, n); };
+      var out = { id: f.id, tag: words(p.tag, 50), summary: words(p.summary, 240), limit: words(p.limit, 200), takeoffNote: words(p.takeoffNote, 200), landingNote: words(p.landingNote, 200),
+        most: f.windows.reduce(function(sum, w){ return sum + Math.min(w.end - w.start, 480); }, 0),
+        sleeps: p.sleeps.slice(0, 8).map(function(s){
+          return { kind: s.kind, start: s.start, end: s.end, startNote: words(s.startNote, 200), endNote: words(s.endNote, 200), a: sleepMin(s.start), z: sleepMin(s.end) };
+        }).sort(function(x, y){ return x.a - y.a; }) };
+      sleepProblems(f, out).forEach(function(b){ bad.push("Flight " + f.id + ": " + b); });
+      out.plane = out.sleeps.reduce(function(sum, s){ return sum + (s.kind === "plane" ? s.z - s.a : 0); }, 0);
+      out.sleeps.forEach(function(s){ delete s.a; delete s.z; });
+      return out;
+    });
+    if (!bad.length) {
+      // Best on the plane is Claude's pick only when it's as long as the others, give or take half an hour.
+      var top = flights.slice().sort(function(a, b){ return b.plane - a.plane; })[0];
+      var pick = flights.filter(function(f){ return f.id === raw.bestPlane; })[0];
+      var easy = flights.filter(function(f){ return f.id === raw.easiestAfter; })[0];
+      return { flights: flights, bestPlane: !top.plane ? "" : pick && pick.plane >= top.plane - 30 ? pick.id : top.id,
+               easiestAfter: easy ? easy.id : "", plannedAt: new Date().toISOString() };
+    }
+    console.error("sleep plan: " + bad.join(" | "));
+    messages = messages.concat([{ role: "assistant", content: JSON.stringify(raw) },
+      { role: "user", content: "These need fixing:\n- " + bad.join("\n- ") + "\n\nReturn the whole plan again, corrected." }]);
+  }
+  throw new Error("The plan didn't fit the flight times. Try again.");
+}
+
+async function sleepAsk(messages) {
+  var r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": ANTHROPIC_KEY,
+      "anthropic-version": "2026-10-21",
+      "anthropic-beta": "server-side-fallback-2026-07-01"
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-5-5",
+      max_tokens: 16000,
+      output_config: { effort: "medium", format: { type: "json_schema", schema: SLEEP_SCHEMA } },
+      fallbacks: "default",
+      system: SLEEP_SYSTEM,
+      messages: messages
+    })
+  });
+  if (!r.ok) throw new Error("Claude API " + r.status + ": " + (await r.text()).slice(0, 300));
+  var resp = await r.json();
+  if (resp.stop_reason === "refusal") throw new Error("Claude declined to plan this");
+  if (resp.stop_reason === "max_tokens") throw new Error("The plan got too long. Try again.");
+  return JSON.parse((resp.content || []).filter(function(b){ return b.type === "text"; }).map(function(b){ return b.text; }).join(""));
 }
 
 // -- Compare tab: Advanced search (every nonstop flight on a route and date) --
