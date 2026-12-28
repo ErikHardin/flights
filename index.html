@@ -996,18 +996,17 @@
     .cmp-sg{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;font-size:12.5px;color:var(--grey-text)}
     .cmp-sg b,.cmp-sg em{text-align:right;font-style:normal;color:var(--text);white-space:nowrap}.cmp-sg em{font-size:10.5px;color:var(--grey-light);white-space:normal}
     .cmp-sg .z,.cmp-sst.z b{color:#4a57b8}[data-theme="dark"] .cmp-sg .z,[data-theme="dark"] .cmp-sst.z b{color:#b3beff}
-    .cmp-sg small,.cmp-sst small,.cmp-sw1 small,.cmp-sax small{font-size:.88em;font-weight:500;color:var(--grey-light)}
+    .cmp-sg small,.cmp-sst small,.cmp-sw1 small{font-size:.88em;font-weight:500;color:var(--grey-light)}
     .cmp-skv{border-top:1px solid var(--border);margin-top:8px;padding-top:6px}
     .cmp-sw1{display:flex;gap:9px;align-items:center}.cmp-sw1+.cmp-sw1{margin-top:8px}.cmp-sw1 div>span{display:block;color:var(--grey-text);font-size:11.5px;font-weight:500}
-    .cmp-sax{position:relative;height:16px;margin-left:30px;font-size:10px;color:var(--grey-text)}
-    .cmp-sax span{position:absolute;transform:translateX(-50%);white-space:nowrap}.cmp-sax b{position:absolute;left:-30px;font-family:'DM Mono',monospace;color:var(--grey-light)}
-    .cmp-scap{font-family:'DM Mono',monospace;font-size:10.5px;color:var(--grey-text);margin:6px 0 2px 30px}
-    .cmp-sln{display:flex;gap:8px;align-items:center;margin-bottom:6px}
-    .cmp-stk{position:relative;flex:1;height:24px;background:var(--surface2);border-radius:5px;overflow:hidden}
-    .cmp-sair{position:absolute;top:9px;height:6px;border-radius:3px}
-    .cmp-szz{position:absolute;top:2px;height:20px;border-radius:4px;background:#3b4589;border:1px solid #8d9bea;box-sizing:border-box}
-    .cmp-slg{display:flex;gap:14px;font-size:10.5px;color:var(--grey-text);margin:6px 0 0 30px}.cmp-slg i{display:inline-block;width:16px;margin-right:5px}
-    .cmp-slg .t{height:6px;border-radius:3px;background:var(--grey-light);vertical-align:1px}.cmp-slg .z{height:10px;border-radius:3px;background:#3b4589;border:1px solid #8d9bea;vertical-align:-1px}
+    .cmp-sct{font-size:13px;font-weight:700;color:var(--text)}.cmp-sct span{display:block;font-size:12px;font-weight:500;color:var(--grey-text)}
+    .cmp-srow{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+    .cmp-srh{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--text);margin-bottom:6px}
+    .cmp-sends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--grey-text);margin-bottom:3px;white-space:nowrap}
+    .cmp-sbar{position:relative;height:26px}
+    .cmp-sbar i{position:absolute;top:8px;height:10px;border-radius:4px;background:var(--grey-light);opacity:.55}
+    .cmp-sbar b{position:absolute;top:0;height:26px;border-radius:6px;background:#4a57b8;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap;box-shadow:0 0 0 2px var(--surface)}
+    .cmp-swhen{position:relative;height:18px;margin-top:4px;font-size:13px;font-weight:700;color:var(--text)}.cmp-swhen span{position:absolute;transform:translateX(-50%);white-space:nowrap}
     .cmp-sst{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--border);font-size:13px;color:var(--text)}.cmp-sst:first-child{border-top:none;padding-top:0}.cmp-sst:last-child{padding-bottom:0}
     .cmp-sst>span{flex:none;width:26px;height:26px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center}
     .cmp-sst .tm{font-size:12px;margin-top:1px}.cmp-sst .nt{font-size:12px;color:var(--grey-text);margin-top:2px;line-height:1.4}
@@ -14357,27 +14356,23 @@ function cmpSleepWho(i) {
   return '<div class="cmp-who">' + cmpBadge(i) + '<div><div class="cmp-rt">' + cmpChain(slot.legs) + '</div><div class="cmp-sm">' + cmpFlightNos(slot) + '</div>' +
     '<div class="cmp-sm">' + cmpDay(s.first.dep) + ' · <b>' + cmpTime(s.first.dep) + ' → ' + cmpTime(s.last.arr) + cmpPlusDays(s) + '</b></div></div></div>';
 }
+// Each trip from leaving to landing, all to one scale, with only the sleep on board
+// picked out. One clock (where it leaves from), written next to what it times.
 function cmpSleepChart(list) {
-  var H = 3600000, home = list[0].home, dest = list[0].dest, start = Infinity, end = -Infinity;
-  list.forEach(function (p) {
-    start = Math.min(start, p.s.startMs); end = Math.max(end, p.s.endMs);
-    p.sleeps.forEach(function (z) { start = Math.min(start, z.a); end = Math.max(end, z.z); });
-  });
-  start -= H; end += H;
-  var pct = function (ms) { return (100 * (ms - start) / (end - start)).toFixed(2); };
-  var bar = function (cls, a, z, st) { return '<i class="' + cls + '" style="left:' + pct(a) + '%;width:' + (pct(z) - pct(a)).toFixed(2) + '%' + (st || "") + '"></i>'; };
-  var step = [3, 6, 12, 24].filter(function (x) { return (end - start) / (x * H) <= 5; })[0] || 24, off = cmpTzOffset(start, AIRPORT_TZ[home]) * 60000;
-  var ticks = [];
-  for (var t = Math.ceil((start + off) / (step * H)) * step * H - off; t < end; t += step * H) if (pct(t) > 7 && pct(t) < 93) ticks.push(t);
-  var axis = function (ap) {
-    return '<div class="cmp-sax"><b>' + cmpEsc(ap) + '</b>' + ticks.map(function (t) { return '<span style="left:' + pct(t) + '%">' + cmpClockDay(t, ap).replace(":00", "") + '</span>'; }).join("") + '</div>';
-  };
-  return axis(home) + list.map(function (p) {
-    return '<div class="cmp-scap">' + cmpFlightNos(p.slot) + '</div><div class="cmp-sln">' + cmpBadge(p.i, 22) + '<div class="cmp-stk">' +
-      bar("cmp-sair", p.s.startMs, p.s.endMs, ";background:" + CMP_COLORS[p.i]) +
-      p.sleeps.map(function (z) { return bar("cmp-szz", z.a, z.z); }).join("") + '</div></div>';
-  }).join("") + axis(dest) +
-    '<div class="cmp-slg"><span><i class="t"></i>Traveling</span><span><i class="z"></i>Sleep</span></div>';
+  var cities = list.map(function (p) { return cmpCity(p.home); }).filter(function (c, k, all) { return all.indexOf(c) === k; });
+  var longest = Math.max.apply(null, list.map(function (p) { return p.s.endMs - p.s.startMs; }));
+  return '<div class="cmp-sct">When you\'d sleep on the plane<span>' + (cities.length > 1 ? "Times are where each flight leaves from" : cmpEsc(cities[0]) + " time") + '</span></div>' + list.map(function (p) {
+    var pos = function (ms) { return 100 * (ms - p.s.startMs) / longest; };
+    var at = function (a, z) { return 'left:' + pos(a).toFixed(2) + '%;width:' + (pos(z) - pos(a)).toFixed(2) + '%'; };
+    var legs = p.slot.legs.map(function (l) { return '<i style="' + at(cmpInstant(l.dep, l.from), cmpInstant(l.arr, l.to)) + '"></i>'; }).join("");
+    var zs = p.plane.map(function (z) { return '<b style="' + at(z.a, z.z) + '">' + (pos(z.z) - pos(z.a) >= 18 ? cmpDur((z.z - z.a) / 60000) : "") + '</b>'; }).join("");
+    var mid = p.plane.length ? Math.min(75, Math.max(25, pos((p.plane[0].a + p.plane[p.plane.length - 1].z) / 2))) : 25;
+    var when = p.plane.map(function (z) { return cmpClockTime(z.a, p.home) + " – " + cmpClockTime(z.z, p.home); }).join(", ");
+    return '<div class="cmp-srow"><div class="cmp-srh">' + cmpBadge(p.i, 22) + '<span>' + cmpFlightNos(p.slot) + '</span></div>' +
+      '<div class="cmp-sends" style="width:' + pos(p.s.endMs).toFixed(2) + '%"><span>Leave ' + cmpClockTime(p.s.startMs, p.home) + '</span><span>Land ' + cmpClockTime(p.s.endMs, p.home) + '</span></div>' +
+      '<div class="cmp-sbar">' + legs + zs + '</div>' +
+      '<div class="cmp-swhen"><span style="left:' + mid.toFixed(2) + '%">' + (when ? "☾ " + when : "Stay awake") + '</span></div></div>';
+  }).join("");
 }
 // Why it's shorter than it could be, so 5 hours on a 16-hour flight doesn't look like a mistake.
 function cmpSleepLimit(p) {
@@ -14451,7 +14446,7 @@ function cmpSleepFullHTML(i) {
   return '<div class="cmp-head"><h3>Sleep plan</h3><button class="cmp-link" onclick="cmpSleepShow(null)">‹ Sleep</button></div>' +
     '<div class="card cmp-scard" style="border-left-color:' + CMP_COLORS[i] + '">' + cmpSleepWho(i) + '</div>' +
     '<div class="cmp-win">' + cmpEsc(p.f.tag) + '<div style="font-weight:400;color:var(--text);margin-top:3px">' + cmpEsc(p.f.summary) + '</div>' + cmpSleepLimit(p) + '</div>' +
-    '<div class="card" style="padding:12px">' + cmpSleepChart([p]) + '</div><div class="card" style="padding:12px">' + steps.map(function (t) {
+    '<div class="card" style="padding:12px">' + steps.map(function (t) {
       return '<div class="cmp-sst' + (t.z ? " z" : "") + '"><span>' + t.icon + '</span><div><b>' + cmpEsc(t.title) + '</b><div class="tm">' + cmpClockDay(t.ms, p.home) + ' ' + cmpEsc(cmpCity(p.home)) + ' · ' +
         cmpClockDay(t.ms, p.dest) + ' ' + cmpEsc(cmpCity(p.dest)) + '</div>' + (t.note ? '<div class="nt">' + cmpEsc(t.note) + '</div>' : "") + '</div></div>';
     }).join("") + '</div>';
