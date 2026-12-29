@@ -131,7 +131,7 @@
 "UA325":[["MCO", "LAX", "LAS", 0]],
 "UA329":[["BTV", "ORD", "DEN", 0]],
 "UA336":[["SFO", "IAD", "ORF", 0]],
-"UA343":[["TPA", "EWR", "BOS", 0]],
+"UA343":[["SEA", "ORD", "YYZ", 0], ["TPA", "EWR", "BOS", 0]],
 "UA382":[["DCA", "IAH", "SFO", 0]],
 "UA394":[["YYZ", "IAH", "LAX", 0]],
 "UA404":[["SAT", "IAH", "EWR", 0]],
