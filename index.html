@@ -1314,7 +1314,7 @@
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Million Miler</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Track lifetime flight miles toward million-miler status on United, Delta or American (tap Change to switch; each program keeps its own log). Start with the lifetime miles your airline&rsquo;s app shows and the date you read it, then log flights flown after that: tap + Add flight and enter the flight number and date (the distance is worked out for you), or tap &#128247; From photo and pick screenshots of bookings, trip lists or boarding passes &mdash; the flights are read for you and you confirm them before anything is added. Mark partner, award or Basic Economy flights; ones your program doesn&rsquo;t count stay in the log, crossed out. You see your progress to the next level, with booked future flights shown separately, every lifetime level and how far each is, your yearly averages and pace, and, if you pick how many years you want to reach the next level in, the miles a year that takes. It syncs to your account.
+      Track lifetime flight miles toward million-miler status on United, Delta or American (tap Change to switch; each program keeps its own log). Start with the lifetime miles your airline&rsquo;s app shows and the date you read it, then log flights flown after that: tap + Add flight and enter the flight number and date (the distance is worked out for you), or tap &#128247; From photo and pick screenshots of bookings, trip lists or boarding passes &mdash; the flights are read for you and you confirm them before anything is added. On an iPhone, Automatic flights gives you the key for a Shortcut that takes your trips from the United app, finds their eTicket receipts in Mail and adds the flights by itself; any it isn&rsquo;t sure of say Check this and don&rsquo;t count until you tap Count it. Mark partner, award or Basic Economy flights; ones your program doesn&rsquo;t count stay in the log, crossed out. You see your progress to the next level, with booked future flights shown separately, every lifetime level and how far each is, your yearly averages and pace, and, if you pick how many years you want to reach the next level in, the miles a year that takes. It syncs to your account.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Tips</div>
     <ul style="font-size:13px;color:var(--grey-text);line-height:1.8;margin-bottom:20px;padding-left:18px;">
@@ -12514,6 +12514,8 @@ var mmScope = "", mmLoadedFor = "";
 var mmAdd = null;                          // the Add flight form while open
 var mmPicking = false;                     // the program picker is open
 var mmShowFlown = false;                   // the flown-flights box is open
+var mmAuto = null;                         // flights from the iPhone Shortcut: { at, flights }, written by the Worker
+var mmAutoPage = null;                     // the Automatic flights page while open: { key, error }
 var mmPhoto = null;                        // Add from photo: { status:"reading"|"review"|"error", rows, note, error }
 
 function mmKey(scope) { return "afss_mm_" + scope; }
@@ -12533,7 +12535,7 @@ function mmFrom(s) {
 function mmHydrate() {
   var scope = savedScope();
   if (scope === mmScope) return;
-  mmScope = scope; mmLoadedFor = ""; mmAdd = null; mmPicking = false; mmPhoto = null; mmShowFlown = false;
+  mmScope = scope; mmLoadedFor = ""; mmAdd = null; mmPicking = false; mmPhoto = null; mmShowFlown = false; mmAuto = null; mmAutoPage = null;
   mmData = { program:"", data:{} };
   if (!scope) return;
   try { var s = mmFrom(JSON.parse(localStorage.getItem(mmKey(scope)) || "null")); if (s) mmData = s; } catch(e) {}
@@ -12546,12 +12548,14 @@ function mmLoad() {
   mmLoadedFor = forUser;
   fbGet("/saved_searches/" + forUser).then(function(doc) {
     if (currentUserId !== forUser || !doc || !doc.fields || !doc.fields.millionMiler) return;
+    try { mmAuto = JSON.parse((doc.fields.mmAuto || {}).stringValue || "null"); } catch(e) {}
     var s = mmFrom(JSON.parse(doc.fields.millionMiler.stringValue || "null"));
     if (!s) return;
     mmData = s;
     mmCache();
     if (currentMode === "miles" && !mmAdd && !mmPhoto) renderMillionMiler();
     renderHomeSoon();
+    mmMergeAuto(forUser);
   }).catch(function(){ mmLoadedFor = ""; });
 }
 
@@ -12564,6 +12568,91 @@ function mmSave() {
   mmCache();
   if (!currentUserId) return;
   fbPatch("/saved_searches/" + currentUserId, { millionMiler: JSON.stringify(mmData) }).catch(function(){});
+}
+
+// Copies the Shortcut's flights (mmAuto; /miles-flights in the Worker) into the
+// United log. Each is taken once: its id goes in autoSeen, so one removed here
+// stays removed. One the Worker marks gone (changed or cancelled) comes out
+// again if it hasn't flown yet.
+function mmMergeAuto(forUser) {
+  var list = mmAuto && Array.isArray(mmAuto.flights) ? mmAuto.flights : [];
+  if (mmData.program !== "UA" || !list.length) return;
+  var seen = mmCur().autoSeen || [];
+  if (!list.some(function(a){ return a.gone ? seen.indexOf(a.id) >= 0 : seen.indexOf(a.id) < 0; })) return;
+  // The routes are checked against United's schedule. Without it, they wait for the next visit.
+  if (!scheduleTried) { setTimeout(function(){ if (currentUserId === forUser) mmMergeAuto(forUser); }, 500); return; }
+  if (!Object.keys(UA_SCHEDULE).length) return;
+  loadRouteMapData().then(function() {
+    if (currentUserId !== forUser || mmData.program !== "UA") return;
+    var cur = mmCur(), today = todayISO(), changed = false;
+    cur.autoSeen = cur.autoSeen || [];
+    list.forEach(function(a) {
+      var at = cur.autoSeen.indexOf(a.id);
+      if (a.gone) {
+        if (at < 0 || a.date < today) return;
+        cur.flights = cur.flights.filter(function(f){ return f.id !== "a-" + a.id; });
+        cur.autoSeen.splice(at, 1);
+        changed = true;
+        return;
+      }
+      var mi = mmMiles(a.from, a.to);
+      if (at >= 0 || !mi) return;
+      cur.autoSeen.push(a.id);
+      changed = true;
+      if (cur.flights.some(function(f){ return f.fn === a.fn && f.from === a.from && f.to === a.to && Math.abs(Date.parse(f.date) - Date.parse(a.date)) <= 864e5; })) return;
+      var f = { id:"a-" + a.id, fn:a.fn, date:a.date, from:a.from, to:a.to, mi:mi, op:a.op, award:a.award, basic:a.basic, auto:true };
+      if (a.check) f.check = a.check;
+      // With no receipt there is no airline code, so a partner's flight looks like one of United's.
+      else if (a.src === "trip" && !UA_SCHEDULE[a.fn + " " + a.from + "-" + a.to]) f.check = "route";
+      cur.flights.push(f);
+    });
+    if (!changed) return;
+    mmCheckGaps(cur, today);
+    var still = {}; list.forEach(function(a){ still[a.id] = 1; });
+    cur.autoSeen = cur.autoSeen.filter(function(id){ return still[id]; });
+    mmSave();
+    if (currentMode === "miles" && !mmAdd && !mmPhoto && !mmPicking && !mmAutoPage) renderMillionMiler();
+    renderHomeSoon();
+  }).catch(function(){});
+}
+
+// An added flight that ends somewhere the next one, within two weeks, doesn't
+// leave from may have been changed since its receipt, so it asks. The check goes
+// when the gap does.
+function mmCheckGaps(cur, today) {
+  cur.flights.forEach(function(f) {
+    if (!f.auto || f.sure || f.date < today || (f.check && f.check !== "gap")) return;
+    delete f.check;
+    var later = cur.flights.filter(function(x){ return x !== f && x.date >= f.date; });
+    var near = function(x){ return x.from === f.to || (mmMiles(x.from, f.to) || 1e9) < 100; };
+    if (later.some(function(x){ return x.date === f.date && near(x); })) return;
+    later = later.filter(function(x){ return x.date > f.date; });
+    var next = later.reduce(function(d, x){ return !d || x.date < d ? x.date : d; }, "");
+    if (next && Date.parse(next) - Date.parse(f.date) <= 14 * 864e5 && !later.some(function(x){ return x.date === next && near(x); })) f.check = "gap";
+  });
+}
+
+function mmAutoOpen() {
+  mmAutoPage = {};
+  renderMillionMiler();
+  var scope = mmScope;
+  cmpPost("/miles-key", {}).then(function(r){ return { key:r.key }; }, function(e){ return { error:String(e && e.message || e) }; }).then(function(p) {
+    if (mmScope !== scope || !mmAutoPage) return;
+    mmAutoPage = p;
+    renderMillionMiler();
+  });
+}
+function mmAutoClose() { mmAutoPage = null; renderMillionMiler(); }
+function mmAutoCopy(btn) {
+  navigator.clipboard.writeText(mmAutoPage.key).then(function(){ btn.textContent = "Copied"; }, function(){ btn.textContent = "Couldn't copy"; });
+}
+function mmAutoHtml() {
+  var p = mmAutoPage, at = mmAuto && mmAuto.at;
+  return '<div class="mm-head"><span>Automatic flights</span><button class="mm-link" onclick="mmAutoClose()">Done</button></div>' +
+    '<div class="card"><div class="mm-sm" style="margin-bottom:10px">An iPhone Shortcut can take your trips from the United app, find their receipts in Mail, and add the flights here. It needs your key, which can only add flights to your log. Keep it private.</div>' +
+    (p.error ? '<div class="mm-msg">' + escapeHTMLText(p.error) + '</div>'
+      : '<button class="mm-btn wide" style="margin-bottom:0"' + (p.key ? '' : ' disabled') + ' onclick="mmAutoCopy(this)">' + (p.key ? 'Copy my key' : 'Loading…') + '</button>') +
+    '<div class="mm-sm" style="margin-top:10px">' + (at ? 'Last heard from your Shortcut: <b>' + escapeHTMLText(new Date(at).toLocaleString("en-US", { month:"short", day:"numeric", hour:"numeric", minute:"2-digit" })) + '</b>' : 'Nothing received from a Shortcut yet.') + '</div></div>';
 }
 
 function openMillionMiler() {
@@ -12600,11 +12689,11 @@ function mmPickerHtml() {
 // ── Sums ──
 function mmCounts(f) {
   var r = mmProg().rules;
-  return (f.op || r.partner) && (!f.award || r.award) && (!f.basic || r.basic);
+  return !f.check && (f.op || r.partner) && (!f.award || r.award) && (!f.basic || r.basic);
 }
 function mmWhyNot(f) {
   var r = mmProg().rules;
-  return !f.op && !r.partner ? "Partner · doesn't count" : f.award && !r.award ? "Award · doesn't count" : f.basic && !r.basic ? "Basic Economy · doesn't count" : "";
+  return f.check ? "Check this · " + ({ award:"award ticket?", gap:"next flight leaves from another city" }[f.check] || "not in United's schedule") : !f.op && !r.partner ? "Partner · doesn't count" : f.award && !r.award ? "Award · doesn't count" : f.basic && !r.basic ? "Basic Economy · doesn't count" : "";
 }
 // Flown once its date has passed.
 function mmFlown(f, today) { return f.date < (today || todayISO()); }
@@ -12675,10 +12764,12 @@ function renderMillionMiler() {
   if (!mmProg() || mmPicking) { el.innerHTML = mmPickerHtml(); return; }
   if (mmAdd) { el.innerHTML = mmAddHtml(); mmAddLookup(); return; }
   if (mmPhoto) { el.innerHTML = mmPhotoHtml(); return; }
+  if (mmAutoPage) { el.innerHTML = mmAutoHtml(); return; }
   var cur = mmCur(), t = mmTotals(), P = mmProg();
   var html = '<div class="mm-head"><span>Million Miler</span><span class="mm-acts"><button class="mm-link" onclick="mmPickPhotos()">📷 From photo</button>' +
     '<button class="mm-link" onclick="mmOpenAdd()">+ Add flight</button></span></div>' +
-    '<div class="mm-progline">' + P.name + ' · <button class="mm-link" onclick="mmChangeProgram()">Change</button></div>';
+    '<div class="mm-progline">' + P.name + ' · <button class="mm-link" onclick="mmChangeProgram()">Change</button>' +
+    (mmData.program === "UA" ? ' · <button class="mm-link" onclick="mmAutoOpen()">Automatic flights</button>' : '') + '</div>';
   if (!cur.base) html += mmBaseHtml(true);
   else { var st = mmStats(); html += mmProgressHtml(t) + mmLadderHtml(t.lifetime) + mmAvgHtml(t, st) + mmGoalHtml(t, st); }
   html += mmLogHtml(t);
@@ -12971,10 +13062,18 @@ function mmToggleFlown() { mmShowFlown = !mmShowFlown; renderMillionMiler(); }
 
 function mmRowHtml(f) {
   var why = mmWhyNot(f);
-  return '<div class="mm-row' + (why ? ' no' : '') + '"><div><div class="mm-r">' + escapeHTMLText(f.fn + ' ' + f.from + '→' + f.to) + '</div>' +
-    '<div class="mm-d">' + mmDate(f.date) + (why ? ' <span class="mm-pill">' + why + '</span>' : '') + '</div></div>' +
+  return '<div class="mm-row' + (why && !f.check ? ' no' : '') + '"><div><div class="mm-r">' + escapeHTMLText(f.fn + ' ' + f.from + '→' + f.to) + '</div>' +
+    '<div class="mm-d">' + mmDate(f.date) + (why ? ' <span class="mm-pill">' + why + '</span>' : '') + '</div>' +
+    (f.check ? '<button class="mm-link" onclick="mmConfirm(\'' + f.id + '\')">Count it</button>' : '') + '</div>' +
     '<div class="mm-mi">' + mmNum(f.mi) + '</div>' +
     '<button class="mm-del" onclick="mmDelete(\'' + f.id + '\')" aria-label="Remove">✕</button></div>';
+}
+
+// A flight the Shortcut wasn't sure of counts once its owner says so.
+function mmConfirm(id) {
+  mmCur().flights.forEach(function(f){ if (f.id === id) { delete f.check; f.sure = true; } });
+  mmSave();
+  renderMillionMiler();
 }
 
 function mmDelete(id) {

@@ -21,7 +21,7 @@
 // SEATMAP_KV (a KV namespace bound in wrangler.toml) keeps the seats.aero seat
 // map sign-in, a short cache of seat maps, the log of emails sent, the log of
 // upgrade data runs, what the iPhone widgets show (widget-*), an hour of hotel
-// answers (rooms:*), how many AI plans each person made today (plans:*) and
+// answers (rooms:*), the Million Miler Shortcut's keys (miles-key*), how many AI plans each person made today (plans:*) and
 // the last good airport list (airport-regions).
 
 var CORS_HEADERS = {
@@ -135,6 +135,19 @@ async function handleRequest(request, ctx) {
   // -- GET /widget-updates - what changed on that user's alerted searches in 24 hours --
   if (path === "widget-updates" && request.method === "GET") {
     try { return await widgetUpdates(request, ctx); }
+    catch(err) { return jsonResponse({ error: err.message }, err.status || 502); }
+  }
+
+  // -- POST /miles-key {idToken} - the key that user's Shortcut sends United flights with --
+  if (path === "miles-key" && request.method === "POST") {
+    var mk = {};
+    try { mk = await request.json(); } catch(e) {}
+    try { return jsonResponse({ key: await milesKey((await requestUser(mk)).id) }); }
+    catch(err) { return jsonResponse({ error: err.message }, err.status || 502); }
+  }
+  // -- POST /miles-flights {flights} - United flights from that user's Shortcut --
+  if (path === "miles-flights" && request.method === "POST") {
+    try { return jsonResponse(await milesFlights(request)); }
     catch(err) { return jsonResponse({ error: err.message }, err.status || 502); }
   }
 
@@ -1593,6 +1606,155 @@ async function readFlights(images) {
       f.month >= 1 && f.month <= 12 && f.day >= 1 && f.day <= 31;
   }).slice(0, 40);
   return { flights: flights, note: String(parsed.note || "").slice(0, 300) };
+}
+
+// -- Million Miler: United flights sent by an iPhone Shortcut --
+//
+// The Shortcut (docs/shortcut/million-miler.md) takes every trip in the United
+// app, finds its eTicket receipts in Mail by confirmation code, and posts
+// {flights: "<text>"} with the user's own key, which can do nothing but this.
+// For each trip the text is one line,
+//   trip|code|number|from|to|departure|traveler
+// (its first flight only: that is all the United app gives), then the receipts,
+// newest first. The newest one with flights says what the trip is now: a change
+// sends a new receipt. A trip with no receipt gets its first flight alone.
+//
+// The flights are kept in mmAuto on saved_searches/<id>, which only this writes;
+// the app copies them into the log (mmMergeAuto in index.html). The log itself
+// (millionMiler) is written whole by the app, so a write here could be lost.
+// Receipts are read here and dropped: no name, code, ticket number or payment
+// is kept. A trip's flights share a tag, a keyed hash of its code.
+var MILES_KEEP = 300;
+
+async function milesKey(userId) {
+  var key = await SEATMAP_KV.get("miles-key-of:" + userId);
+  if (!key) {
+    key = randomToken();
+    await SEATMAP_KV.put("miles-key:" + key, userId);
+    await SEATMAP_KV.put("miles-key-of:" + userId, key);
+  }
+  return key;
+}
+
+// The day in a date as United and Shortcuts write it: ISO, "Sun, Jan 03, 2027",
+// "Jan 3, 2027 at 9:50 AM", "3 Jan 2027" or "1/3/27, 9:50 AM" (month first).
+// "" if there isn't one.
+function milesDay(s) {
+  s = String(s || "");
+  var y, mo, d, m;
+  if ((m = /(\d{4})-(\d{2})-(\d{2})/.exec(s))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = /([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})/.exec(s))) { y = +m[3]; mo = milesMonth(m[1]); d = +m[2]; }
+  else if ((m = /(\d{1,2}) ([A-Za-z]{3})[a-z]*\.?,? (\d{4})/.exec(s))) { y = +m[3]; mo = milesMonth(m[2]); d = +m[1]; }
+  else if ((m = /(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})/.exec(s))) { y = +m[3] + (m[3].length === 2 ? 2000 : 0); mo = +m[1]; d = +m[2]; }
+  else return "";
+  var at = new Date(Date.UTC(y, mo - 1, d));
+  return at.getUTCMonth() === mo - 1 && at.getUTCDate() === d ? at.toISOString().slice(0, 10) : "";
+}
+function milesMonth(name) { return "janfebmaraprmayjunjulaugsepoctnovdec".indexOf(name.toLowerCase()) / 3 + 1; }
+function milesLetters(s) { return String(s || "").toUpperCase().replace(/[^A-Z]/g, ""); }
+
+// One receipt: { code, names, flights }, the flights null if any can't be read,
+// since half a trip would look like a change. Each reads
+//   Flight 1 of 2 UA619 Class: United Economy (U) <date> <date> <time> <time>
+//   Denver, CO, US (DEN) Cleveland, OH, US (CLE)
+function milesReceipt(text) {
+  var code = /Confirmation Number:?\s*([A-Z0-9]{6})\b/i.exec(text), who = text.search(/Traveler Details/i);
+  var trip = who < 0 ? text : text.slice(0, who), rest = who < 0 ? "" : text.slice(who);
+  var pay = rest.slice(0, (rest.search(/Fare Rules/i) + 1 || rest.length + 1) - 1);
+  var miles = /\bmiles\b/i.test(pay.slice(Math.max(0, pay.search(/Purchase Summary/i))));
+  var flights = trip.split(/Flight \d+ of \d+/i).slice(1).map(function(p) {
+    var f = /^\s*([A-Z0-9]{2})\s?(\d{1,4})\b/.exec(p), cls = /Class:\s*(.*?)\s*\(([A-Z]{1,2})\)/i.exec(p), day = milesDay(p);
+    var ports = [], re = /\(([A-Z]{3})(?: - [^)]*)?\)/g, m;
+    while ((m = re.exec(p))) ports.push(m[1]);
+    if (!f || !day || ports.length < 2 || ports[0] === ports[1]) return null;
+    var by = /Operated by\s+(.{0,60})/i.exec(p), fare = cls ? cls[2].toUpperCase() : "";
+    // Fare classes: N is Basic Economy; X, I and the two-letter ones ending in N are awards.
+    var out = { fn: f[1] + (+f[2]), from: ports[0], to: ports[1], date: day,
+      op: f[1] === "UA" && !(by && !/united/i.test(by[1])), award: /^(X|I|[A-Z]N)$/.test(fare), basic: fare === "N" || !!cls && /basic/i.test(cls[1]) };
+    if (miles && !out.award) out.check = "award";     // paid partly in miles, or an award in a class not known here
+    return out;
+  });
+  return { code: code ? code[1].toUpperCase() : "", names: (rest.slice(0, rest.search(/Purchase Summary/i) + 1 || 2000).match(/\b[A-Z' -]+\/[A-Z' -]+/g) || []),
+           flights: flights.length && flights.every(Boolean) ? flights : null };
+}
+
+// The text, as trips: { code, first: its first flight or null, who, receipts }.
+function milesTrips(text) {
+  return String(text || "").split(/^\s*(?=trip\|)/m).filter(function(t){ return /^trip\|/.test(t); }).slice(0, 60).map(function(t) {
+    var end = t.indexOf("\n"), p = (end < 0 ? t : t.slice(0, end)).split("|").map(function(x){ return x.trim(); });
+    var num = String(p[2] || "").replace(/^UA\s*/i, ""), from = String(p[3] || "").toUpperCase(), to = String(p[4] || "").toUpperCase(), day = milesDay(p[5]);
+    var ok = /^\d{1,4}$/.test(num) && /^[A-Z]{3}$/.test(from) && /^[A-Z]{3}$/.test(to) && from !== to && day;
+    return { code: String(p[1] || "").toUpperCase(), who: p[6] || "",
+             first: ok ? { fn: "UA" + (+num), from: from, to: to, date: day, op: true, award: false, basic: false } : null,
+             receipts: (end < 0 ? "" : t.slice(end)).replace(/\s+/g, " ").split(/(?=Thank you for choosing United)/i).map(milesReceipt) };
+  });
+}
+
+// The same flight: the United app's day can read one off, as the phone changes time zone.
+function milesSame(a, b) {
+  return a.fn === b.fn && a.from === b.from && a.to === b.to && Math.abs(Date.parse(a.date) - Date.parse(b.date)) <= 864e5;
+}
+
+// What the kept flights become after a run. `first` is the user's first name;
+// United runs first and middle names together (JANEANN), so it need only start with it.
+function milesApply(kept, trips, first, today) {
+  var name = milesLetters(first), isMe = function(n){ return name.length > 1 && milesLetters(n).indexOf(name) === 0; };
+  var list = kept.map(function(f){ return Object.assign({}, f); });
+  var r = { trips: 0, added: 0, skipped: 0, bare: 0, unread: 0 }, tags = {};
+  trips.forEach(function(t) {
+    var mail = t.receipts.filter(function(x){ return x.flights && x.code === t.code; });
+    var mine = mail.filter(function(x){ return x.names.some(function(n){ return isMe(n.split("/")[1]); }); })[0];
+    if (!/^[A-Z0-9]{6}$/.test(t.code) || (!mine && !t.first)) { r.unread++; return; }
+    if (!mine && (mail.length || !isMe(t.who))) { r.skipped++; return; }
+    r.trips++;
+    if (!mine) r.bare++;
+    tags[t.tag] = true;
+    var now = mine ? mine.flights : [t.first];
+    now.forEach(function(f) {
+      var old = list.filter(function(k){ return milesSame(k, f); })[0];
+      if (!old) { r.added++; list.push(Object.assign({ id: [f.fn, f.from, f.to, f.date].join("-"), tag: t.tag, src: mine ? "mail" : "trip" }, f)); return; }
+      delete old.gone;
+      old.tag = t.tag;
+      if (mine) Object.assign(old, { src: "mail", op: f.op, award: f.award, basic: f.basic });
+    });
+    // Changed: no longer on the newest receipt.
+    if (mine) list.forEach(function(k){ if (k.tag === t.tag && k.date > today && !now.some(function(f){ return milesSame(k, f); })) k.gone = 1; });
+  });
+  // Cancelled: a trip that hasn't begun and that United no longer lists. Only with
+  // others still listed and all of them read, as an empty answer proves nothing.
+  if (r.trips && !r.unread) list.forEach(function(k) {
+    if (!tags[k.tag] && k.date > today && !list.some(function(x){ return x.tag === k.tag && !x.gone && x.date <= today; })) k.gone = 1;
+  });
+  list.sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  r.list = list.slice(-MILES_KEEP);
+  return r;
+}
+
+// POST /miles-flights, Authorization: Bearer <miles key>
+async function milesFlights(request) {
+  var key = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  var userId = /^[A-Za-z0-9_-]{16,}$/.test(key) ? await SEATMAP_KV.get("miles-key:" + key) : null;
+  var user = userId ? (await approvedUsers()).filter(function(u){ return u.id === userId; })[0] : null;
+  if (!user) throw httpError(401, "That key isn't right. Copy it again from Million Miler.");
+  var text = await request.text(), body;
+  if (text.length > 5e6) throw httpError(413, "Too much text. Check the Limit on Find Message.");
+  try { body = JSON.parse(text); } catch(e) { throw httpError(400, "Invalid JSON"); }
+  var trips = milesTrips(body && body.flights);
+  if (!trips.length) throw httpError(400, "No trips came through from the United app");
+  for (var i = 0; i < trips.length; i++) {
+    var hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key + "|" + trips[i].code));
+    trips[i].tag = base64url(new Uint8Array(hash)).slice(0, 16);
+  }
+
+  var path = "saved_searches/" + encodeURIComponent(userId), doc = await dbRead(path), was = {};
+  try { was = JSON.parse(doc && doc.mmAuto || "{}") || {}; } catch(e) {}
+  var r = milesApply(Array.isArray(was.flights) ? was.flights : [], trips, user.firstName, new Date().toISOString().slice(0, 10));
+  await dbOk(await dbFetch("/" + path + "?updateMask.fieldPaths=mmAuto", "PATCH",
+    { fields: { mmAuto: { stringValue: JSON.stringify({ at: Date.now(), flights: r.list }) } } }));
+  return { ok: true, message: "Your trips: " + r.trips + ". New flights: " + r.added + "." +
+    (r.skipped ? " Other travelers' trips skipped: " + r.skipped + "." : "") +
+    (r.bare ? " No receipt found, first flight only: " + r.bare + "." : "") +
+    (r.unread ? " Couldn't be read: " + r.unread + "." : "") };
 }
 
 // -- Upgrade summary emails, 8 AM, 12 PM, 4 PM and 8 PM in each user's time zone (Cron Trigger in wrangler.toml) --
