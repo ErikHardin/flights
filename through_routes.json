@@ -22,6 +22,7 @@
 "UA1373":[["PHX", "IAH", "IAD", 0]],
 "UA1376":[["IAH", "ORD", "LGA", 0]],
 "UA1381":[["IAD", "IAH", "ABQ", 0]],
+"UA1384":[["LAX", "DEN", "FLL", 0]],
 "UA1388":[["BOS", "IAH", "DFW", 0]],
 "UA1389":[["CMH", "DEN", "SFO", 0]],
 "UA1392":[["MSY", "IAD", "BOS", 0]],
