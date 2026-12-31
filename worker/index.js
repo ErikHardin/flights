@@ -1617,7 +1617,8 @@ async function readFlights(images) {
 //   trip|code|number|from|to|departure|traveler
 // (its first flight only: that is all the United app gives), then the receipts,
 // newest first. The newest one with flights says what the trip is now: a change
-// sends a new receipt. A trip with no receipt gets its first flight alone.
+// sends a new receipt. A trip with no receipt gets its first flight alone. The
+// line may stop after the code; then a trip with no receipt adds nothing.
 //
 // The flights are kept in mmAuto on saved_searches/<id>, which only this writes;
 // the app copies them into the log (mmMergeAuto in index.html). The log itself
@@ -1700,15 +1701,16 @@ function milesSame(a, b) {
 function milesApply(kept, trips, first, today) {
   var name = milesLetters(first), isMe = function(n){ return name.length > 1 && milesLetters(n).indexOf(name) === 0; };
   var list = kept.map(function(f){ return Object.assign({}, f); });
-  var r = { trips: 0, added: 0, skipped: 0, bare: 0, unread: 0 }, tags = {};
+  var r = { trips: 0, added: 0, skipped: 0, bare: 0, none: 0, unread: 0 }, tags = {};
   trips.forEach(function(t) {
     var mail = t.receipts.filter(function(x){ return x.flights && x.code === t.code; });
     var mine = mail.filter(function(x){ return x.names.some(function(n){ return isMe(n.split("/")[1]); }); })[0];
-    if (!/^[A-Z0-9]{6}$/.test(t.code) || (!mine && !t.first)) { r.unread++; return; }
-    if (!mine && (mail.length || !isMe(t.who))) { r.skipped++; return; }
+    if (!/^[A-Z0-9]{6}$/.test(t.code)) { r.unread++; return; }
+    tags[t.tag] = true;                                  // still listed, so not cancelled
+    if (!mine && (mail.length || (t.first && !isMe(t.who)))) { r.skipped++; return; }
+    if (!mine && !t.first) { r.none++; return; }
     r.trips++;
     if (!mine) r.bare++;
-    tags[t.tag] = true;
     var now = mine ? mine.flights : [t.first];
     now.forEach(function(f) {
       var old = list.filter(function(k){ return milesSame(k, f); })[0];
@@ -1754,6 +1756,7 @@ async function milesFlights(request) {
   return { ok: true, message: "Your trips: " + r.trips + ". New flights: " + r.added + "." +
     (r.skipped ? " Other travelers' trips skipped: " + r.skipped + "." : "") +
     (r.bare ? " No receipt found, first flight only: " + r.bare + "." : "") +
+    (r.none ? " No receipt found, nothing added: " + r.none + "." : "") +
     (r.unread ? " Couldn't be read: " + r.unread + "." : "") };
 }
 

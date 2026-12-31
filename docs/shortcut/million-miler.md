@@ -10,7 +10,9 @@ next time it's opened.
 - Only trips with a traveler whose first name starts with the account's first
   name are kept.
 - Award and Basic Economy come from the receipt's fare class.
-- A trip with no receipt in Mail gets its first flight only, all the United app gives.
+- A trip with no receipt in Mail adds nothing. To get at least its first flight, add
+  the rest of the United app's details to the first line of step 4:
+  `trip|Record Locator|Flight Number|Origin Code|Destination Code|Departure Time|First Name`.
 - A flight marked *Check this* doesn't count until you tap **Count it**: one that ends
   in a different city from where the next leaves, a ticket paid with miles
   in a class that isn't a known award, or a flight with no receipt that isn't in
@@ -32,10 +34,10 @@ In Shortcuts, make a **New Shortcut** named `Million Miler`:
 3. **Find Message** (the Mail one). Filters: **Subject** *contains* `eTicket`, and **Body**
    *contains* the *Repeat Item* variable set to **Record Locator**. **Sort by** Date
    Received, latest first. **Limit** 3.
-4. **Text**, two lines. The first, with no spaces around the bars, is
-   `trip|Record Locator|Flight Number|Origin Code|Destination Code|Departure Time|First Name`:
-   type `trip` and the bars; each name is the *Repeat Item* variable set to that
-   detail. The second line is the *Message* variable set to **Body**.
+4. **Text**, two lines. Type `trip|` in lowercase, then insert the *Repeat Item*
+   variable, tapped and set to **Record Locator**. On the second line insert the
+   *Message* variable set to **Body**. Inserted variables show as blue bubbles;
+   typing their names doesn't work.
 5. After **End Repeat**, **Get Contents of URL**:
    `https://seats-proxy.erikchardin.workers.dev/miles-flights`. Set **Method** to
    `POST`. Under **Headers** add `Authorization` with the value `Bearer `, then your
