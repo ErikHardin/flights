@@ -9,7 +9,7 @@ next time it's opened.
   flights. A trip United no longer lists comes out, unless it has begun.
 - Only trips with a traveler whose first name starts with the account's first
   name are kept.
-- Award and Basic Economy come from the receipt's fare class.
+- Award and Basic Economy come from the receipt's fare class. Award flights are left out.
 - A trip with no receipt in Mail adds nothing. To get at least its first flight, add
   the rest of the United app's details to the first line of step 4:
   `trip|Record Locator|Flight Number|Origin Code|Destination Code|Departure Time|First Name`.
@@ -17,7 +17,9 @@ next time it's opened.
   in a different city from where the next leaves, a ticket paid with miles
   in a class that isn't a known award, or a flight with no receipt that isn't in
   the app's United schedule.
-- A flight you remove isn't added again.
+- A flight you added by hand is taken over, so it follows the trip too.
+- An upcoming flight you remove comes back while United still lists it. One already
+  flown stays removed.
 
 The Worker reads the receipts and keeps only the flights: no names, codes, ticket
 numbers or payment details.

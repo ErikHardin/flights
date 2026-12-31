@@ -1314,7 +1314,7 @@
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Million Miler</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Track lifetime flight miles toward million-miler status on United, Delta or American (tap Change to switch; each program keeps its own log). Start with the lifetime miles your airline&rsquo;s app shows and the date you read it, then log flights flown after that: tap + Add flight and enter the flight number and date (the distance is worked out for you), or tap &#128247; From photo and pick screenshots of bookings, trip lists or boarding passes &mdash; the flights are read for you and you confirm them before anything is added. On an iPhone, Automatic flights gives you the key for a Shortcut that takes your trips from the United app, finds their eTicket receipts in Mail and adds the flights by itself; any it isn&rsquo;t sure of say Check this and don&rsquo;t count until you tap Count it. Mark partner, award or Basic Economy flights; ones your program doesn&rsquo;t count stay in the log, crossed out. You see your progress to the next level, with booked future flights shown separately, every lifetime level and how far each is, your yearly averages and pace, and, if you pick how many years you want to reach the next level in, the miles a year that takes. It syncs to your account.
+      Track lifetime flight miles toward million-miler status on United, Delta or American (tap Change to switch; each program keeps its own log). Start with the lifetime miles your airline&rsquo;s app shows and the date you read it, then log flights flown after that: tap + Add flight and enter the flight number and date (the distance is worked out for you), or tap &#128247; From photo and pick screenshots of bookings, trip lists or boarding passes &mdash; the flights are read for you and you confirm them before anything is added. On an iPhone, Automatic flights gives you the key for a Shortcut that takes your trips from the United app, finds their eTicket receipts in Mail and adds the flights by itself, leaving out award tickets; any it isn&rsquo;t sure of say Check this and don&rsquo;t count until you tap Count it. Mark partner, award or Basic Economy flights; ones your program doesn&rsquo;t count stay in the log, crossed out. You see your progress to the next level, with booked future flights shown separately, every lifetime level and how far each is, your yearly averages and pace, and, if you pick how many years you want to reach the next level in, the miles a year that takes. It syncs to your account.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Tips</div>
     <ul style="font-size:13px;color:var(--grey-text);line-height:1.8;margin-bottom:20px;padding-left:18px;">
@@ -12570,15 +12570,28 @@ function mmSave() {
   fbPatch("/saved_searches/" + currentUserId, { millionMiler: JSON.stringify(mmData) }).catch(function(){});
 }
 
-// Copies the Shortcut's flights (mmAuto; /miles-flights in the Worker) into the
-// United log. Each is taken once: its id goes in autoSeen, so one removed here
-// stays removed. One the Worker marks gone (changed or cancelled) comes out
-// again if it hasn't flown yet.
+// Puts the Shortcut's flights (mmAuto; /miles-flights in the Worker) into the
+// United log. One still to come is always there while United lists it, so one
+// removed here returns on the next visit. One already flown is added once (its id
+// goes in autoSeen), so a flight not taken can be removed for good. One the Worker
+// marks gone (changed or cancelled) comes out if it hasn't flown yet. Award
+// flights are left out. A flight added by hand is taken over, so it follows the
+// trip like the rest.
+function mmAutoLogged(cur, a) { return cur.flights.filter(function(f){ return f.id === "a-" + a.id; })[0]; }
+function mmAutoByHand(cur, a) {
+  return cur.flights.filter(function(f) {
+    return !f.auto && f.fn === a.fn && f.from === a.from && f.to === a.to && Math.abs(Date.parse(f.date) - Date.parse(a.date)) <= 864e5;
+  })[0];
+}
+function mmAutoDue(cur, a, today) {
+  var logged = mmAutoLogged(cur, a), hand = !logged && !a.gone && mmAutoByHand(cur, a);
+  if (a.gone) return !!logged && a.date >= today;
+  if (a.award) return !!logged || !!hand && !hand.award;
+  return !logged && (!!hand || a.date >= today || (cur.autoSeen || []).indexOf(a.id) < 0);
+}
 function mmMergeAuto(forUser) {
   var list = mmAuto && Array.isArray(mmAuto.flights) ? mmAuto.flights : [];
-  if (mmData.program !== "UA" || !list.length) return;
-  var seen = mmCur().autoSeen || [];
-  if (!list.some(function(a){ return a.gone ? seen.indexOf(a.id) >= 0 : seen.indexOf(a.id) < 0; })) return;
+  if (mmData.program !== "UA" || !list.some(function(a){ return mmAutoDue(mmCur(), a, todayISO()); })) return;
   // The routes are checked against United's schedule. Without it, they wait for the next visit.
   if (!scheduleTried) { setTimeout(function(){ if (currentUserId === forUser) mmMergeAuto(forUser); }, 500); return; }
   if (!Object.keys(UA_SCHEDULE).length) return;
@@ -12587,19 +12600,22 @@ function mmMergeAuto(forUser) {
     var cur = mmCur(), today = todayISO(), changed = false;
     cur.autoSeen = cur.autoSeen || [];
     list.forEach(function(a) {
-      var at = cur.autoSeen.indexOf(a.id);
-      if (a.gone) {
-        if (at < 0 || a.date < today) return;
+      if (!mmAutoDue(cur, a, today)) return;
+      var hand = !a.gone && mmAutoByHand(cur, a), mi = mmMiles(a.from, a.to);
+      if (a.gone || a.award) {
         cur.flights = cur.flights.filter(function(f){ return f.id !== "a-" + a.id; });
-        cur.autoSeen.splice(at, 1);
+        if (hand) hand.award = true;                       // the receipt says so: it stays, uncounted
         changed = true;
         return;
       }
-      var mi = mmMiles(a.from, a.to);
-      if (at >= 0 || !mi) return;
-      cur.autoSeen.push(a.id);
+      if (!hand && !mi) return;
+      if (cur.autoSeen.indexOf(a.id) < 0) cur.autoSeen.push(a.id);
       changed = true;
-      if (cur.flights.some(function(f){ return f.fn === a.fn && f.from === a.from && f.to === a.to && Math.abs(Date.parse(f.date) - Date.parse(a.date)) <= 864e5; })) return;
+      if (hand) {
+        hand.id = "a-" + a.id; hand.auto = true; hand.date = a.date;
+        if (a.src === "mail") { hand.op = a.op; hand.award = a.award; hand.basic = a.basic; }
+        return;
+      }
       var f = { id:"a-" + a.id, fn:a.fn, date:a.date, from:a.from, to:a.to, mi:mi, op:a.op, award:a.award, basic:a.basic, auto:true };
       if (a.check) f.check = a.check;
       // With no receipt there is no airline code, so a partner's flight looks like one of United's.
@@ -12607,7 +12623,7 @@ function mmMergeAuto(forUser) {
       cur.flights.push(f);
     });
     if (!changed) return;
-    mmCheckGaps(cur, today);
+    mmCheckGaps(cur, today, list.filter(function(a){ return a.award && !a.gone; }));
     var still = {}; list.forEach(function(a){ still[a.id] = 1; });
     cur.autoSeen = cur.autoSeen.filter(function(id){ return still[id]; });
     mmSave();
@@ -12618,12 +12634,13 @@ function mmMergeAuto(forUser) {
 
 // An added flight that ends somewhere the next one, within two weeks, doesn't
 // leave from may have been changed since its receipt, so it asks. The check goes
-// when the gap does.
-function mmCheckGaps(cur, today) {
+// when the gap does. Award flights aren't in the log but do fill a gap.
+function mmCheckGaps(cur, today, awards) {
+  var all = cur.flights.concat(awards);
   cur.flights.forEach(function(f) {
     if (!f.auto || f.sure || f.date < today || (f.check && f.check !== "gap")) return;
     delete f.check;
-    var later = cur.flights.filter(function(x){ return x !== f && x.date >= f.date; });
+    var later = all.filter(function(x){ return x !== f && x.date >= f.date; });
     var near = function(x){ return x.from === f.to || (mmMiles(x.from, f.to) || 1e9) < 100; };
     if (later.some(function(x){ return x.date === f.date && near(x); })) return;
     later = later.filter(function(x){ return x.date > f.date; });

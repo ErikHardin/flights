@@ -1701,7 +1701,7 @@ function milesSame(a, b) {
 function milesApply(kept, trips, first, today) {
   var name = milesLetters(first), isMe = function(n){ return name.length > 1 && milesLetters(n).indexOf(name) === 0; };
   var list = kept.map(function(f){ return Object.assign({}, f); });
-  var r = { trips: 0, added: 0, skipped: 0, bare: 0, none: 0, unread: 0 }, tags = {};
+  var r = { trips: 0, added: 0, awards: 0, skipped: 0, bare: 0, none: 0, unread: 0 }, tags = {};
   trips.forEach(function(t) {
     var mail = t.receipts.filter(function(x){ return x.flights && x.code === t.code; });
     var mine = mail.filter(function(x){ return x.names.some(function(n){ return isMe(n.split("/")[1]); }); })[0];
@@ -1714,7 +1714,8 @@ function milesApply(kept, trips, first, today) {
     var now = mine ? mine.flights : [t.first];
     now.forEach(function(f) {
       var old = list.filter(function(k){ return milesSame(k, f); })[0];
-      if (!old) { r.added++; list.push(Object.assign({ id: [f.fn, f.from, f.to, f.date].join("-"), tag: t.tag, src: mine ? "mail" : "trip" }, f)); return; }
+      if (f.award) r.awards++;
+      if (!old) { if (!f.award) r.added++; list.push(Object.assign({ id: [f.fn, f.from, f.to, f.date].join("-"), tag: t.tag, src: mine ? "mail" : "trip" }, f)); return; }
       delete old.gone;
       old.tag = t.tag;
       if (mine) Object.assign(old, { src: "mail", op: f.op, award: f.award, basic: f.basic });
@@ -1754,6 +1755,7 @@ async function milesFlights(request) {
   await dbOk(await dbFetch("/" + path + "?updateMask.fieldPaths=mmAuto", "PATCH",
     { fields: { mmAuto: { stringValue: JSON.stringify({ at: Date.now(), flights: r.list }) } } }));
   return { ok: true, message: "Your trips: " + r.trips + ". New flights: " + r.added + "." +
+    (r.awards ? " Award flights left out: " + r.awards + "." : "") +
     (r.skipped ? " Other travelers' trips skipped: " + r.skipped + "." : "") +
     (r.bare ? " No receipt found, first flight only: " + r.bare + "." : "") +
     (r.none ? " No receipt found, nothing added: " + r.none + "." : "") +
