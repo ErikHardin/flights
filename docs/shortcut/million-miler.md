@@ -33,7 +33,7 @@ In Shortcuts, make a **New Shortcut** named `Million Miler`:
 
 1. **My trips** (United). Tap **>** and turn off **Show When Run**.
 2. **Repeat with Each**, over *My trips*. Steps 3 and 4 go inside it.
-3. **Find Message** (the Mail one). Filters: **Subject** *contains* `eTicket`, and **Body**
+3. **Find Message** (the Mail one). Filters: **Subject** *contains* `eTicket`, and **Subject**
    *contains* the *Repeat Item* variable set to **Record Locator**. **Sort by** Date
    Received, latest first. **Limit** 3.
 4. **Text**, two lines. Type `trip|` in lowercase, then insert the *Repeat Item*
@@ -50,3 +50,11 @@ In Shortcuts, make a **New Shortcut** named `Million Miler`:
 
 Then **Automation → + → Time of Day**, daily, **Run Immediately**, running
 `Million Miler`. Pick a time you're usually using the phone.
+
+## When a receipt can't be read
+
+Mail on the iPhone sometimes shows one email's text under another's subject. The
+message then lists the trip's code under "couldn't be read". Move the original
+receipt to the Inbox in the mail provider's own app, give the phone a little while
+to catch up, and run the Shortcut again. A forwarded copy doesn't work: Shortcuts gets
+only the top of it. Failing that, add the flights by hand.
