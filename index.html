@@ -13349,6 +13349,7 @@ function mmYearDraw(g, k, film, t) {
   var say = function(s, x, y, font, color, align){ g.font = font + " 'DM Sans',sans-serif"; g.fillStyle = color || "#fff"; g.textAlign = align || "left"; g.fillText(s, x, y, W - 48); };
   var soft = "#b9d3ea", many = function(n, one, more){ return mmNum(n) + " " + (n === 1 ? one : more); };
   say(film.year, 24, 66, "700 44px"); say("in flights", 26, 88, "600 16px", soft);
+  say("Hardin Flights", W - 24, 628, "700 13px", "#fff", "right");
   if (!done) {
     say(MM_YR_MONTHS[l.month], W - 24, 60, "600 16px", soft, "right");
     say(l.a + " to " + l.b, 24, 548, "700 26px");
