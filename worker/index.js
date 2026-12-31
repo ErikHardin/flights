@@ -1659,13 +1659,13 @@ function milesLetters(s) { return String(s || "").toUpperCase().replace(/[^A-Z]/
 //   Flight 1 of 2 UA619 Class: United Economy (U) <date> <date> <time> <time>
 //   Denver, CO, US (DEN) Cleveland, OH, US (CLE)
 function milesReceipt(text) {
-  var code = /Confirmation Number:?\s*([A-Z0-9]{6})\b/i.exec(text), who = text.search(/Traveler Details/i);
+  var code = /Confirmation Number\s*:?\s*([A-Z0-9]{6})/i.exec(text), who = text.search(/Traveler Details/i);
   var trip = who < 0 ? text : text.slice(0, who), rest = who < 0 ? "" : text.slice(who);
   var pay = rest.slice(0, (rest.search(/Fare Rules/i) + 1 || rest.length + 1) - 1);
   var miles = /\bmiles\b/i.test(pay.slice(Math.max(0, pay.search(/Purchase Summary/i))));
-  var flights = trip.split(/Flight \d+ of \d+/i).slice(1).map(function(p) {
-    var f = /^\s*([A-Z0-9]{2})\s?(\d{1,4})\b/.exec(p), cls = /Class:\s*(.*?)\s*\(([A-Z]{1,2})\)/i.exec(p), day = milesDay(p);
-    var ports = [], re = /\(([A-Z]{3})(?: - [^)]*)?\)/g, m;
+  var flights = trip.split(/Flight\s*\d+\s*of\s*\d+/i).slice(1).map(function(p) {
+    var f = /^\s*([A-Z0-9]{2})\s?(\d{1,4})(?!\d)/.exec(p), cls = /Class\s*:\s*(.*?)\s*\(\s*([A-Z]{1,2})\s*\)/i.exec(p), day = milesDay(p);
+    var ports = [], re = /\(\s*([A-Z]{3})\s*(?:-[^)]*)?\)/g, m;
     while ((m = re.exec(p))) ports.push(m[1]);
     if (!f || !day || ports.length < 2 || ports[0] === ports[1]) return null;
     var by = /Operated by\s+(.{0,60})/i.exec(p), fare = cls ? cls[2].toUpperCase() : "";
@@ -1675,7 +1675,7 @@ function milesReceipt(text) {
     if (miles && !out.award) out.check = "award";     // paid partly in miles, or an award in a class not known here
     return out;
   });
-  return { code: code ? code[1].toUpperCase() : "", names: (rest.slice(0, rest.search(/Purchase Summary/i) + 1 || 2000).match(/\b[A-Z' -]+\/[A-Z' -]+/g) || []),
+  return { code: code ? code[1].toUpperCase() : "", names: (rest.slice(0, rest.search(/Purchase Summary/i) + 1 || 2000).match(/[A-Z][A-Z' -]*\/[A-Z' -]+/g) || []),
            flights: flights.length && flights.every(Boolean) ? flights : null };
 }
 
@@ -1687,7 +1687,9 @@ function milesTrips(text) {
     var ok = /^\d{1,4}$/.test(num) && /^[A-Z]{3}$/.test(from) && /^[A-Z]{3}$/.test(to) && from !== to && day;
     return { code: String(p[1] || "").toUpperCase(), who: p[6] || "",
              first: ok ? { fn: "UA" + (+num), from: from, to: to, date: day, op: true, award: false, basic: false } : null,
-             receipts: (end < 0 ? "" : t.slice(end)).replace(/\s+/g, " ").split(/(?=Thank you for choosing United)/i).map(milesReceipt) };
+             mail: end >= 0 && /\S/.test(t.slice(end)),
+             // A forwarded receipt can gain hidden characters, asterisks and odd spacing.
+             receipts: (end < 0 ? "" : t.slice(end)).replace(/[\u00ad\u200b-\u200f\u2060\ufeff*]/g, "").replace(/\s+/g, " ").split(/(?=Thank you for choosing United)/i).map(milesReceipt) };
   });
 }
 
@@ -1701,14 +1703,14 @@ function milesSame(a, b) {
 function milesApply(kept, trips, first, today) {
   var name = milesLetters(first), isMe = function(n){ return name.length > 1 && milesLetters(n).indexOf(name) === 0; };
   var list = kept.map(function(f){ return Object.assign({}, f); });
-  var r = { trips: 0, added: 0, awards: 0, skipped: 0, bare: 0, none: [], unread: 0 }, tags = {};
+  var r = { trips: 0, added: 0, awards: 0, skipped: 0, bare: 0, none: [], garbled: [], unread: 0 }, tags = {};
   trips.forEach(function(t) {
     var mail = t.receipts.filter(function(x){ return x.flights && x.code === t.code; });
     var mine = mail.filter(function(x){ return x.names.some(function(n){ return isMe(n.split("/")[1]); }); })[0];
     if (!/^[A-Z0-9]{6}$/.test(t.code)) { r.unread++; return; }
     tags[t.tag] = true;                                  // still listed, so not cancelled
     if (!mine && (mail.length || (t.first && !isMe(t.who)))) { r.skipped++; return; }
-    if (!mine && !t.first) { r.none.push(t.code); return; }
+    if (!mine && !t.first) { (t.mail ? r.garbled : r.none).push(t.code); return; }
     r.trips++;
     if (!mine) r.bare++;
     var now = mine ? mine.flights : [t.first];
@@ -1759,6 +1761,7 @@ async function milesFlights(request) {
     (r.skipped ? " Other travelers' trips skipped: " + r.skipped + "." : "") +
     (r.bare ? " No receipt found, first flight only: " + r.bare + "." : "") +
     (r.none.length ? " No receipt found, nothing added: " + r.none.length + " (" + r.none.join(", ") + ")." : "") +   // the codes are shown, not kept
+    (r.garbled.length ? " Receipt found but couldn't be read, nothing added: " + r.garbled.length + " (" + r.garbled.join(", ") + ")." : "") +
     (r.unread ? " Couldn't be read: " + r.unread + "." : "") };
 }
 
