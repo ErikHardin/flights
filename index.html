@@ -2573,6 +2573,7 @@ async function loadTransferBonuses(force){
     bonusesUpdated = newest;
     cacheTransferBonuses();
     if(currentMode === "transfers") renderTransfers();
+    if(lastSearch && lastSearch.cards && allResults.length) renderPriceSummary();
   } catch(e){
     // Offline or Firestore down: base ratios still render. Allow a retry next time
     // the tab is opened rather than giving up for the whole session.
@@ -2741,6 +2742,9 @@ function relock(){
   if (nativeApp && window.afssNativeWidget) nativeApp.postMessage({ action:"widgetKey", key:"" });   // its widget signs out too
   isAdmin = false; currentUserId = ""; currentUserName = ""; googleIdToken = null;
   savedSearches = []; renderSavedDrawers(); refreshAdminButton();
+  // Nor do its searches stay on screen for the next account.
+  awardResultsOn = false; showAwardResults();
+  document.getElementById("csvUpgradePanel").innerHTML = ""; csvSearchShown = false;
   document.getElementById("lockScreen").style.display = "";
 }
 function signOut(){
@@ -3049,6 +3053,14 @@ async function loadUpgradeFile() {
   renderHomeSoon();   // its "As of" line
 }
 
+// UA Upgrades opened: the newest data, under whatever search is already there.
+function openUpgrades() {
+  if (!document.getElementById("csvFilterOrigin") || document.getElementById("upgradeViews").style.display === "none") return fetchUpgradeCSV();
+  setUpgradeView(upgradeView);
+  recallPending();
+  return reloadUpgradeDataInPlace();
+}
+
 async function fetchUpgradeCSV() {
   try {
     document.getElementById("csvUpgradeLoading").style.display = "block";
@@ -3223,8 +3235,8 @@ function setMode(mode){
     var b=document.getElementById("bar-"+k); if(b)b.classList.toggle("on",k===mode);
   });
   window.scrollTo(0,0);
-  if(mode!=="region")document.getElementById("resultsArea").style.display="none";
-  if(mode==="upgrades")fetchUpgradeCSV();
+  showAwardResults();
+  if(mode==="upgrades")openUpgrades();
   if(mode==="alliances")renderAllianceList();
   if(mode==="points")renderPointsCalc();
   if(mode==="transfers"){renderTransfers();loadTransferBonuses();}
@@ -3661,7 +3673,8 @@ function lowestByProgram(rows){
   });
   return Object.keys(best).map(function(k){return best[k]}).sort(function(a,b){return a.miles-b.miles});
 }
-function cardPoints(miles,ratio){var r=ratio.split(":");return Math.ceil(miles*r[0]/r[1])}
+// Card points for that many miles, with any live transfer bonus (a percentage).
+function cardPoints(miles,ratio,bonus){var r=ratio.split(":");return Math.ceil(+(miles*r[0]*100/(r[1]*(100+(bonus||0)))).toFixed(4))}
 function renderPriceSummary(){
   var q=lastSearch,el=document.getElementById("priceSummary"),html="";
   var low=lowestByProgram(allResults),oneCabin=q.cabins.length===1?q.cabins[0]:"";
@@ -3672,13 +3685,15 @@ function renderPriceSummary(){
     if(q.cards){
       rows=low.map(function(b){
         var ways=q.cards.filter(function(c){return c.programs[b.source]}).map(function(c){
-          return {label:c.label,ratio:c.programs[b.source],points:cardPoints(b.miles,c.programs[b.source])};
+          var x=transferBonusFor(c.id,SEATS_PROGRAM_CODES[b.source]);
+          return {label:c.label,ratio:c.programs[b.source],bonus:x,points:cardPoints(b.miles,c.programs[b.source],x&&x.bonus)};
         }).sort(function(x,y){return x.points-y.points});
         return {b:b,ways:ways};
       }).filter(function(r){return r.ways.length}).sort(function(x,y){return x.ways[0].points-y.ways[0].points}).map(function(r){
         var w=r.ways[0];
         return '<div class="price-row"><b>'+num(w.points)+'</b> '+w.label+' points<div>'+num(r.b.miles)+' '+escapeHTMLText(programLabel(r.b.source))+' miles ('+w.ratio+') · '+where(r.b)+'</div>'+
-          (r.ways.length>1?'<div>or '+r.ways.slice(1).map(function(x){return num(x.points)+" "+x.label}).join(", ")+'</div>':'')+'</div>';
+          (w.bonus?'<div><span class="xfer-bonus">+'+w.bonus.bonus+'%</span> '+w.label+' transfer bonus'+(w.bonus.until?', ends '+formatBonusDate(w.bonus.until):'')+(w.bonus.note?' · '+escapeHTMLText(w.bonus.note):'')+'</div>':'')+
+          (r.ways.length>1?'<div>or '+r.ways.slice(1).map(function(x){return num(x.points)+" "+x.label+(x.bonus?" (+"+x.bonus.bonus+"% bonus)":"")}).join(", ")+'</div>':'')+'</div>';
       });
     }else{
       rows=low.map(function(b){
@@ -3734,6 +3749,7 @@ async function runRegionSearch(){
               dests:sideAirports(destAP,selectedDestRegion,selectedDestCountries),
               sources:searchSources(),cards:searchBy==="cards"?pickedCards():null,
               cabins:Array.from(selectedCabinsRegion||[]),start:regionStart,end:regionEnd};
+  if(lastSearch.cards)loadTransferBonuses();   // redraws the points if they land after the results
   return runProgramSearch();
 }
 
@@ -3845,8 +3861,8 @@ function renderResults(items){
   var expanded = expandToTrips(items);
   document.getElementById("resultsCount").textContent=expanded.length;
   renderResultCards(expanded);
-  document.getElementById("resultsArea").style.display="block";
-  document.getElementById("resultsArea").scrollIntoView({behavior:"smooth",block:"start"});
+  showAwardResults();
+  if(currentMode==="region")document.getElementById("resultsArea").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function expandToTrips(items){
@@ -4945,11 +4961,14 @@ function showCSVUpgradeResults() {
   document.getElementById("csvUpgradeLoading").style.display = "none";
   document.getElementById("upgradeViews").style.display = "block";
   var panel = document.getElementById("csvUpgradePanel");
-  csvSearchShown = false;        // fresh panel, no results on it yet
-  panel.innerHTML = buildCSVPanel();
-  upgPickRender("search");
+  // Built once, so new data doesn't wipe the search typed or its results.
+  if (!document.getElementById("csvFilterOrigin")) {
+    csvSearchShown = false;        // fresh panel, no results on it yet
+    panel.innerHTML = buildCSVPanel();
+    upgPickRender("search");
+  } else redrawCSVResults();
   setUpgradeView(upgradeView);   // a reload shouldn't bounce you back to Search
-  if (pendingRecallId) { var rid = pendingRecallId; pendingRecallId = null; recallSearch(rid); }
+  recallPending();
   renderAlertsCard();
   // Results shown after Search button tapped
 
@@ -4994,7 +5013,7 @@ async function reloadUpgradeDataInPlace() {
     await loadUpgradeFile();
     showUpgradeDataDate();
     await fetchUpgradeExtraCSVs();   // also redraws the Admin summary, Hub and Odds
-    if (csvSearchShown && document.getElementById("csvResultsList")) renderCSVResults();
+    redrawCSVResults();
     rerunHubScanIfShown();
   } catch(e) {
     console.error("Upgrade reload failed:", e);
@@ -6263,6 +6282,7 @@ function rmHighlightDest(key) {
 // Hand a pair to the Search tab, ready to run (a search spends quota, so it
 // isn't started for you).
 function rmSearchAwards(from, to) {
+  awardResultsOn = false;   // the last search's results aren't for this route
   setSearchTab("flights"); setMode("region");
   var o = document.getElementById("originAirport"), d = document.getElementById("destAirport");
   if (o) { o.value = from; pickAirport("origin"); }
@@ -7635,7 +7655,7 @@ function ssRun(id) {
     setUpgradeView(view); recallSearch(id); window.scrollTo(0, 0);
     return;
   }
-  pendingRecallId = id;        // filled in once the fresh panel is up, as from Home
+  pendingRecallId = id;        // filled in once the panel is up, as from Home
   upgradeView = view;
   setMode("upgrades");
 }
@@ -9411,6 +9431,10 @@ function buildCSVPanel() {
 }
 
 var pendingRecallId = null;   // a saved search opened from Home, filled in once the panel is built
+function recallPending() {
+  var id = pendingRecallId; pendingRecallId = null;
+  if (id) recallSearch(id);
+}
 var csvSearchShown = false;   // set once results are on screen, so a swap can refresh them
 
 // One way, or round trip: the return leg is the same search with origin and
@@ -9719,8 +9743,15 @@ function csvCardClasses() {
 
 function seatTone(n) { return !n ? "none" : n >= 6 ? "hi" : n >= 3 ? "mid" : "lo"; }
 
+var csvDrawnFor = "";   // the form as it was when the results were drawn
+// The results again, from newly loaded data. Left alone while the form is being
+// changed, since they'd be for a search nobody has run yet.
+function redrawCSVResults() {
+  if (csvSearchShown && document.getElementById("csvResultsList") && csvDrawnFor === JSON.stringify(captureSearch("csv"))) renderCSVResults();
+}
 function renderCSVResults() {
   csvSearchShown = true;
+  csvDrawnFor = JSON.stringify(captureSearch("csv"));
   if (csvTrip === "rt") return renderCSVRoundTrip();
   var result  = filterCSVRows();
   var flights = sortCSVFlights(groupCSVFlights(result.rows));
@@ -11219,13 +11250,19 @@ function formatDate(str){
 }
 function formatPoints(val){var n=parseInt(val,10);return isNaN(n)?val:n.toLocaleString()+" pts"}
 
+// The award results belong to the Search tab: hidden on the others, and back on
+// return, even when the search finished meanwhile. Off until a search is run.
+var awardResultsOn=false;
+function showAwardResults(){
+  document.getElementById("resultsArea").style.display=awardResultsOn&&currentMode==="region"?"block":"none";
+}
 function setLoading(on,btnId,offLabel){
   var btn=document.getElementById(btnId);
   var cancelBtn=document.getElementById("cancelSearchBtn");
   if(on){
     searchCancelled=false;
     btn.disabled=true;btn.textContent="Searching…";
-    document.getElementById("resultsArea").style.display="block";
+    awardResultsOn=true;showAwardResults();
     document.getElementById("resultsList").innerHTML='<div class="loading"><div class="spinner"></div>Fetching availability…</div>';
     document.getElementById("resultsCount").textContent="…";
     if(cancelBtn)cancelBtn.style.display="inline-block";
@@ -11234,7 +11271,7 @@ function setLoading(on,btnId,offLabel){
     if(cancelBtn)cancelBtn.style.display="none";window._searchAbort=null;
   }
 }
-function showError(msg){document.getElementById("resultsList").innerHTML='<div class="empty-state"><div class="empty-icon">⚠️</div>'+msg+'</div>';document.getElementById("resultsArea").style.display="block"}
+function showError(msg){document.getElementById("resultsList").innerHTML='<div class="empty-state"><div class="empty-icon">⚠️</div>'+msg+'</div>';showAwardResults()}
 
 ["origin","destination","filterAirport","filterAirline","upgradeFilterAirport"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("input",function(){this.value=this.value.toUpperCase()})});
 
@@ -12044,6 +12081,7 @@ function recallRecent(i){
   // Searches from before the card picker always named their programs.
   searchBy=r.by||"programs"; selectedCards=new Set(r.cards||[]);
   renderProgramChips(); renderSearchBy(); updateRouteSummary();
+  awardResultsOn=false;   // the last search's results aren't for this one
   setSearchTab("flights"); setMode("region");
 }
 function deleteRecent(i){
@@ -12099,8 +12137,7 @@ function homeWhen(ms){
 }
 function openSavedFromHome(id){
   var r=savedSearches.concat(sharedSearches).filter(function(x){ return x.id===id; })[0]; if(!r) return;
-  // Opening the tab re-downloads the export and rebuilds the Search panel, which
-  // would wipe fields filled in now: recall once the fresh panel is up.
+  // The Search panel may not be built yet: recall once it is.
   pendingRecallId=id;
   upgradeView=r.view==="hub"||r.view==="odds"?r.view:"search";
   setMode("upgrades");
