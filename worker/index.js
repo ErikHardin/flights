@@ -1687,10 +1687,19 @@ function milesTrips(text) {
     var ok = /^\d{1,4}$/.test(num) && /^[A-Z]{3}$/.test(from) && /^[A-Z]{3}$/.test(to) && from !== to && day;
     return { code: String(p[1] || "").toUpperCase(), who: p[6] || "",
              first: ok ? { fn: "UA" + (+num), from: from, to: to, date: day, op: true, award: false, basic: false } : null,
-             mail: end >= 0 && /\S/.test(t.slice(end)),
+             mail: end < 0 ? "" : t.slice(end).trim(),
              // A forwarded receipt can gain hidden characters, asterisks and odd spacing.
              receipts: (end < 0 ? "" : t.slice(end)).replace(/[\u00ad\u200b-\u200f\u2060\ufeff*]/g, "").replace(/\s+/g, " ").split(/(?=Thank you for choosing United)/i).map(milesReceipt) };
   });
+}
+
+// What arrived for a trip that can't be read, to show in the message: how much
+// text, and which parts of a receipt are in it. None of the text itself.
+function milesShape(t) {
+  var has = function(re) { return (t.mail.match(re) || []).length; };
+  return t.mail.length + " characters, " + (t.mail.toUpperCase().indexOf(t.code) >= 0 ? "code" : "no code") + ", " +
+    has(/Flight\s*\d+\s*of\s*\d+/gi) + " flights, " + has(/[A-Z][A-Z' -]*\/[A-Z' -]+\s*eTicket/g) + " travelers" +
+    (has(/<\/?(td|div|table|br)\b/gi) ? ", HTML" : "") + (has(/Begin forwarded message/i) ? ", forwarded" : "");
 }
 
 // The same flight: the United app's day can read one off, as the phone changes time zone.
@@ -1710,7 +1719,7 @@ function milesApply(kept, trips, first, today) {
     if (!/^[A-Z0-9]{6}$/.test(t.code)) { r.unread++; return; }
     tags[t.tag] = true;                                  // still listed, so not cancelled
     if (!mine && (mail.length || (t.first && !isMe(t.who)))) { r.skipped++; return; }
-    if (!mine && !t.first) { (t.mail ? r.garbled : r.none).push(t.code); return; }
+    if (!mine && !t.first) { if (t.mail) r.garbled.push(t.code + ": " + milesShape(t)); else r.none.push(t.code); return; }
     r.trips++;
     if (!mine) r.bare++;
     var now = mine ? mine.flights : [t.first];
@@ -1761,7 +1770,7 @@ async function milesFlights(request) {
     (r.skipped ? " Other travelers' trips skipped: " + r.skipped + "." : "") +
     (r.bare ? " No receipt found, first flight only: " + r.bare + "." : "") +
     (r.none.length ? " No receipt found, nothing added: " + r.none.length + " (" + r.none.join(", ") + ")." : "") +   // the codes are shown, not kept
-    (r.garbled.length ? " Receipt found but couldn't be read, nothing added: " + r.garbled.length + " (" + r.garbled.join(", ") + ")." : "") +
+    (r.garbled.length ? " Receipt found but couldn't be read, nothing added: " + r.garbled.length + " (" + r.garbled.join("; ") + ")." : "") +
     (r.unread ? " Couldn't be read: " + r.unread + "." : "") };
 }
 
