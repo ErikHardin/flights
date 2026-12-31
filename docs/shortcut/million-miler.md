@@ -9,7 +9,8 @@ next time it's opened.
   flights. A trip United no longer lists comes out, unless it has begun.
 - Only trips with a traveler whose first name starts with the account's first
   name are kept.
-- Award and Basic Economy come from the receipt's fare class. Award flights are left out.
+- Award and Basic Economy come from the receipt's fare class. Award
+  flights and flights on partner airlines are left out.
 - A trip with no receipt in Mail adds nothing. To get at least its first flight, add
   the rest of the United app's details to the first line of step 4:
   `trip|Record Locator|Flight Number|Origin Code|Destination Code|Departure Time|First Name`.

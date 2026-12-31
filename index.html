@@ -1314,7 +1314,7 @@
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Million Miler</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Track lifetime flight miles toward million-miler status on United, Delta or American (tap Change to switch; each program keeps its own log). Start with the lifetime miles your airline&rsquo;s app shows and the date you read it, then log flights flown after that: tap + Add flight and enter the flight number and date (the distance is worked out for you), or tap &#128247; From photo and pick screenshots of bookings, trip lists or boarding passes &mdash; the flights are read for you and you confirm them before anything is added. On an iPhone, Automatic flights gives you the key for a Shortcut that takes your trips from the United app, finds their eTicket receipts in Mail and adds the flights by itself, leaving out award tickets; any it isn&rsquo;t sure of say Check this and don&rsquo;t count until you tap Count it. Mark partner, award or Basic Economy flights; ones your program doesn&rsquo;t count stay in the log, crossed out. You see your progress to the next level, with booked future flights shown separately, every lifetime level and how far each is, your yearly averages and pace, and, if you pick how many years you want to reach the next level in, the miles a year that takes. It syncs to your account.
+      Track lifetime flight miles toward million-miler status on United, Delta or American (tap Change to switch; each program keeps its own log). Start with the lifetime miles your airline&rsquo;s app shows and the date you read it, then log flights flown after that: tap + Add flight and enter the flight number and date (the distance is worked out for you), or tap &#128247; From photo and pick screenshots of bookings, trip lists or boarding passes &mdash; the flights are read for you and you confirm them before anything is added. On an iPhone, Automatic flights gives you the key for a Shortcut that takes your trips from the United app, finds their eTicket receipts in Mail and adds the flights by itself, leaving out award tickets and partner flights; any it isn&rsquo;t sure of say Check this and don&rsquo;t count until you tap Count it. Mark partner, award or Basic Economy flights; ones your program doesn&rsquo;t count stay in the log, crossed out. You see your progress to the next level, with booked future flights shown separately, every lifetime level and how far each is, your yearly averages and pace, and, if you pick how many years you want to reach the next level in, the miles a year that takes. It syncs to your account.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Tips</div>
     <ul style="font-size:13px;color:var(--grey-text);line-height:1.8;margin-bottom:20px;padding-left:18px;">
@@ -12574,9 +12574,10 @@ function mmSave() {
 // United log. One still to come is always there while United lists it, so one
 // removed here returns on the next visit. One already flown is added once (its id
 // goes in autoSeen), so a flight not taken can be removed for good. One the Worker
-// marks gone (changed or cancelled) comes out if it hasn't flown yet. Award
-// flights are left out. A flight added by hand is taken over, so it follows the
+// marks gone (changed or cancelled) comes out if it hasn't flown yet. Award and
+// partner flights, which don't count, are left out. A flight added by hand is taken over, so it follows the
 // trip like the rest.
+function mmAutoOut(a) { return !!a.award || !a.op; }
 function mmAutoLogged(cur, a) { return cur.flights.filter(function(f){ return f.id === "a-" + a.id; })[0]; }
 function mmAutoByHand(cur, a) {
   return cur.flights.filter(function(f) {
@@ -12586,7 +12587,7 @@ function mmAutoByHand(cur, a) {
 function mmAutoDue(cur, a, today) {
   var logged = mmAutoLogged(cur, a), hand = !logged && !a.gone && mmAutoByHand(cur, a);
   if (a.gone) return !!logged && a.date >= today;
-  if (a.award) return !!logged || !!hand && !hand.award;
+  if (mmAutoOut(a)) return !!logged || !!hand && !mmAutoOut(hand);
   return !logged && (!!hand || a.date >= today || (cur.autoSeen || []).indexOf(a.id) < 0);
 }
 function mmMergeAuto(forUser) {
@@ -12602,9 +12603,9 @@ function mmMergeAuto(forUser) {
     list.forEach(function(a) {
       if (!mmAutoDue(cur, a, today)) return;
       var hand = !a.gone && mmAutoByHand(cur, a), mi = mmMiles(a.from, a.to);
-      if (a.gone || a.award) {
+      if (a.gone || mmAutoOut(a)) {
         cur.flights = cur.flights.filter(function(f){ return f.id !== "a-" + a.id; });
-        if (hand) hand.award = true;                       // the receipt says so: it stays, uncounted
+        if (hand) { hand.award = !!a.award; hand.op = !!a.op; }   // the receipt says so: it stays, uncounted
         changed = true;
         return;
       }
@@ -12623,7 +12624,7 @@ function mmMergeAuto(forUser) {
       cur.flights.push(f);
     });
     if (!changed) return;
-    mmCheckGaps(cur, today, list.filter(function(a){ return a.award && !a.gone; }));
+    mmCheckGaps(cur, today, list.filter(function(a){ return mmAutoOut(a) && !a.gone; }));
     var still = {}; list.forEach(function(a){ still[a.id] = 1; });
     cur.autoSeen = cur.autoSeen.filter(function(id){ return still[id]; });
     mmSave();
@@ -12634,9 +12635,9 @@ function mmMergeAuto(forUser) {
 
 // An added flight that ends somewhere the next one, within two weeks, doesn't
 // leave from may have been changed since its receipt, so it asks. The check goes
-// when the gap does. Award flights aren't in the log but do fill a gap.
-function mmCheckGaps(cur, today, awards) {
-  var all = cur.flights.concat(awards);
+// when the gap does. Flights left out of the log do fill a gap.
+function mmCheckGaps(cur, today, leftOut) {
+  var all = cur.flights.concat(leftOut);
   cur.flights.forEach(function(f) {
     if (!f.auto || f.sure || f.date < today || (f.check && f.check !== "gap")) return;
     delete f.check;
