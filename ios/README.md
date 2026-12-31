@@ -11,7 +11,7 @@ under `ios/` need one.
   in Safari. The site and seats.aero sign-in stay in the app.
 - **Sign in with Google** opens in the system sign-in sheet, because Google
   refuses to run in an app's own web view. Builds without this can't sign in and ask for an update.
-- The page's CSV exports open a share sheet.
+- The page's CSV exports and Million Miler videos open a share sheet.
 - **Admin → Upgrade data → In the app**: a **Refresh now** button and status
   line. After the first successful refresh, the app refreshes by itself when
   it's opened and the data is over two hours old, and tries in the background
@@ -69,4 +69,4 @@ targets, so Xcode registers the new ID before Xcode Cloud builds it.
 | `AFSSWidget/UpdatesWidget.swift` | The widget: timeline, page buttons and layout |
 | `AFSSWidget/UpdatesStore.swift` | Fetches the widget's list and keeps the last one |
 | `Shared/WidgetKey.swift` | The widget's sign-in key, in a keychain group both targets read |
-| `AFSS-Info.plist` | Background refresh permission and the export-compliance answer |
+| `AFSS-Info.plist` | Background refresh and save-to-Photos permissions, and the export-compliance answer |

@@ -790,9 +790,12 @@
     .mm-flags{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px}
     .mm-mini{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--grey-text)}.mm-mini input{width:16px;height:16px;accent-color:var(--blue-primary)}
     .mm-yrs{display:flex;align-items:flex-end;gap:7px;height:92px;margin:10px 2px 4px}
-    .mm-yrs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
+    .mm-yrs button{border:none;background:none;padding:0;font-family:inherit;cursor:pointer;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
     .mm-yrs i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--blue-primary)}
     .mm-yrs i.cur{background:repeating-linear-gradient(45deg,var(--blue-primary) 0 4px,var(--blue-dark) 4px 8px)}
+    .mm-yrs button:disabled{cursor:default}
+    .mm-yrpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .mm-yrcv{display:block;width:min(100%,max(200px,calc((100vh - 330px - var(--safe-bottom)) * .5625)));max-width:400px;height:auto;aspect-ratio:9/16;margin:0 auto;border-radius:12px;background:#0a1a2e}
     .mm-yrs b{font-family:'DM Mono',monospace;font-size:9.5px;color:var(--grey-text);font-weight:500}.mm-yrs span{font-size:9.5px;color:var(--grey-light)}
     .mm-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
     .mm-stat{background:var(--surface2);border-radius:10px;padding:8px}
@@ -1314,7 +1317,7 @@
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Million Miler</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Track lifetime flight miles toward million-miler status on United, Delta or American (tap Change to switch; each program keeps its own log). Start with the lifetime miles your airline&rsquo;s app shows and the date you read it, then log flights flown after that: tap + Add flight and enter the flight number and date (the distance is worked out for you), or tap &#128247; From photo and pick screenshots of bookings, trip lists or boarding passes &mdash; the flights are read for you and you confirm them before anything is added. On an iPhone, Automatic flights gives you the key for a Shortcut that takes your trips from the United app, finds their eTicket receipts in Mail and adds the flights by itself, leaving out award tickets and partner flights; any it isn&rsquo;t sure of say Check this and don&rsquo;t count until you tap Count it. Mark partner, award or Basic Economy flights; ones your program doesn&rsquo;t count stay in the log, crossed out. You see your progress to the next level, with booked future flights shown separately, every lifetime level and how far each is, your yearly averages and pace, and, if you pick how many years you want to reach the next level in, the miles a year that takes. It syncs to your account.
+      Track lifetime flight miles toward million-miler status on United, Delta or American (tap Change to switch; each program keeps its own log). Start with the lifetime miles your airline&rsquo;s app shows and the date you read it, then log flights flown after that: tap + Add flight and enter the flight number and date (the distance is worked out for you), or tap &#128247; From photo and pick screenshots of bookings, trip lists or boarding passes &mdash; the flights are read for you and you confirm them before anything is added. On an iPhone, Automatic flights gives you the key for a Shortcut that takes your trips from the United app, finds their eTicket receipts in Mail and adds the flights by itself, leaving out award tickets and partner flights; any it isn&rsquo;t sure of say Check this and don&rsquo;t count until you tap Count it. Mark partner, award or Basic Economy flights; ones your program doesn&rsquo;t count stay in the log, crossed out. You see your progress to the next level, with booked future flights shown separately, every lifetime level and how far each is, your yearly averages and pace, and, if you pick how many years you want to reach the next level in, the miles a year that takes. Tap a year in Your flying to watch every flight you flew that year on a globe, then tap Make video to save or share it. It syncs to your account.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Tips</div>
     <ul style="font-size:13px;color:var(--grey-text);line-height:1.8;margin-bottom:20px;padding-left:18px;">
@@ -12572,7 +12575,7 @@ function mmFrom(s) {
 function mmHydrate() {
   var scope = savedScope();
   if (scope === mmScope) return;
-  mmScope = scope; mmLoadedFor = ""; mmAdd = null; mmPicking = false; mmPhoto = null; mmShowFlown = false; mmAuto = null; mmAutoPage = null;
+  mmScope = scope; mmLoadedFor = ""; mmAdd = null; mmPicking = false; mmPhoto = null; mmShowFlown = false; mmAuto = null; mmAutoPage = null; mmYear = null;
   mmData = { program:"", data:{} };
   if (!scope) return;
   try { var s = mmFrom(JSON.parse(localStorage.getItem(mmKey(scope)) || "null")); if (s) mmData = s; } catch(e) {}
@@ -12817,6 +12820,7 @@ function renderMillionMiler() {
   var el = document.getElementById("mode-miles"); if (!el) return;
   if (!mmScope) { el.innerHTML = '<div class="card"><div class="mm-empty">Sign in to track your Million Miler progress.</div></div>'; return; }
   if (!mmProg() || mmPicking) { el.innerHTML = mmPickerHtml(); return; }
+  if (mmYear) { if (!document.getElementById("mmYrCv")) { el.innerHTML = mmYearHtml(); mmYearUpdate(); mmYearFrame(); } return; }   // a refresh doesn't restart it
   if (mmAdd) { el.innerHTML = mmAddHtml(); mmAddLookup(); return; }
   if (mmPhoto) { el.innerHTML = mmPhotoHtml(); return; }
   if (mmAutoPage) { el.innerHTML = mmAutoHtml(); return; }
@@ -12827,6 +12831,7 @@ function renderMillionMiler() {
     (mmData.program === "UA" ? ' · <button class="mm-link" onclick="mmAutoOpen()">Automatic flights</button>' : '') + '</div>';
   if (!cur.base) html += mmBaseHtml(true);
   else { var st = mmStats(); html += mmProgressHtml(t) + mmLadderHtml(t.lifetime) + mmAvgHtml(t, st) + mmGoalHtml(t, st); }
+  html += mmYearsHtml(cur.base ? mmChartYears(st) : []);
   html += mmLogHtml(t);
   el.innerHTML = html;
 }
@@ -12969,16 +12974,21 @@ function mmNextLevel(L) {
 }
 function mmYearLabel(iso) { return iso.slice(0, 4); }
 
+// The years with a bar: the last six, from the first counted flight.
+function mmChartYears(st) {
+  var thisYear = +todayISO().slice(0, 4), years = [];
+  if (st.n) for (var y = Math.max(+st.first.slice(0, 4), thisYear - 5); y <= thisYear; y++) years.push(y);
+  return years;
+}
 function mmAvgHtml(t, st) {
   if (!st.n) return '';
-  var thisYear = +todayISO().slice(0, 4), years = [];
-  for (var y = Math.max(+st.first.slice(0, 4), thisYear - 5); y <= thisYear; y++) years.push(y);
+  var thisYear = +todayISO().slice(0, 4), years = mmChartYears(st), flown = mmFlownYears();
   var max = Math.max.apply(null, years.map(function(y){ return st.years[y] || 0; })) || 1;
   var k = function(n){ return n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n); };
   var bars = '<div class="mm-yrs">' + years.map(function(y) {
     var v = st.years[y] || 0;
-    return '<div><b>' + k(v) + '</b><i class="' + (y === thisYear ? 'cur' : '') + '" style="height:' + Math.max(2, v / max * 100).toFixed(0) + '%"></i><span>' + y + '</span></div>';
-  }).join("") + '</div>';
+    return '<button' + (flown.indexOf(String(y)) < 0 ? ' disabled' : ' aria-label="Watch ' + y + ' in flights" onclick="mmYearOpen(\'' + y + '\')"') + '><b>' + k(v) + '</b><i class="' + (y === thisYear ? 'cur' : '') + '" style="height:' + Math.max(2, v / max * 100).toFixed(0) + '%"></i><span>' + y + '</span></button>';
+  }).join("") + '</div><div class="mm-sm">Tap a year to watch its flights.</div>';
   var stat = function(v, label){ return '<div class="mm-stat"><div class="v">' + v + '</div><div class="k">' + label + '</div></div>'; };
   var html = '<div class="card"><div class="mm-lbl">Your flying</div>' + bars + '<div class="mm-stats">' +
     stat(mmNum(st.y1), 'miles, last 12 months') +
@@ -13137,6 +13147,341 @@ function mmDelete(id) {
   cur.flights = cur.flights.filter(function(x){ return x.id !== id; });
   mmSave();
   renderMillionMiler();
+}
+
+// ── A year in flights ──
+// Plays every flight flown in a year, in order, on a turning globe, and turns
+// it into a video to save or share. All of the year's logged flights are shown,
+// counted toward the program or not, so its miles can be higher than the year's
+// bar. The globe is drawn on a canvas with d3-geo; the video is made on the
+// device, frame by frame, and is not uploaded.
+var MM_YR_LIBS = ["https://unpkg.com/d3-array@3.2.4/dist/d3-array.min.js", "https://unpkg.com/d3-geo@3.1.1/dist/d3-geo.min.js",
+                  "https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js"];
+var MM_YR_LAND = "https://unpkg.com/world-atlas@2.0.2/land-110m.json";
+var MM_YR_MUXER = "https://unpkg.com/mp4-muxer@5.2.2/build/mp4-muxer.js";
+var MM_YR_COLORS = ["#6aaee8", "#f0b04f", "#6fd6a4", "#f2857b", "#c39bf0", "#f5e07a"];
+var MM_YR_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+var MM_YR_W = 360, MM_YR_H = 640;          // the drawing's own units; the video is three times this
+var mmYear = null;                         // the page while open: { year, film, t, playing, last, making, file, msg }
+var mmYearLand = null;
+
+function mmLoadScript(src) {
+  var c = mmLoadScript.c = mmLoadScript.c || {};
+  return c[src] = c[src] || new Promise(function(resolve, reject) {
+    var js = document.createElement("script");
+    js.src = src; js.onload = resolve;
+    js.onerror = function(){ delete c[src]; js.remove(); reject(new Error("Couldn't load the globe. Check your connection and try again.")); };
+    document.head.appendChild(js);
+  });
+}
+function mmYearAssets() {
+  return MM_YR_LIBS.reduce(function(p, src){ return p.then(function(){ return mmLoadScript(src); }); }, Promise.resolve()).then(function() {
+    return Promise.all([
+      mmYearLand || fetch(MM_YR_LAND).then(function(r){ if (!r.ok) throw new Error("Couldn't load the globe. Try again."); return r.json(); })
+        .then(function(d){ mmYearLand = topojson.feature(d, d.objects.land); }),
+      loadRouteMapData(),
+      document.fonts ? Promise.all(["400", "600", "700"].map(function(w){ return document.fonts.load(w + " 16px 'DM Sans'"); })).catch(function(){}) : null
+    ]);
+  });
+}
+
+// The years with flown flights, newest first.
+function mmFlownYears() {
+  var today = todayISO(), seen = {};
+  mmCur().flights.forEach(function(f){ if (mmFlown(f, today)) seen[f.date.slice(0, 4)] = 1; });
+  return Object.keys(seen).sort().reverse();
+}
+// A button for every year that has no bar to tap in the chart above.
+function mmYearsHtml(charted) {
+  var years = mmFlownYears().filter(function(y){ return charted.indexOf(+y) < 0; });
+  if (!years.length) return '';
+  return '<div class="card"><div class="mm-lbl">' + (charted.length ? 'Earlier years in flights' : 'Your years in flights') + '</div><div class="mm-yrpick">' +
+    years.map(function(y){ return '<button class="mm-btn ghost" onclick="mmYearOpen(\'' + y + '\')">▶ ' + y + '</button>'; }).join("") + '</div></div>';
+}
+
+// A year's flown flights in the order they were flown. The log has no times, so
+// flights on one day are put in the order that joins up.
+function mmYearFlights(year) {
+  var today = todayISO(), days = {}, out = [], at = "";
+  mmCur().flights.forEach(function(f){ if (f.date.slice(0, 4) === year && mmFlown(f, today)) (days[f.date] = days[f.date] || []).push(f); });
+  Object.keys(days).sort().forEach(function(d) {
+    var left = days[d];
+    while (left.length) {
+      var next = left.filter(function(f){ return f.from === at; })[0] ||
+                 left.filter(function(f){ return !left.some(function(x){ return x !== f && x.to === f.from; }); })[0] || left[0];
+      left.splice(left.indexOf(next), 1);
+      out.push(next); at = next.to;
+    }
+  });
+  return out;
+}
+
+// Everything the drawing needs: each flight's timing and path, the totals, and
+// the camera's track, smoothed so that short hops in a busy year don't jerk it.
+function mmYearFilm(year) {
+  var ap = routeMapData.airports, all = mmYearFlights(year), legs = [], visits = {}, countries = {}, routes = {};
+  var pt = function(c){ return [ap[c][1], ap[c][0]]; };
+  all.forEach(function(f) {
+    if (!ap[f.from] || !ap[f.to]) return;
+    var key = [f.from, f.to].sort().join("-"), ang = d3.geoDistance(pt(f.from), pt(f.to));
+    if (!routes[key]) routes[key] = { color:MM_YR_COLORS[Object.keys(routes).length % MM_YR_COLORS.length] };
+    [f.from, f.to].forEach(function(c){ visits[c] = (visits[c] || 0) + 1; if (ap[c][3]) countries[ap[c][3]] = 1; });
+    legs.push({ a:f.from, b:f.to, key:key, month:+f.date.slice(5, 7) - 1, mi:f.mi || mmMiles(f.from, f.to) || 0, ang:ang,
+                path:d3.geoInterpolate(pt(f.from), pt(f.to)), color:routes[key].color });
+  });
+  if (!legs.length) return null;
+  var film = { year:year, legs:legs, missing:all.length - legs.length, visits:visits, countries:Object.keys(countries).length, mi:0, longest:legs[0], pt:{} };
+  Object.keys(visits).forEach(function(c){ film.pt[c] = pt(c); });
+  // 20 seconds of flying at most, up to 45 for a year with a lot of flights.
+  var raw = legs.map(function(l){ return 0.7 + l.ang * 0.9; }), sum = raw.reduce(function(a, b){ return a + b; }, 0);
+  var k = Math.min(1, Math.max(20, Math.min(45, legs.length * 0.35)) / sum), t = 0.6;
+  legs.forEach(function(l, i) {
+    l.t0 = t; l.d = raw[i] * k; t += l.d;
+    l.before = film.mi; film.mi += l.mi;
+    if (l.mi > film.longest.mi) film.longest = l;
+  });
+  film.fly = t; film.end = t + 4;
+
+  var vec = function(p){ var x = p[0] * Math.PI / 180, y = p[1] * Math.PI / 180; return [Math.cos(y) * Math.cos(x), Math.cos(y) * Math.sin(x), Math.sin(y)]; };
+  var mid = [0, 0, 0];
+  Object.keys(visits).forEach(function(c){ vec(film.pt[c]).forEach(function(v, i){ mid[i] += v; }); });
+  var n = Math.ceil(film.end * 30) + 1, track = [], li = 0;
+  for (var i = 0; i < n; i++) {
+    var s = i / 30;
+    while (li < legs.length - 1 && s >= legs[li].t0 + legs[li].d) li++;
+    var l = legs[li];
+    track.push(s > film.fly && Math.hypot(mid[0], mid[1], mid[2]) > 0.5
+      ? vec([Math.atan2(mid[1], mid[0]) * 180 / Math.PI, Math.atan2(mid[2], Math.hypot(mid[0], mid[1])) * 180 / Math.PI]).concat(145)
+      : vec(l.path(mmEase((s - l.t0) / l.d))).concat(s > film.fly ? 145 : 152 + (1 - Math.min(l.ang, 1.2) / 1.2) * 150));
+  }
+  // Two passes of a moving average.
+  for (var pass = 0; pass < 2; pass++) {
+    var half = 13, sumv = [0, 0, 0, 0], smooth = [], lo = 0, hi = -1;
+    for (i = 0; i < n; i++) {
+      while (hi < Math.min(n - 1, i + half)) { hi++; for (var j = 0; j < 4; j++) sumv[j] += track[hi][j]; }
+      while (lo < i - half) { for (j = 0; j < 4; j++) sumv[j] -= track[lo][j]; lo++; }
+      smooth.push(sumv.map(function(v){ return v / (hi - lo + 1); }));
+    }
+    track = smooth;
+  }
+  film.track = track;
+  return film;
+}
+function mmEase(x) { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 2 * x * x : 1 - 2 * (1 - x) * (1 - x); }
+
+// Draws the film at t seconds; k is pixels per unit.
+function mmYearDraw(g, k, film, t) {
+  var W = MM_YR_W, H = MM_YR_H, CX = W / 2, CY = 318, legs = film.legs, i = 0;
+  while (i < legs.length - 1 && t >= legs[i].t0 + legs[i].d) i++;
+  var l = legs[i], p = mmEase((t - l.t0) / l.d), out = mmEase((t - film.fly) / 1.4), done = t >= film.fly;
+  var ci = Math.min(film.track.length - 1, Math.max(0, t * 30)), c0 = film.track[Math.floor(ci)], c1 = film.track[Math.min(film.track.length - 1, Math.floor(ci) + 1)];
+  var cam = c0.map(function(v, j){ return v + (c1[j] - v) * (ci % 1); }), R = cam[3];
+  var lon = Math.atan2(cam[1], cam[0]) * 180 / Math.PI, lat = Math.atan2(cam[2], Math.hypot(cam[0], cam[1])) * 180 / Math.PI;
+  var globe = d3.geoOrthographic().translate([CX, CY]).scale(R).rotate([-lon - Math.max(0, t - film.fly) * 5, -lat * 0.75]).clipAngle(90).precision(0.4);
+  var flat = d3.geoOrthographic().translate([CX, CY]).scale(R).rotate(globe.rotate()).clipAngle(null);
+  var center = [-globe.rotate()[0], -globe.rotate()[1]], path = d3.geoPath(globe, g);
+  // Where a point at height h (in globe radii) is drawn, or null behind the globe.
+  var lift = function(ll, h) {
+    var a = d3.geoDistance(ll, center);
+    if (a > Math.PI / 2 && (1 + h) * Math.sin(a) < 1) return null;
+    var o = flat(ll); return [CX + (o[0] - CX) * (1 + h), CY + (o[1] - CY) * (1 + h)];
+  };
+  var high = function(l, f){ return Math.sin(Math.PI * f) * Math.min(0.22, l.ang * 0.13); };
+
+  g.setTransform(k, 0, 0, k, 0, 0);
+  var fill = g.createLinearGradient(0, 0, 0, H); fill.addColorStop(0, "#0a1a2e"); fill.addColorStop(1, "#12304d");
+  g.fillStyle = fill; g.fillRect(0, 0, W, H);
+  g.beginPath(); g.arc(CX, CY, R + 7, 0, 7); g.fillStyle = "rgba(106,174,232,.16)"; g.fill();
+  fill = g.createRadialGradient(CX - R * 0.4, CY - R * 0.5, R * 0.1, CX, CY, R); fill.addColorStop(0, "#1f6399"); fill.addColorStop(1, "#0d3557");
+  g.beginPath(); path({ type:"Sphere" }); g.fillStyle = fill; g.fill();
+  g.beginPath(); path(mmYearDraw.grid = mmYearDraw.grid || d3.geoGraticule10()); g.strokeStyle = "rgba(255,255,255,.07)"; g.lineWidth = 0.6; g.stroke();
+  g.beginPath(); path(mmYearLand); g.fillStyle = "#7fa58a"; g.fill();
+
+  // Each route flown so far once, then the flight in the air.
+  var line = function(l, upTo) {
+    var n = Math.max(2, Math.ceil(l.ang * 40 * upTo)), pen = false;
+    g.beginPath();
+    for (var s = 0; s <= n; s++) {
+      var o = lift(l.path(s / n * upTo), high(l, s / n * upTo));
+      if (!o) { pen = false; continue; }
+      if (pen) g.lineTo(o[0], o[1]); else g.moveTo(o[0], o[1]);
+      pen = true;
+    }
+    g.strokeStyle = l.color; g.stroke();
+  };
+  g.lineCap = "round"; g.lineWidth = 2; g.globalAlpha = 0.65 + 0.35 * out;
+  var drawn = {}, seen = {};
+  for (var j = 0; j < i; j++) {
+    seen[legs[j].a] = seen[legs[j].b] = 1;
+    if (!drawn[legs[j].key]) { drawn[legs[j].key] = 1; line(legs[j], 1); }
+  }
+  seen[l.a] = 1; if (p >= 1) seen[l.b] = 1;
+  g.globalAlpha = 1; g.lineWidth = done ? 2 : 3; if (p > 0) line(l, p);
+
+  // Airports, the most visited first; a code that would cover another is left out.
+  g.font = "600 12px 'DM Sans',sans-serif"; g.textAlign = "left";
+  var boxes = [], spots = Object.keys(seen).sort(function(a, b){ return film.visits[b] - film.visits[a]; })
+    .map(function(c){ return { c:c, o:lift(film.pt[c], 0) }; }).filter(function(s){ return s.o; });
+  spots.forEach(function(s){ g.beginPath(); g.arc(s.o[0], s.o[1], spots.length > 25 ? 2.5 : 3.5, 0, 7); g.fillStyle = "#fff"; g.fill(); });
+  spots.forEach(function(s) {
+    if (!done && s.c !== l.a && s.c !== l.b) return;
+    var x = s.o[0] + 7, y = s.o[1] + 4;
+    if (boxes.some(function(b){ return Math.abs(b[0] - x) < 32 && Math.abs(b[1] - y) < 13; })) return;
+    boxes.push([x, y]);
+    g.lineWidth = 3; g.strokeStyle = "rgba(7,19,33,.75)"; g.strokeText(s.c, x, y); g.fillStyle = "#fff"; g.fillText(s.c, x, y);
+  });
+
+  // The plane, pointing the way it's going.
+  if (p > 0 && p < 1) {
+    var f0 = Math.min(p, 0.98), o0 = lift(l.path(f0), high(l, f0)), o1 = lift(l.path(f0 + 0.02), high(l, f0 + 0.02)), here = lift(l.path(p), high(l, p));
+    if (o0 && o1 && here) {
+      g.save(); g.translate(here[0], here[1]); g.rotate(Math.atan2(o1[1] - o0[1], o1[0] - o0[0])); g.fillStyle = "#fff"; g.beginPath();
+      [[11,0],[3,2],[-2,10],[-5,10],[-2,2],[-7,2],[-10,5],[-12,5],[-10,0],[-12,-5],[-10,-5],[-7,-2],[-2,-2],[-5,-10],[-2,-10],[3,-2]].forEach(function(q){ g.lineTo(q[0], q[1]); });
+      g.fill(); g.restore();
+    }
+  }
+
+  // Words, on a darker top and bottom.
+  [[0, 130, "rgba(8,24,42,.85)", "rgba(8,24,42,0)"], [440, H, "rgba(8,24,42,0)", "rgba(8,24,42,.9)"]].forEach(function(b) {
+    var v = g.createLinearGradient(0, b[0], 0, b[0] ? 545 : b[1]); v.addColorStop(0, b[2]); v.addColorStop(1, b[3]);
+    g.fillStyle = v; g.fillRect(0, b[0], W, b[1] - b[0]);
+  });
+  var say = function(s, x, y, font, color, align){ g.font = font + " 'DM Sans',sans-serif"; g.fillStyle = color || "#fff"; g.textAlign = align || "left"; g.fillText(s, x, y, W - 48); };
+  var soft = "#b9d3ea", many = function(n, one, more){ return mmNum(n) + " " + (n === 1 ? one : more); };
+  say(film.year, 24, 66, "700 44px"); say("in flights", 26, 88, "600 16px", soft);
+  if (!done) {
+    say(MM_YR_MONTHS[l.month], W - 24, 60, "600 16px", soft, "right");
+    say(l.a + " to " + l.b, 24, 548, "700 26px");
+    say(mmCity(l.a) + " to " + mmCity(l.b), 24, 570, "400 14px", soft);
+    say(mmNum(l.before + l.mi * p) + " miles", 24, 606, "600 18px", l.color);
+    say("Flight " + (i + 1) + " of " + legs.length, W - 24, 606, "400 14px", soft, "right");
+  } else {
+    g.globalAlpha = out;
+    say(mmNum(film.mi) + " miles", 24, 522, "700 34px");
+    say(many(legs.length, "flight", "flights") + ", " + many(Object.keys(film.visits).length, "airport", "airports") + ", " + many(film.countries, "country", "countries"), 24, 548, "600 15px", soft);
+    say("Longest: " + film.longest.a + " to " + film.longest.b + ", " + mmNum(film.longest.mi) + " miles", 24, 582, "400 14px");
+    say((film.mi / 24901).toFixed(1) + " times around the Earth", 24, 604, "400 14px");
+    g.globalAlpha = 1;
+  }
+}
+
+// ── The page ──
+function mmYearOpen(year) {
+  var me = mmYear = { year:year, film:null, t:0, playing:false, msg:"Loading…" };
+  renderMillionMiler();
+  window.scrollTo(0, 0);
+  mmYearAssets().then(function() {
+    if (mmYear !== me) return;
+    me.film = mmYearFilm(year);
+    me.msg = !me.film ? "None of this year's airports are on the map." : me.film.missing ? me.film.missing + (me.film.missing === 1 ? " flight is" : " flights are") + " left out: the airport isn't on the map." : "";
+    if (me.film && window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches) me.t = me.film.end;
+    mmYearUpdate(); mmYearFrame();
+    if (me.film && me.t === 0) mmYearPlay();
+  }).catch(function(e){ if (mmYear === me) { me.msg = e.message || "Couldn't load the globe. Try again."; mmYearUpdate(); } });
+}
+function mmYearClose() { mmYear = null; renderMillionMiler(); window.scrollTo(0, 0); }
+function mmYearHtml() {
+  return '<div class="mm-head"><span>' + mmYear.year + ' in flights</span><button class="mm-link" onclick="mmYearClose()">Done</button></div>' +
+    '<div class="card"><canvas id="mmYrCv" class="mm-yrcv" width="1080" height="1920" role="img" aria-label="Your ' + mmYear.year + ' flights on a globe"></canvas>' +
+    '<div class="mm-btns" id="mmYrBtns" style="margin-top:12px"></div><div class="mm-sm" id="mmYrMsg" role="status" style="margin-top:8px"></div></div>';
+}
+// The buttons and the line under them; the canvas is left alone.
+function mmYearUpdate() {
+  var y = mmYear, el = document.getElementById("mmYrBtns"); if (!y || !el) return;
+  var b = function(label, fn, ghost, off){ return '<button class="mm-btn' + (ghost ? ' ghost' : '') + '" onclick="' + fn + '()"' + (off ? ' disabled' : '') + '>' + label + '</button>'; };
+  var video = !y.file ? b("Make video", "mmYearMake", false, !y.film || y.making)
+    : nativeApp ? b("Save or share", "mmYearSave")
+    : (mmYearCanShare(y.file) ? b("Share", "mmYearShare") : '') + b("Save", "mmYearSave");
+  el.innerHTML = b(y.playing ? "Pause" : y.film && y.t >= y.film.end ? "Watch again" : "Play", "mmYearToggle", true, !y.film || y.making) + video;
+  document.getElementById("mmYrMsg").textContent = y.msg || "";
+}
+function mmYearFrame() {
+  var cv = document.getElementById("mmYrCv");
+  if (cv && mmYear && mmYear.film) mmYearDraw(cv.getContext("2d"), cv.width / MM_YR_W, mmYear.film, mmYear.t);
+}
+function mmYearToggle() {
+  if (mmYear.playing) { mmYear.playing = false; mmYearUpdate(); } else mmYearPlay();
+}
+function mmYearPlay() {
+  var y = mmYear;
+  if (y.t >= y.film.end) y.t = 0;
+  y.playing = true; y.last = performance.now();
+  var run = y.run = {};                      // a pause and a quick play don't leave two loops going
+  mmYearUpdate();
+  requestAnimationFrame(function step(now) {
+    if (mmYear !== y || !y.playing || y.run !== run) return;
+    if (currentMode !== "miles") { y.playing = false; mmYearUpdate(); return; }
+    y.t = Math.min(y.film.end, y.t + Math.max(0, Math.min(0.1, (now - y.last) / 1000))); y.last = now;
+    if (y.t >= y.film.end) y.playing = false;
+    mmYearFrame();
+    if (y.playing) requestAnimationFrame(step); else mmYearUpdate();
+  });
+}
+
+// ── The video ──
+// 1080 x 1920 at 30 frames a second: H.264, or VP9 where the browser has no H.264.
+function mmYearCodec() {
+  var size = { width:1080, height:1920, bitrate:5e6, framerate:30 };
+  var tries = [["avc1.640028", "avc"], ["avc1.4d0028", "avc"], ["avc1.420028", "avc"], ["vp09.00.40.08", "vp9"]];
+  return tries.reduce(function(p, c) {
+    return p.then(function(found) {
+      if (found) return found;
+      var cfg = Object.assign({ codec:c[0] }, size, c[1] === "avc" ? { avc:{ format:"avc" } } : {});
+      return VideoEncoder.isConfigSupported(cfg).then(function(r){ return r.supported ? { cfg:cfg, kind:c[1] } : null; }, function(){ return null; });
+    });
+  }, Promise.resolve(null));
+}
+async function mmYearEncode(film, alive, progress) {
+  if (!window.VideoEncoder || !window.VideoFrame) throw new Error("This browser can't make videos. On an iPhone it needs iOS 16.4 or later.");
+  await mmLoadScript(MM_YR_MUXER).catch(function(){ throw new Error("Couldn't load the video maker. Check your connection and try again."); });
+  var codec = await mmYearCodec();
+  if (!codec) throw new Error("This browser can't make videos.");
+  var muxer = new Mp4Muxer.Muxer({ target:new Mp4Muxer.ArrayBufferTarget(), video:{ codec:codec.kind, width:1080, height:1920, frameRate:30 }, fastStart:"in-memory" });
+  var failed = null;
+  var enc = new VideoEncoder({ output:function(chunk, meta){ try { muxer.addVideoChunk(chunk, meta); } catch(e) { failed = e; } }, error:function(e){ failed = e; } });
+  try {
+    enc.configure(codec.cfg);
+    var cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1920;
+    var g = cv.getContext("2d"), frames = Math.ceil(film.end * 30);
+    for (var i = 0; i < frames; i++) {
+      mmYearDraw(g, 3, film, i / 30);
+      var frame = new VideoFrame(cv, { timestamp:Math.round(i * 1e6 / 30), duration:Math.round(1e6 / 30) });
+      enc.encode(frame, { keyFrame:i % 60 === 0 }); frame.close();
+      // Lets the page breathe, and waits for the encoder when it falls behind.
+      do { await new Promise(function(r){ setTimeout(r, 0); }); } while (enc.encodeQueueSize > 6 && !failed && alive());
+      if (failed) throw failed;
+      if (!alive()) return null;
+      if (i % 15 === 0) progress(i / frames);
+    }
+    await enc.flush();
+    if (failed) throw failed;
+    muxer.finalize();
+    return new File([muxer.target.buffer], film.year + "-in-flights.mp4", { type:"video/mp4" });
+  } finally { if (enc.state !== "closed") enc.close(); }
+}
+function mmYearMake() {
+  var y = mmYear;
+  // Saving a video to Photos crashes app builds from before they asked for permission to.
+  if (nativeApp && !window.afssNativeVideo) { y.msg = "Update the app to save videos."; mmYearUpdate(); return; }
+  y.playing = false; y.making = true; y.msg = "Making your video… 0%"; mmYearUpdate();
+  mmYearEncode(y.film, function(){ return mmYear === y; }, function(f) {
+    y.msg = "Making your video… " + Math.round(f * 100) + "%. Keep this page open.";
+    var el = document.getElementById("mmYrMsg"); if (el && mmYear === y) el.textContent = y.msg;
+  }).then(function(file) {
+    if (!file) return;
+    y.file = file; y.msg = "Your video is ready.";
+  }).catch(function(e) {
+    console.error("Year video:", e);
+    y.msg = e && /^(This browser|Couldn't)/.test(e.message) ? e.message : "The video couldn't be made. Try again.";
+  }).then(function(){ y.making = false; if (mmYear === y) mmYearUpdate(); });
+}
+function mmYearCanShare(file) { try { return !!(navigator.canShare && navigator.canShare({ files:[file] })); } catch(e) { return false; } }
+function mmYearShare() { navigator.share({ files:[mmYear.file] }).catch(function(){}); }
+// In the iPhone app a download opens the share sheet, which has Save Video.
+function mmYearSave() {
+  var url = URL.createObjectURL(mmYear.file), a = document.createElement("a");
+  a.href = url; a.download = mmYear.file.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
 }
 
 // ── Add a flight ──
