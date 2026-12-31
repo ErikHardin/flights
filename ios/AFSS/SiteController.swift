@@ -26,8 +26,9 @@ final class SiteController: NSObject, ObservableObject {
         config.userContentController.add(WeakMessageHandler(self), name: "afssNative")
         // Tells the page this build can sign in with Google (see signInWithGoogle).
         // afssNativeWidget: this build has the widget (see sendWidgetKeyToApp).
+        // afssNativeVideo: this build may save a video to Photos (see mmYearMake).
         config.userContentController.addUserScript(WKUserScript(
-            source: "window.afssNativeGoogle = true; window.afssNativeWidget = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            source: "window.afssNativeGoogle = true; window.afssNativeWidget = true; window.afssNativeVideo = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.isOpaque = false
@@ -235,7 +236,7 @@ extension SiteController: WKUIDelegate {
     }
 }
 
-// MARK: - Downloads (the page's CSV exports)
+// MARK: - Downloads (the page's CSV exports and videos)
 
 extension SiteController: WKDownloadDelegate {
     func download(_ download: WKDownload, decideDestinationUsing response: URLResponse,
