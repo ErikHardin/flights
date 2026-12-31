@@ -1701,14 +1701,14 @@ function milesSame(a, b) {
 function milesApply(kept, trips, first, today) {
   var name = milesLetters(first), isMe = function(n){ return name.length > 1 && milesLetters(n).indexOf(name) === 0; };
   var list = kept.map(function(f){ return Object.assign({}, f); });
-  var r = { trips: 0, added: 0, awards: 0, skipped: 0, bare: 0, none: 0, unread: 0 }, tags = {};
+  var r = { trips: 0, added: 0, awards: 0, skipped: 0, bare: 0, none: [], unread: 0 }, tags = {};
   trips.forEach(function(t) {
     var mail = t.receipts.filter(function(x){ return x.flights && x.code === t.code; });
     var mine = mail.filter(function(x){ return x.names.some(function(n){ return isMe(n.split("/")[1]); }); })[0];
     if (!/^[A-Z0-9]{6}$/.test(t.code)) { r.unread++; return; }
     tags[t.tag] = true;                                  // still listed, so not cancelled
     if (!mine && (mail.length || (t.first && !isMe(t.who)))) { r.skipped++; return; }
-    if (!mine && !t.first) { r.none++; return; }
+    if (!mine && !t.first) { r.none.push(t.code); return; }
     r.trips++;
     if (!mine) r.bare++;
     var now = mine ? mine.flights : [t.first];
@@ -1758,7 +1758,7 @@ async function milesFlights(request) {
     (r.awards ? " Award flights left out: " + r.awards + "." : "") +
     (r.skipped ? " Other travelers' trips skipped: " + r.skipped + "." : "") +
     (r.bare ? " No receipt found, first flight only: " + r.bare + "." : "") +
-    (r.none ? " No receipt found, nothing added: " + r.none + "." : "") +
+    (r.none.length ? " No receipt found, nothing added: " + r.none.length + " (" + r.none.join(", ") + ")." : "") +   // the codes are shown, not kept
     (r.unread ? " Couldn't be read: " + r.unread + "." : "") };
 }
 
