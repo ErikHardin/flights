@@ -453,6 +453,13 @@ order:
    `Pacific/Honolulu` is North America; other `Pacific/` zones, Guam included,
    are Oceania; `Atlantic/` is Europe apart from Bermuda and Cape Verde.
 
+Each end can hold several regions. A save keeps them comma-joined in
+`originRegion` / `destRegion` (`"Europe,Asia"`) and every ticked country in one
+list, `originCountries` / `destCountries` (`["JP","KR"]`). A region with none of
+the ticked countries in it counts whole, so that example is all of Europe plus
+Japan and South Korea. The same rule is in three places: `upgInPick` and
+`AlertMatch` in `index.html`, and `geoSource` in `worker/index.js`.
+
 An airport with neither is never dropped silently. If a flight passes every
 other filter but touches such an airport, the results say how many flights were
 left out and name the airports, so a new code Seat Aero starts using shows up

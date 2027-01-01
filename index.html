@@ -1272,7 +1272,7 @@
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Search</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Award availability across programs. Each end is either an airport or a region: type two airports to search one route (e.g. CLE to LHR), or tap Pick a region or country to search everything between two regions (e.g. North America to Europe), and you can mix the two (CLE to anywhere in Europe). Narrow a region to specific countries, pick one or more cabins and what to book with: any program, the credit cards you hold points on (it searches the programs they transfer to), or specific mileage programs (tap + more to add programs). Tap &#8644; to flip the direction. Once results are in, sort them and filter by program, airport, airline or direct flights only. Tap a card to see flight details.
+      Award availability across programs. Each end is either an airport or a region: type two airports to search one route (e.g. CLE to LHR), or tap Pick a region or country to search everything between two regions (e.g. North America to Europe), and you can mix the two (CLE to anywhere in Europe). Pick as many regions as you like at each end and narrow any of them to specific countries (say, all of Europe plus Japan), pick one or more cabins and what to book with: any program, the credit cards you hold points on (it searches the programs they transfer to), or specific mileage programs (tap + more to add programs). Tap &#8644; to flip the direction. Once results are in, sort them and filter by program, airport, airline or direct flights only. Tap a card to see flight details.
     </p>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:8px;">
       <strong>Hotels</strong> finds nights on points by city or hotel name, for 1 to 5 nights, in a standard room or a suite. Every price says when it was last checked; tap a hotel for a calendar of its dates, and check it live on the hotel's site before you transfer points.
@@ -1285,7 +1285,7 @@
       PlusPoints upgrade space on United flights, with three views:
     </p>
     <ul style="font-size:13px;color:var(--grey-text);line-height:1.7;margin-bottom:8px;padding-left:18px;">
-      <li><strong>Search</strong> &mdash; one way or round trip. Pick the upgrade classes, then an origin and destination (an airport, or tap Pick a region or country for a whole region), the dates (outbound and return for a round trip), and optionally a departure or arrival time window, a flight number, an aircraft type and a minimum number of seats. Results show as a List or a Calendar: tap a day to see its flights, and a round trip marks flights out with &rarr; and flights back with &larr;, and you can tap several days to see them together. Those flights are grouped by date, then city, in departure order. A round trip shows whether both legs have space; with a region at one end you can group the results By city or see All flights, and &#9745; Select lets you pick several flights and share them in one message. Tap a plane type on a result to see its seat map: the live map for that flight when seat maps are connected, otherwise United&rsquo;s usual layout for that plane. If the data looks old, tap &#128225; Request Updated Data.</li>
+      <li><strong>Search</strong> &mdash; one way or round trip. Pick the upgrade classes, then an origin and destination (an airport, or tap Pick a region or country for one or more regions, each narrowed to countries if you like), the dates (outbound and return for a round trip), and optionally a departure or arrival time window, a flight number, an aircraft type and a minimum number of seats. Results show as a List or a Calendar: tap a day to see its flights, and a round trip marks flights out with &rarr; and flights back with &larr;, and you can tap several days to see them together. Those flights are grouped by date, then city, in departure order. A round trip shows whether both legs have space; with a region at one end you can group the results By city or see All flights, and &#9745; Select lets you pick several flights and share them in one message. Tap a plane type on a result to see its seat map: the live map for that flight when seat maps are connected, otherwise United&rsquo;s usual layout for that plane. If the data looks old, tap &#128225; Request Updated Data.</li>
       <li><strong>Hub Scan</strong> &mdash; one city from every United hub at once. Pick a city or a whole region (narrowed to countries if you like), Hub &rarr; City or City &rarr; Hub, a date (with an optional window of up to &plusmn;30 days) and a minimum number of seats, tap the hub chips to narrow the list, then Scan Hubs. Results come back as a table per hub, one column per upgrade class.</li>
       <li><strong>Odds</strong> &mdash; a forecast of whether upgrade space will open, for any dates, whether they are next week or two years out. Enter two airport codes and the dates you could travel, choose how many nearby dates to include (&plusmn;3 days unless you change it), pick a class, and you get the chance that class opens on at least one of those dates, plus the chance for any one date, per flight and per weekday, and all four classes side by side. Tap a flight number to see when space has shown up on it in the past. The number comes from how often space opened on that route in past periods of the same length, at the same time of year when there is enough history; a past departure only counts once a download was saved in the two weeks before it, since United loads most space close in. Any space already seen for your dates is listed under the number. When a pair forecasts nothing, or a neighbouring airport clearly beats it, a Nearby instead list offers the better options at either end &mdash; same city first, then same time zone, then the wider region.</li>
     </ul>
@@ -1528,22 +1528,12 @@
       </div>
       <button type="button" class="link-btn" id="regionPickLink" onclick="toggleRegionPicker()">Pick a region or country ›</button>
       <div id="regionPicker" style="display:none">
-        <div class="region-pick-label">From region</div>
+        <div class="region-pick-label">From regions</div>
         <div class="region-grid" id="originRegionGrid"></div>
-        <div id="originCountrySection" style="display:none">
-          <div class="country-section">
-            <div class="country-section-label">Filter by Country</div>
-            <div class="country-grid" id="originCountryGrid"></div>
-          </div>
-        </div>
-        <div class="region-pick-label">To region</div>
+        <div id="originCountrySection"></div>
+        <div class="region-pick-label">To regions</div>
         <div class="region-grid" id="destRegionGrid"></div>
-        <div id="destCountrySection" style="display:none">
-          <div class="country-section">
-            <div class="country-section-label">Filter by Country</div>
-            <div class="country-grid" id="destCountryGrid"></div>
-          </div>
-        </div>
+        <div id="destCountrySection"></div>
       </div>
     </div>
     <div class="card">
@@ -1924,7 +1914,7 @@ var searchBy              = "any";        // "any", "cards" or "programs"
 var selectedCards         = new Set();    // SEARCH_CARDS ids
 var selectedCabinsRegion  = new Set(["business"]);
 var selectedCabinRegion   = "business";
-var selectedOriginRegion  = "";
+var selectedOriginRegion  = "";          // one or more REGIONS ids, comma-joined
 var selectedDestRegion    = "";
 var selectedOriginCountries = new Set();
 var selectedDestCountries   = new Set();
@@ -3109,16 +3099,25 @@ function buildGrid(id,selSet,toggleFn){
   }).join("");
 }
 
+// Both ends of the Search tab's picker: the region buttons, then the countries
+// of each region picked.
 function buildRegionGrids(){
-  ["originRegionGrid","destRegionGrid"].forEach(function(id,idx){
-    var isOrigin=idx===0;
-    document.getElementById(id).innerHTML=REGIONS.map(function(r){
-      var active=(isOrigin?selectedOriginRegion:selectedDestRegion)===r.id;
-      var fn=isOrigin?"setOriginRegion":"setDestRegion";
-      return '<button class="region-btn '+(active?"active":"")+'" onclick="'+fn+"('"+r.id+"',this)\">"+r.icon+" "+r.id+'</button>';
+  ["origin","dest"].forEach(function(side){
+    var s=regionSide(side), picked=upgSplit(s.region);
+    document.getElementById(side+"RegionGrid").innerHTML=REGIONS.map(function(r){
+      return '<button type="button" class="region-btn '+(picked.indexOf(r.id)!==-1?"active":"")+'" onclick="toggleSearchRegion(\''+side+"','"+r.id+"')\">"+r.icon+" "+r.id+'</button>';
+    }).join("");
+    document.getElementById(side+"CountrySection").innerHTML=picked.map(function(r){
+      var names=REGION_COUNTRIES[r]||[], n=names.filter(function(c){return s.countries.has(c)}).length;
+      return '<div class="country-section"><div class="country-section-label">'+countryHeading(r,n)+'</div><div class="country-grid">'+names.map(function(c){
+        var sel=s.countries.has(c);
+        return '<div class="country-item'+(sel?" selected":"")+'" onclick="toggleSearchCountry(\''+side+"','"+c+"')\">"+
+          '<input type="checkbox"'+(sel?" checked":"")+' tabindex="-1" style="pointer-events:none"><span>'+flagSpan(flagOfName(c))+c+'</span></div>';
+      }).join("")+'</div></div>';
     }).join("");
   });
 }
+function countryHeading(region,n){ return region+" · "+(n?n+" picked":"none ticked = all of "+region); }
 
 // A country's flag, from its two-letter code (the emoji is the code's letters
 // as regional indicators). The Search tab's lists go by name, so names map back
@@ -3144,19 +3143,6 @@ function flagOfName(name) {
   return flagOf(FLAG_ALIASES[name] || FLAG_BY_NAME[name]);
 }
 function flagSpan(f) { return f ? '<span class="country-flag">' + f + '</span> ' : ''; }
-
-function buildCountryGrid(gridId,sectionId,region,selectedSet,toggleFn){
-  var countries=REGION_COUNTRIES[region]||[];
-  var section=document.getElementById(sectionId);
-  if(!countries.length){section.style.display="none";return}
-  section.style.display="block";
-  document.getElementById(gridId).innerHTML=countries.map(function(c){
-    var sel=selectedSet.has(c);
-    return '<div class="country-item'+(sel?" selected":"")+'" onclick="'+toggleFn+"('"+c.replace(/'/g,"\\'")+"',this)\">"+
-      '<input type="checkbox" '+(sel?"checked":"")+' onclick="event.stopPropagation();'+toggleFn+"('"+c.replace(/'/g,"\\'")+"',this.parentElement)\">"+
-      '<span>'+flagSpan(flagOfName(c))+c+'</span></div>';
-  }).join("");
-}
 
 function enforceMaxDateRange(startId, endId) {
   var start = document.getElementById(startId);
@@ -3267,29 +3253,44 @@ function setCabinRegion(c){
 }
 
 // ── Regions + countries ──
-function setOriginRegion(region,btn){
-  selectedOriginRegion=selectedOriginRegion===region?"":region;
-  if(selectedOriginRegion)document.getElementById("originAirport").value="";
-  selectedOriginCountries.clear();
-  document.querySelectorAll("#originRegionGrid .region-btn").forEach(function(b){b.classList.remove("active")});
-  if(selectedOriginRegion){btn.classList.add("active");buildCountryGrid("originCountryGrid","originCountrySection",selectedOriginRegion,selectedOriginCountries,"toggleOriginCountry")}
-  else document.getElementById("originCountrySection").style.display="none";
+// Each side can hold several regions, each narrowed to the countries ticked in it.
+function regionSide(side){
+  return side==="origin"?{region:selectedOriginRegion,countries:selectedOriginCountries}:{region:selectedDestRegion,countries:selectedDestCountries};
 }
-function setDestRegion(region,btn){
-  selectedDestRegion=selectedDestRegion===region?"":region;
-  if(selectedDestRegion)document.getElementById("destAirport").value="";
-  selectedDestCountries.clear();
-  document.querySelectorAll("#destRegionGrid .region-btn").forEach(function(b){b.classList.remove("active")});
-  if(selectedDestRegion){btn.classList.add("active");buildCountryGrid("destCountryGrid","destCountrySection",selectedDestRegion,selectedDestCountries,"toggleDestCountry")}
-  else document.getElementById("destCountrySection").style.display="none";
+function setSideRegion(side,v){ if(side==="origin")selectedOriginRegion=v; else selectedDestRegion=v; }
+// Adds a region to a comma-joined pick, or takes it out, in the buttons' order.
+function toggleRegionIn(picked,region){
+  var on=upgSplit(picked);
+  return REGIONS.map(function(r){return r.id}).filter(function(r){return (on.indexOf(r)!==-1)!==(r===region)}).join(",");
 }
-// Each side of the Search tab is an airport or a region (with optional
-// countries), never both: typing an airport clears that side's region.
+function toggleSearchRegion(side,region){
+  var s=regionSide(side), now=toggleRegionIn(s.region,region);
+  setSideRegion(side,now);
+  if(now)document.getElementById(side+"Airport").value="";
+  REGION_COUNTRIES[region].forEach(function(c){s.countries.delete(c)});
+  buildRegionGrids();updateRouteSummary();
+}
+function toggleSearchCountry(side,country){
+  var cs=regionSide(side).countries;
+  if(!cs.delete(country))cs.add(country);
+  buildRegionGrids();updateRouteSummary();
+}
+// A side in words: "Europe, Asia (Japan, South Korea)".
+function searchRegionText(region,countries){
+  var cs=Array.from(countries||[]);
+  return upgSplit(region).map(function(r){
+    var on=cs.filter(function(c){return REGION_BY_COUNTRY[c]===r});
+    return r+(on.length?" ("+on.join(", ")+")":"");
+  }).join(", ");
+}
+// Each side of the Search tab is an airport or regions (with optional
+// countries), never both: typing an airport clears that side's regions.
 function pickAirport(side){
   var v=document.getElementById(side+"Airport").value.trim();
   if(!v)return;
-  if(side==="origin"){ if(!selectedOriginRegion)return; selectedOriginRegion=""; selectedOriginCountries.clear(); document.getElementById("originCountrySection").style.display="none"; }
-  else               { if(!selectedDestRegion)return;   selectedDestRegion="";   selectedDestCountries.clear();   document.getElementById("destCountrySection").style.display="none"; }
+  var s=regionSide(side);
+  if(!s.region)return;
+  setSideRegion(side,""); s.countries.clear();
   buildRegionGrids();
 }
 // Flip origin and destination (airports, regions and country picks), then
@@ -3303,18 +3304,6 @@ function swapRegions(){
   selectedOriginCountries.clear(); dc.forEach(function(c){selectedOriginCountries.add(c)});
   selectedDestCountries.clear();   oc.forEach(function(c){selectedDestCountries.add(c)});
   buildRegionGrids();
-  if(selectedOriginRegion)buildCountryGrid("originCountryGrid","originCountrySection",selectedOriginRegion,selectedOriginCountries,"toggleOriginCountry");
-  else document.getElementById("originCountrySection").style.display="none";
-  if(selectedDestRegion)buildCountryGrid("destCountryGrid","destCountrySection",selectedDestRegion,selectedDestCountries,"toggleDestCountry");
-  else document.getElementById("destCountrySection").style.display="none";
-}
-function toggleOriginCountry(country,el){
-  if(selectedOriginCountries.has(country)){selectedOriginCountries.delete(country);el.classList.remove("selected");el.querySelector("input").checked=false}
-  else{selectedOriginCountries.add(country);el.classList.add("selected");el.querySelector("input").checked=true}
-}
-function toggleDestCountry(country,el){
-  if(selectedDestCountries.has(country)){selectedDestCountries.delete(country);el.classList.remove("selected");el.querySelector("input").checked=false}
-  else{selectedDestCountries.add(country);el.classList.add("selected");el.querySelector("input").checked=true}
 }
 
 // Get airport codes for selected countries
@@ -3561,10 +3550,14 @@ function searchSources(){
   return Array.from(ids);
 }
 // One side of the search as airports: the typed one, or the main airports of
-// the picked countries, of the region, or of everywhere.
+// the picked regions (each narrowed to its ticked countries), or of everywhere.
 function sideAirports(ap,region,countries){
   if(ap)return [ap];
-  var names=countries.size?Array.from(countries):region?REGION_COUNTRIES[region]||[]:Object.keys(COUNTRY_AIRPORTS);
+  var names=region?[]:Object.keys(COUNTRY_AIRPORTS);
+  upgSplit(region).forEach(function(r){
+    var all=REGION_COUNTRIES[r]||[],on=all.filter(function(c){return countries.has(c)});
+    names=names.concat(on.length?on:all);
+  });
   var out=new Set();
   names.forEach(function(c){(COUNTRY_AIRPORTS[c]||[]).forEach(function(a){out.add(a)})});
   return Array.from(out);
@@ -3729,8 +3722,7 @@ function logRegionSearch(originAP,destAP,start,end){
   recordRecentSearch(originAP,destAP,start,end);
   function side(ap,reg,countries){
     if(ap)return ap;
-    if(!reg)return "anywhere";
-    return reg+(countries&&countries.size?" ("+Array.from(countries).join(", ")+")":"");
+    return searchRegionText(reg,countries)||"anywhere";
   }
   var cabins=selectedCabinsRegion&&selectedCabinsRegion.size?Array.from(selectedCabinsRegion).join(", "):"any cabin";
   logSearch("search",side(originAP,selectedOriginRegion,selectedOriginCountries)+" → "+side(destAP,selectedDestRegion,selectedDestCountries),
@@ -5102,16 +5094,16 @@ function shiftISODate(iso, days) {
 var HUB_SCAN_REGIONS = ['North America','South America','Europe','Africa','Asia','Oceania'];
 function hubScanPickCity() { upgAirportTyped("hub", 0); }
 // ── UA Upgrades: region, then countries ──
-// Each end of the Search view, and Hub Scan's far end, can be a region, narrowed
-// to some of its countries. Like the Search tab, the picker sits closed behind a
-// link that sums up the pick. The pick lives in hidden inputs (the region, and
-// the country codes comma-joined) so the code that reads the form reads it the
+// Each end of the Search view can be one or more regions, and Hub Scan's far end
+// one, each narrowed to some of its countries. Like the Search tab, the picker sits closed behind a
+// link that sums up the pick. The pick lives in hidden inputs (the regions and
+// the country codes, each comma-joined) so the code that reads the form reads it the
 // same way as the airports. Countries are ISO codes, placed by
 // airport_regions.json's "countries" key; the boxes under a region are the
 // countries the loaded upgrade data touches there, busiest first.
 var UPG_PICK = {
-  search: [{ key:"origin", label:"From region", region:"csvFilterOriginRegion", countries:"csvFilterOriginCountries", airport:"csvFilterOrigin", ph:"e.g. ORD" },
-           { key:"dest",   label:"To region",   region:"csvFilterDestRegion",   countries:"csvFilterDestCountries",   airport:"csvFilterDest",   ph:"e.g. LHR" }],
+  search: [{ key:"origin", label:"From regions", region:"csvFilterOriginRegion", countries:"csvFilterOriginCountries", airport:"csvFilterOrigin", ph:"e.g. ORD" },
+           { key:"dest",   label:"To regions",   region:"csvFilterDestRegion",   countries:"csvFilterDestCountries",   airport:"csvFilterDest",   ph:"e.g. LHR" }],
   hub:    [{ key:"city",   label:"Region",      region:"hubScanRegion",         countries:"hubScanCountries",         airport:"hubScanDest",     ph:"e.g. NRT" }]
 };
 var upgPickOpen = {};
@@ -5119,6 +5111,16 @@ var AIRPORT_ISO = null;      // airport code -> ISO country, from airport_region
 var upgCountryCache = { key:"", byRegion:{} };
 
 function countryOfAirport(code) { return AIRPORT_ISO ? (AIRPORT_ISO[String(code || "").toUpperCase()] || null) : null; }
+// Whether a country has airports in a region. Russia alone is in two, so a tick
+// on it counts in both. False for everything until AIRPORT_ISO loads.
+var countryRegions = { from:null, map:{} };
+function countryInRegion(iso, region) {
+  if (countryRegions.from !== AIRPORT_ISO) {
+    countryRegions = { from:AIRPORT_ISO, map:{} };
+    for (var a in AIRPORT_ISO) countryRegions.map[AIRPORT_ISO[a] + "|" + searchRegionOf(a)] = true;
+  }
+  return !!countryRegions.map[iso + "|" + region];
+}
 var countryNames = {};
 function countryName(iso) {
   if (countryNames[iso]) return countryNames[iso];
@@ -5127,18 +5129,53 @@ function countryName(iso) {
   return (countryNames[iso] = n);
 }
 function upgSplit(v) { return String(v || "").split(",").filter(Boolean); }
-// Whether an airport is in a pick: its region (true/false/null when unknown, as
-// inSearchRegion), then, if countries are ticked, one of them.
+// Whether an airport is in a pick: one or more regions, comma-joined, each
+// narrowed to the countries ticked in it, or whole when none are. True, false,
+// or null when the airport's region (or the country list) is unknown.
 function upgInPick(code, region, countries) {
-  var r = inSearchRegion(code, region);
-  if (r !== true || !countries || !countries.length) return r;
+  var unknown = false;
+  var inOne = upgSplit(region).filter(function(r){
+    var at = inSearchRegion(code, r);
+    if (at === null) unknown = true;
+    return at === true;
+  })[0];
+  if (!inOne) return unknown ? null : false;
+  if (!countries || !countries.length) return true;
   if (!AIRPORT_ISO) return null;   // countries not loaded yet
-  return countries.indexOf(countryOfAirport(code)) !== -1;
+  var ticked = countries.filter(function(c){ return countryInRegion(c, inOne); });
+  return !ticked.length || ticked.indexOf(countryOfAirport(code)) !== -1;
 }
-// "Asia", or "Japan, South Korea" when narrowed.
+// "Asia", "Japan, South Korea" when narrowed, or "Europe, Japan, South Korea"
+// for all of Europe and two countries of Asia.
 function upgPickLabel(region, countries) {
-  if (!region) return "";
-  return countries && countries.length ? countries.map(countryName).join(", ") : region;
+  var cs = countries || [], regions = upgSplit(region);
+  if (regions.length < 2) return cs.length && region ? cs.map(countryName).join(", ") : region || "";
+  var named = {};
+  return regions.map(function(r){
+    var on = cs.filter(function(c){ return countryInRegion(c, r) && !named[c]; });
+    on.forEach(function(c){ named[c] = true; });
+    return on.length ? on.map(countryName).join(", ") : cs.some(function(c){ return named[c] && countryInRegion(c, r); }) ? "" : r;
+  }).filter(Boolean).join(", ");
+}
+// The picker's own summary: "Europe, Asia (Japan, South Korea)".
+function upgPickSummary(region, countries) {
+  var regions = upgSplit(region);
+  return regions.map(function(r){
+    var on = (countries || []).filter(function(c){ return regions.length < 2 || countryInRegion(c, r); });
+    return r + (on.length ? " (" + on.map(countryName).join(", ") + ")" : "");
+  }).join(", ");
+}
+// The countries to list under one picked region: those the data touches, plus
+// any ticked one it has nothing for now.
+function upgCountryList(region, regions, cs) {
+  var list = upgCountriesFor(region).slice();
+  cs.forEach(function(c){ if (list.indexOf(c) === -1 && (regions.length < 2 || countryInRegion(c, region))) list.push(c); });
+  return list;
+}
+// The ticks left once a region is taken out: the ones in a region still picked.
+function upgTicksIn(region, countries) {
+  if (!AIRPORT_ISO) return region ? countries : [];   // can't tell yet
+  return countries.filter(function(c){ return upgSplit(region).some(function(r){ return countryInRegion(c, r); }); });
 }
 
 function upgCountriesFor(region) {
@@ -5181,30 +5218,28 @@ function upgPickRender(group) {
       a.placeholder = region ? upgPickLabel(region, cs) : s.ph;
       a.classList.toggle("has-region", !!region);
     }
-    if (region) parts.push((group === "hub" ? (hubScanDir === "ret" ? "From " : "To ") : (s.key === "origin" ? "From " : "To ")) +
-                           region + (cs.length ? " (" + cs.map(countryName).join(", ") + ")" : ""));
+    if (region) parts.push((group === "hub" ? (hubScanDir === "ret" ? "From " : "To ") : (s.key === "origin" ? "From " : "To ")) + upgPickSummary(region, cs));
   });
   h += '<button type="button" class="link-btn" onclick="upgPickToggle(\'' + group + '\')">' +
        (open ? "Done picking regions ‹" : parts.length ? escapeHTMLText(parts.join(" · ")) + " · change ›" : "Pick a region or country ›") + '</button>';
   if (open) {
     UPG_PICK[group].forEach(function(s, i){
-      var region = upgPickVal(s.region), cs = upgSplit(upgPickVal(s.countries));
+      var regions = upgSplit(upgPickVal(s.region)), cs = upgSplit(upgPickVal(s.countries));
       var label = group === "hub" ? (hubScanDir === "ret" ? "From region" : "To region") : s.label;
       h += '<div class="region-pick-label">' + label + '</div><div class="region-grid">' +
         HUB_SCAN_REGIONS.map(function(r){
-          return '<button type="button" class="region-btn' + (r === region ? ' active' : '') + '" onclick="upgPickRegion(\'' + group + '\',' + i + ',\'' + r + '\')">' +
+          return '<button type="button" class="region-btn' + (regions.indexOf(r) !== -1 ? ' active' : '') + '" onclick="upgPickRegion(\'' + group + '\',' + i + ',\'' + r + '\')">' +
             ((REGIONS.filter(function(x){ return x.id === r; })[0] || {}).icon || "") + ' ' + r + '</button>';
         }).join("") + '</div>';
-      if (region) {
-        var list = upgCountriesFor(region).slice();
-        cs.forEach(function(c){ if (list.indexOf(c) === -1) list.push(c); });   // a ticked one stays even with no data now
-        h += '<div class="country-section"><div class="country-section-label">Filter by country · none ticked = all of ' + region + '</div>' +
+      regions.forEach(function(region){
+        var list = upgCountryList(region, regions, cs);
+        h += '<div class="country-section"><div class="country-section-label">' + countryHeading(region, list.filter(function(c){ return cs.indexOf(c) !== -1; }).length) + '</div>' +
           (list.length ? '<div class="country-grid">' + list.map(function(c){
             var on = cs.indexOf(c) !== -1;
             return '<div class="country-item' + (on ? ' selected' : '') + '" onclick="upgPickCountry(\'' + group + '\',' + i + ',\'' + c + '\')">' +
               '<input type="checkbox"' + (on ? ' checked' : '') + ' tabindex="-1" style="pointer-events:none"><span>' + flagSpan(flagOf(c)) + escapeHTMLText(countryName(c)) + '</span></div>';
           }).join("") + '</div>' : '<div class="saved-detail">Countries show once the upgrade data has loaded.</div>') + '</div>';
-      }
+      });
     });
   }
   box.innerHTML = h;
@@ -5214,8 +5249,11 @@ function upgPickToggle(group) { upgPickOpen[group] = !upgPickOpen[group]; upgPic
 
 function upgPickRegion(group, i, region) {
   var s = UPG_PICK[group][i];
-  var now = upgPickVal(s.region) === region ? "" : region;   // tapping the picked one clears it
-  upgPickSet(s.region, now); upgPickSet(s.countries, "");
+  var was = upgPickVal(s.region);
+  // Tapping a picked one clears it. The Search view takes several, Hub Scan one.
+  var now = group === "search" ? toggleRegionIn(was, region) : was === region ? "" : region;
+  upgPickSet(s.countries, upgTicksIn(now, upgSplit(upgPickVal(s.countries))).join(","));
+  upgPickSet(s.region, now);
   if (now) upgPickSet(s.airport, "");                        // one or the other, as on the Search tab
   upgPickRender(group);
 }
@@ -6304,16 +6342,20 @@ function rmSearchAwards(from, to) {
 //   regionOf code -> "Europe" etc., or null when unknown
 //   isUS     code -> true for a United States airport, for old saves' "USA"
 //   countryOf code -> ISO country ("JP"), for a region narrowed to countries
+//   countryIn (ISO country, region) -> whether the country is in that region
 //   schedule ua_schedule.json, for the Search view's time filter
 var AlertMatch = (function(){
   var CLASSES = ["PZ","PN","RN","IN"];
-  // A picked region is a continent name, narrowed to some countries if any are
-  // ticked. "USA" is from saves older than the countries (the app converts them).
+  // A pick is one or more continent names, comma-joined, each narrowed to the
+  // countries ticked in it, if any. "USA" is from saves older than the countries (the app converts them).
   function within(data, code, region, countries) {
     if (region === "USA") return !!(data.isUS && data.isUS(code));
-    if (data.regionOf(code) !== region) return false;
+    var at = data.regionOf(code);
+    if (!at || String(region).split(",").indexOf(at) === -1) return false;
     if (!countries || !countries.length) return true;
-    return !!data.countryOf && countries.indexOf(data.countryOf(code)) !== -1;
+    if (!data.countryOf || !data.countryOf(code)) return false;
+    var ticked = countries.filter(function(c){ return data.countryIn(c, at); });
+    return !ticked.length || ticked.indexOf(data.countryOf(code)) !== -1;
   }
   var HUBS = ["EWR","ORD","IAD","DEN","IAH","LAX","SFO","GUM"];
 
@@ -6573,7 +6615,7 @@ function alertData() {
   UPGRADE_CLASSES.forEach(function(fc){
     byClass[fc] = csvUpgradeByClass[fc] || (fc === "PZ" ? csvUpgradeData : []) || [];
   });
-  return { byClass:byClass, regionOf:searchRegionOf, isUS:isUSAirport, countryOf:countryOfAirport, schedule:UA_SCHEDULE };
+  return { byClass:byClass, regionOf:searchRegionOf, isUS:isUSAirport, countryOf:countryOfAirport, countryIn:countryInRegion, schedule:UA_SCHEDULE };
 }
 
 function alertingSearches() {
@@ -7209,10 +7251,10 @@ function savedTags(r) {
   } else {
     t.push(upgEnd(p.origin, p.originRegion, p.originCountries, "Any") + (p.trip === "rt" ? " ⇄ " : " → ") +
            upgEnd(p.dest, p.destRegion, p.destCountries, "Any"));
-    if (p.origin && p.originRegion) t.push("from region " + p.originRegion);
-    if (p.dest && p.destRegion) t.push("to region " + p.destRegion);
-    if (!p.origin && p.originCountries && p.originCountries.length) t.push("in " + p.originRegion);
-    if (!p.dest && p.destCountries && p.destCountries.length) t.push("in " + p.destRegion);
+    if (p.origin && p.originRegion) t.push("from region " + upgSplit(p.originRegion).join(", "));
+    if (p.dest && p.destRegion) t.push("to region " + upgSplit(p.destRegion).join(", "));
+    if (!p.origin && p.originCountries && p.originCountries.length) t.push("in " + upgSplit(p.originRegion).join(", "));
+    if (!p.dest && p.destCountries && p.destCountries.length) t.push("in " + upgSplit(p.destRegion).join(", "));
     if (p.trip === "rt") t.push("round trip");
     t.push((p.classes && p.classes.length ? p.classes : ["PZ"]).join("+"));
     t.push(savedSubtitle(r));
@@ -7317,19 +7359,20 @@ function smSelect(id, list, v) {
 // A region and its countries, as the UA Upgrades panels pick them, laid open.
 // Picking a region clears that end's airport, as it does on the panels.
 function smRegionPick(label, rKey, cKey) {
-  var d = smEdit.draft, region = d[rKey] || "", cs = d[cKey] || [];
+  var d = smEdit.draft, regions = upgSplit(d[rKey]), cs = d[cKey] || [];
   var h = '<label>' + label + '</label><div class="region-grid" style="margin-bottom:8px">' + HUB_SCAN_REGIONS.map(function(r){
-    return '<button type="button" class="region-btn' + (r === region ? ' active' : '') + '"' +
+    return '<button type="button" class="region-btn' + (regions.indexOf(r) !== -1 ? ' active' : '') + '"' +
       (smRO() ? ' disabled' : ' onclick="smPickRegion(\'' + rKey + '\',\'' + cKey + '\',\'' + r + '\')"') + '>' +
       ((REGIONS.filter(function(x){ return x.id === r; })[0] || {}).icon || "") + ' ' + r + '</button>';
   }).join("") + '</div>';
-  if (!region) return h;
-  var list = upgCountriesFor(region).slice();
-  cs.forEach(function(c){ if (list.indexOf(c) === -1) list.push(c); });
-  if (smRO()) list = cs.slice();
-  if (!list.length) return h + (smRO() ? '<div style="font-size:12px;color:var(--grey-text);margin:-2px 0 8px">All of ' + region + '</div>' : '');
-  return h + '<div class="country-section" style="margin-bottom:8px"><div class="country-section-label">' +
-    (smRO() ? 'Countries' : 'Filter by country · none ticked = all of ' + region) + '</div><div class="country-grid">' +
+  return h + regions.map(function(region){ return smCountries(region, regions, cs, cKey); }).join("");
+}
+function smCountries(region, regions, cs, cKey) {
+  var list = upgCountryList(region, regions, cs), ticked = list.filter(function(c){ return cs.indexOf(c) !== -1; });
+  if (smRO()) list = ticked;
+  if (!list.length) return smRO() ? '<div style="font-size:12px;color:var(--grey-text);margin:-2px 0 8px">All of ' + region + '</div>' : '';
+  return '<div class="country-section" style="margin-bottom:8px"><div class="country-section-label">' +
+    (smRO() ? region : countryHeading(region, ticked.length)) + '</div><div class="country-grid">' +
     list.map(function(c){
       var on = cs.indexOf(c) !== -1;
       return '<div class="country-item' + (on ? ' selected' : '') + '"' + (smRO() ? '' : ' onclick="smPickCountry(\'' + cKey + '\',\'' + c + '\')"') + '>' +
@@ -7340,8 +7383,8 @@ var SM_PICK_AIRPORT = { originRegion:"origin", destRegion:"dest", region:"dest" 
 function smPickRegion(rKey, cKey, r) {
   smReadForm();
   var d = smEdit.draft;
-  d[rKey] = d[rKey] === r ? "" : r;
-  d[cKey] = [];
+  d[rKey] = rKey !== "region" ? toggleRegionIn(d[rKey], r) : d[rKey] === r ? "" : r;   // Hub Scan's is one region
+  d[cKey] = upgTicksIn(d[rKey], d[cKey] || []);
   if (d[rKey]) d[SM_PICK_AIRPORT[rKey]] = "";
   renderSavedManager();
 }
@@ -7382,8 +7425,8 @@ function savedEditHTML() {
   if (v === "search") {
     h += '<div class="ssm-sec">Route</div>' + smSeg("trip", [["one","One way"],["rt","Round trip"]], d.trip);
     h += smRow(smField("Origin airport", smText("smOrigin", d.origin, "Any")), smField("Dest airport", smText("smDest", d.dest, "Any")));
-    h += smRegionPick("Origin region", "originRegion", "originCountries");
-    h += smRegionPick("Dest region", "destRegion", "destCountries");
+    h += smRegionPick("Origin regions", "originRegion", "originCountries");
+    h += smRegionPick("Dest regions", "destRegion", "destCountries");
     h += '<div class="ssm-sec">Upgrade class</div>' + smChips("classes", UPGRADE_CLASSES, d.classes);
     h += '<div class="ssm-sec">Dates</div>';
     h += smRow(smField(d.trip === "rt" ? "Outbound from" : "From", smDate("smDateFrom", d.dateFrom)), smField(d.trip === "rt" ? "Outbound to" : "To", smDate("smDateTo", d.dateTo)));
@@ -12020,14 +12063,13 @@ function toggleRegionPicker(){
 function updateRouteSummary(){
   var link=document.getElementById("regionPickLink"); if(!link) return;
   var open=document.getElementById("regionPicker").style.display!=="none";
-  function side(reg,countries){ return reg+(countries&&countries.size?" ("+Array.from(countries).join(", ")+")":""); }
   var parts=[];
-  if(selectedOriginRegion) parts.push("From "+side(selectedOriginRegion,selectedOriginCountries));
-  if(selectedDestRegion)   parts.push("To "+side(selectedDestRegion,selectedDestCountries));
+  if(selectedOriginRegion) parts.push("From "+searchRegionText(selectedOriginRegion,selectedOriginCountries));
+  if(selectedDestRegion)   parts.push("To "+searchRegionText(selectedDestRegion,selectedDestCountries));
   link.textContent=open?"Done picking regions ‹":(parts.length?parts.join(" · ")+" · change ›":"Pick a region or country ›");
   var oa=document.getElementById("originAirport"), da=document.getElementById("destAirport");
-  oa.placeholder=selectedOriginRegion?selectedOriginRegion:"From, e.g. CLE";
-  da.placeholder=selectedDestRegion?selectedDestRegion:"To, e.g. LHR";
+  oa.placeholder=selectedOriginRegion?upgSplit(selectedOriginRegion).join(", "):"From, e.g. CLE";
+  da.placeholder=selectedDestRegion?upgSplit(selectedDestRegion).join(", "):"To, e.g. LHR";
   oa.classList.toggle("has-region",!!selectedOriginRegion);
   da.classList.toggle("has-region",!!selectedDestRegion);
 }
@@ -12042,7 +12084,7 @@ document.addEventListener("input",function(e){
 function recentKey(){ return "afss_recent_"+(savedScope()||"anon"); }
 function loadRecent(){ try{ var r=JSON.parse(localStorage.getItem(recentKey())||"[]"); return Array.isArray(r)?r:[]; }catch(e){ return []; } }
 function recentLabel(r){
-  function side(ap,reg,c){ return ap||(reg?reg+(c&&c.length?" ("+c.join(", ")+")":""):"anywhere"); }
+  function side(ap,reg,c){ return ap||searchRegionText(reg,c)||"anywhere"; }
   return side(r.originAP,r.originRegion,r.originCountries)+" → "+side(r.destAP,r.destRegion,r.destCountries);
 }
 function recordRecentSearch(originAP,destAP,start,end){
@@ -12068,10 +12110,6 @@ function recallRecent(i){
   if(selectedOriginRegion==="USA"){ selectedOriginRegion="North America"; selectedOriginCountries.clear(); selectedOriginCountries.add("United States"); }
   if(selectedDestRegion==="USA"){ selectedDestRegion="North America"; selectedDestCountries.clear(); selectedDestCountries.add("United States"); }
   buildRegionGrids();
-  if(selectedOriginRegion) buildCountryGrid("originCountryGrid","originCountrySection",selectedOriginRegion,selectedOriginCountries,"toggleOriginCountry");
-  else document.getElementById("originCountrySection").style.display="none";
-  if(selectedDestRegion) buildCountryGrid("destCountryGrid","destCountrySection",selectedDestRegion,selectedDestCountries,"toggleDestCountry");
-  else document.getElementById("destCountrySection").style.display="none";
   if(r.programs&&r.programs.length){ selectedProgramsReg.clear(); r.programs.forEach(function(p){ selectedProgramsReg.add(p==="sas"?"eurobonus":p); }); buildGrid("programGridRegion",selectedProgramsReg,toggleRegionProgram); }
   selectedCabinsRegion=new Set(r.cabins||[]);
   var v=["","economy","premium","business","first"];
