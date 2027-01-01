@@ -14,6 +14,7 @@
 "UA1282":[["SAT", "IAH", "IAD", 0]],
 "UA1291":[["LAS", "DEN", "IAD", 0]],
 "UA1307":[["BOS", "EWR", "ATL", 0]],
+"UA1318":[["PHX", "IAH", "EWR", 0]],
 "UA1326":[["AUS", "IAH", "ORD", 0]],
 "UA1334":[["YYZ", "ORD", "SFO", 0]],
 "UA1338":[["BOS", "EWR", "FLL", 0], ["FLL", "IAH", "DFW", 0]],
