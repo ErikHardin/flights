@@ -60,6 +60,8 @@
       --green:#059669; --green-pale:#d1fae5; --green-border:#6ee7b7;
       --shadow:0 2px 12px rgba(59,130,196,.10); --radius:14px; --radius-sm:8px;
       --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+      /* The iPhone Duo's clock and camera strip runs down the right side */
+      --safe-left:env(safe-area-inset-left,0px); --safe-right:env(safe-area-inset-right,0px);
     }
     [data-theme="dark"] {
       --bg:#1b1b1d; --surface:#262628; --surface2:#303033; --border:#414145;
@@ -72,10 +74,10 @@
     [data-theme="dark"] .direct-badge{background:#1c3328;color:#6fd69b}
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
     html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
-    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overscroll-behavior:none;touch-action:pan-x pan-y}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-left:var(--safe-left);padding-right:var(--safe-right);overscroll-behavior:none;touch-action:pan-x pan-y}
 
     /* Lock */
-    .lock-screen{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;z-index:999;padding:20px;padding-top:calc(20px + var(--safe-top));padding-bottom:calc(20px + var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .lock-screen{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;z-index:999;padding:20px;padding-top:calc(20px + var(--safe-top));padding-bottom:calc(20px + var(--safe-bottom));padding-left:calc(20px + var(--safe-left));padding-right:calc(20px + var(--safe-right));overflow-y:auto;-webkit-overflow-scrolling:touch}
     .lock-screen::before,.lock-screen::after{content:"";margin:auto}   /* centred, but scrolls from the top on small phones */
     .lock-icon{font-size:44px;margin-bottom:14px}
     .lock-title{font-size:19px;font-weight:600;color:var(--text);margin-bottom:4px}
@@ -85,13 +87,13 @@
     .lock-error{font-size:13px;color:#dc2626;margin-top:16px;min-height:20px}
 
     /* Header */
-    .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 20px 12px;padding-top:calc(14px + var(--safe-top));position:sticky;top:0;z-index:100}
+    .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 20px 12px;padding-top:calc(14px + var(--safe-top));margin:0 calc(-1 * var(--safe-right)) 0 calc(-1 * var(--safe-left));padding-left:calc(20px + var(--safe-left));padding-right:calc(20px + var(--safe-right));position:sticky;top:0;z-index:100}
     .header-top{display:grid;grid-template-columns:33px 1fr 33px;align-items:center;gap:8px}
     .app-title{text-align:center;font-size:14.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--blue-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .hdr-menu-btn{width:33px;height:33px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--grey-text);font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .15s}
     .hdr-menu-btn.open{background:var(--blue-pale);border-color:var(--blue-primary);color:var(--blue-dark);transform:rotate(180deg)}
     .hdr-dim{position:fixed;inset:0;background:rgba(15,23,35,.45);z-index:985;display:none}
-    .hdr-menu{position:fixed;right:12px;top:60px;width:240px;max-width:calc(100vw - 24px);background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.3);z-index:986;padding:4px 0;display:none}
+    .hdr-menu{position:fixed;right:calc(12px + var(--safe-right));top:60px;width:240px;max-width:calc(100vw - 24px - var(--safe-left) - var(--safe-right));background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.3);z-index:986;padding:4px 0;display:none}
     .hdr-menu.open,.hdr-dim.open{display:block}
     .hdr-mi{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:none;border:none;border-top:1px solid var(--surface2);padding:10px 14px;text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14.5px;font-weight:600;color:var(--text)}
     .hdr-mi:first-child{border-top:none}
@@ -100,7 +102,7 @@
     .hdr-mi div span{display:block;font-size:11.5px;font-weight:500;color:var(--grey-light);margin-top:1px}
     .hdr-mi.out{color:#dc2626}
     [data-theme="dark"] .hdr-mi.out{color:#e57373}
-    .app-toast{position:fixed;left:50%;top:calc(70px + var(--safe-top));transform:translateX(-50%);z-index:1100;max-width:calc(100vw - 32px);width:max-content;background:var(--surface);color:var(--text);border:1px solid var(--border);border-left:4px solid var(--blue-primary);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:11px 14px;font-size:13.5px;font-weight:600;line-height:1.4;display:none}
+    .app-toast{position:fixed;left:calc(50% + (var(--safe-left) - var(--safe-right)) / 2);top:calc(70px + var(--safe-top));transform:translateX(-50%);z-index:1100;max-width:calc(100vw - 32px - var(--safe-left) - var(--safe-right));width:max-content;background:var(--surface);color:var(--text);border:1px solid var(--border);border-left:4px solid var(--blue-primary);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:11px 14px;font-size:13.5px;font-weight:600;line-height:1.4;display:none}
     .app-toast.show{display:block}
     .app-toast.ok{border-left-color:var(--green)}
     .app-toast.err{border-left-color:#dc2626}
@@ -492,7 +494,7 @@
     .trip-tile.picked .trip-check{background:var(--blue-primary);border-color:var(--blue-primary)}
     .trip-tile.picked .trip-check::after{content:"✓"}
     body.has-select-bar{padding-bottom:84px}
-    .trip-select-bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:900;align-items:center;gap:10px;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:10px 16px calc(12px + var(--safe-bottom))}
+    .trip-select-bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:900;align-items:center;gap:10px;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:10px calc(16px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(16px + var(--safe-left))}
     .tsb-n{flex:1;font-size:12.5px;color:var(--grey-text)}
     .tsb-n b{display:block;font-size:14px;color:var(--text)}
     .tsb-share{min-height:44px;padding:0 20px;border:none;border-radius:10px;background:var(--blue-primary);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer}
@@ -527,7 +529,7 @@
     .cal-tiles{display:grid;grid-template-columns:minmax(0,1fr);column-gap:8px}
     .cal-tiles.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
     .cal-groups{margin-bottom:12px}
-    .trip-sheet-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:1000;align-items:flex-end;justify-content:center}
+    .trip-sheet-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:1000;align-items:flex-end;justify-content:center;padding:0 var(--safe-right) 0 var(--safe-left)}
     .trip-sheet{width:100%;max-width:560px;max-height:85vh;overflow-y:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:10px 12px calc(16px + var(--safe-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.2)}
     .trip-sheet-grab{width:38px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 10px;cursor:pointer}
     .trip-sheet .upgrade-card{margin-bottom:0;animation:none}
@@ -822,7 +824,7 @@
     .mm-prog.on{background:var(--blue-pale);border-color:var(--blue-primary)}.mm-prog.on b{color:var(--blue-dark)}
 
     /* Admin: a full screen over the app, opened from the header (admin only) */
-    .admin-screen{position:fixed;inset:0;background:var(--bg);z-index:990;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + var(--safe-bottom))}
+    .admin-screen{position:fixed;inset:0;background:var(--bg);z-index:990;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 var(--safe-right) calc(24px + var(--safe-bottom)) var(--safe-left)}
     .admin-head{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--border);padding:calc(10px + var(--safe-top)) 12px 10px;display:flex;align-items:center;gap:6px}
     .admin-head-btn{background:none;border:none;width:44px;height:44px;font-size:20px;color:var(--text);cursor:pointer;flex-shrink:0}
     .admin-title{flex:1;font-size:18px;font-weight:700}
@@ -900,7 +902,7 @@
     /* Seat map: a typical United layout for a plane type, opened by tapping
        the aircraft name on an Upgrades or Hub Scan result. */
     .craft-link{color:var(--blue-dark);text-decoration:underline dotted;text-underline-offset:2px;cursor:pointer}
-    .sm-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:3000;display:flex;align-items:flex-end;justify-content:center}
+    .sm-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:3000;display:flex;align-items:flex-end;justify-content:center;padding:0 var(--safe-right) 0 var(--safe-left)}
     .sm-sheet{background:var(--surface);width:100%;max-width:480px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + var(--safe-bottom));box-shadow:0 -4px 24px rgba(0,0,0,.2)}
     .sm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
     .sm-title{font-size:16px;font-weight:600;color:var(--text)}
@@ -1032,7 +1034,7 @@
     .cmp-banner{background:var(--blue-pale);border:1px solid var(--blue-primary);color:var(--blue-dark);border-radius:var(--radius-sm);padding:8px 10px;font-size:13px;font-weight:600;margin:4px 0 12px}
     .cmp-foot{display:block;margin:4px auto 10px;font-size:13px}
     .cmp-dim{position:fixed;inset:0;background:rgba(15,23,35,.45);z-index:970}
-    .cmp-sheet{position:fixed;left:0;right:0;bottom:0;z-index:980;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);padding:10px 16px calc(16px + var(--safe-bottom));max-width:480px;margin:0 auto;max-height:82vh;display:flex;flex-direction:column}
+    .cmp-sheet{position:fixed;left:var(--safe-left);right:var(--safe-right);bottom:0;z-index:980;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);padding:10px 16px calc(16px + var(--safe-bottom));max-width:480px;margin:0 auto;max-height:82vh;display:flex;flex-direction:column}
     .cmp-grab{width:36px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 10px;flex:none}
     .cmp-people{overflow-y:auto;flex:1;min-height:80px}
     .cmp-person{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--border);font-size:14px;color:var(--text);cursor:pointer}
@@ -1044,7 +1046,7 @@
     /* Home screen redesign: bottom tab bar, Home page, More sheet, shorter Search */
     .mode-groups{display:none}
     .main{padding-bottom:calc(128px + var(--safe-bottom))}
-    .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -2px 12px rgba(0,0,0,.06);padding:6px 4px calc(8px + var(--safe-bottom))}
+    .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -2px 12px rgba(0,0,0,.06);padding:6px calc(4px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(4px + var(--safe-left))}
     /* Home is one tall button on the left; the other eight tools are a 4 × 2 grid */
     .tabbar-in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:20% 1fr;align-items:stretch}
     .tabbar-grid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:5px}
@@ -1253,7 +1255,7 @@
 </div>
 
 <!-- Info Modal -->
-<div id="infoModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px;overflow-y:auto;">
+<div id="infoModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px calc(20px + var(--safe-right)) 20px calc(20px + var(--safe-left));overflow-y:auto;">
   <div style="background:var(--surface);border-radius:var(--radius);padding:24px;width:100%;max-width:420px;box-shadow:var(--shadow);margin:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
       <div style="font-size:20px;font-weight:700;">&#9992; About This App</div>
@@ -1333,7 +1335,7 @@
   </div>
 </div>
 
-<div id="registerModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px;">
+<div id="registerModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px calc(20px + var(--safe-right)) 20px calc(20px + var(--safe-left));">
   <div style="background:var(--surface);border-radius:var(--radius);padding:24px;width:100%;max-width:360px;box-shadow:var(--shadow);">
     <div style="font-size:18px;font-weight:700;margin-bottom:4px;">Request Access</div>
     <div style="font-size:13px;color:var(--grey-light);margin-bottom:20px;">Use the email of the Google account you'll sign in with</div>
@@ -1453,11 +1455,11 @@
   </div>
 </div>
 
-<div id="savedMgrModal" onclick="if(event.target===this)closeSavedManager()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:flex-start;justify-content:center;padding:calc(20px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;">
+<div id="savedMgrModal" onclick="if(event.target===this)closeSavedManager()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:flex-start;justify-content:center;padding:calc(20px + var(--safe-top)) calc(20px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(20px + var(--safe-left));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;">
   <div class="ssm-panel" id="savedMgrBody"></div>
 </div>
 
-<div id="saveSearchModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px;">
+<div id="saveSearchModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px calc(20px + var(--safe-right)) 20px calc(20px + var(--safe-left));">
   <div style="background:var(--surface);border-radius:var(--radius);padding:24px;width:100%;max-width:360px;box-shadow:var(--shadow);">
     <div style="font-size:18px;font-weight:700;margin-bottom:6px;">Save this search</div>
     <div style="font-size:12px;color:var(--grey-light);margin-bottom:16px;">A range starting today is saved as a rolling window and moves with you.</div>
@@ -11396,8 +11398,9 @@ function apShow(input) {
   apBox.style.left  = (r.left + window.scrollX) + "px";
   apBox.style.top   = (r.bottom + window.scrollY + 4) + "px";
   apBox.style.width = Math.max(r.width, 260) + "px";
-  if (r.left + Math.max(r.width, 260) > document.documentElement.clientWidth)
-    apBox.style.left = Math.max(4, document.documentElement.clientWidth - Math.max(r.width, 260) - 4 + window.scrollX) + "px";
+  var edge = document.documentElement.clientWidth - (parseFloat(getComputedStyle(document.body).paddingRight) || 0);   // short of the Duo's side strip
+  if (r.left + Math.max(r.width, 260) > edge)
+    apBox.style.left = Math.max(4, edge - Math.max(r.width, 260) - 4 + window.scrollX) + "px";
   apBox.style.display = "block";
 }
 
