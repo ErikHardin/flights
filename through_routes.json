@@ -157,7 +157,7 @@
 "UA546":[["BOS", "EWR", "FLL", 0], ["BOS", "EWR", "ORD", 0]],
 "UA552":[["RNO", "LAX", "IAH", 0], ["SMF", "LAX", "IAH", 0]],
 "UA565":[["IAD", "ORD", "SAT", 0]],
-"UA570":[["BOS", "EWR", "IAD", 0], ["BOS", "EWR", "SAV", 0]],
+"UA570":[["BOS", "EWR", "IAD", 0], ["BOS", "EWR", "SAN", 0], ["BOS", "EWR", "SAV", 0]],
 "UA580":[["LAX", "ORD", "BUF", 0]],
 "UA587":[["SNA", "ORD", "IAD", 0]],
 "UA590":[["BWI", "ORD", "DEN", 0]],
