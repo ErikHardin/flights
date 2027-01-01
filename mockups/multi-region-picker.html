@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pick several regions (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+    :root {
+      --bg:#f0f4f8; --surface:#fff; --surface2:#e8eef5; --border:#d1dce8;
+      --blue-primary:#3b82c4; --blue-light:#6aaee8; --blue-pale:#dbeafe; --blue-dark:#1e5a9c;
+      --grey-text:#4a5568; --grey-light:#8899aa; --text:#1a2533;
+      --green:#059669; --green-pale:#d1fae5; --green-border:#6ee7b7;
+      --shadow:0 2px 12px rgba(59,130,196,.10); --radius:14px; --radius-sm:8px;
+      --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+    }
+    [data-theme="dark"] {
+      --bg:#1b1b1d; --surface:#262628; --surface2:#303033; --border:#414145;
+      --text:#ededed; --grey-text:#b4b4b8; --grey-light:#8c8c92;
+      --blue-pale:#22324a; --blue-dark:#8bb8f0; --blue-primary:#4f8fdc; --blue-light:#79aae8;
+      --green-pale:#1c3328; --green:#5cc98a; --green-border:#2f6b4a;
+      --shadow:0 2px 12px rgba(0,0,0,.3);
+    }
+    .card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+    .card-label{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--grey-light);margin-bottom:10px}
+    .route-pick{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+    .route-pick .swap-btn{align-self:center}
+    .airport-pick{margin-bottom:10px}
+    .swap-btn{width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid var(--border);background:var(--surface2);color:var(--blue-primary);font-size:15px;font-weight:700;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;justify-self:center}
+    .swap-btn:hover{border-color:var(--blue-primary);background:var(--blue-pale)}
+    .swap-btn:active{transform:rotate(180deg) scale(.92)}
+    .input-wrap label{display:block;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--grey-light);margin-bottom:4px}
+    .input-wrap input,.input-wrap select{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--text);text-transform:uppercase;outline:none;transition:border-color .15s;-webkit-appearance:none}
+    .input-wrap input:focus,.input-wrap select:focus{border-color:var(--blue-primary);background:var(--surface)}
+    .input-wrap input::placeholder{color:var(--grey-light);text-transform:none;font-family:'DM Sans',sans-serif;font-size:13px}
+    .input-wrap input.has-region::placeholder{color:var(--text);opacity:1}
+    .input-wrap input.ht-plain{text-transform:none;font-family:'DM Sans',sans-serif;font-size:16px}
+    .region-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+    .region-btn{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--grey-text);cursor:pointer;transition:all .15s;text-align:center;display:flex;align-items:center;justify-content:center;gap:5px}
+    .region-btn.active{background:var(--blue-pale);border-color:var(--blue-primary);color:var(--blue-dark);font-weight:600}
+    .region-pick-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-light);margin:12px 0 6px}
+    .country-section{margin-top:10px}
+    .country-section-label{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--grey-light);margin-bottom:6px}
+    .country-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+    .country-item{display:flex;align-items:center;gap:7px;padding:7px 9px;background:var(--surface2);border-radius:var(--radius-sm);cursor:pointer;transition:all .15s;border:1.5px solid transparent}
+    .country-item.selected{background:var(--blue-pale);border-color:var(--blue-primary)}
+    .country-item input[type=checkbox]{width:14px;height:14px;accent-color:var(--blue-primary);flex-shrink:0;cursor:pointer}
+    .country-item span{font-size:11px;font-weight:500;color:var(--grey-text);cursor:pointer;line-height:1.2}
+    .country-item.selected span{color:var(--blue-dark);font-weight:600}
+    .link-btn{background:none;border:none;padding:8px 0 0;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;color:var(--blue-dark);cursor:pointer;text-align:left}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);padding:20px 14px 40px}
+.head,.row{max-width:800px;margin:0 auto}
+h1{font-size:19px;margin-bottom:4px}
+.head p{font-size:13px;color:var(--grey-text);line-height:1.5;margin-bottom:18px}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;justify-content:center}
+.col{width:100%;max-width:375px}
+.col h2{font-size:13px;margin-bottom:8px}
+input::placeholder{text-overflow:ellipsis}
+.airport-pick{min-width:0}
+</style></head><body>
+<div class="head"><h1>Pick several regions or countries (mockup)</h1>
+<p>Tap regions and countries to try it. The same picker would be on the Search tab and Upgrade Search. Nothing here runs a search.</p></div>
+<div class="row"><div class="col"><h2>Picker open</h2><div class="card" id="open"></div></div>
+<div class="col"><h2>Picker closed</h2><div class="card" id="closed"></div></div></div>
+<script>
+var REGIONS = [
+  // No USA button: North America → United States is the same 632 airports.
+  {id:"North America",icon:"🌎"},{id:"South America",icon:"🌎"},
+  {id:"Europe",icon:"🌍"},{id:"Africa",icon:"🌍"},
+  {id:"Asia",icon:"🌏"},{id:"Oceania",icon:"🌏"},
+];
+var REGION_COUNTRIES = {
+  "North America":["United States","Canada","Mexico","Jamaica","Dominican Republic","Cuba","Costa Rica","Panama","Puerto Rico","Bahamas","Hawaii"],
+  "South America":["Brazil","Argentina","Colombia","Chile","Peru","Ecuador","Uruguay","Bolivia","Paraguay","Venezuela"],
+  "Europe":["United Kingdom","France","Germany","Italy","Spain","Netherlands","Switzerland","Portugal","Greece","Ireland","Scandinavia","Austria","Belgium","Czech Republic","Poland","Turkey"],
+  "Africa":["South Africa","Egypt","Morocco","Kenya","Ethiopia","Tanzania","Ghana","Nigeria","Senegal","Tunisia"],
+  "Asia":["Japan","China","Thailand","India","Singapore","South Korea","Vietnam","Indonesia","Philippines","Malaysia","UAE","Hong Kong","Taiwan","Israel"],
+  "Oceania":["Australia","New Zealand","Fiji"],
+};
+var ISO={"United States":"US",Canada:"CA",Mexico:"MX",Jamaica:"JM","Dominican Republic":"DO",Cuba:"CU","Costa Rica":"CR",Panama:"PA","Puerto Rico":"PR",Bahamas:"BS",Brazil:"BR",Argentina:"AR",Colombia:"CO",Chile:"CL",Peru:"PE",Ecuador:"EC",Uruguay:"UY",Bolivia:"BO",Paraguay:"PY",Venezuela:"VE","United Kingdom":"GB",France:"FR",Germany:"DE",Italy:"IT",Spain:"ES",Netherlands:"NL",Switzerland:"CH",Portugal:"PT",Greece:"GR",Ireland:"IE",Austria:"AT",Belgium:"BE","Czech Republic":"CZ",Poland:"PL",Turkey:"TR","South Africa":"ZA",Egypt:"EG",Morocco:"MA",Kenya:"KE",Ethiopia:"ET",Tanzania:"TZ",Ghana:"GH",Nigeria:"NG",Senegal:"SN",Tunisia:"TN",Japan:"JP",China:"CN",Thailand:"TH",India:"IN",Singapore:"SG","South Korea":"KR",Vietnam:"VN",Indonesia:"ID",Philippines:"PH",Malaysia:"MY",UAE:"AE","Hong Kong":"HK",Taiwan:"TW",Israel:"IL",Australia:"AU","New Zealand":"NZ",Fiji:"FJ"};
+function flag(c){return ISO[c]?ISO[c].replace(/./g,function(x){return String.fromCodePoint(127397+x.charCodeAt(0))})+" ":c==="Hawaii"?"🌴 ":""}
+// One entry per picked region: the countries ticked in it, none = the whole region.
+var pick={From:{"North America":["United States"]},To:{"Asia":["Japan","South Korea"],"Europe":[]}};
+var air={From:"",To:""};
+function regions(s){return REGIONS.map(function(r){return r.id}).filter(function(r){return pick[s][r]})}
+function label(s){return regions(s).map(function(r){return r+(pick[s][r].length?" ("+pick[s][r].join(", ")+")":"")}).join(", ")}
+function tapRegion(s,r){if(pick[s][r])delete pick[s][r];else{pick[s][r]=[];air[s]=""}draw()}
+function tapCountry(s,r,c){var a=pick[s][r],k=a.indexOf(c);if(k<0)a.push(c);else a.splice(k,1);draw()}
+function typed(s,el){air[s]=el.value;if(el.value.trim()&&regions(s).length){pick[s]={};draw();var i=document.querySelector('#open input[data-s='+s+']');i.focus();i.setSelectionRange(9,9)}else draw(true)}
+function swap(){var p=pick.From;pick.From=pick.To;pick.To=p;var a=air.From;air.From=air.To;air.To=a;draw()}
+function esc(v){return v.replace(/[&<"]/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
+function route(live){function box(s){var rs=regions(s);return '<div class="input-wrap airport-pick"><input type="text" maxlength="3" data-s="'+s+'" aria-label="'+s+' airport" class="'+(rs.length?"has-region":"")+'" value="'+esc(air[s])+'" placeholder="'+(rs.join(", ")||(s==="From"?"From, e.g. CLE":"To, e.g. LHR"))+'" '+(live?'oninput="typed(\''+s+'\',this)"':"readonly")+' /></div>'}
+ return '<div class="card-label">Route</div><div class="route-pick">'+box("From")+'<button type="button" class="swap-btn" aria-label="Swap origin and destination" onclick="swap()">⇄</button>'+box("To")+'</div>'}
+function side(s){var h='<div class="region-pick-label">'+s+' regions</div><div class="region-grid">'+REGIONS.map(function(r){return '<button type="button" class="region-btn'+(pick[s][r.id]?" active":"")+'" aria-pressed="'+!!pick[s][r.id]+'" onclick="tapRegion(\''+s+'\',\''+r.id+'\')">'+r.icon+" "+r.id+'</button>'}).join("")+'</div>';
+ regions(s).forEach(function(r){h+='<div class="country-section"><div class="country-section-label">'+r+' · '+(pick[s][r].length?pick[s][r].length+" picked":"none ticked = all of "+r)+'</div><div class="country-grid">'+REGION_COUNTRIES[r].map(function(c){var on=pick[s][r].indexOf(c)>=0;return '<div class="country-item'+(on?" selected":"")+'" onclick="tapCountry(\''+s+'\',\''+r+'\',\''+c+'\')"><input type="checkbox" aria-label="'+c+'"'+(on?" checked":"")+'><span>'+flag(c)+c+'</span></div>'}).join("")+'</div></div>'});return h}
+function draw(keep){
+ if(!keep)document.getElementById("open").innerHTML=route(true)+'<button type="button" class="link-btn">Done picking regions ‹</button>'+side("From")+side("To");
+ var parts=["From","To"].filter(function(s){return regions(s).length}).map(function(s){return s+" "+label(s)});
+ document.getElementById("closed").innerHTML=route(false)+'<button type="button" class="link-btn">'+(parts.length?parts.join(" · ")+" · change ›":"Pick a region or country ›")+'</button>'}
+draw();
+</script></body></html>

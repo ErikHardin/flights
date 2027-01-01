@@ -1917,8 +1917,8 @@ async function legFlights(token, leg, geo, calls, budget) {
     flights.forEach(function(fl) {
       if (!leg.origin && leg.originRegion === "USA" && !geo.inRegion(fl.origin, "USA")) return;
       if (!leg.dest && leg.destRegion === "USA" && !geo.inRegion(fl.destination, "USA")) return;
-      if (leg.originCountries && leg.originCountries.length && leg.originCountries.indexOf(geo.countryOf(fl.origin)) < 0) return;
-      if (leg.destCountries && leg.destCountries.length && leg.destCountries.indexOf(geo.countryOf(fl.destination)) < 0) return;
+      if (leg.originCountries && leg.originCountries.length && !geo.inCountries(fl.origin, leg.originRegion, leg.originCountries)) return;
+      if (leg.destCountries && leg.destCountries.length && !geo.inCountries(fl.destination, leg.destRegion, leg.destCountries)) return;
       Object.keys(fl.fare_classes || {}).forEach(function(fc) {
         var n = fl.fare_classes[fc];
         if (leg.classes.indexOf(fc) < 0 || n < leg.min) return;
@@ -1940,12 +1940,12 @@ async function legFlights(token, leg, geo, calls, budget) {
   if (!geo.loaded && (picks(leg.origin, leg.originRegion, leg.originCountries) || picks(leg.dest, leg.destRegion, leg.destCountries)))
     throw new Error("the airport list didn't load");
   // seats.aero has no USA region: ask for North America and keep the US airports.
-  var region = function(name){ return name === "USA" ? "North America" : name; };
+  var regions = function(names){ return names === "USA" ? ["North America"] : names.split(","); };
   while (from <= to) {
     var end = addDays(from, 30); if (end > to) end = to;
     var args = { start_date: from, end_date: end, fare_classes: leg.classes };
-    if (leg.origin) args.origins = [leg.origin]; else if (leg.originRegion) args.origin_regions = [region(leg.originRegion)];
-    if (leg.dest) args.destinations = [leg.dest]; else if (leg.destRegion) args.destination_regions = [region(leg.destRegion)];
+    if (leg.origin) args.origins = [leg.origin]; else if (leg.originRegion) args.origin_regions = regions(leg.originRegion);
+    if (leg.dest) args.destinations = [leg.dest]; else if (leg.destRegion) args.destination_regions = regions(leg.destRegion);
     if (flight) args.flight_number = flight;
     var ask = JSON.stringify(args), data = calls[ask];
     if (!data) {
@@ -2017,16 +2017,31 @@ async function airportRegions() {
 }
 
 // Where airports are, from the site's own list: countryOf(airport) and
-// inRegion(airport, region), region being a name or "USA" as in index.html.
+// inRegion(airport, region), region being one or more names, comma-joined, or "USA",
+// as in index.html. inCountries narrows each region to the countries ticked in it:
+// a region with none ticked counts whole.
 async function geoSource() {
   var regions = await airportRegions(), country = {}, sets = {};
   Object.keys(regions.countries || {}).forEach(function(iso){ regions.countries[iso].split(" ").forEach(function(c){ country[c] = iso; }); });
   var names = { "North America": "NA", "South America": "SA", "Europe": "EU", "Asia": "AS", "Oceania": "OC", "Africa": "AF", "USA": "USA" };
   Object.keys(names).forEach(function(n){ sets[n] = {}; String(regions[names[n]] || "").split(" ").forEach(function(c){ sets[n][c] = true; }); });
+  var held = {};   // "JP|Asia": the country has airports in the region
+  Object.keys(sets).forEach(function(n){ Object.keys(sets[n]).forEach(function(c){ held[country[c] + "|" + n] = true; }); });
+  var countryIn = function(iso, region){ return !!held[iso + "|" + region]; };
   return {
     loaded: !!(regions.USA && regions.NA),
+    countryIn: countryIn,
     countryOf: function(c){ return country[c] || null; },
-    inRegion: function(c, region){ return !!(sets[region] && sets[region][c]); }
+    inRegion: function(c, region){ return String(region).split(",").some(function(n){ return !!(sets[n] && sets[n][c]); }); },
+    inCountries: function(c, region, countries) {
+      var names = String(region || "").split(",");
+      if (names.length < 2) return countries.indexOf(country[c]) >= 0;
+      return names.some(function(n) {
+        if (!sets[n] || !sets[n][c]) return false;
+        var ticked = countries.filter(function(iso){ return countryIn(iso, n); });
+        return !ticked.length || ticked.indexOf(country[c]) >= 0;
+      });
+    }
   };
 }
 
@@ -2055,7 +2070,7 @@ async function summaryForUser(user, saved, token, geo, times, calls) {
     try {
       for (var j = 0; j < legs.length; j++) {
         var r = await legFlights(token, legs[j], geo, calls);
-        entry.legs[legs[j].name] = Object.assign({ route: legRoute(legs[j]), from: legs[j].dateFrom,
+        entry.legs[legs[j].name] = Object.assign({ route: legRoute(legs[j], geo), from: legs[j].dateFrom,
                                                    to: legs[j].dateTo || legs[j].dateFrom },
                                                  { flights: r.flights, truncated: r.truncated });
         cut = cut || r.truncated;
@@ -2368,7 +2383,7 @@ async function widgetCheckUser(userId, token, geo, calls, budget) {
     if (before && before.sig !== sig) before = null;               // edited: start over
     var wasCut = !!(before && before.cut);
     // out: null is "not checked"; back: null is a one-way.
-    var line = { id: s.id, sig: sig, name: s.name || "", detail: legDetail(legs), out: null, back: null }, counts = [];
+    var line = { id: s.id, sig: sig, name: s.name || "", detail: legDetail(legs, geo), out: null, back: null }, counts = [];
     searches.push(line);
     // A saved Hub Scan or Odds search has no dates here, so there is nothing to ask.
     if (!legs[0].dateFrom) continue;
@@ -2445,8 +2460,8 @@ function flightCount(rows) {
 }
 
 // "SFO → LHR · PZ", or "SFO ⇄ LHR · PZ" for a round trip.
-function legDetail(legs) {
-  var route = legRoute(legs[0]);
+function legDetail(legs, geo) {
+  var route = legRoute(legs[0], geo);
   if (legs.length > 1) route = route.replace(" → ", " ⇄ ");
   return [route, legs[0].flight, legs[0].classes.join(", ")].filter(Boolean).join(" · ");
 }
@@ -2482,11 +2497,14 @@ function dateSpan(from, to) {
   return !to || to === from ? niceDate(from) : niceDate(from) + " – " + niceDate(to);
 }
 
-function legRoute(leg) {
+function legRoute(leg, geo) {
   var end = function(code, region, countries) {
     if (code) return code;
-    var r = region || "Anywhere";
-    return countries && countries.length ? r + " (" + countries.join(", ") + ")" : r;
+    var names = String(region || "Anywhere").split(",");
+    return names.map(function(r) {
+      var on = (countries || []).filter(function(iso){ return names.length < 2 || geo.countryIn(iso, r); });
+      return on.length ? r + " (" + on.join(", ") + ")" : r;
+    }).join(", ");
   };
   return end(leg.origin, leg.originRegion, leg.originCountries) + " → " + end(leg.dest, leg.destRegion, leg.destCountries);
 }
