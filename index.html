@@ -1264,7 +1264,7 @@
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Getting Around</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
-      Every tool has a button in the bar at the bottom of the screen; Home is on the left. The &#9662; menu at the top right holds Dark mode, this Information page, Edit Saved Searches and Sign out.
+      Every tool has a button in the bar at the bottom of the screen; Home is on the left. The &#9662; menu at the top right holds Dark mode, this Information page, Training (a five-minute video and a step-by-step guide), Edit Saved Searches and Sign out.
     </p>
     <div style="font-size:13px;font-weight:700;color:var(--blue-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Home</div>
     <p style="font-size:13px;color:var(--grey-text);line-height:1.6;margin-bottom:16px;">
@@ -1483,6 +1483,7 @@
 <div class="hdr-menu" id="hdrMenu" role="menu" aria-label="Settings">
   <button type="button" class="hdr-mi" role="menuitemcheckbox" aria-checked="false" id="darkModeBtn" onclick="toggleDarkMode()"><i>🌙</i><div>Dark mode</div><span class="hdr-switch"><b></b></span></button>
   <button type="button" class="hdr-mi" role="menuitem" onclick="closeHeaderMenu();showInfoModal()"><i>ℹ️</i><div>Information<span>How each tool works</span></div></button>
+  <button type="button" class="hdr-mi" role="menuitem" id="trainingBtn" onclick="closeHeaderMenu();location.href='training/?app=1'"><i>🎓</i><div>Training<span>Video tour and guide</span></div></button>
   <button type="button" class="hdr-mi" role="menuitem" id="savedMgrBtn" onclick="closeHeaderMenu();openSavedManager()"><i>☆</i><div>Edit Saved Searches<span id="savedMgrSub">Rename, change, delete</span></div></button>
   <button type="button" class="hdr-mi" role="menuitem" id="adminBtn" style="display:none" onclick="closeHeaderMenu();openAdmin()"><i>🛠️</i><div>Admin</div></button>
   <button type="button" class="hdr-mi" role="menuitem" id="upgradeRefreshBtn" style="display:none" onclick="closeHeaderMenu();menuRefreshUpgrades()"><i>⬆️</i><div>UA Upgrade Data Refresh<span>Pull and save the latest upgrade files</span></div></button>
